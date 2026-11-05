@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-05",
+  "note": "调查当时工作区的只读证据快照；不提交或合并原文件的他人未提交修改",
+  "files": [
+    {
+      "path": "tools/tree_scene/scripts/probe-transported-bark.mjs",
+      "sha256": "6e058e204bbc3f4fbd62d54f28adb259307645b9d309619e2fd11c5c270ae870"
+    },
+    {
+      "path": "tools/tree_scene/scripts/raster-textured-triangle.mjs",
+      "sha256": "c4e33cebd31a63633f4dbfc5dab6718095812d810e5e5818bec5d4f6ca201a9d"
+    },
+    {
+      "path": "docs/Reports/Codex/共享图集整树第二轮/成熟.png",
+      "sha256": "dce623481825b198d737d05e1d60599b95c8cc5f4b1864483e8c390b09723aea"
+    },
+    {
+      "path": "docs/Reports/Codex/共享图集整树第二轮/枝牌近景.png",
+      "sha256": "7ad1049cb126d260c678ee2642365917dea6889b93860654f0ff0b1ceb20e612"
+    }
+  ]
+}

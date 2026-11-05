@@ -1,0 +1,48 @@
+import { createRequire } from 'node:module';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+const require = createRequire(process.cwd() + '/tools/tree_scene/package.json');
+const { PNG } = require('pngjs');
+const base = 'build/qa/render-fidelity-investigation/';
+const paths = [
+  'assets/source/magic_tree/references/树形正视图.png',
+  base + 'direct.png', base + 'mesh.png',
+];
+const images = paths.map(path => PNG.sync.read(readFileSync(path)));
+const records = paths.map((path, index) => ({path, width: images[index].width,
+  height: images[index].height,
+  sha256: createHash('sha256').update(readFileSync(path)).digest('hex')}));
+for (let k = 1; k < images.length; k++) {
+  if (images[k].width !== images[0].width || images[k].height !== images[0].height)
+    throw Error('输出尺寸不同，不能比较');
+  let sum = 0, max = 0, changed = 0;
+  const histogram = new Uint32Array(256);
+  for (let p = 0; p < images[0].data.length; p += 4) {
+    let pixelMax = 0;
+    for (let c = 0; c < 4; c++) {
+      const difference = Math.abs(images[0].data[p+c] - images[k].data[p+c]);
+      sum += difference; max = Math.max(max, difference);
+      pixelMax = Math.max(pixelMax, difference);
+    }
+    histogram[pixelMax]++;
+    if (pixelMax) changed++;
+  }
+  const total = images[0].width * images[0].height;
+  let cumulative = 0, p99 = 0;
+  for (let i = 0; i < 256; i++) {
+    cumulative += histogram[i];
+    if (cumulative >= total * .99) { p99 = i; break; }
+  }
+  Object.assign(records[k], {meanAbsoluteErrorRGBA: sum/images[0].data.length,
+    maxChannelError: max, changedPixelFraction: changed/total,
+    p99PixelMaxError: p99});
+}
+const report = {
+  environment: 'Flutter 3.44.4 flutter test / Windows headless test renderer; 非实体手机',
+  method: '同一PNG，原尺寸drawImage及两三角恒等UV网格；无额外光照/调色/压缩',
+  images: records,
+};
+writeFileSync(base + 'pixel-comparison.json', JSON.stringify(report, null, 2));
+console.log(JSON.stringify(report, null, 2));
+if (records.slice(1).some(record => record.maxChannelError !== 0))
+  process.exitCode = 1;

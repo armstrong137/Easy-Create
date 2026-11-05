@@ -1,0 +1,391 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-05",
+  "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
+  "sourceCategories": 7,
+  "sourceVersionCount": 13,
+  "productionReady": false,
+  "A2": "未通过",
+  "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
+  "sources": [
+    {
+      "id": "canopy-depth-source-v1",
+      "path": "raw/canopy-depth-source-v1.png",
+      "sha256": "128bee5ba15447946145915e231622b8acbd0b57713f76c495890ac2daa7276e",
+      "bytes": 2987283,
+      "width": 1024,
+      "height": 1536,
+      "alpha": {
+        "zeroPixels": 521564,
+        "alphaOnePixels": 147978,
+        "solidAtLeast240Pixels": 510030,
+        "total": 1572864,
+        "boundsAtAlpha8": [
+          0,
+          31,
+          1013,
+          1504
+        ]
+      },
+      "prompt": "raw/canopy-depth-source-v1.prompt.txt",
+      "promptSha256": "84a446b2031f9d97aaf78634145a2225687bc2534d71449143833dc235f7a197",
+      "status": "superseded_source",
+      "role": "历史源稿，仅供与后续版本对照",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v1.png"
+      ]
+    },
+    {
+      "id": "canopy-depth-source-v2",
+      "path": "raw/canopy-depth-source-v2.png",
+      "sha256": "8ac4518947fb14ba1c5c423c86b34bb887cd99ea183f9fb78029eeb205b63f27",
+      "bytes": 3068961,
+      "width": 1024,
+      "height": 1536,
+      "alpha": {
+        "zeroPixels": 623523,
+        "alphaOnePixels": 77382,
+        "solidAtLeast240Pixels": 408825,
+        "total": 1572864,
+        "boundsAtAlpha8": [
+          5,
+          28,
+          1013,
+          1504
+        ]
+      },
+      "prompt": "raw/canopy-depth-source-v2.prompt.txt",
+      "promptSha256": "89ee8b922e271a41c89e545c6117265ed8c7f18c090dbf7ac1bc996624508e59",
+      "status": "candidate_source_not_runtime_approved",
+      "role": "六件冠枝隐藏延伸与前后层次源；禁止重拼母稿已冻结的冠形",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/canopy-depth-source-v1.png"
+      ]
+    },
+    {
+      "id": "chapter-frame-detail-v1",
+      "path": "raw/chapter-frame-detail-v1.png",
+      "sha256": "c6de1235c73cdccb581c6c575f1811aa2fa4d4bd8bbffae5a642c842e6ca93ae",
+      "bytes": 1702805,
+      "width": 1086,
+      "height": 1448,
+      "alpha": {
+        "zeroPixels": 976319,
+        "alphaOnePixels": 28752,
+        "solidAtLeast240Pixels": 530480,
+        "total": 1572528,
+        "boundsAtAlpha8": [
+          9,
+          0,
+          1085,
+          1447
+        ]
+      },
+      "prompt": "raw/chapter-frame-detail-v1.prompt.txt",
+      "promptSha256": "3f92870fec0e9b71b8de11ae2046993cda77cb86351830759b1bf42cae92a5d6",
+      "status": "candidate_source_not_runtime_approved",
+      "role": "独立大尺寸左章框近景源；右侧枝基接入母干，需环网格及实体接头",
+      "runtimeReady": false,
+      "referencedImages": [
+        "assets/source/magic_tree/references/章节目枝直接承托效果图.png",
+        "raw/mature-master-v2.png"
+      ]
+    },
+    {
+      "id": "mature-master-v1",
+      "path": "raw/mature-master-v1.png",
+      "sha256": "e7ba75793fadd5088650ac7a47a307871132f3cd1c983695060e0339cc06b6f3",
+      "bytes": 2973141,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 562894,
+        "alphaOnePixels": 54880,
+        "solidAtLeast240Pixels": 742169,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          9,
+          12,
+          1243,
+          1238
+        ]
+      },
+      "prompt": "raw/mature-master-v1.prompt.txt",
+      "promptSha256": "b1754d95530001c49f5efbb3ca71fa786b296bf489a57cc6ff1c6f7034daac1f",
+      "status": "superseded_source",
+      "role": "历史源稿，仅供与后续版本对照",
+      "runtimeReady": false,
+      "referencedImages": [
+        "assets/source/magic_tree/references/树形正视图.png",
+        "assets/source/magic_tree/references/章节目枝直接承托效果图.png"
+      ]
+    },
+    {
+      "id": "mature-master-v2",
+      "path": "raw/mature-master-v2.png",
+      "sha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "bytes": 2435734,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 746932,
+        "alphaOnePixels": 26717,
+        "solidAtLeast240Pixels": 699997,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          68,
+          72,
+          1187,
+          1178
+        ]
+      },
+      "prompt": "raw/mature-master-v2.prompt.txt",
+      "promptSha256": "d2f0f416ded13250aaf272856d512cf70f35c53516d813a1d38011e375e96b83",
+      "status": "candidate_source_not_runtime_approved",
+      "role": "统一成熟造型母稿候选；不是用户已批准母稿",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v1.png"
+      ]
+    },
+    {
+      "id": "middle-source-v1",
+      "path": "raw/middle-source-v1.png",
+      "sha256": "afbf5ced1ef9c8390dc1983b4aa276344464dd33ec3b3eb333ee63c6e7f04b2e",
+      "bytes": 1980178,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 867224,
+        "alphaOnePixels": 65994,
+        "solidAtLeast240Pixels": 394953,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          38,
+          38,
+          1210,
+          1205
+        ]
+      },
+      "prompt": "raw/middle-source-v1.prompt.txt",
+      "promptSha256": "14e54e141f8d4fca132c317cbbaad644c1f5650d8d264076f8983f3669a8a7f7",
+      "status": "candidate_source_not_runtime_approved",
+      "role": "中龄造型基准；不作运行时整树阶段替换",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v1.png"
+      ]
+    },
+    {
+      "id": "parchment-source-v1",
+      "path": "raw/parchment-source-v1.png",
+      "sha256": "1572f331ddc4b57df7297d5cecf1e4aaa15de1d254b39749e0ed92188ea37fcd",
+      "bytes": 2627195,
+      "width": 941,
+      "height": 1671,
+      "alpha": {
+        "zeroPixels": 0,
+        "alphaOnePixels": 0,
+        "solidAtLeast240Pixels": 1572411,
+        "total": 1572411,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          940,
+          1670
+        ]
+      },
+      "prompt": "raw/parchment-source-v1.prompt.txt",
+      "promptSha256": "be067a519b821b3bbb860c88f7cdef60c550fb7cc7749fcbd4b0ecda2d5fccb1",
+      "status": "candidate_source_not_runtime_approved",
+      "role": "框内可裁切无字纸面纹理",
+      "runtimeReady": false,
+      "referencedImages": [
+        "assets/source/magic_tree/references/章节目枝直接承托效果图.png"
+      ]
+    },
+    {
+      "id": "plaque-sheet-v1",
+      "path": "raw/plaque-sheet-v1.png",
+      "sha256": "d3ca6463a47801aec433cbccdddfa4930555e1aabbf0047147ec8dd6001622df",
+      "bytes": 1478623,
+      "width": 1312,
+      "height": 1199,
+      "alpha": {
+        "zeroPixels": 996254,
+        "alphaOnePixels": 158649,
+        "solidAtLeast240Pixels": 290548,
+        "total": 1573088,
+        "boundsAtAlpha8": [
+          15,
+          8,
+          1271,
+          1165
+        ]
+      },
+      "prompt": "raw/plaque-sheet-v1.prompt.txt",
+      "promptSha256": "1c8b9da2871599905e52f9be5fbbe0e0379e299bc61e1d8ee90dcd95ab203a97",
+      "status": "superseded_source",
+      "role": "历史源稿，仅供与后续版本对照",
+      "runtimeReady": false,
+      "referencedImages": [
+        "assets/source/magic_tree/references/树形正视图.png",
+        "assets/source/magic_tree/references/章节目枝直接承托效果图.png"
+      ]
+    },
+    {
+      "id": "plaque-sheet-v2",
+      "path": "raw/plaque-sheet-v2.png",
+      "sha256": "b26555832ffdea88314bcde0ff7b3747ddf5a2fd6ecf767720988e35b42af889",
+      "bytes": 1388562,
+      "width": 1312,
+      "height": 1199,
+      "alpha": {
+        "zeroPixels": 1089767,
+        "alphaOnePixels": 54854,
+        "solidAtLeast240Pixels": 338392,
+        "total": 1573088,
+        "boundsAtAlpha8": [
+          18,
+          6,
+          1270,
+          1167
+        ]
+      },
+      "prompt": "raw/plaque-sheet-v2.prompt.txt",
+      "promptSha256": "c11293258bfb0de82d0095fe2c6e31a427ee2b99dd5ddfb10dd6d15dc3ec8840",
+      "status": "candidate_source_not_runtime_approved",
+      "role": "四件同光向承托枝框源；需环网格排除窗内alpha残留并复核有效像素",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/plaque-sheet-v1.png"
+      ]
+    },
+    {
+      "id": "section-frame-detail-v1",
+      "path": "raw/section-frame-detail-v1.png",
+      "sha256": "05018c4d9360e6142f751c051d460367ca24144fa344a41b235dc1ca9bee7b3d",
+      "bytes": 1630597,
+      "width": 1138,
+      "height": 1382,
+      "alpha": {
+        "zeroPixels": 1004047,
+        "alphaOnePixels": 33760,
+        "solidAtLeast240Pixels": 500439,
+        "total": 1572716,
+        "boundsAtAlpha8": [
+          17,
+          14,
+          1127,
+          1381
+        ]
+      },
+      "prompt": "raw/section-frame-detail-v1.prompt.txt",
+      "promptSha256": "aea53518ee4cad85921394684b1598bc3cabc6b45fd92e7fa6a4e03401355555",
+      "status": "candidate_source_not_runtime_approved",
+      "role": "独立大尺寸右节框近景源；左侧枝基接入母干，需环网格及实体接头",
+      "runtimeReady": false,
+      "referencedImages": [
+        "assets/source/magic_tree/references/章节目枝直接承托效果图.png",
+        "raw/mature-master-v2.png"
+      ]
+    },
+    {
+      "id": "seedling-source-v1",
+      "path": "raw/seedling-source-v1.png",
+      "sha256": "04fc1d45e647424b0cde97c8435f236d3afe8cc1004b11f580409393dbfd7a02",
+      "bytes": 1234640,
+      "width": 1086,
+      "height": 1448,
+      "alpha": {
+        "zeroPixels": 991790,
+        "alphaOnePixels": 137641,
+        "solidAtLeast240Pixels": 175052,
+        "total": 1572528,
+        "boundsAtAlpha8": [
+          132,
+          95,
+          917,
+          1343
+        ]
+      },
+      "prompt": "raw/seedling-source-v1.prompt.txt",
+      "promptSha256": "d8b323783ec5236356c952591bd6ca44d373a46399a861614e375261983a829b",
+      "status": "superseded_source",
+      "role": "历史源稿，仅供与后续版本对照",
+      "runtimeReady": false,
+      "referencedImages": [
+        "assets/source/magic_tree/references/树形正视图.png",
+        "assets/source/magic_tree/references/章节目枝直接承托效果图.png"
+      ]
+    },
+    {
+      "id": "seedling-source-v2",
+      "path": "raw/seedling-source-v2.png",
+      "sha256": "98f7fa0bdb3bbbce659e30752fa8884b6cca51b32a77cbbd0bd37f1c06640a32",
+      "bytes": 907607,
+      "width": 1086,
+      "height": 1448,
+      "alpha": {
+        "zeroPixels": 1249417,
+        "alphaOnePixels": 39759,
+        "solidAtLeast240Pixels": 199972,
+        "total": 1572528,
+        "boundsAtAlpha8": [
+          130,
+          95,
+          916,
+          1347
+        ]
+      },
+      "prompt": "raw/seedling-source-v2.prompt.txt",
+      "promptSha256": "62851eb60237a2c180493d9d422cade33e255794af36fa751e49e6ca902832df",
+      "status": "candidate_source_not_runtime_approved",
+      "role": "独立幼龄造型与材质设计基准；不作运行时整树阶段替换",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/seedling-source-v1.png"
+      ]
+    },
+    {
+      "id": "wood-hidden-source-v1",
+      "path": "raw/wood-hidden-source-v1.png",
+      "sha256": "f5db0c11de0220c46040b949aa15efc462181fcb45d801f1ad225a92185f91ee",
+      "bytes": 2517524,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 688296,
+        "alphaOnePixels": 99378,
+        "solidAtLeast240Pixels": 555373,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          30,
+          20,
+          1223,
+          1237
+        ]
+      },
+      "prompt": "raw/wood-hidden-source-v1.prompt.txt",
+      "promptSha256": "71bb2daee54a4aae6734c1193a17d6653e49257a6deea8bb48f862247be8d9e9",
+      "status": "candidate_source_not_runtime_approved",
+      "role": "隐藏木体补绘源；禁止直接替换母稿可见木纹",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v1.png"
+      ]
+    }
+  ],
+  "knownRisks": [
+    "三年龄图未注册为同画布同拓扑姿态",
+    "幼龄土石底座需独立地面层归属，不能突然消失",
+    "成熟叶冠偏金黄，仍需与批准参考作正式风格准入",
+    "独立AI补绘不等于母稿可见区像素相同",
+    "框窗残留和局部有效分辨率必须在环网格/近景任务复核",
+    "raw素材不是已导出的运行时图集，不得绕过G1/G2直接接入正式App"
+  ],
+  "nextAction": "按执行计划任务1完成透明/缩放对照，任务2完成分区、局部像素预算与准入；通过后才开始成长网格",
+  "promptHashPolicy": "提示词UTF-8且LF换行；raw/.gitattributes固定eol=lf"
+}

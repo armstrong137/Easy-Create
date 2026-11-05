@@ -1,0 +1,37 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('同源参考图的原样绘制和恒等纹理网格画质对照', () async {
+    final bytes = await File('assets/source/magic_tree/references/树形正视图.png').readAsBytes();
+    final codec = await ui.instantiateImageCodec(bytes);
+    final image = (await codec.getNextFrame()).image;
+    final width = image.width.toDouble(), height = image.height.toDouble();
+    final identity = Float64List.fromList([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+    for (final mode in ['direct', 'mesh']) {
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      if (mode == 'direct') {
+        canvas.drawImage(image, ui.Offset.zero, ui.Paint()..filterQuality = ui.FilterQuality.medium);
+      } else {
+        final vertices = ui.Vertices(ui.VertexMode.triangles,
+          [ui.Offset.zero, ui.Offset(width,0),ui.Offset(width,height),ui.Offset(0,height)],
+          textureCoordinates: [ui.Offset.zero,ui.Offset(width,0),ui.Offset(width,height),ui.Offset(0,height)],
+          indices: [0,1,2,0,2,3]);
+        final paint = ui.Paint()..filterQuality = ui.FilterQuality.medium
+          ..shader = ui.ImageShader(image,ui.TileMode.clamp,ui.TileMode.clamp,identity,filterQuality: ui.FilterQuality.medium);
+        canvas.drawVertices(vertices,ui.BlendMode.srcOver,paint);
+        vertices.dispose();
+      }
+      final picture = recorder.endRecording();
+      final output = await picture.toImage(image.width,image.height);
+      final encoded = await output.toByteData(format:ui.ImageByteFormat.png);
+      await File('build/qa/render-fidelity-investigation/$mode.png').writeAsBytes(encoded!.buffer.asUint8List());
+      output.dispose();picture.dispose();
+    }
+    image.dispose();codec.dispose();
+  });
+}

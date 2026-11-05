@@ -1,0 +1,32 @@
+{
+  "environment": "Flutter 3.44.4 flutter test / Windows headless test renderer; 非实体手机",
+  "method": "同一PNG，原尺寸drawImage及两三角恒等UV网格；无额外光照/调色/压缩",
+  "images": [
+    {
+      "path": "assets/source/magic_tree/references/树形正视图.png",
+      "width": 1089,
+      "height": 1444,
+      "sha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4"
+    },
+    {
+      "path": "build/qa/render-fidelity-investigation/direct.png",
+      "width": 1089,
+      "height": 1444,
+      "sha256": "42220d90576601f9e973eb411ba000a96d6a13aa37e077a55c08af32dfb8b631",
+      "meanAbsoluteErrorRGBA": 0,
+      "maxChannelError": 0,
+      "changedPixelFraction": 0,
+      "p99PixelMaxError": 0
+    },
+    {
+      "path": "build/qa/render-fidelity-investigation/mesh.png",
+      "width": 1089,
+      "height": 1444,
+      "sha256": "42220d90576601f9e973eb411ba000a96d6a13aa37e077a55c08af32dfb8b631",
+      "meanAbsoluteErrorRGBA": 0,
+      "maxChannelError": 0,
+      "changedPixelFraction": 0,
+      "p99PixelMaxError": 0
+    }
+  ]
+}
