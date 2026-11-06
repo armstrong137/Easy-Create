@@ -3408,7 +3408,10 @@
       {"id":"right-main-shoulder","rect":[656,432,256,256],"source":"raw/mature-right-shoulder-tile-v1.png","state":"三视口离线试接，母稿保留开孔，待整套艺术准入","minimumNative900Dpr3":[1103,1103]},
       {"id":"central-upper-crown","rect":[432,208,256,256],"source":"raw/mature-central-upper-crown-tile-v1.png","state":"六区离线试接，保留母稿开口，待整套艺术准入","minimumNative900Dpr3":[1103,1103]},
       {"id":"right-upper-crown","rect":[656,208,256,256],"source":"raw/mature-right-upper-crown-tile-v1.png","state":"六区离线试接，保留母稿开口，待整套艺术准入","minimumNative900Dpr3":[1103,1103]},
-      {"id":"central-main-shoulder","rect":[432,432,256,256],"source":"raw/mature-central-main-shoulder-tile-v1.png","state":"六区离线试接，保留母稿开口，待整套艺术准入","minimumNative900Dpr3":[1103,1103]}
+      {"id":"central-main-shoulder","rect":[432,432,256,256],"source":"raw/mature-central-main-shoulder-tile-v1.png","state":"六区离线试接，保留母稿开口，待整套艺术准入","minimumNative900Dpr3":[1103,1103]},
+      {"id":"left-upper-crown","rect":[208,208,256,256],"source":"raw/mature-left-upper-crown-tile-v1.png","state":"九区离线试接，保留母稿开口，待整套艺术准入","minimumNative900Dpr3":[1103,1103]},
+      {"id":"left-main-shoulder","rect":[208,432,256,256],"source":"raw/mature-left-main-shoulder-tile-v1.png","state":"九区离线试接，保留母稿开口，待整套艺术准入","minimumNative900Dpr3":[1103,1103]},
+      {"id":"root-arch","rect":[500,916,256,256],"source":"raw/mature-root-arch-tile-v1.png","state":"九区离线试接，保留母稿开口，待整套艺术准入","minimumNative900Dpr3":[1103,1103]}
     ]
   },
   "visibleSource": {

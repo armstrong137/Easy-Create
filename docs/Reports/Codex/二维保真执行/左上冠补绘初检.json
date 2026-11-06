@@ -1,0 +1,39 @@
+{
+  "rect": [
+    208,
+    208,
+    256,
+    256
+  ],
+  "masterSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+  "candidateSha256": "d8683511299ff12b83ca8f4b783d625b505271ce883bba3394da106930ea1dbb",
+  "promptSha256": "c9b80d0d593c229367b495d1bf6663c7dee5e6c30582b4128598dcbff45b96a6",
+  "required430Dpr3": [
+    527,
+    527
+  ],
+  "required900Dpr3": [
+    1103,
+    1103
+  ],
+  "native": [
+    1254,
+    1254
+  ],
+  "maskIoU": 0.9805253787741162,
+  "filledGaps": 37,
+  "lostWood": 2,
+  "meanSharedRgbError": 9.4040463927076,
+  "alpha": {
+    "zeroPixels": 227646,
+    "alphaOnePixels": 5864,
+    "solidAtLeast240Pixels": 1308648,
+    "total": 1572516,
+    "boundsAtAlpha8": [
+      0,
+      0,
+      1253,
+      1253
+    ]
+  }
+}
