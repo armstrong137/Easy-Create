@@ -3382,6 +3382,15 @@
       }
     }
   ],
+  "plaqueLayoutDraft": {
+    "status": "四席构图候选，重复使用两份源稿，母枝遮挡与阅读态待审",
+    "placements": [
+      {"id":"chapter-a","source":"chapter-detail","anchor":[527,752],"scale":0.23,"title":"第一章","cover":[[499,724],[518,726],[553,737],[549,780],[511,781],[505,770],[507,757],[500,746]]},
+      {"id":"chapter-b","source":"chapter-detail","anchor":[562,1055],"scale":0.23,"title":"第二章","cover":[[542,1025],[589,1027],[590,1085],[550,1087],[541,1074],[538,1060],[541,1045]]},
+      {"id":"section-a","source":"section-detail","anchor":[734,752],"scale":0.23,"title":"第一节","cover":[[696,721],[773,721],[767,743],[763,757],[758,766],[751,784],[696,781]]},
+      {"id":"section-b","source":"section-detail","anchor":[737,1055],"scale":0.23,"title":"第二节","cover":[[700,1025],[773,1025],[760,1045],[760,1057],[755,1069],[749,1083],[700,1083]]}
+    ]
+  },
   "visibleSource": {
     "sourcePath": "raw/mature-master-v2.png",
     "coordinates": "母稿原始像素坐标，原点左上，右下为正",
