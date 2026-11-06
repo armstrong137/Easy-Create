@@ -3391,6 +3391,15 @@
       {"id":"section-b","source":"section-detail","anchor":[737,1055],"scale":0.23,"title":"第二节","cover":[[700,1025],[773,1025],[760,1045],[760,1057],[755,1069],[749,1083],[700,1083]]}
     ]
   },
+  "plaqueRootClearanceDraft": {
+    "status": "全景根盘避让候选，阅读倍率不足",
+    "placements": [
+      {"id":"chapter-a","source":"chapter-detail","anchor":[297,622],"scale":0.19,"title":"第一章","cover":[[279,597],[316,600],[327,646],[285,645]]},
+      {"id":"chapter-b","source":"chapter-detail","anchor":[483,912],"scale":0.19,"title":"第二章","cover":[[464,889],[505,886],[515,935],[467,936]]},
+      {"id":"section-a","source":"section-detail","anchor":[947,737],"scale":0.19,"title":"第一节","cover":[[931,722],[950,716],[961,724],[956,738],[947,747],[931,743]]},
+      {"id":"section-b","source":"section-detail","anchor":[691,922],"scale":0.19,"title":"第二节","cover":[[671,900],[714,896],[725,945],[681,947]]}
+    ]
+  },
   "visibleSource": {
     "sourcePath": "raw/mature-master-v2.png",
     "coordinates": "母稿原始像素坐标，原点左上，右下为正",
