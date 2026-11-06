@@ -1,0 +1,26 @@
+{
+  "rect": [
+    487,
+    656,
+    244,
+    244
+  ],
+  "native": 1254,
+  "feather": 75,
+  "comparison": [
+    {
+      "size": 503,
+      "alphaChanged": 0,
+      "edgeChanged": 0,
+      "changed": 174920,
+      "max": 58
+    },
+    {
+      "size": 1051,
+      "alphaChanged": 0,
+      "edgeChanged": 0,
+      "changed": 762875,
+      "max": 78
+    }
+  ]
+}
