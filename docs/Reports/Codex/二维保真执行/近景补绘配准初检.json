@@ -1,0 +1,74 @@
+{
+  "source": {
+    "id": "mature-trunk-closeup-v1",
+    "path": "raw/mature-trunk-closeup-v1.png",
+    "sha256": "38f1c2e7d5edfbeca85523b9aa1488002d7fbec416da6f1ae2152c28be8856f7",
+    "bytes": 3790495,
+    "width": 1122,
+    "height": 1402,
+    "alpha": {
+      "zeroPixels": 219838,
+      "alphaOnePixels": 24188,
+      "solidAtLeast240Pixels": 1316998,
+      "total": 1573044,
+      "boundsAtAlpha8": [
+        0,
+        0,
+        1121,
+        1401
+      ]
+    },
+    "prompt": "raw/mature-trunk-closeup-v1.prompt.txt",
+    "promptSha256": "083ba2f5d2a450c592a4e53f2b2adf19c927308a22bff89a40047f30d32fc39b",
+    "status": "candidate_source_not_runtime_approved",
+    "role": "成熟主干根颈近景补绘，实际配准与拼接另验",
+    "runtimeReady": false,
+    "referencedImages": [
+      "raw/mature-master-v2.png"
+    ]
+  },
+  "required430Dpr3": [
+    885,
+    1112
+  ],
+  "required900Dpr3": [
+    1852,
+    2326
+  ],
+  "requested": {
+    "rect": [
+      365,
+      575,
+      430,
+      540
+    ],
+    "sampleGrid": [
+      64,
+      80
+    ],
+    "reference": 4419,
+    "missed": 337,
+    "union": 4632,
+    "disagree": 550,
+    "maskIoU": 0.8812607944732297,
+    "meanSharedRgbError": 57.74081332680059
+  },
+  "bestAxisAligned": {
+    "rect": [
+      380,
+      580,
+      450,
+      590
+    ],
+    "sampleGrid": [
+      64,
+      80
+    ],
+    "reference": 4355,
+    "missed": 209,
+    "union": 4504,
+    "disagree": 358,
+    "maskIoU": 0.9205150976909414,
+    "meanSharedRgbError": 47.3092940987297
+  }
+}

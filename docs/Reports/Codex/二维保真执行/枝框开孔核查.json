@@ -1,0 +1,30 @@
+{
+  "renderer": "Chrome SVG 原生像素 1:1 透明裁切",
+  "insetPx": 2,
+  "reports": [
+    {
+      "id": "chapter-detail",
+      "size": [
+        1086,
+        1448
+      ],
+      "interior": 515628,
+      "maxInteriorAlpha": 0,
+      "solidChanged": 0,
+      "area": 522551,
+      "residualBeforeClip": 14769
+    },
+    {
+      "id": "section-detail",
+      "size": [
+        1138,
+        1382
+      ],
+      "interior": 525487,
+      "maxInteriorAlpha": 0,
+      "solidChanged": 0,
+      "area": 532426,
+      "residualBeforeClip": 17484
+    }
+  ]
+}
