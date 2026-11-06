@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 17,
+  "sourceVersionCount": 20,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -484,6 +484,90 @@
       "promptSha256": "216834a6fd82ba3c2ba79d5a9f5ebb3205eb45b78898383440c762b5fe9f7325",
       "status": "candidate_source_not_runtime_approved",
       "role": "右主枝肩高清候选，母稿目标矩形 [656,432,256,256]，保留母稿枝间开孔与轮廓",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v2.png"
+      ]
+    },
+    {
+      "id": "mature-central-upper-crown-tile-v1",
+      "path": "raw/mature-central-upper-crown-tile-v1.png",
+      "sha256": "99028935ff336812a8f2544ca998702e6e81f9344d53a530c1b07eb0c4784ade",
+      "bytes": 3291647,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 0,
+        "alphaOnePixels": 0,
+        "solidAtLeast240Pixels": 1538019,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1253,
+          1253
+        ]
+      },
+      "prompt": "raw/mature-central-upper-crown-tile-v1.prompt.txt",
+      "promptSha256": "c9b80d0d593c229367b495d1bf6663c7dee5e6c30582b4128598dcbff45b96a6",
+      "status": "candidate_source_not_runtime_approved",
+      "role": "中上冠高清候选，母稿目标矩形 [432,208,256,256]，保留母稿开孔和轮廓",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v2.png"
+      ]
+    },
+    {
+      "id": "mature-right-upper-crown-tile-v1",
+      "path": "raw/mature-right-upper-crown-tile-v1.png",
+      "sha256": "2d1cfb4f49e4e23bbd05d9e529dec6c0e6a940cb2f8f12cb568f65ba4b3b813c",
+      "bytes": 3212480,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 31373,
+        "alphaOnePixels": 4005,
+        "solidAtLeast240Pixels": 1504499,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1253,
+          1253
+        ]
+      },
+      "prompt": "raw/mature-right-upper-crown-tile-v1.prompt.txt",
+      "promptSha256": "c9b80d0d593c229367b495d1bf6663c7dee5e6c30582b4128598dcbff45b96a6",
+      "status": "candidate_source_not_runtime_approved",
+      "role": "右上冠高清候选，母稿目标矩形 [656,208,256,256]，保留母稿开孔和轮廓",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v2.png"
+      ]
+    },
+    {
+      "id": "mature-central-main-shoulder-tile-v1",
+      "path": "raw/mature-central-main-shoulder-tile-v1.png",
+      "sha256": "4305b136b62a9860a5bc3d879a6e04ec98c4f9d607b98e9ac7b0b68c0aacc123",
+      "bytes": 3458064,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 0,
+        "alphaOnePixels": 0,
+        "solidAtLeast240Pixels": 1456277,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1253,
+          1253
+        ]
+      },
+      "prompt": "raw/mature-central-main-shoulder-tile-v1.prompt.txt",
+      "promptSha256": "c9b80d0d593c229367b495d1bf6663c7dee5e6c30582b4128598dcbff45b96a6",
+      "status": "candidate_source_not_runtime_approved",
+      "role": "中央枝肩高清候选，母稿目标矩形 [432,432,256,256]，保留母稿开孔和轮廓",
       "runtimeReady": false,
       "referencedImages": [
         "raw/mature-master-v2.png"
