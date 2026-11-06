@@ -1,0 +1,254 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../tools/tree_scene/fidelity_preview.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  Future<ui.Image> fixture() async {
+    final recorder = ui.PictureRecorder();
+    final canvas = ui.Canvas(recorder);
+    canvas.drawRect(
+      const ui.Rect.fromLTWH(0, 0, 8, 8),
+      ui.Paint()..color = Colors.red,
+    );
+    canvas.drawRect(
+      const ui.Rect.fromLTWH(8, 0, 8, 8),
+      ui.Paint()..color = Colors.green,
+    );
+    canvas.drawRect(
+      const ui.Rect.fromLTWH(0, 8, 8, 8),
+      ui.Paint()..color = const Color(0x800000FF),
+    );
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(16, 16);
+    picture.dispose();
+    return image;
+  }
+
+  Future<List<int>> render(
+    ui.Image source,
+    FidelityMode mode, {
+    Size size = const Size(16, 16),
+    Color background = Colors.transparent,
+    Offset uvOffset = Offset.zero,
+    FilterQuality filter = FilterQuality.medium,
+  }) async {
+    final recorder = ui.PictureRecorder();
+    FidelityPainter(
+      source,
+      mode: mode,
+      background: background,
+      uvOffset: uvOffset,
+      filter: filter,
+    ).paint(ui.Canvas(recorder), size);
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(
+      size.width.toInt(),
+      size.height.toInt(),
+    );
+    final bytes = (await image.toByteData(
+      format: ui.ImageByteFormat.rawRgba,
+    ))!.buffer.asUint8List().toList();
+    image.dispose();
+    picture.dispose();
+    return bytes;
+  }
+
+  test('恒等UV保留真实半透明边缘及空区', () async {
+    final image = await fixture();
+    addTearDown(image.dispose);
+    expect(
+      await render(image, FidelityMode.mesh),
+      await render(image, FidelityMode.canvas),
+    );
+  });
+
+  test('一像素UV偏移能被真实像素对照发现', () async {
+    final image = await fixture();
+    addTearDown(image.dispose);
+    final expected = await render(image, FidelityMode.canvas);
+    expect(
+      await render(image, FidelityMode.mesh, uvOffset: const Offset(1, 0)),
+      isNot(equals(expected)),
+    );
+  });
+
+  test('三种背景和缩放后的网格与直绘一致', () async {
+    final image = await fixture();
+    addTearDown(image.dispose);
+    for (final background in [
+      Colors.black,
+      Colors.white,
+      const Color(0xFFFAF5EB),
+    ]) {
+      for (final size in [const Size(8, 8), const Size(32, 32)]) {
+        expect(
+          await render(
+            image,
+            FidelityMode.mesh,
+            size: size,
+            background: background,
+          ),
+          await render(
+            image,
+            FidelityMode.canvas,
+            size: size,
+            background: background,
+          ),
+        );
+      }
+    }
+  });
+
+  test('当前生产树皮滤镜会改变同一源图，不能冒充恒等路径', () async {
+    final image = await fixture();
+    addTearDown(image.dispose);
+    expect(
+      await render(image, FidelityMode.currentFilter),
+      isNot(equals(await render(image, FidelityMode.canvas))),
+    );
+  });
+
+  test('批准原图实际PNG在原尺寸恒等网格中保真', () async {
+    final bytes = await File(
+      'assets/source/magic_tree/references/树形正视图.png',
+    ).readAsBytes();
+    final codec = await ui.instantiateImageCodec(bytes);
+    final image = (await codec.getNextFrame()).image;
+    addTearDown(() {
+      image.dispose();
+      codec.dispose();
+    });
+    final size = Size(image.width.toDouble(), image.height.toDouble());
+    expect(
+      await render(image, FidelityMode.mesh, size: size),
+      await render(image, FidelityMode.canvas, size: size),
+    );
+  });
+
+  testWidgets('真实RawImage与网格Widget保留同一半透明像素', (tester) async {
+    final image = (await tester.runAsync(fixture))!;
+    addTearDown(image.dispose);
+    final key = GlobalKey();
+    Future<List<int>> screenshot(bool raw) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: RepaintBoundary(
+              key: key,
+              child: SizedBox(
+                width: 16,
+                height: 16,
+                child: raw
+                    ? RawImage(
+                        image: image,
+                        filterQuality: FilterQuality.medium,
+                      )
+                    : CustomPaint(
+                        painter: FidelityPainter(
+                          image,
+                          mode: FidelityMode.mesh,
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      return (await tester.runAsync(() async {
+        final output =
+            await (key.currentContext!.findRenderObject()
+                    as RenderRepaintBoundary)
+                .toImage();
+        final bytes = (await output.toByteData(
+          format: ui.ImageByteFormat.rawRgba,
+        ))!.buffer.asUint8List().toList();
+        output.dispose();
+        return bytes;
+      }))!;
+    }
+
+    expect(await screenshot(true), await screenshot(false));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  test('新透明源稿保真并导出可审计的alpha图', () async {
+    final source = await File(fidelitySources['transparent']!).readAsBytes();
+    final codec = await ui.instantiateImageCodec(source);
+    final image = (await codec.getNextFrame()).image;
+    addTearDown(() {
+      image.dispose();
+      codec.dispose();
+    });
+    final directory = Directory('build/qa/fidelity-native');
+    await directory.create(recursive: true);
+    for (final filter in [FilterQuality.medium, FilterQuality.high]) {
+      for (final scale in [1.0, .5, 2.0]) {
+        final label = '${filter.name}-$scale';
+        final size = Size(image.width * scale, image.height * scale);
+        final expected = await render(
+          image,
+          FidelityMode.canvas,
+          size: size,
+          filter: filter,
+        );
+        final actual = await render(
+          image,
+          FidelityMode.mesh,
+          size: size,
+          filter: filter,
+        );
+        var alphaMax = 0;
+        var premultipliedMax = 0;
+        for (var i = 0; i < expected.length; i += 4) {
+          final difference = (expected[i + 3] - actual[i + 3]).abs();
+          if (difference > alphaMax) alphaMax = difference;
+          for (var c = 0; c < 3; c++) {
+            // rawRgba 已预乘，避免在透明像素上重复乘 alpha。
+            final difference = (expected[i + c] - actual[i + c]).abs();
+            if (difference > premultipliedMax) premultipliedMax = difference;
+          }
+        }
+        await File('${directory.path}/metrics-$label.json').writeAsString(
+          jsonEncode({
+            'scale': scale,
+            'filter': filter.name,
+            'alphaMax': alphaMax,
+            'premultipliedMax': premultipliedMax,
+          }),
+        );
+        for (final mode in [FidelityMode.canvas, FidelityMode.mesh]) {
+          final recorder = ui.PictureRecorder();
+          FidelityPainter(
+            image,
+            mode: mode,
+            filter: filter,
+          ).paint(Canvas(recorder), size);
+          final picture = recorder.endRecording();
+          final output = await picture.toImage(
+            size.width.toInt(),
+            size.height.toInt(),
+          );
+          final data = (await output.toByteData(
+            format: ui.ImageByteFormat.png,
+          ))!;
+          await File(
+            '${directory.path}/${mode.name}-$label.png',
+          ).writeAsBytes(data.buffer.asUint8List());
+          output.dispose();
+          picture.dispose();
+        }
+        expect(alphaMax, lessThanOrEqualTo(1));
+        expect(premultipliedMax, lessThanOrEqualTo(2));
+      }
+    }
+  });
+}

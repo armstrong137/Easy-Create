@@ -1,0 +1,33 @@
+{
+  "expected": "build/qa/fidelity-native/canvas-high-0.5.png",
+  "actual": "build/qa/fidelity-native/mesh-high-0.5.png",
+  "expectedSize": [
+    627,
+    627
+  ],
+  "actualSize": [
+    627,
+    627
+  ],
+  "thresholds": {
+    "maxError": 2,
+    "p99Error": 1,
+    "contourError": 1
+  },
+  "meanError": 0,
+  "maxError": 0,
+  "p99Error": 0,
+  "changedPixelRatio": 0,
+  "internalPixelCount": 167008,
+  "internalMaxError": 0,
+  "internalP99Error": 0,
+  "foregroundMask": "build/qa/fidelity-native/canvas-high-0.5.png",
+  "interiorAlpha": 240,
+  "quantizationTolerance": 1,
+  "rawContourError": 0,
+  "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+  "contourError": 0,
+  "contourScope": "input_alpha_boundary",
+  "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+  "passed": true
+}

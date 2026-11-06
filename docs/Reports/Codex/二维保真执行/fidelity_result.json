@@ -1,0 +1,3638 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-06",
+  "buildId": "8b84797-g0-fit-fixed",
+  "entrySha256": "b24769615eaaa894cb5c00f4777a1c8878b5e9eebb1f92497bc185f8d0cb2db7",
+  "browser": "156.0.8078.81",
+  "url": "http://127.0.0.1:60445/",
+  "passed": true,
+  "rawAuditPreserved": [
+    "实际服务入口或素材与冻结输入不一致：1-reference-black-one-high",
+    "对照结论不符：1-reference-black-overview-high/canvas",
+    "实际服务入口或素材与冻结输入不一致：1-reference-black-overview-high",
+    "实际服务入口或素材与冻结输入不一致：1-reference-black-near-high",
+    "实际服务入口或素材与冻结输入不一致：1-reference-white-one-high",
+    "对照结论不符：1-reference-white-overview-high/canvas",
+    "实际服务入口或素材与冻结输入不一致：1-reference-white-overview-high",
+    "实际服务入口或素材与冻结输入不一致：1-reference-white-near-high",
+    "实际服务入口或素材与冻结输入不一致：1-reference-parchment-one-high",
+    "实际服务入口或素材与冻结输入不一致：1-reference-parchment-overview-high",
+    "实际服务入口或素材与冻结输入不一致：1-reference-parchment-near-high",
+    "对照结论不符：3-reference-black-one-high/canvas",
+    "实际服务入口或素材与冻结输入不一致：3-reference-black-one-high",
+    "对照结论不符：3-reference-black-overview-high/canvas",
+    "实际服务入口或素材与冻结输入不一致：3-reference-black-overview-high",
+    "实际服务入口或素材与冻结输入不一致：3-reference-black-near-high",
+    "对照结论不符：3-reference-white-one-high/canvas",
+    "实际服务入口或素材与冻结输入不一致：3-reference-white-one-high",
+    "对照结论不符：3-reference-white-overview-high/canvas",
+    "实际服务入口或素材与冻结输入不一致：3-reference-white-overview-high",
+    "实际服务入口或素材与冻结输入不一致：3-reference-white-near-high",
+    "对照结论不符：3-reference-parchment-one-high/canvas",
+    "实际服务入口或素材与冻结输入不一致：3-reference-parchment-one-high",
+    "对照结论不符：3-reference-parchment-overview-high/canvas",
+    "实际服务入口或素材与冻结输入不一致：3-reference-parchment-overview-high",
+    "实际服务入口或素材与冻结输入不一致：3-reference-parchment-near-high"
+  ],
+  "servedFiles": [
+    {
+      "path": "index.html",
+      "sha256": "1a113210df5ef953481c0961c08aadc7f3e8d3299b47aa8e65dc6602f54b1dfa"
+    },
+    {
+      "path": "flutter_bootstrap.js",
+      "sha256": "6cd92aabcc46961242841208c1a96a362983a363fe74be3b0a50e89c824cb4cc"
+    },
+    {
+      "path": "assets/assets/textures/starfield_4.jpg",
+      "sha256": "64d2574769bd9d1f93d2c093a106f85c15c090656c468f9912a929d794566780"
+    },
+    {
+      "path": "assets/assets/fonts/CormorantGaramond-SemiBoldItalic.ttf",
+      "sha256": "377500c83f0f9081a0b543f80266323c718c808387f7913d3476ff71da299072"
+    },
+    {
+      "path": "canvaskit/chromium/canvaskit.js",
+      "sha256": "d2aceb0e24ead163ab289a165ca0e26a36fa26d7118f5a295b8854d59d892896"
+    },
+    {
+      "path": "main.dart.js",
+      "sha256": "b24769615eaaa894cb5c00f4777a1c8878b5e9eebb1f92497bc185f8d0cb2db7"
+    },
+    {
+      "path": "canvaskit/chromium/canvaskit.wasm",
+      "sha256": "c2fc2864763540922c71d464e983bebf97b3a5312fd01c6a8988969747d13314"
+    },
+    {
+      "path": "assets/FontManifest.json",
+      "sha256": "ac1076677b4cc1f062eb2c86b939b80e89dfb48b3a4e80e57c9b5a390400c2aa"
+    },
+    {
+      "path": "assets/fonts/MaterialIcons-Regular.otf",
+      "sha256": "d9bad7f2677571a9c5586bb96a9fd3769a1c7742771f0165f3f9d088df89c1e1"
+    },
+    {
+      "path": "assets/packages/cupertino_icons/assets/CupertinoIcons.ttf",
+      "sha256": "3d90c370aa4cf00dc57ee2b902f6652147c0f81e03e483df584a9c08b1687c9d"
+    },
+    {
+      "path": "favicon.png",
+      "sha256": "7ab2525f4b86b65d3e4c70358a17e5a1aaf6f437f99cbcc046dad73d59bb9015"
+    },
+    {
+      "path": "assets/assets/fonts/LXGWWenKaiLite-Medium.ttf",
+      "sha256": "02eb0f8deed11b00481393f5720630ae1a44424f37f4157ea160a69a1c72a0b6"
+    },
+    {
+      "path": "canvaskit_path_compat.mjs",
+      "sha256": "2df95a36517ed1fe896353ad8da19cdcbdbb37a3df137b3715d591cbf56ccb1d"
+    },
+    {
+      "path": "assets/assets/source/magic_tree/references/%E6%A0%91%E5%BD%A2%E6%AD%A3%E8%A7%86%E5%9B%BE.png",
+      "sha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4"
+    },
+    {
+      "path": "assets/assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec"
+    }
+  ],
+  "records": [
+    {
+      "dpr": 1,
+      "source": "reference",
+      "background": "black",
+      "view": "one",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/references/树形正视图.png",
+      "sourceSha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4",
+      "sourceSize": [
+        1089,
+        1444
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-black-one-high\\image.png",
+          "sha256": "993f9282b706e84cbd4112b76e686bf0b776e00d539e80a9bb44db32d7f954c5",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-black-one-high\\canvas.png",
+          "sha256": "64ccece15e2326910acbf9da74e8b78f7e00ab1432cbd228b9501b24ac297f2a",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-black-one-high\\mesh.png",
+          "sha256": "993f9282b706e84cbd4112b76e686bf0b776e00d539e80a9bb44db32d7f954c5",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.00401736700269488,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        },
+        "mesh": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": 0,
+          "internalP99": 0,
+          "changed": 0,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 1,
+      "source": "reference",
+      "background": "black",
+      "view": "overview",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/references/树形正视图.png",
+      "sourceSha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4",
+      "sourceSize": [
+        1089,
+        1444
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-black-overview-high\\image.png",
+          "sha256": "451e4e3a510f811959b9e20e82f4ad480d564eddcad4d3710ff1bce70b7c5368",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            181,
+            429,
+            750
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-black-overview-high\\canvas.png",
+          "sha256": "f7d4f3b01f0d7ac179903ec275fbb1675d4e1b70562500637f79bfa196473d11",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            180,
+            429,
+            751
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-black-overview-high\\mesh.png",
+          "sha256": "d48cacda4d3132294d9961e532db171c1eef31f416d31d039108a3feb07092eb",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            181,
+            429,
+            750
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 22,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.00404231959277373,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.00004491466214193033,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 1,
+      "source": "reference",
+      "background": "black",
+      "view": "near",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/references/树形正视图.png",
+      "sourceSha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4",
+      "sourceSize": [
+        1089,
+        1444
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-black-near-high\\image.png",
+          "sha256": "4dd720219f359b0b3562fbeeb4d850e1f7686e6cd3ab920ed89e02cf3b8c79d1",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-black-near-high\\canvas.png",
+          "sha256": "4dd720219f359b0b3562fbeeb4d850e1f7686e6cd3ab920ed89e02cf3b8c79d1",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-black-near-high\\mesh.png",
+          "sha256": "77941221ceadfd976ffda04e2bc2e656c20b65317612b3d43dd8d2fb8820ea80",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": 0,
+          "internalP99": 0,
+          "changed": 0,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.004374189040822437,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 1,
+      "source": "reference",
+      "background": "white",
+      "view": "one",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/references/树形正视图.png",
+      "sourceSha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4",
+      "sourceSize": [
+        1089,
+        1444
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-white-one-high\\image.png",
+          "sha256": "993f9282b706e84cbd4112b76e686bf0b776e00d539e80a9bb44db32d7f954c5",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-white-one-high\\canvas.png",
+          "sha256": "64ccece15e2326910acbf9da74e8b78f7e00ab1432cbd228b9501b24ac297f2a",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-white-one-high\\mesh.png",
+          "sha256": "993f9282b706e84cbd4112b76e686bf0b776e00d539e80a9bb44db32d7f954c5",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.00401736700269488,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        },
+        "mesh": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": 0,
+          "internalP99": 0,
+          "changed": 0,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 1,
+      "source": "reference",
+      "background": "white",
+      "view": "overview",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/references/树形正视图.png",
+      "sourceSha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4",
+      "sourceSize": [
+        1089,
+        1444
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-white-overview-high\\image.png",
+          "sha256": "a88119a05c8e6663c2c8a66d75726e282f79f25ee57b4a574cdd4f5fad4c4549",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            181,
+            429,
+            750
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-white-overview-high\\canvas.png",
+          "sha256": "4264bc77fa79eb054b0a77b941862498b4858476eb0db72f77388a6d87b2d1fc",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            181,
+            429,
+            750
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-white-overview-high\\mesh.png",
+          "sha256": "e6d77cabd3bda594d1fb142753f8773896bc3b62847efe30e2ab1b99852eb944",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            181,
+            429,
+            750
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 3,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.00404231959277373,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.00004491466214193033,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 1,
+      "source": "reference",
+      "background": "white",
+      "view": "near",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/references/树形正视图.png",
+      "sourceSha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4",
+      "sourceSize": [
+        1089,
+        1444
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-white-near-high\\image.png",
+          "sha256": "4dd720219f359b0b3562fbeeb4d850e1f7686e6cd3ab920ed89e02cf3b8c79d1",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-white-near-high\\canvas.png",
+          "sha256": "4dd720219f359b0b3562fbeeb4d850e1f7686e6cd3ab920ed89e02cf3b8c79d1",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-white-near-high\\mesh.png",
+          "sha256": "77941221ceadfd976ffda04e2bc2e656c20b65317612b3d43dd8d2fb8820ea80",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": 0,
+          "internalP99": 0,
+          "changed": 0,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.004374189040822437,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 1,
+      "source": "reference",
+      "background": "parchment",
+      "view": "one",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/references/树形正视图.png",
+      "sourceSha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4",
+      "sourceSize": [
+        1089,
+        1444
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-parchment-one-high\\image.png",
+          "sha256": "993f9282b706e84cbd4112b76e686bf0b776e00d539e80a9bb44db32d7f954c5",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-parchment-one-high\\canvas.png",
+          "sha256": "64ccece15e2326910acbf9da74e8b78f7e00ab1432cbd228b9501b24ac297f2a",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-parchment-one-high\\mesh.png",
+          "sha256": "993f9282b706e84cbd4112b76e686bf0b776e00d539e80a9bb44db32d7f954c5",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.00401736700269488,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        },
+        "mesh": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": 0,
+          "internalP99": 0,
+          "changed": 0,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 1,
+      "source": "reference",
+      "background": "parchment",
+      "view": "overview",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/references/树形正视图.png",
+      "sourceSha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4",
+      "sourceSize": [
+        1089,
+        1444
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-parchment-overview-high\\image.png",
+          "sha256": "54099b3c8d9cb3fd086c679967b8eb106e4a53dd1d05d14acc89bd8f6def73f4",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            181,
+            429,
+            750
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-parchment-overview-high\\canvas.png",
+          "sha256": "469dbad32902da0f7b11a7e5d238e70cb1376852772fe1459b0439ca52abdefb",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            181,
+            429,
+            750
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-parchment-overview-high\\mesh.png",
+          "sha256": "e4af7fc69b20b6087194f36b61d2c2440df83bce12065ed937b55f748c9b9b8d",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            181,
+            429,
+            750
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.0027622517217287153,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.002190837408923046,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 1,
+      "source": "reference",
+      "background": "parchment",
+      "view": "near",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/references/树形正视图.png",
+      "sourceSha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4",
+      "sourceSize": [
+        1089,
+        1444
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-parchment-near-high\\image.png",
+          "sha256": "4dd720219f359b0b3562fbeeb4d850e1f7686e6cd3ab920ed89e02cf3b8c79d1",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-parchment-near-high\\canvas.png",
+          "sha256": "4dd720219f359b0b3562fbeeb4d850e1f7686e6cd3ab920ed89e02cf3b8c79d1",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\1-reference-parchment-near-high\\mesh.png",
+          "sha256": "77941221ceadfd976ffda04e2bc2e656c20b65317612b3d43dd8d2fb8820ea80",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": 0,
+          "internalP99": 0,
+          "changed": 0,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.004374189040822437,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 1,
+      "source": "transparent",
+      "background": "black",
+      "view": "one",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sourceSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-black-one-high\\image.png",
+          "sha256": "c9f233ec06b897b1a5ac37c9177e17a15bf62a6639d8222894c6f0560d274442",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-black-one-high\\canvas.png",
+          "sha256": "c9f233ec06b897b1a5ac37c9177e17a15bf62a6639d8222894c6f0560d274442",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-black-one-high\\mesh.png",
+          "sha256": "34f6369806ec3208dce5adaea6ab8be01a07d3f3110d8670de6da7196bcfcf84",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0009556842000199621,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 1,
+      "source": "transparent",
+      "background": "black",
+      "view": "overview",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sourceSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-black-overview-high\\image.png",
+          "sha256": "d33aeecbc375bbedbb90ab62639eca96a4e0af47a5fb64946f8a57f5b4674ff8",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            24,
+            276,
+            406,
+            654
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-black-overview-high\\canvas.png",
+          "sha256": "1f71a0f1137f73b16ffe3ea0c1e5114effdf7cfc5e72dd401945e47ab7c70547",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            24,
+            276,
+            406,
+            654
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-black-overview-high\\mesh.png",
+          "sha256": "15e24b8eb3b733ee16c53d01ae73995bf473edd2be520fdd8ff8dbd404d55b31",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            24,
+            276,
+            406,
+            654
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0007410919253418505,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0003268789300329374,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 1,
+      "source": "transparent",
+      "background": "black",
+      "view": "near",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sourceSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-black-near-high\\image.png",
+          "sha256": "ba13850866493c60d4eb757d876adaf7a721c82b6347fa3b7049437d94f94e24",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            85,
+            429,
+            843
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-black-near-high\\canvas.png",
+          "sha256": "ba13850866493c60d4eb757d876adaf7a721c82b6347fa3b7049437d94f94e24",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            85,
+            429,
+            843
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-black-near-high\\mesh.png",
+          "sha256": "0f6e10eba877cf49eb846ef54c369f10738874488ef940367aaacecd047fd180",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            85,
+            429,
+            843
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0005040423195927737,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 1,
+      "source": "transparent",
+      "background": "white",
+      "view": "one",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sourceSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-white-one-high\\image.png",
+          "sha256": "a0b65590ede8c2fdcc44e7d381bc90d6821832670d8a7b418ac4692b3eebb7e3",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-white-one-high\\canvas.png",
+          "sha256": "a0b65590ede8c2fdcc44e7d381bc90d6821832670d8a7b418ac4692b3eebb7e3",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-white-one-high\\mesh.png",
+          "sha256": "9ac9cbe92ee0126985615ee751b212254799b8cdea0a2a4db53d7d393d96cbf8",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0009981036031540074,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 1,
+      "source": "transparent",
+      "background": "white",
+      "view": "overview",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sourceSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-white-overview-high\\image.png",
+          "sha256": "0b9d983f79ce49302d06180291e34f277e24639473bca85e85424b683a5e58fc",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            23,
+            275,
+            407,
+            655
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-white-overview-high\\canvas.png",
+          "sha256": "f14f3d617fe670dd2b2181c16cac2c30b07db7cbb2fa1a5a0fa4b90dc1f7ce50",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            23,
+            275,
+            407,
+            655
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-white-overview-high\\mesh.png",
+          "sha256": "d956903c038fbb64c215e42076825b19df4ecc06c708aa0808b27e95dc1006cc",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            23,
+            275,
+            407,
+            655
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0008259307316099411,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.00036181255614332766,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 1,
+      "source": "transparent",
+      "background": "white",
+      "view": "near",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sourceSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-white-near-high\\image.png",
+          "sha256": "fba489d820ed6ef178923b48a90ae9d1864725df4896e80345800e3d8500accf",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            84,
+            429,
+            844
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-white-near-high\\canvas.png",
+          "sha256": "fba489d820ed6ef178923b48a90ae9d1864725df4896e80345800e3d8500accf",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            84,
+            429,
+            844
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-white-near-high\\mesh.png",
+          "sha256": "9d8a73bef8d65c48d9146b7cbe6f0ef5d1c38f958ef62043509e0677617d7b32",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            84,
+            429,
+            844
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.000536480686695279,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 1,
+      "source": "transparent",
+      "background": "parchment",
+      "view": "one",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sourceSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-parchment-one-high\\image.png",
+          "sha256": "3c533dc2e5a375f9d4acb1b82f85f0968c4998982cc3c70c7919547bd3723117",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-parchment-one-high\\canvas.png",
+          "sha256": "3c533dc2e5a375f9d4acb1b82f85f0968c4998982cc3c70c7919547bd3723117",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-parchment-one-high\\mesh.png",
+          "sha256": "1abe5720bf010a1f2135938c2e6f71d8f5ca57bab298bc4cbba77632466412a9",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            429,
+            931
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0009981036031540074,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 1,
+      "source": "transparent",
+      "background": "parchment",
+      "view": "overview",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sourceSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-parchment-overview-high\\image.png",
+          "sha256": "b344159e916d8ca8d4476b2b4fde91e698e6d757a7f5c096e4138144f3bf1553",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            23,
+            275,
+            407,
+            655
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-parchment-overview-high\\canvas.png",
+          "sha256": "5536c5055b15c89ff4da40c09fc5ecbe42ffa54e6a230646ac6e9b9745b225e5",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            23,
+            275,
+            407,
+            655
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-parchment-overview-high\\mesh.png",
+          "sha256": "12bde14b6f061d8a4948208f355716896ee9fbd7274d022e99e02f6ab053c191",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            23,
+            275,
+            407,
+            655
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0008259307316099411,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.00036181255614332766,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 1,
+      "source": "transparent",
+      "background": "parchment",
+      "view": "near",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sourceSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-parchment-near-high\\image.png",
+          "sha256": "00385beb7c58362d0137c15ec330b6a648ddfc011edbb1755d6793249a92be8a",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            84,
+            429,
+            844
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-parchment-near-high\\canvas.png",
+          "sha256": "00385beb7c58362d0137c15ec330b6a648ddfc011edbb1755d6793249a92be8a",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            84,
+            429,
+            844
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\1-transparent-parchment-near-high\\mesh.png",
+          "sha256": "3b1c2e6e2342a448e697744813674686dc60bab2dd195b8c6027a526d3e59ad0",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            84,
+            429,
+            844
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.000536480686695279,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 3,
+      "source": "reference",
+      "background": "black",
+      "view": "one",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/references/树形正视图.png",
+      "sourceSha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4",
+      "sourceSize": [
+        1089,
+        1444
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-black-one-high\\image.png",
+          "sha256": "a416fb5f2d431144ef247eece70370a063e4b02d11e040614aa1b0a5994e8ac8",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            100,
+            676,
+            1188,
+            2119
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-black-one-high\\canvas.png",
+          "sha256": "72cc5a598faba39cc1824759b6b737237868d0579c3fb58f952af6061005f578",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            100,
+            676,
+            1189,
+            2119
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-black-one-high\\mesh.png",
+          "sha256": "a416fb5f2d431144ef247eece70370a063e4b02d11e040614aa1b0a5994e8ac8",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            100,
+            676,
+            1188,
+            2119
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 128,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.0030669505716915636,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        },
+        "mesh": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": 0,
+          "internalP99": 0,
+          "changed": 0,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 3,
+      "source": "reference",
+      "background": "black",
+      "view": "overview",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/references/树形正视图.png",
+      "sourceSha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4",
+      "sourceSize": [
+        1089,
+        1444
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-black-overview-high\\image.png",
+          "sha256": "a31503c9b7aa034eac542d12b4b483ea3c104a5c3bda4fbeec00565807a47132",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            543,
+            1289,
+            2252
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-black-overview-high\\canvas.png",
+          "sha256": "c70620b726b0084fc0f172e975b1dc21ded9a16355dbae7d057e97c66efaf01e",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            542,
+            1289,
+            2253
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-black-overview-high\\mesh.png",
+          "sha256": "900f16fa5f7895a23f3f4e0440cc5e5f80016ece832940f05ffb3327655a1b76",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            543,
+            1289,
+            2252
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 67,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.0007166938372647526,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.00042890729835534707,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 3,
+      "source": "reference",
+      "background": "black",
+      "view": "near",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/references/树形正视图.png",
+      "sourceSha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4",
+      "sourceSize": [
+        1089,
+        1444
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-black-near-high\\image.png",
+          "sha256": "27bc1acece9b0c94cbcd001a99cc4c688776937045d79309b65426f94cef40dc",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            1289,
+            2795
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-black-near-high\\canvas.png",
+          "sha256": "9807b6e829cab688dbe8c0244c876a24ba0c2c38f0b8958c1c04e6acb88fab62",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            1289,
+            2795
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-black-near-high\\mesh.png",
+          "sha256": "ce3f5e94cff606d4e9c655e36bcaace47547d16f0b984bb67791a38dd6e88cc0",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            1289,
+            2795
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.0018869703119628262,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.0015595368799281365,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 3,
+      "source": "reference",
+      "background": "white",
+      "view": "one",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/references/树形正视图.png",
+      "sourceSha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4",
+      "sourceSize": [
+        1089,
+        1444
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-white-one-high\\image.png",
+          "sha256": "dd45d556053ed0b2dab1c3126994ad1c59e9f13b40cdf3cf9b49c6e40025317e",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            100,
+            676,
+            1188,
+            2119
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-white-one-high\\canvas.png",
+          "sha256": "502894a67e926bbf40d308edf1158397106b116e32256ae38d4df5a85496b238",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            100,
+            676,
+            1189,
+            2119
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-white-one-high\\mesh.png",
+          "sha256": "dd45d556053ed0b2dab1c3126994ad1c59e9f13b40cdf3cf9b49c6e40025317e",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            100,
+            676,
+            1188,
+            2119
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 27,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.0030669505716915636,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        },
+        "mesh": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": 0,
+          "internalP99": 0,
+          "changed": 0,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 3,
+      "source": "reference",
+      "background": "white",
+      "view": "overview",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/references/树形正视图.png",
+      "sourceSha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4",
+      "sourceSize": [
+        1089,
+        1444
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-white-overview-high\\image.png",
+          "sha256": "11fbb1ebc44bc893599953c1b1455ed8214be50cddf688d8f3a456c2aa370d63",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            543,
+            1289,
+            2252
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-white-overview-high\\canvas.png",
+          "sha256": "98bce00df00b6821b9363fc5e428e563c5a5d71fbf280eb4196bea34e67d1201",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            542,
+            1289,
+            2253
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-white-overview-high\\mesh.png",
+          "sha256": "5493e877ba501253e13a3f1bbc22b33db7503b3df8817146fb9b454f8c1035ef",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            543,
+            1289,
+            2252
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 11,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.0007166938372647526,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.00042890729835534707,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 3,
+      "source": "reference",
+      "background": "white",
+      "view": "near",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/references/树形正视图.png",
+      "sourceSha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4",
+      "sourceSize": [
+        1089,
+        1444
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-white-near-high\\image.png",
+          "sha256": "27bc1acece9b0c94cbcd001a99cc4c688776937045d79309b65426f94cef40dc",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            1289,
+            2795
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-white-near-high\\canvas.png",
+          "sha256": "9807b6e829cab688dbe8c0244c876a24ba0c2c38f0b8958c1c04e6acb88fab62",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            1289,
+            2795
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-white-near-high\\mesh.png",
+          "sha256": "ce3f5e94cff606d4e9c655e36bcaace47547d16f0b984bb67791a38dd6e88cc0",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            1289,
+            2795
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.0018869703119628262,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.0015595368799281365,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 3,
+      "source": "reference",
+      "background": "parchment",
+      "view": "one",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/references/树形正视图.png",
+      "sourceSha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4",
+      "sourceSize": [
+        1089,
+        1444
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-parchment-one-high\\image.png",
+          "sha256": "07c5756936cf9d938fc76999f57764c486fddc19c8ee35a6ea91809ac1de41d0",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            100,
+            676,
+            1188,
+            2119
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-parchment-one-high\\canvas.png",
+          "sha256": "5a268219e8a5ed4ca218ec24d7797d39eef7405b7f8baf952c2990578492bbaf",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            100,
+            676,
+            1189,
+            2119
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-parchment-one-high\\mesh.png",
+          "sha256": "07c5756936cf9d938fc76999f57764c486fddc19c8ee35a6ea91809ac1de41d0",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            100,
+            676,
+            1188,
+            2119
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 17,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.0030669505716915636,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        },
+        "mesh": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": 0,
+          "internalP99": 0,
+          "changed": 0,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 3,
+      "source": "reference",
+      "background": "parchment",
+      "view": "overview",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/references/树形正视图.png",
+      "sourceSha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4",
+      "sourceSize": [
+        1089,
+        1444
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-parchment-overview-high\\image.png",
+          "sha256": "42abc5d01c8533c78981de15e84b18836d641d9276383779d8d023fc74f48424",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            543,
+            1289,
+            2252
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-parchment-overview-high\\canvas.png",
+          "sha256": "26ecf86eb4e4bda23a44fae116d21e0eddb7d091f47f3551d32694c367e015af",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            543,
+            1289,
+            2253
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-parchment-overview-high\\mesh.png",
+          "sha256": "58a1f70a34519d10328394542f1b035c8ef0350a14444d5081f563be641ab513",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            543,
+            1289,
+            2252
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 6,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.0007097625622428497,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.001144214880615719,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 3,
+      "source": "reference",
+      "background": "parchment",
+      "view": "near",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/references/树形正视图.png",
+      "sourceSha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4",
+      "sourceSize": [
+        1089,
+        1444
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-parchment-near-high\\image.png",
+          "sha256": "27bc1acece9b0c94cbcd001a99cc4c688776937045d79309b65426f94cef40dc",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            1289,
+            2795
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-parchment-near-high\\canvas.png",
+          "sha256": "9807b6e829cab688dbe8c0244c876a24ba0c2c38f0b8958c1c04e6acb88fab62",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            1289,
+            2795
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\3-reference-parchment-near-high\\mesh.png",
+          "sha256": "ce3f5e94cff606d4e9c655e36bcaace47547d16f0b984bb67791a38dd6e88cc0",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            0,
+            1289,
+            2795
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.0018869703119628262,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": 1,
+          "internalP99": 0,
+          "changed": 0.0015595368799281365,
+          "scope": "mask_opaque_four_neighbor_interior",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 3,
+      "source": "transparent",
+      "background": "black",
+      "view": "one",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sourceSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-black-one-high\\image.png",
+          "sha256": "f3be4fa054420dfa6555de56a6f29b43e526b38c152252a040697136065c7778",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            86,
+            842,
+            1205,
+            1949
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-black-one-high\\canvas.png",
+          "sha256": "f3be4fa054420dfa6555de56a6f29b43e526b38c152252a040697136065c7778",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            86,
+            842,
+            1205,
+            1949
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-black-one-high\\mesh.png",
+          "sha256": "4e9d99a9636850a66eb96498b0c15ba50981061d06f187878e36c8e0198e40b0",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            86,
+            842,
+            1205,
+            1949
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.00018159940557385413,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 3,
+      "source": "transparent",
+      "background": "black",
+      "view": "overview",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sourceSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-black-overview-high\\image.png",
+          "sha256": "d12a76e90f6147e23cf3c6860905cf4311b71fa0b91bf3bc76137feaa2d4c5e3",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            70,
+            826,
+            1221,
+            1965
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-black-overview-high\\canvas.png",
+          "sha256": "769b29ae1009660fb95fa3e697a1a62fbda32287326e46800dbb188fde9f2446",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            70,
+            826,
+            1221,
+            1965
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-black-overview-high\\mesh.png",
+          "sha256": "2a859fc795d282419bd1ac043a81495914f60739cbbef8273fed4efdbb9354e1",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            70,
+            826,
+            1221,
+            1965
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.001036086990274035,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0007200208492752659,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 3,
+      "source": "transparent",
+      "background": "black",
+      "view": "near",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sourceSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-black-near-high\\image.png",
+          "sha256": "a823fe9d56a2274707ee89905b122c1c902f14c794140fdcf6826c6630b1f817",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            254,
+            1289,
+            2532
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-black-near-high\\canvas.png",
+          "sha256": "a823fe9d56a2274707ee89905b122c1c902f14c794140fdcf6826c6630b1f817",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            254,
+            1289,
+            2532
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-black-near-high\\mesh.png",
+          "sha256": "b543b5116be2776c436ca75be3970ca908deea5c6c15331dc4abb8b51c7faf58",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            254,
+            1289,
+            2532
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0005237271406549778,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 3,
+      "source": "transparent",
+      "background": "white",
+      "view": "one",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sourceSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-white-one-high\\image.png",
+          "sha256": "f3c09cb3faaf0934789af9900afd78f3c88cae221811d4b93df66dee52f15889",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            86,
+            841,
+            1205,
+            1950
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-white-one-high\\canvas.png",
+          "sha256": "f3c09cb3faaf0934789af9900afd78f3c88cae221811d4b93df66dee52f15889",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            86,
+            841,
+            1205,
+            1950
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-white-one-high\\mesh.png",
+          "sha256": "93129afe2eb2e18e2ab8f722e30d9f6e73b80cd425c1ebd712856ada001900e4",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            86,
+            841,
+            1205,
+            1950
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.00019490745361590755,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 3,
+      "source": "transparent",
+      "background": "white",
+      "view": "overview",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sourceSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-white-overview-high\\image.png",
+          "sha256": "01fe12a32d8927836b05c81723431a0c094bfa0b7b7fdad487ca857a995f8dff",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            70,
+            825,
+            1222,
+            1966
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-white-overview-high\\canvas.png",
+          "sha256": "a79e4d89e8c363b96e0796ae3675384d39f83df8e0d51f5e83f25a720069fdaa",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            70,
+            825,
+            1222,
+            1966
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-white-overview-high\\mesh.png",
+          "sha256": "bae5bd54925d6d118b964bc9b41eae2cc7804353228a17388cd72aaf861ca42a",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            70,
+            825,
+            1222,
+            1966
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0011297978285701611,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 2,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0007876700934890374,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 3,
+      "source": "transparent",
+      "background": "white",
+      "view": "near",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sourceSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-white-near-high\\image.png",
+          "sha256": "4eaa715a46000384c8fea12396f90a0865dce90d3d8156f19e51a9d9e4f8ff76",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            252,
+            1289,
+            2535
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-white-near-high\\canvas.png",
+          "sha256": "4eaa715a46000384c8fea12396f90a0865dce90d3d8156f19e51a9d9e4f8ff76",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            252,
+            1289,
+            2535
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-white-near-high\\mesh.png",
+          "sha256": "f422d75e7735c8c8b18f083a4d33b7ac5258f721db0f3d45aa3bf9b4f8f95fde",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            252,
+            1289,
+            2535
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0005594925197679964,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 3,
+      "source": "transparent",
+      "background": "parchment",
+      "view": "one",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sourceSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-parchment-one-high\\image.png",
+          "sha256": "0df6506f2f7fe24eda35b1b859c73e1c700ecbf348afb5d2d3850edcff872876",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            86,
+            841,
+            1205,
+            1950
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-parchment-one-high\\canvas.png",
+          "sha256": "0df6506f2f7fe24eda35b1b859c73e1c700ecbf348afb5d2d3850edcff872876",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            86,
+            841,
+            1205,
+            1950
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-parchment-one-high\\mesh.png",
+          "sha256": "38e0d8d270e391816bbd0a077142c71400ea9f5941c32087937cabfa4343fa98",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            86,
+            841,
+            1205,
+            1950
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.00019490745361590755,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 3,
+      "source": "transparent",
+      "background": "parchment",
+      "view": "overview",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sourceSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-parchment-overview-high\\image.png",
+          "sha256": "150041e361178601011c2c8cabf93d20e6ce4fca15461d63062e7a8fec12d569",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            70,
+            825,
+            1222,
+            1966
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-parchment-overview-high\\canvas.png",
+          "sha256": "30c942bb9353720d8cf1ebe182742712c9a66ea647491a35236742d9bfca68c7",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            70,
+            825,
+            1222,
+            1966
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-parchment-overview-high\\mesh.png",
+          "sha256": "24761183cd5cd68b20230b0477c4dfe97e822c4a937275a531c23739c9c5c8bd",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            70,
+            825,
+            1222,
+            1966
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0011297978285701611,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 2,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0007876700934890374,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    },
+    {
+      "dpr": 3,
+      "source": "transparent",
+      "background": "parchment",
+      "view": "near",
+      "filter": "high",
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "environmentKind": "desktop_chrome_mobile_viewport",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5060 Laptop GPU (0x00002D59) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "renderer": "CanvasKit chromium",
+      "sourcePath": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sourceSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "externalRequests": [
+        "https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2"
+      ],
+      "images": {
+        "image": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-parchment-near-high\\image.png",
+          "sha256": "3da16955d5bb11eef80917945a16592ff47797816b92f7a40969bd3d0fd612a2",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            252,
+            1289,
+            2535
+          ]
+        },
+        "canvas": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-parchment-near-high\\canvas.png",
+          "sha256": "3da16955d5bb11eef80917945a16592ff47797816b92f7a40969bd3d0fd612a2",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            252,
+            1289,
+            2535
+          ]
+        },
+        "mesh": {
+          "path": "fidelity-browser-high-matrix-01\\3-transparent-parchment-near-high\\mesh.png",
+          "sha256": "de75d9845b4ebf1848570037ebef1f4c03c9f3f0a94426ff04e03e82ff61a44f",
+          "physicalSize": [
+            1290,
+            2796
+          ],
+          "foregroundBounds": [
+            0,
+            252,
+            1289,
+            2535
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 0,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0005594925197679964,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    }
+  ],
+  "filterContrast": [
+    {
+      "source": "reference",
+      "filter": "medium",
+      "images": {
+        "image": {
+          "path": "C:\\Users\\Armstrong\\Desktop\\Easy Create\\build\\qa\\fidelity-browser-fit-fixed\\1-reference-parchment-overview-medium\\image.png",
+          "sha256": "31b3568cb47970bdfb34e9b1cb88a80540b858e54159d50616958e3db3396d98",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            181,
+            429,
+            750
+          ]
+        },
+        "canvas": {
+          "path": "C:\\Users\\Armstrong\\Desktop\\Easy Create\\build\\qa\\fidelity-browser-fit-fixed\\1-reference-parchment-overview-medium\\canvas.png",
+          "sha256": "99836abfb139b475219a22e756d3037e36c52c7dcef6d2a839fd7464307ac2b1",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            181,
+            429,
+            750
+          ]
+        },
+        "mesh": {
+          "path": "C:\\Users\\Armstrong\\Desktop\\Easy Create\\build\\qa\\fidelity-browser-fit-fixed\\1-reference-parchment-overview-medium\\mesh.png",
+          "sha256": "7ac9420698756b6234b74f86ebcaada6a190f7c3ec326444cd116de0ff2edae5",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            181,
+            429,
+            750
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0015096316997704363,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 134,
+          "p99": 40,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.428298732408424,
+          "scope": "whole_image",
+          "passed": false
+        }
+      }
+    },
+    {
+      "source": "reference",
+      "filter": "high",
+      "images": {
+        "image": {
+          "path": "C:\\Users\\Armstrong\\Desktop\\Easy Create\\build\\qa\\fidelity-browser-fit-fixed\\1-reference-parchment-overview-high\\image.png",
+          "sha256": "54099b3c8d9cb3fd086c679967b8eb106e4a53dd1d05d14acc89bd8f6def73f4",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            181,
+            429,
+            750
+          ]
+        },
+        "canvas": {
+          "path": "C:\\Users\\Armstrong\\Desktop\\Easy Create\\build\\qa\\fidelity-browser-fit-fixed\\1-reference-parchment-overview-high\\canvas.png",
+          "sha256": "469dbad32902da0f7b11a7e5d238e70cb1376852772fe1459b0439ca52abdefb",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            181,
+            429,
+            750
+          ]
+        },
+        "mesh": {
+          "path": "C:\\Users\\Armstrong\\Desktop\\Easy Create\\build\\qa\\fidelity-browser-fit-fixed\\1-reference-parchment-overview-high\\mesh.png",
+          "sha256": "e4af7fc69b20b6087194f36b61d2c2440df83bce12065ed937b55f748c9b9b8d",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            0,
+            181,
+            429,
+            750
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0027622517217287153,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.002190837408923046,
+          "scope": "whole_image",
+          "passed": true
+        }
+      }
+    },
+    {
+      "source": "transparent",
+      "filter": "medium",
+      "images": {
+        "image": {
+          "path": "C:\\Users\\Armstrong\\Desktop\\Easy Create\\build\\qa\\fidelity-browser-fit-fixed\\1-transparent-parchment-overview-medium\\image.png",
+          "sha256": "6c72f10c2cb186d79ad7a90b86df2178e729d64821daa1515326d4fd3313ce6d",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            23,
+            275,
+            407,
+            655
+          ]
+        },
+        "canvas": {
+          "path": "C:\\Users\\Armstrong\\Desktop\\Easy Create\\build\\qa\\fidelity-browser-fit-fixed\\1-transparent-parchment-overview-medium\\canvas.png",
+          "sha256": "52899655d49c3b61ea84e3968c52a8d42077bc975e6b8e19ea03ad4de0929ab1",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            23,
+            275,
+            407,
+            655
+          ]
+        },
+        "mesh": {
+          "path": "C:\\Users\\Armstrong\\Desktop\\Easy Create\\build\\qa\\fidelity-browser-fit-fixed\\1-transparent-parchment-overview-medium\\mesh.png",
+          "sha256": "04119b48b38031341c0854fce313653f2382edb8c1c8b2c7758458d4cd551b16",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            24,
+            275,
+            407,
+            654
+          ]
+        },
+        "currentFilter": {
+          "path": "C:\\Users\\Armstrong\\Desktop\\Easy Create\\build\\qa\\fidelity-browser-fit-fixed\\1-transparent-parchment-overview-medium\\currentFilter.png",
+          "sha256": "23e0b1d9fc2c34bc6625703d5717f1d22f6c764c02a976f9c89d98849e5e1c7d",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            24,
+            275,
+            407,
+            654
+          ]
+        },
+        "uvNegative": {
+          "path": "C:\\Users\\Armstrong\\Desktop\\Easy Create\\build\\qa\\fidelity-browser-fit-fixed\\1-transparent-parchment-overview-medium\\uvNegative.png",
+          "sha256": "a73fcc6dca1a1aef6f93c1b5febc7ecf447e8b0eebb0c0fd2e8ff9d3c7f7df03",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            23,
+            275,
+            406,
+            654
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 2,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0013798782313604152,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 114,
+          "p99": 32,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.23422247729314302,
+          "scope": "whole_image",
+          "passed": false
+        },
+        "currentFilter": {
+          "max": 187,
+          "p99": 119,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.23824982533186945,
+          "scope": "whole_image",
+          "passed": false
+        },
+        "uvNegative": {
+          "max": 150,
+          "p99": 50,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.23628106597464818,
+          "scope": "whole_image",
+          "passed": false
+        }
+      }
+    },
+    {
+      "source": "transparent",
+      "filter": "high",
+      "images": {
+        "image": {
+          "path": "C:\\Users\\Armstrong\\Desktop\\Easy Create\\build\\qa\\fidelity-browser-fit-fixed\\1-transparent-parchment-overview-high\\image.png",
+          "sha256": "b344159e916d8ca8d4476b2b4fde91e698e6d757a7f5c096e4138144f3bf1553",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            23,
+            275,
+            407,
+            655
+          ]
+        },
+        "canvas": {
+          "path": "C:\\Users\\Armstrong\\Desktop\\Easy Create\\build\\qa\\fidelity-browser-fit-fixed\\1-transparent-parchment-overview-high\\canvas.png",
+          "sha256": "5536c5055b15c89ff4da40c09fc5ecbe42ffa54e6a230646ac6e9b9745b225e5",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            23,
+            275,
+            407,
+            655
+          ]
+        },
+        "mesh": {
+          "path": "C:\\Users\\Armstrong\\Desktop\\Easy Create\\build\\qa\\fidelity-browser-fit-fixed\\1-transparent-parchment-overview-high\\mesh.png",
+          "sha256": "12bde14b6f061d8a4948208f355716896ee9fbd7274d022e99e02f6ab053c191",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            23,
+            275,
+            407,
+            655
+          ]
+        },
+        "currentFilter": {
+          "path": "C:\\Users\\Armstrong\\Desktop\\Easy Create\\build\\qa\\fidelity-browser-fit-fixed\\1-transparent-parchment-overview-high\\currentFilter.png",
+          "sha256": "1b7ea1b26c0c5796a79b61609de56dfb31525edad18a2ca8e4851478609f1ae9",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            23,
+            275,
+            407,
+            655
+          ]
+        },
+        "uvNegative": {
+          "path": "C:\\Users\\Armstrong\\Desktop\\Easy Create\\build\\qa\\fidelity-browser-fit-fixed\\1-transparent-parchment-overview-high\\uvNegative.png",
+          "sha256": "58b49613c992fae45b133cc6a9e6d36143d987c61a6be9c09018278b14e208af",
+          "physicalSize": [
+            430,
+            932
+          ],
+          "foregroundBounds": [
+            23,
+            275,
+            406,
+            654
+          ]
+        }
+      },
+      "comparisons": {
+        "canvas": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.0008259307316099411,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "mesh": {
+          "max": 1,
+          "p99": 0,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.00036181255614332766,
+          "scope": "whole_image",
+          "passed": true
+        },
+        "currentFilter": {
+          "max": 119,
+          "p99": 113,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.23460674718035732,
+          "scope": "whole_image",
+          "passed": false
+        },
+        "uvNegative": {
+          "max": 153,
+          "p99": 57,
+          "internalMax": null,
+          "internalP99": null,
+          "changed": 0.23555993612136938,
+          "scope": "whole_image",
+          "passed": false
+        }
+      }
+    }
+  ],
+  "nativeTransparent": [
+    {
+      "scale": 1,
+      "filter": "medium",
+      "alphaMax": 0,
+      "premultipliedMax": 0
+    },
+    {
+      "scale": 0.5,
+      "filter": "medium",
+      "alphaMax": 1,
+      "premultipliedMax": 1
+    },
+    {
+      "scale": 2,
+      "filter": "medium",
+      "alphaMax": 0,
+      "premultipliedMax": 0
+    },
+    {
+      "scale": 1,
+      "filter": "high",
+      "alphaMax": 0,
+      "premultipliedMax": 0
+    },
+    {
+      "scale": 0.5,
+      "filter": "high",
+      "alphaMax": 0,
+      "premultipliedMax": 0
+    },
+    {
+      "scale": 2,
+      "filter": "high",
+      "alphaMax": 0,
+      "premultipliedMax": 0
+    }
+  ],
+  "physicalDeviceStatus": "not_connected"
+}

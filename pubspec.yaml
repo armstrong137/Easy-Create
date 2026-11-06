@@ -81,6 +81,10 @@ flutter:
     - assets/tree_scene/vendor/addons/libs/basis/
     - assets/tree_scene/standins/
     - assets/tree_scene/illustrated/
+    # 独立保真探针逐图打包，避免依赖浏览器取源素材。
+    - assets/source/magic_tree/references/树形正视图.png
+    - assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png
+    - assets/source/magic_tree/fidelity_v1/raw/seedling-source-v2.png
     - assets/3d/magic_tree/
     - assets/3d/magic_tree/textures/
     - assets/textures/

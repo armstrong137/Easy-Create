@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-05 20:33:14　对应提交：6e3353a 之后的工作区状态
+> 生成时间：2026-11-06 20:26:59　对应提交：8b84797 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,29 +12,29 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     250
-  Nodes:     7,096
-  Edges:     25,710
-  DB Size:   31.11 MB
+  Files:     255
+  Nodes:     7,268
+  Edges:     26,094
+  DB Size:   31.69 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  method          1,869
-  function        1,731
-  constant        950
-  import          933
-  variable        786
-  class           534
-  file            242
-  enum_member     25
+  method          1,876
+  function        1,745
+  constant        1,025
+  import          964
+  variable        818
+  class           537
+  file            247
+  enum_member     29
   type_alias      18
-  enum            6
+  enum            7
   namespace       2
 
 Files by Language:
-  dart            116
-  javascript      78
+  dart            118
+  javascript      81
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (250 files):
+Project Structure (255 files):
 
 |-- .agents
 |   `-- skills
@@ -249,6 +249,7 @@ Project Structure (250 files):
 |   |-- presentation
 |   |   |-- home_loading_regression_test.dart (dart, 4 symbols)
 |   |   |-- home_page_test.dart (dart, 21 symbols)
+|   |   |-- illustrated_art_fidelity_test.dart (dart, 15 symbols)
 |   |   |-- illustrated_branch_hit_region_test.dart (dart, 5 symbols)
 |   |   |-- illustrated_tree_camera_layout_test.dart (dart, 5 symbols)
 |   |   |-- illustrated_tree_trunk_test.dart (dart, 12 symbols)
@@ -323,6 +324,7 @@ Project Structure (250 files):
 |       |   |-- build.mjs (javascript, 10 symbols)
 |       |   |-- canvaskit-path-compat.test.mjs (javascript, 10 symbols)
 |       |   |-- capture-authored-growth.mjs (javascript, 17 symbols)
+|       |   |-- capture-fidelity-probe.mjs (javascript, 63 symbols)
 |       |   |-- capture-rectification.mjs (javascript, 16 symbols)
 |       |   |-- capture-state.mjs (javascript, 14 symbols)
 |       |   |-- capture-volume-2d.mjs (javascript, 61 symbols)
@@ -330,6 +332,8 @@ Project Structure (250 files):
 |       |   |-- check-illustrated-outline.mjs (javascript, 68 symbols)
 |       |   |-- check-organic-tree.mjs (javascript, 15 symbols)
 |       |   |-- check-startup.mjs (javascript, 23 symbols)
+|       |   |-- compare-fidelity-png.mjs (javascript, 52 symbols)
+|       |   |-- compare-fidelity-png.test.mjs (javascript, 15 symbols)
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
 |       |   |-- extract-reference-wood-sections.mjs (javascript, 11 symbols)
 |       |   |-- inspect-illustrated-atlas.mjs (javascript, 31 symbols)
@@ -338,7 +342,7 @@ Project Structure (250 files):
 |       |   |-- probe-depth-collar.mjs (javascript, 19 symbols)
 |       |   |-- probe-root-collar-asset.mjs (javascript, 21 symbols)
 |       |   |-- probe-root-sections.mjs (javascript, 7 symbols)
-|       |   |-- probe-transported-bark.mjs (javascript, 28 symbols)
+|       |   |-- probe-transported-bark.mjs (javascript, 33 symbols)
 |       |   |-- raster-textured-triangle.mjs (javascript, 2 symbols)
 |       |   |-- render-branch-study.mjs (javascript, 21 symbols)
 |       |   |-- render-reference-composition.mjs (javascript, 13 symbols)
@@ -373,6 +377,7 @@ Project Structure (250 files):
 |       |   |-- quality-manager.test.js (javascript, 4 symbols)
 |       |   |-- startup-diagnostics.test.js (javascript, 4 symbols)
 |       |   `-- tree-growth.test.js (javascript, 5 symbols)
+|       |-- fidelity_preview.dart (dart, 25 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
 |       |-- seeded_outline_preview.dart (dart, 13 symbols)
 |       `-- volume_mesh_preview.dart (dart, 38 symbols)
