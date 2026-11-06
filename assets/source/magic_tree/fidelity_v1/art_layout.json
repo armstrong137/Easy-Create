@@ -3400,6 +3400,17 @@
       {"id":"section-b","source":"section-detail","anchor":[691,922],"scale":0.19,"title":"第二节","cover":[[671,900],[714,896],[725,945],[681,947]]}
     ]
   },
+  "detailSourceDraft": {
+    "status": "按阅读视口可见面积排序的补绘工作表，母稿保持覆盖权威",
+    "regions": [
+      {"id":"trunk-intersection","rect":[487,656,244,244],"source":"raw/mature-trunk-tile-v1.png","state":"离线试接，待整体艺术准入","minimumNative900Dpr3":[1051,1051]},
+      {"id":"root-collar","rect":[435,922,380,246],"source":"raw/mature-root-tile-v1.png","state":"离线试接，900宽DPR3像素密度不足","minimumNative900Dpr3":[1637,1060]},
+      {"id":"right-main-shoulder","rect":[656,432,256,256],"source":null,"state":"下一批，包含八邻域保护与边缘过渡","minimumNative900Dpr3":[1103,1103]},
+      {"id":"central-upper-crown","rect":[432,208,256,256],"source":null,"state":"下一批，保护主枝遮挡与叶间负空间","minimumNative900Dpr3":[1103,1103]},
+      {"id":"right-upper-crown","rect":[656,208,256,256],"source":null,"state":"下一批，保护冠间透明边缘","minimumNative900Dpr3":[1103,1103]},
+      {"id":"central-main-shoulder","rect":[432,432,256,256],"source":null,"state":"下一批，保护主干分叉及连续树皮","minimumNative900Dpr3":[1103,1103]}
+    ]
+  },
   "visibleSource": {
     "sourcePath": "raw/mature-master-v2.png",
     "coordinates": "母稿原始像素坐标，原点左上，右下为正",
