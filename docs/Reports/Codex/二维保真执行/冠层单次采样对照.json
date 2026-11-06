@@ -1,0 +1,82 @@
+{
+  "comparison": [
+    {
+      "id": "native",
+      "size": [
+        1254,
+        1254
+      ],
+      "crop": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "changed": 0,
+      "max": 0
+    },
+    {
+      "id": "overview",
+      "size": [
+        430,
+        430
+      ],
+      "crop": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "changed": 0,
+      "max": 0
+    },
+    {
+      "id": "reading-dpr3",
+      "size": [
+        1290,
+        1620
+      ],
+      "crop": [
+        370,
+        570,
+        430,
+        540
+      ],
+      "changed": 0,
+      "max": 0
+    },
+    {
+      "id": "front-seam-dpr3",
+      "size": [
+        720,
+        660
+      ],
+      "crop": [
+        890,
+        540,
+        240,
+        220
+      ],
+      "changed": 0,
+      "max": 0
+    }
+  ],
+  "shiftedFront": {
+    "shift": [
+      26,
+      -12
+    ],
+    "exposed": 4562,
+    "bounds": [
+      963,
+      568,
+      1182,
+      704
+    ],
+    "port": [
+      972,
+      638
+    ],
+    "exposedAlphaAtPort": 253
+  }
+}
