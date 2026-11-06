@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-05",
+  "commit": "8b847974a06eb31b3065c50268733b3e97f153d3",
+  "branch": "codex/rebuild-realtime-magic-tree",
+  "workingDirectory": "C:\\Users\\Armstrong\\Desktop\\Easy Create",
+  "initialStatus": "M AGENTS.md\r\n M DevelopmentPlan.md\r\n M docs/CODE_MAP.md\r\n M \"docs/Reports/Codex/2026-11-01-\\351\\255\\224\\346\\240\\221\\346\\225\\264\\346\\224\\271\\345\\224\\257\\344\\270\\200\\351\\252\\214\\346\\224\\266\\350\\241\\250.md\"\r\n M tools/tree_scene/scripts/probe-transported-bark.mjs\r\n?? assets/source/magic_tree/textures_source/shared_tree_bark_field_v1.md\r\n?? assets/source/magic_tree/textures_source/shared_tree_bark_field_v1.png\r\n?? assets/source/magic_tree/textures_source/shared_tree_bark_field_v1.prompt.txt\r\n?? \"docs/Reports/Codex/\\345\\205\\261\\344\\272\\253\\345\\233\\276\\351\\233\\206\\346\\225\\264\\346\\240\\221\\347\\254\\254\\344\\272\\214\\350\\275\\256/\"\r\n?? \"docs/Reports/Codex/\\345\\205\\261\\344\\272\\253\\345\\233\\276\\351\\233\\206\\346\\225\\264\\346\\240\\221\\351\\246\\226\\350\\275\\256/\"\r\n?? tools/tree_scene/scripts/build-shared-atlas-tree.mjs",
+  "devices": [
+    {
+      "name": "Windows",
+      "id": "windows",
+      "isSupported": true,
+      "targetPlatform": "windows-x64",
+      "emulator": false,
+      "sdk": "Microsoft Windows [版本 10.0.26200.9711]",
+      "capabilities": {
+        "hotReload": true,
+        "hotRestart": true,
+        "screenshot": false,
+        "flutterExit": true,
+        "hardwareRendering": false,
+        "startPaused": true
+      }
+    },
+    {
+      "name": "Chrome",
+      "id": "chrome",
+      "isSupported": true,
+      "targetPlatform": "web-javascript",
+      "emulator": false,
+      "sdk": "Google Chrome 156.0.8078.80",
+      "capabilities": {
+        "hotReload": true,
+        "hotRestart": true,
+        "screenshot": false,
+        "flutterExit": false,
+        "hardwareRendering": false,
+        "startPaused": true
+      }
+    },
+    {
+      "name": "Edge",
+      "id": "edge",
+      "isSupported": true,
+      "targetPlatform": "web-javascript",
+      "emulator": false,
+      "sdk": "Microsoft Edge 156.0.4314.58",
+      "capabilities": {
+        "hotReload": true,
+        "hotRestart": true,
+        "screenshot": false,
+        "flutterExit": false,
+        "hardwareRendering": false,
+        "startPaused": true
+      }
+    }
+  ],
+  "physicalDeviceStatus": "not_connected",
+  "environmentLimitations": [
+    "Android SDK未安装；本机无法构建Android原生包",
+    "Visual Studio C++工作负载未安装；Windows设备列表不代表可构建桌面App",
+    "无macOS/Xcode或iPhone配对",
+    "Flutter doctor访问maven超时；保留诊断，不归因画质"
+  ],
+  "assetsAndExistingExperiment": [
+    {
+      "path": "assets/source/magic_tree/references/树形正视图.png",
+      "sha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4"
+    },
+    {
+      "path": "assets/source/magic_tree/references/章节目枝直接承托效果图.png",
+      "sha256": "5355cf9112102787e4ec60a0994190df93e4690ce918a1390439ae702c70d468"
+    },
+    {
+      "path": "assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png",
+      "sha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec"
+    },
+    {
+      "path": "assets/source/magic_tree/fidelity_v1/manifest.json",
+      "sha256": "52b0833a2ce979c48be211c1659054781e22c449c27f2412af2f613b8933bdfc"
+    },
+    {
+      "path": "tools/tree_scene/scripts/probe-transported-bark.mjs",
+      "sha256": "6e058e204bbc3f4fbd62d54f28adb259307645b9d309619e2fd11c5c270ae870"
+    }
+  ],
+  "appUnderTest": {
+    "entry": "tools/tree_scene/fidelity_preview.dart",
+    "buildId": "8b84797-g0-fit-fixed",
+    "entrySha256": "b24769615eaaa894cb5c00f4777a1c8878b5e9eebb1f92497bc185f8d0cb2db7",
+    "url": "http://127.0.0.1:60445/",
+    "urlStatus": "已归档；临时服务已关闭",
+    "productionDataAccess": false,
+    "serviceWorkers": "隔离浏览器上下文阻止注册，静态服务 no-store"
+  },
+  "gates": {
+    "G0Desktop": "通过（仅同源探针）",
+    "G0Android": "缺少外部条件",
+    "G0iOS": "缺少外部条件",
+    "G1": "未开始",
+    "G2": "未开始",
+    "G3": "未开始",
+    "G4": "未开始",
+    "G5": "未开始"
+  }
+}
