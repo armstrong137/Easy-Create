@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-06",
+  "task": 2,
+  "status": "素材准入进行中",
+  "source": "raw/mature-master-v2.png",
+  "masterSize": [
+    1254,
+    1254
+  ],
+  "calculation": "每边上下安全区64逻辑像素；整图等比fit；阅读上限相对基础投影2倍。等效宽是纹理采样密度，不是要求屏幕宽超视口；近景裁切不改变局部texel密度。",
+  "budgets": [
+    {
+      "logicalViewport": [
+        360,
+        800
+      ],
+      "dpr": 1,
+      "logicalSafeHeight": 672,
+      "wholeSceneNativeWidth": 1254,
+      "overviewEquivalentPixelWidth": 360,
+      "near2xEquivalentPixelWidth": 720,
+      "nearTexelsPerPixel": 1.7416666666666667,
+      "overviewNativeDensitySufficient": true,
+      "nearNativeDensitySufficient": true
+    },
+    {
+      "logicalViewport": [
+        360,
+        800
+      ],
+      "dpr": 3,
+      "logicalSafeHeight": 672,
+      "wholeSceneNativeWidth": 1254,
+      "overviewEquivalentPixelWidth": 1080,
+      "near2xEquivalentPixelWidth": 2160,
+      "nearTexelsPerPixel": 0.5805555555555555,
+      "overviewNativeDensitySufficient": true,
+      "nearNativeDensitySufficient": false
+    },
+    {
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "dpr": 1,
+      "logicalSafeHeight": 804,
+      "wholeSceneNativeWidth": 1254,
+      "overviewEquivalentPixelWidth": 430,
+      "near2xEquivalentPixelWidth": 860,
+      "nearTexelsPerPixel": 1.458139534883721,
+      "overviewNativeDensitySufficient": true,
+      "nearNativeDensitySufficient": true
+    },
+    {
+      "logicalViewport": [
+        430,
+        932
+      ],
+      "dpr": 3,
+      "logicalSafeHeight": 804,
+      "wholeSceneNativeWidth": 1254,
+      "overviewEquivalentPixelWidth": 1290,
+      "near2xEquivalentPixelWidth": 2580,
+      "nearTexelsPerPixel": 0.486046511627907,
+      "overviewNativeDensitySufficient": false,
+      "nearNativeDensitySufficient": false
+    },
+    {
+      "logicalViewport": [
+        900,
+        1280
+      ],
+      "dpr": 1,
+      "logicalSafeHeight": 1152,
+      "wholeSceneNativeWidth": 1254,
+      "overviewEquivalentPixelWidth": 900,
+      "near2xEquivalentPixelWidth": 1800,
+      "nearTexelsPerPixel": 0.6966666666666667,
+      "overviewNativeDensitySufficient": true,
+      "nearNativeDensitySufficient": false
+    },
+    {
+      "logicalViewport": [
+        900,
+        1280
+      ],
+      "dpr": 3,
+      "logicalSafeHeight": 1152,
+      "wholeSceneNativeWidth": 1254,
+      "overviewEquivalentPixelWidth": 2700,
+      "near2xEquivalentPixelWidth": 5400,
+      "nearTexelsPerPixel": 0.23222222222222222,
+      "overviewNativeDensitySufficient": false,
+      "nearNativeDensitySufficient": false
+    }
+  ],
+  "frames": [
+    {
+      "id": "chapter-frame-detail-v1",
+      "sourceSize": [
+        1086,
+        1448
+      ],
+      "effectiveFrameWidthPx": 885,
+      "expectedLogicalFrameWidth": 180,
+      "requiredDpr3WidthPx": 540,
+      "effectiveWidthSufficient": true,
+      "exportRequiresWindowRing": true,
+      "apertureBoundsInclusive": [
+        131,
+        201,
+        769,
+        1213
+      ],
+      "textSafeRectInclusive": [
+        240,
+        283,
+        658,
+        1132
+      ],
+      "textSafeAlpha": {
+        "nonZero": 2568,
+        "max": 1
+      },
+      "hiddenJoinRectInclusive": [
+        1015,
+        1040,
+        1084,
+        1270
+      ],
+      "hiddenJoinMinimumAlpha": 250,
+      "joinPointCandidate": [
+        1050,
+        1155
+      ],
+      "at360LogicalWidth": {
+        "frameWidth": 151.2,
+        "paperHeight": 173.06847457627117,
+        "textHeight": 145.22033898305082
+      },
+      "minimumFrameLogicalWidthFor120TextHeight": 124.94117647058823
+    },
+    {
+      "id": "section-frame-detail-v1",
+      "sourceSize": [
+        1138,
+        1382
+      ],
+      "effectiveFrameWidthPx": 925,
+      "expectedLogicalFrameWidth": 180,
+      "requiredDpr3WidthPx": 540,
+      "effectiveWidthSufficient": true,
+      "exportRequiresWindowRing": true,
+      "apertureBoundsInclusive": [
+        323,
+        209,
+        997,
+        1175
+      ],
+      "textSafeRectInclusive": [
+        490,
+        287,
+        820,
+        1106
+      ],
+      "textSafeAlpha": {
+        "nonZero": 6278,
+        "max": 1
+      },
+      "hiddenJoinRectInclusive": [
+        25,
+        1050,
+        160,
+        1230
+      ],
+      "hiddenJoinMinimumAlpha": 247,
+      "joinPointCandidate": [
+        92,
+        1140
+      ],
+      "at360LogicalWidth": {
+        "frameWidth": 151.2,
+        "paperHeight": 158.0652972972973,
+        "textHeight": 134.03675675675674
+      },
+      "minimumFrameLogicalWidthFor120TextHeight": 135.3658536585366
+    }
+  ],
+  "next": [
+    "两侧detail原生宽满足540像素，但必须使用环网格并隐藏接合平截边",
+    "母稿DPR3阅读2倍采样不足；先确定实际阅读镜头和高分辨率局部范围，再进行静态重建",
+    "未验收同画布分区、母枝端口及完整静态构图，不能进入G1通过或连续成长"
+  ],
+  "partitionGuides": {
+    "status": "定位参考，尚未冻结原位分区",
+    "sharedWoodShoulderAnchors": [
+      {
+        "xy": [
+          350,
+          610
+        ],
+        "alpha": 253
+      },
+      {
+        "xy": [
+          880,
+          673
+        ],
+        "alpha": 253
+      },
+      {
+        "xy": [
+          900,
+          437
+        ],
+        "alpha": 253
+      },
+      {
+        "xy": [
+          780,
+          263
+        ],
+        "alpha": 252
+      }
+    ],
+    "negativeSpaceAnchors": [
+      {
+        "xy": [
+          865,
+          393
+        ],
+        "alpha": 0,
+        "hiddenAlphaAtSamePoint": 6
+      },
+      {
+        "xy": [
+          800,
+          650
+        ],
+        "alpha": 1,
+        "hiddenAlphaAtSamePoint": 0
+      },
+      {
+        "xy": [
+          850,
+          1063
+        ],
+        "alpha": 0,
+        "hiddenAlphaAtSamePoint": 252
+      }
+    ],
+    "frontCanopyCandidateRanges": [
+      [
+        165,
+        348,
+        435,
+        510
+      ],
+      [
+        677,
+        384,
+        826,
+        538
+      ]
+    ],
+    "note": "范围不是矩形裁切路径。根颈主干粗肩保持连续，沿实际叶缘和天然遮挡描边。隐藏稿必须配准并限在隐藏遮罩内。"
+  }
+}
