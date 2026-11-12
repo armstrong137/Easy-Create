@@ -1,0 +1,58 @@
+[
+  {
+    "id": "chapter-junction-reference-v1",
+    "crop": [
+      390,
+      1350,
+      350,
+      300
+    ],
+    "referenceSha256": "c19facd6246c6a2cfef1da44b16e6e73a85097e74ae0668c9cbea2541dbf91c4",
+    "sha256": "2fcb055ed706015fc562d8d90e536630941c144746482507bcf9c47ca70a17f3",
+    "promptSha256": "4e23097e49fcc7e04fa96187efa6b19667acc06cbd76118b304ff05a4cc36c1c",
+    "width": 1355,
+    "height": 1161,
+    "groups": {
+      "edge": {
+        "n": 9368,
+        "sum": 258895,
+        "max": 123,
+        "meanRgbError": 9.21203387418161
+      },
+      "paper": {
+        "n": 2700,
+        "sum": 26101,
+        "max": 33,
+        "meanRgbError": 3.2223456790123457
+      }
+    }
+  },
+  {
+    "id": "section-junction-reference-v1",
+    "crop": [
+      565,
+      1570,
+      360,
+      390
+    ],
+    "referenceSha256": "aa56889b78877b4f2ecf37c45cea54046d03da81dd49e21f866540fcf9665709",
+    "sha256": "d9f6898bd465e4fcaade6496ac2c9719d575229882c5b3c4dc825d65dff92764",
+    "promptSha256": "4e23097e49fcc7e04fa96187efa6b19667acc06cbd76118b304ff05a4cc36c1c",
+    "width": 1205,
+    "height": 1305,
+    "groups": {
+      "edge": {
+        "n": 10736,
+        "sum": 201820,
+        "max": 88,
+        "meanRgbError": 6.266145057128663
+      },
+      "paper": {
+        "n": 3960,
+        "sum": 44695,
+        "max": 22,
+        "meanRgbError": 3.762205387205387
+      }
+    }
+  }
+]
