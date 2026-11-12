@@ -3436,6 +3436,14 @@
     "middle": "raw/middle-source-v1.png",
     "mature": "raw/mature-master-v2.png"
   },
+  "plaqueSupportDraft": {
+    "status": "阅读态独立承托候选，端部遮挡待审",
+    "source": "raw/plaque-support-sheet-v1.png",
+    "placements": [
+      {"id":"chapter-b","motherAnchor":[639,876],"sourceRootPort":[120,278],"sourceFramePort":[490,313],"sourceCrop":[92,0,426,382],"frameJoin":[966,1159],"frameOutline":"M0,0 H1086 V973 C1040,1045 1010,1082 984,1110 C967,1155 987,1180 974,1210 C952,1243 938,1257 905,1272 C888,1320 849,1380 815,1448 H0 Z","rootSolidColumn":155},
+      {"id":"section-b","motherAnchor":[586,970],"sourceRootPort":[2060,485],"sourceFramePort":[1840,545],"sourceCrop":[1812,382,276,342],"frameJoin":[168,1150],"frameOutline":"M0,0 H1138 V1382 H224 C205,1335 168,1305 153,1266 C133,1225 152,1191 151,1157 C135,1126 101,1096 80,1050 L0,975 Z","rootSolidColumn":157}
+    ]
+  },
   "visibleSource": {
     "sourcePath": "raw/mature-master-v2.png",
     "coordinates": "母稿原始像素坐标，原点左上，右下为正",
