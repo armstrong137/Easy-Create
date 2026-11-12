@@ -1,0 +1,50 @@
+[
+  {
+    "viewport": [
+      360,
+      800
+    ],
+    "windows": [
+      {
+        "samples": 92442,
+        "changed": 0
+      },
+      {
+        "samples": 64561,
+        "changed": 0
+      }
+    ]
+  },
+  {
+    "viewport": [
+      430,
+      932
+    ],
+    "windows": [
+      {
+        "samples": 131318,
+        "changed": 0
+      },
+      {
+        "samples": 91584,
+        "changed": 0
+      }
+    ]
+  },
+  {
+    "viewport": [
+      900,
+      1280
+    ],
+    "windows": [
+      {
+        "samples": 131318,
+        "changed": 0
+      },
+      {
+        "samples": 91584,
+        "changed": 0
+      }
+    ]
+  }
+]
