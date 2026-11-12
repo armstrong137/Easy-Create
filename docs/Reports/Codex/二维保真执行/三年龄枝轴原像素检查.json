@@ -1,0 +1,65 @@
+[
+  {
+    "label": "幼苗",
+    "source": "raw/seedling-source-v2.png",
+    "branches": [
+      {
+        "id": "trunk",
+        "samples": 559,
+        "gaps": []
+      },
+      {
+        "id": "left",
+        "samples": 340,
+        "gaps": []
+      },
+      {
+        "id": "right",
+        "samples": 279,
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "label": "中龄",
+    "source": "raw/middle-source-v1.png",
+    "branches": [
+      {
+        "id": "trunk",
+        "samples": 559,
+        "gaps": []
+      },
+      {
+        "id": "left",
+        "samples": 282,
+        "gaps": []
+      },
+      {
+        "id": "right",
+        "samples": 248,
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "label": "成熟",
+    "source": "raw/mature-master-v2.png",
+    "branches": [
+      {
+        "id": "trunk",
+        "samples": 255,
+        "gaps": []
+      },
+      {
+        "id": "left",
+        "samples": 236,
+        "gaps": []
+      },
+      {
+        "id": "right",
+        "samples": 341,
+        "gaps": []
+      }
+    ]
+  }
+]
