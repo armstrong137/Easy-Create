@@ -1,0 +1,71 @@
+[
+  {
+    "label": "幼苗",
+    "sourceBounds": [
+      131,
+      96,
+      915,
+      1354
+    ],
+    "projectedWidth": 99.76171564733916,
+    "projectedHeight": 160,
+    "bottomRows": [
+      19,
+      14,
+      17,
+      10,
+      9,
+      8,
+      7,
+      2,
+      0,
+      0
+    ]
+  },
+  {
+    "label": "中龄",
+    "sourceBounds": [
+      39,
+      40,
+      1208,
+      1204
+    ],
+    "projectedWidth": 261.1158798283262,
+    "projectedHeight": 260,
+    "bottomRows": [
+      123,
+      125,
+      100,
+      96,
+      76,
+      52,
+      36,
+      39,
+      21,
+      2
+    ]
+  },
+  {
+    "label": "成熟",
+    "sourceBounds": [
+      71,
+      74,
+      1186,
+      1177
+    ],
+    "projectedWidth": 333.5869565217391,
+    "projectedHeight": 330,
+    "bottomRows": [
+      160,
+      163,
+      162,
+      151,
+      124,
+      71,
+      39,
+      31,
+      21,
+      6
+    ]
+  }
+]
