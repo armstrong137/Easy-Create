@@ -1,0 +1,33 @@
+{
+  "sourceSha256": "a2eb29ddda1b10ae756b1e03a360f95a1d0c3ad7d3506a1d2ad6467838bcf66b",
+  "sha256": "8e3e305ce4bd6f11391f431bdd6cd926ff4a7d78517b825350f1a56814e67c97",
+  "promptSha256": "d5135e4f0c5b017491416c7012286e9a6a2c5d5a56be22861be427f6eceeaec6",
+  "referenceSize": [
+    550,
+    655
+  ],
+  "native": [
+    1149,
+    1369
+  ],
+  "groups": {
+    "edge": {
+      "count": 15816,
+      "sum": 425706,
+      "max": 150,
+      "meanRgbError": 8.972053616590793
+    },
+    "paper": {
+      "count": 13086,
+      "sum": 153150,
+      "max": 27,
+      "meanRgbError": 3.9011156961638394
+    },
+    "other": {
+      "count": 331348,
+      "sum": 17063296,
+      "max": 223,
+      "meanRgbError": 17.165533920027684
+    }
+  }
+}
