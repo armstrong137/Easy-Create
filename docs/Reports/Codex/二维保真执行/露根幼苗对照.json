@@ -1,0 +1,26 @@
+{
+  "source": "seedling-source-v2",
+  "candidate": "seedling-source-v3",
+  "sha256": "3322cbc8e9de33f5e0fb2c034a0631e40f9af244110208b0d1c866d34703be16",
+  "promptSha256": "8e68ad7950356f9bae70450f023bbee05bbf89bfed65c83487e6013b0796921b",
+  "upperMaskThreshold": 0.9,
+  "wholeReplacementPassed": false,
+  "width": 1086,
+  "height": 1448,
+  "alpha": {
+    "zeroPixels": 1239551,
+    "alphaOnePixels": 51330,
+    "solidAtLeast240Pixels": 188838,
+    "total": 1572528,
+    "boundsAtAlpha8": [
+      128,
+      92,
+      919,
+      1349
+    ]
+  },
+  "split": 1158,
+  "upperMaskIoU": 0.8555988030217423,
+  "rootBefore": 60786,
+  "rootAfter": 24018
+}
