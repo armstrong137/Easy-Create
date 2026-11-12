@@ -3414,6 +3414,23 @@
       {"id":"root-arch","rect":[500,916,256,256],"source":"raw/mature-root-arch-tile-v1.png","state":"九区离线试接，保留母稿开口，待整套艺术准入","minimumNative900Dpr3":[1103,1103]}
     ]
   },
+  "ageReferenceDraft": {
+    "status": "三年龄形态依据，幼苗根颈接合待艺术复核",
+    "seedling": {
+      "upper": "raw/seedling-source-v2.png",
+      "roots": "raw/seedling-source-v3.png",
+      "rootTranslation": [
+        0,
+        9
+      ],
+      "transitionRows": [
+        1140,
+        1160
+      ]
+    },
+    "middle": "raw/middle-source-v1.png",
+    "mature": "raw/mature-master-v2.png"
+  },
   "visibleSource": {
     "sourcePath": "raw/mature-master-v2.png",
     "coordinates": "母稿原始像素坐标，原点左上，右下为正",
