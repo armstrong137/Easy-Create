@@ -1,0 +1,76 @@
+{
+  "sha256": "b2471ccd32289d560ec5bbe42e1de1e183edb65b4d501a3e8d50bdb0811551dd",
+  "promptSha256": "bbec63d9404a37ec7691ef6b62a9649a4f8f4602737a62672a42a7995cfea595",
+  "width": 2172,
+  "height": 724,
+  "alpha": {
+    "zeroPixels": 1081970,
+    "alphaOnePixels": 68222,
+    "solidAtLeast240Pixels": 380756,
+    "total": 1572528,
+    "boundsAtAlpha8": [
+      18,
+      51,
+      2154,
+      680
+    ]
+  },
+  "split": 382,
+  "splitSolid": 0,
+  "bounds": [
+    [
+      19,
+      54,
+      2138,
+      374
+    ],
+    [
+      33,
+      395,
+      2153,
+      678
+    ]
+  ],
+  "rows": [
+    197785,
+    191930
+  ],
+  "ports": [
+    [
+      {
+        "pixel": [
+          391,
+          310
+        ],
+        "alpha": 253,
+        "solidColumnHeight": 118
+      },
+      {
+        "pixel": [
+          1303,
+          228
+        ],
+        "alpha": 253,
+        "solidColumnHeight": 91
+      }
+    ],
+    [
+      {
+        "pixel": [
+          847,
+          577
+        ],
+        "alpha": 252,
+        "solidColumnHeight": 69
+      },
+      {
+        "pixel": [
+          1759,
+          562
+        ],
+        "alpha": 252,
+        "solidColumnHeight": 120
+      }
+    ]
+  ]
+}
