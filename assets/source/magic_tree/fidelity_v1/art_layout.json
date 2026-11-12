@@ -3444,6 +3444,7 @@
       {"id":"section-b","motherAnchor":[586,970],"sourceRootPort":[2060,485],"sourceFramePort":[1840,545],"sourceCrop":[1812,382,276,342],"frameJoin":[168,1150],"frameOutline":"M0,0 H1138 V1382 H224 C205,1335 168,1305 153,1266 C133,1225 152,1191 151,1157 C135,1126 101,1096 80,1050 L0,975 Z","rootSolidColumn":157}
     ]
   },
+  "rootGlowDraft": {"status":"430宽DPR3浏览器素材试验","drawBehind":"wood-shared","center":[626,1114],"radii":[260,86],"color":"#ffc575","opacity":0.16,"falloff":"linear-radial"},
   "visibleSource": {
     "sourcePath": "raw/mature-master-v2.png",
     "coordinates": "母稿原始像素坐标，原点左上，右下为正",
