@@ -1,0 +1,119 @@
+[
+  {
+    "viewport": [
+      360,
+      800
+    ],
+    "dpr": 3,
+    "windows": [
+      {
+        "samples": 92442,
+        "coverWithoutText": {
+          "count": 0,
+          "maximum": 0
+        },
+        "coverWithText": {
+          "count": 0,
+          "maximum": 0
+        },
+        "textOnly": {
+          "count": 3573,
+          "maximum": 184
+        }
+      },
+      {
+        "samples": 64561,
+        "coverWithoutText": {
+          "count": 0,
+          "maximum": 0
+        },
+        "coverWithText": {
+          "count": 0,
+          "maximum": 0
+        },
+        "textOnly": {
+          "count": 3204,
+          "maximum": 178
+        }
+      }
+    ]
+  },
+  {
+    "viewport": [
+      430,
+      932
+    ],
+    "dpr": 3,
+    "windows": [
+      {
+        "samples": 131318,
+        "coverWithoutText": {
+          "count": 0,
+          "maximum": 0
+        },
+        "coverWithText": {
+          "count": 0,
+          "maximum": 0
+        },
+        "textOnly": {
+          "count": 3819,
+          "maximum": 177
+        }
+      },
+      {
+        "samples": 91584,
+        "coverWithoutText": {
+          "count": 0,
+          "maximum": 0
+        },
+        "coverWithText": {
+          "count": 0,
+          "maximum": 0
+        },
+        "textOnly": {
+          "count": 3191,
+          "maximum": 176
+        }
+      }
+    ]
+  },
+  {
+    "viewport": [
+      900,
+      1280
+    ],
+    "dpr": 3,
+    "windows": [
+      {
+        "samples": 131318,
+        "coverWithoutText": {
+          "count": 0,
+          "maximum": 0
+        },
+        "coverWithText": {
+          "count": 0,
+          "maximum": 0
+        },
+        "textOnly": {
+          "count": 3819,
+          "maximum": 176
+        }
+      },
+      {
+        "samples": 91584,
+        "coverWithoutText": {
+          "count": 0,
+          "maximum": 0
+        },
+        "coverWithText": {
+          "count": 0,
+          "maximum": 0
+        },
+        "textOnly": {
+          "count": 3191,
+          "maximum": 176
+        }
+      }
+    ]
+  }
+]
