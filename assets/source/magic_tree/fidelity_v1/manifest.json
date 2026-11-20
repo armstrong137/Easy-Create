@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 28,
+  "sourceVersionCount": 30,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -752,6 +752,62 @@
       "role": "单侧枝牌接头参考，纸面及外沿差异待配准，不参与正式合成",
       "runtimeReady": false,
       "referencedImages": []
+    },
+    {
+      "id": "mature-left-lateral-root-tile-v1",
+      "path": "raw/mature-left-lateral-root-tile-v1.png",
+      "sha256": "5c211a78b304c2a3a75748f5134928c35e23929d1b09e862d0bef123520a1d6e",
+      "bytes": 3437631,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 289134,
+        "alphaOnePixels": 17638,
+        "solidAtLeast240Pixels": 1236045,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1253,
+          1247
+        ]
+      },
+      "prompt": "raw/mature-left-lateral-root-tile-v1.prompt.txt",
+      "promptSha256": "770c2d18aa4ec3159f46da461ef452972949942ff4f6a9771044485faa146398",
+      "status": "candidate_source_not_runtime_approved",
+      "role": "左侧根高清候选，母稿目标矩形 [258,916,256,256]，保留母稿开孔和轮廓",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v2.png"
+      ]
+    },
+    {
+      "id": "mature-right-lateral-root-tile-v1",
+      "path": "raw/mature-right-lateral-root-tile-v1.png",
+      "sha256": "a8df4121235ba0e95875cc44ff3fff4144af27b54fcbf8218805de4e39d21f98",
+      "bytes": 2819093,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 469013,
+        "alphaOnePixels": 20196,
+        "solidAtLeast240Pixels": 1049155,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1253,
+          1220
+        ]
+      },
+      "prompt": "raw/mature-right-lateral-root-tile-v1.prompt.txt",
+      "promptSha256": "770c2d18aa4ec3159f46da461ef452972949942ff4f6a9771044485faa146398",
+      "status": "candidate_source_not_runtime_approved",
+      "role": "右侧根高清候选，母稿目标矩形 [740,916,256,256]，保留母稿开孔和轮廓",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v2.png"
+      ]
     }
   ],
   "knownRisks": [
