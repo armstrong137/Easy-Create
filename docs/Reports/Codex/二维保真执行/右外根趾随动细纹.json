@@ -1,0 +1,25 @@
+{
+  "size": 758,
+  "sourceNative": 1254,
+  "sourcePixelsWithDetail": 11529,
+  "results": [
+    {
+      "angle": -6,
+      "rgbChanged": 11456,
+      "maxDelta": 74,
+      "alphaChanged": 0
+    },
+    {
+      "angle": 0,
+      "rgbChanged": 11324,
+      "maxDelta": 74,
+      "alphaChanged": 0
+    },
+    {
+      "angle": 6,
+      "rgbChanged": 11472,
+      "maxDelta": 74,
+      "alphaChanged": 0
+    }
+  ]
+}
