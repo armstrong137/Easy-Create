@@ -1,0 +1,92 @@
+{
+  "overview": {
+    "changed": 9300,
+    "paperChanged": 0,
+    "changedBounds": [
+      117,
+      292,
+      233,
+      583
+    ],
+    "paperSample": [
+      300,
+      290,
+      490,
+      430
+    ]
+  },
+  "reading": [
+    {
+      "viewport": [
+        360,
+        800
+      ],
+      "dpr": 3,
+      "frameWidth": 151.2,
+      "paperSafeHeight": 134.03675675675674,
+      "font": 19,
+      "changed": 23779,
+      "paperChanged": 0,
+      "changedBounds": [
+        352,
+        1170,
+        695,
+        1662
+      ],
+      "paperSample": [
+        773,
+        1226,
+        854,
+        1427
+      ]
+    },
+    {
+      "viewport": [
+        430,
+        932
+      ],
+      "dpr": 3,
+      "frameWidth": 180,
+      "paperSafeHeight": 159.56756756756758,
+      "font": 19.07027027027027,
+      "changed": 18903,
+      "paperChanged": 0,
+      "changedBounds": [
+        602,
+        1493,
+        838,
+        1918
+      ],
+      "paperSample": [
+        930,
+        1399,
+        1026,
+        1638
+      ]
+    },
+    {
+      "viewport": [
+        900,
+        1280
+      ],
+      "dpr": 3,
+      "frameWidth": 180,
+      "paperSafeHeight": 159.56756756756758,
+      "font": 19.07027027027027,
+      "changed": 26264,
+      "paperChanged": 0,
+      "changedBounds": [
+        945,
+        2063,
+        1823,
+        2546
+      ],
+      "paperSample": [
+        1845,
+        2027,
+        1941,
+        2266
+      ]
+    }
+  ]
+}
