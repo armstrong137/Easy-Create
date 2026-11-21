@@ -1,0 +1,50 @@
+[
+  {
+    "viewport": [
+      430,
+      932
+    ],
+    "dpr": 3,
+    "bounds": [
+      {
+        "pose": 0,
+        "total": 6769,
+        "outside": 0
+      },
+      {
+        "pose": 1,
+        "total": 0,
+        "outside": 0
+      },
+      {
+        "pose": 2,
+        "total": 6841,
+        "outside": 0
+      }
+    ]
+  },
+  {
+    "viewport": [
+      900,
+      1280
+    ],
+    "dpr": 3,
+    "bounds": [
+      {
+        "pose": 0,
+        "total": 29571,
+        "outside": 0
+      },
+      {
+        "pose": 1,
+        "total": 0,
+        "outside": 0
+      },
+      {
+        "pose": 2,
+        "total": 29973,
+        "outside": 0
+      }
+    ]
+  }
+]
