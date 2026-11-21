@@ -87,9 +87,11 @@ class FidelityStaticAsset {
       final uv = _points(patch['uvXY'] as List);
       final indices = (patch['indices'] as List).cast<int>();
       final page = _pages[patch['pageId']]!;
-      if (plaque == null && xy.length == 4 && _nativeRectangle(xy, uv, page)) {
+      if (plaque == null &&
+          xy.length == 4 &&
+          _nativeRectangle(xy, uv, indices, page)) {
         // 原位等大合层保留透明接缝，等场景合完再由外层缩放。
-        target.drawImage(page, ui.Offset.zero, ui.Paint());
+        target.drawImage(page, xy.first, ui.Paint());
         continue;
       }
       if (plaque != null) {
@@ -130,7 +132,22 @@ class FidelityStaticAsset {
     }
   }
 
-  bool _nativeRectangle(List<ui.Offset> xy, List<ui.Offset> uv, ui.Image page) {
+  bool _nativeRectangle(
+    List<ui.Offset> xy,
+    List<ui.Offset> uv,
+    List<int> indices,
+    ui.Image page,
+  ) {
+    const expected = [0, 1, 2, 0, 2, 3];
+    if (uv.length != 4 ||
+        indices.length != expected.length ||
+        xy.first.dx != xy.first.dx.roundToDouble() ||
+        xy.first.dy != xy.first.dy.roundToDouble()) {
+      return false;
+    }
+    for (var i = 0; i < indices.length; i++) {
+      if (indices[i] != expected[i]) return false;
+    }
     final bounds = [
       ui.Offset.zero,
       ui.Offset(page.width.toDouble(), 0),
@@ -139,7 +156,7 @@ class FidelityStaticAsset {
     ];
     return List.generate(
       4,
-      (i) => xy[i] == bounds[i] && uv[i] == bounds[i],
+      (i) => xy[i] - xy.first == bounds[i] && uv[i] == bounds[i],
     ).every((match) => match);
   }
 

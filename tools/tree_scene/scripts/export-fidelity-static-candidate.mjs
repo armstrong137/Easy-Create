@@ -26,13 +26,38 @@ function addPage(id, path) {
 }
 
 const geometry = { youngPageId: null, materialAges: null, birthAge: 0, matureAge: 1 };
-const [w, h] = main.canvas;
-const corners = [0, 0, w, 0, w, h, 0, h];
+const [w] = main.canvas;
+mkdirSync(new URL('.', file), { recursive: true });
+const layerGeometry = new Map();
+const originalPages = new Map();
 for (const role of ['rear', 'shared', 'middle', 'front']) {
   const region = main.visibleSource.regions.find(item => item.layer === role);
-  addPage(region.id, new URL('visible-layers/' + region.id + '.png', build));
+  const original = PNG.sync.read(readFileSync(new URL('visible-layers/' + region.id + '.png', build)));
+  originalPages.set(region.id, original);
+  let left = original.width, top = original.height, right = 0, bottom = 0;
+  for (let y = 0; y < original.height; y++) {
+    for (let x = 0; x < original.width; x++) {
+      if (!original.data[(y * original.width + x) * 4 + 3]) continue;
+      left = Math.min(left, x);
+      top = Math.min(top, y);
+      right = Math.max(right, x + 1);
+      bottom = Math.max(bottom, y + 1);
+    }
+  }
+  if (right <= left || bottom <= top) throw Error(region.id + ' 没有可见像素');
+  const cropped = new PNG({ width: right - left, height: bottom - top });
+  for (let y = 0; y < cropped.height; y++) {
+    const start = ((top + y) * original.width + left) * 4;
+    original.data.copy(cropped.data, y * cropped.width * 4, start, start + cropped.width * 4);
+  }
+  const path = new URL(region.id + '.png', file);
+  writeFileSync(path, PNG.sync.write(cropped));
+  addPage(region.id, path);
+  const rest = [[left, top], [right, top], [right, bottom], [left, bottom]];
+  layerGeometry.set(region.id, rest);
   patches.push({ id: region.id, ...geometry, order: patches.length, pageId: region.id,
-    parentPortId: null, restXY: corners, uvXY: corners, indices: [0, 1, 2, 0, 2, 3] });
+    parentPortId: null, restXY: rest.flat(), uvXY: [0, 0, cropped.width, 0, cropped.width, cropped.height, 0, cropped.height],
+    indices: [0, 1, 2, 0, 2, 3] });
 }
 for (const ring of rings) addPage(ring.id, new URL(ring.path, root));
 
@@ -50,7 +75,7 @@ function bindAt(positions, indices, point) {
 }
 
 const shared = main.visibleSource.regions.find(region => region.layer === 'shared');
-const sharedImage = PNG.sync.read(readFileSync(new URL('visible-layers/' + shared.id + '.png', build)));
+const sharedImage = originalPages.get(shared.id);
 const sharedPatch = patches.find(patch => patch.id === shared.id);
 const sharedAnchors = new Map(main.plaqueSharedAnchorDraft.anchors.map(item => [item.id, item.motherAnchor]));
 for (const placement of main.plaqueRootClearanceDraft.placements) {
@@ -63,7 +88,7 @@ for (const placement of main.plaqueRootClearanceDraft.placements) {
   }
   const support = main.plaqueSupportDraft.placements.find(item => item.id === id);
   const port = { id: id + '-mother', patchId: shared.id,
-    ...bindAt([[0, 0], [w, 0], [w, h], [0, h]], sharedPatch.indices, point),
+    ...bindAt(layerGeometry.get(shared.id), sharedPatch.indices, point),
     widthPx: support ? support.rootSolidColumn * placement.scale : 12 };
   ports.push(port);
   const rest = ring.vertices.map(([x, y]) => [
@@ -97,6 +122,8 @@ writeFileSync(file, encoded);
 const audit = auditFidelityArt(fileURLToPath(file), { masterPath: fileURLToPath(masterFile) });
 const report = { ...audit, masterSha256: main.masterSha256,
   artSha256: createHash('sha256').update(encoded).digest('hex'),
+  untrimmedTreeDecodedBytes: [...originalPages.values()].reduce((sum, page) => sum + page.data.length, 0),
+  treeDecodedBytes: pages.slice(0, 4).reduce((sum, page) => sum + page.width * page.height * 4, 0),
   pageDecodedBytes: pages.reduce((sum, page) => sum + page.width * page.height * 4, 0),
   pageSources: pages.map(({ id, width, height, sha256 }) => ({ id, width, height, sha256 })) };
 writeFileSync(new URL('audit.json', new URL('.', file)), JSON.stringify(report, null, 2) + '\n');
