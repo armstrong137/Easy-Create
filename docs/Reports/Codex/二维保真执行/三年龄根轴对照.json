@@ -1,0 +1,53 @@
+[
+  {
+    "label": "幼苗",
+    "axes": [
+      {
+        "side": "left",
+        "samples": 154,
+        "minAlpha": 244,
+        "gaps": []
+      },
+      {
+        "side": "right",
+        "samples": 172,
+        "minAlpha": 214,
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "label": "中龄",
+    "axes": [
+      {
+        "side": "left",
+        "samples": 194,
+        "minAlpha": 250,
+        "gaps": []
+      },
+      {
+        "side": "right",
+        "samples": 205,
+        "minAlpha": 248,
+        "gaps": []
+      }
+    ]
+  },
+  {
+    "label": "成熟",
+    "axes": [
+      {
+        "side": "left",
+        "samples": 239,
+        "minAlpha": 252,
+        "gaps": []
+      },
+      {
+        "side": "right",
+        "samples": 198,
+        "minAlpha": 252,
+        "gaps": []
+      }
+    ]
+  }
+]

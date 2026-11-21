@@ -1,0 +1,89 @@
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { PNG } from 'pngjs';
+import { chromium } from 'playwright';
+const root = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
+const output = new URL('../../../build/qa/fidelity-execution-baseline/', import.meta.url);
+mkdirSync(output, { recursive: true });
+const { ageReferenceDraft: age } = JSON.parse(readFileSync(new URL('art_layout.json', root)));
+const load = file => PNG.sync.read(readFileSync(new URL(file, root)));
+const seed = load(age.seedling.upper);
+const rootSource = load(age.seedling.roots);
+const [dx, dy] = age.seedling.rootTranslation;
+const [first, last] = age.seedling.transitionRows;
+// 使用登记的根颈过渡取样，保留上部源像素。
+for (let y = first; y < seed.height; y++) {
+  const t = Math.min(1, (y - first) / (last - first));
+  const blend = t * t * (3 - 2 * t);
+  for (let x = 0; x < seed.width; x++) {
+    const i = (y * seed.width + x) * 4;
+    const inRoot = x - dx >= 0 && x - dx < rootSource.width && y - dy >= 0 && y - dy < rootSource.height;
+    const j = inRoot ? ((y - dy) * rootSource.width + x - dx) * 4 : 0;
+    const from = seed.data[i + 3] * (1 - blend);
+    const to = inRoot ? rootSource.data[j + 3] * blend : 0;
+    for (let channel = 0; channel < 3; channel++) {
+      seed.data[i + channel] = from + to
+        ? (seed.data[i + channel] * from + rootSource.data[j + channel] * to) / (from + to)
+        : 0;
+    }
+    seed.data[i + 3] = from + to;
+  }
+}
+const sources = [seed, load(age.middle), load(age.mature)];
+const audit = age.rootAxisReference.map(({ label, left, right }, index) => {
+  const { width, height, data } = sources[index];
+  return { label, axes: [left, right].map((points, side) => {
+    let samples = 0;
+    let minAlpha = 255;
+    const gaps = [];
+    for (let j = 1; j < points.length; j++) {
+      const [x, y] = points[j - 1];
+      const [endX, endY] = points[j];
+      const steps = Math.ceil(Math.hypot(endX - x, endY - y));
+      for (let k = 0; k <= steps; k++) {
+        const px = Math.round(x + (endX - x) * k / steps);
+        const py = Math.round(y + (endY - y) * k / steps);
+        if (px < 0 || px >= width || py < 0 || py >= height) throw Error('根轴取样越界');
+        const alpha = data[(py * width + px) * 4 + 3];
+        minAlpha = Math.min(minAlpha, alpha);
+        samples++;
+        if (alpha < 128) gaps.push([px, py]);
+      }
+    }
+    return { side: side === 0 ? 'left' : 'right', samples, minAlpha, gaps };
+  }) };
+});
+const browser = await chromium.launch({ channel: 'chrome' });
+try {
+  const page = await browser.newPage({ viewport: { width: 900, height: 750 } });
+  await page.setContent('<body style="margin:0;background:#f5ead0"><canvas width="900" height="750"></canvas>');
+  await page.evaluate(async ({ images, rows }) => {
+    const ctx = document.querySelector('canvas').getContext('2d');
+    for (const [i, { label, crop: [x, y, w, h], left, right }] of rows.entries()) {
+      const image = new Image();
+      image.src = 'data:image/png;base64,' + images[i];
+      await image.decode();
+      const scale = Math.min(850 / w, 215 / h);
+      const offsetX = (900 - w * scale) / 2;
+      const offsetY = i * 250 + 26;
+      ctx.drawImage(image, x, y, w, h, offsetX, offsetY, w * scale, h * scale);
+      ctx.fillStyle = '#573722';
+      ctx.font = '16px sans-serif';
+      ctx.fillText(label, 16, i * 250 + 20);
+      for (const [index, points] of [left, right].entries()) {
+        ctx.strokeStyle = index ? '#e963aa' : '#26b9ff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (const [px, py] of points) ctx.lineTo(offsetX + (px - x) * scale, offsetY + (py - y) * scale);
+        ctx.stroke();
+      }
+    }
+  }, { images: sources.map(png => PNG.sync.write(png).toString('base64')), rows: age.rootAxisReference });
+  await page.screenshot({ path: fileURLToPath(new URL('三年龄根轴对照.png', output)) });
+} finally {
+  await browser.close();
+}
+writeFileSync(new URL('三年龄根轴对照.json', output), JSON.stringify(audit, null, 2) + '\n');
+console.log(JSON.stringify(audit.map(({ label, axes }) => ({ label, axes: axes.map(({ side, samples, minAlpha, gaps }) =>
+  ({ side, samples, minAlpha, gaps: gaps.length })) }))));
+if (audit.some(row => row.axes.some(axis => axis.gaps.length))) throw Error('根轴穿过低透明度区域');
