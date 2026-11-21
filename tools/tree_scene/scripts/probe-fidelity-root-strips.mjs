@@ -48,20 +48,54 @@ for (const [index, strip] of strips.entries()) {
 
 mkdirSync(output, { recursive: true });
 const crop = [350, 950, 360, 240];
+const poses = [[-8, 3], [0, 0], [8, -3]].map(([dx, dy]) => {
+  const frame = new PNG({ width: master.width, height: master.height });
+  master.data.copy(frame.data);
+  const touched = new Uint8Array(owners.length);
+  const exposed = [];
+  const filledOpenings = [];
+  for (let pixel = 0; pixel < owners.length; pixel++) {
+    if (owners[pixel]) frame.data.writeUInt32LE(0, pixel * 4);
+  }
+  for (let pixel = 0; pixel < owners.length; pixel++) {
+    const owner = owners[pixel];
+    if (!owner) continue;
+    const x = pixel % master.width + (owner === 1 ? dx : -dx);
+    const y = Math.floor(pixel / master.width) + dy;
+    const target = y * master.width + x;
+    if (x < 0 || y < 0 || x >= master.width || y >= master.height || touched[target]) {
+      throw Error('根带位移越界或重叠');
+    }
+    touched[target] = owner;
+    frame.data.writeUInt32LE(master.data.readUInt32LE(pixel * 4), target * 4);
+  }
+  let changed = 0;
+  for (let pixel = 0; pixel < owners.length; pixel++) {
+    const offset = pixel * 4;
+    if (frame.data.readUInt32LE(offset) !== master.data.readUInt32LE(offset)) changed++;
+    const before = master.data[offset + 3];
+    const after = frame.data[offset + 3];
+    if (before >= 128 && after < 8) exposed.push([pixel % master.width, Math.floor(pixel / master.width)]);
+    if (before < 8 && after >= 128) filledOpenings.push([pixel % master.width, Math.floor(pixel / master.width)]);
+  }
+  if ((!dx && changed) || (dx && !exposed.length)) throw Error('未取得预期根带对照');
+  return { dx, dy, changed, exposed, filledOpenings, frame };
+});
+
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
-  const page = await browser.newPage({ viewport: { width: 1080, height: 240 } });
-  await page.evaluate(async ({ source, strips, crop }) => {
+  const page = await browser.newPage({ viewport: { width: 1080, height: 480 } });
+  await page.evaluate(async ({ source, strips, crop, poses }) => {
     const image = new Image();
     image.src = 'data:image/png;base64,' + source;
     await image.decode();
     const [x, y, w, h] = crop;
     const canvas = document.createElement('canvas');
     canvas.width = w * 3;
-    canvas.height = h;
+    canvas.height = h * 2;
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#f5ead0';
-    ctx.fillRect(0, 0, canvas.width, h);
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(image, x, y, w, h, 0, 0, w, h);
     ctx.drawImage(image, x, y, w, h, w, 0, w, h);
     for (const [i, strip] of strips.entries()) {
@@ -81,14 +115,26 @@ try {
       ctx.drawImage(image, x, y, w, h, w * 2, 0, w, h);
       ctx.restore();
     }
+    for (const [column, pose] of poses.entries()) {
+      const rendered = new Image();
+      rendered.src = 'data:image/png;base64,' + pose.image;
+      await rendered.decode();
+      ctx.drawImage(rendered, x, y, w, h, column * w, h, w, h);
+      for (const [points, color] of [[pose.exposed, '#e938a8a0'], [pose.filledOpenings, '#ffcf22c9']]) {
+        ctx.fillStyle = color;
+        for (const [px, py] of points) ctx.fillRect(column * w + px - x, h + py - y, 1, 1);
+      }
+    }
     document.body.style.margin = '0';
     document.body.append(canvas);
-  }, { source: source.toString('base64'), strips, crop });
-  await page.screenshot({ path: fileURLToPath(new URL('成熟双主根根带审查.png', output)) });
+  }, { source: source.toString('base64'), strips, crop, poses: poses.map(({ frame, ...sample }) => ({
+    ...sample, image: PNG.sync.write(frame).toString('base64'),
+  })) });
+  await page.screenshot({ path: fileURLToPath(new URL('成熟双主根位移露底.png', output)) });
 } finally {
   await browser.close();
 }
-const result = { masterSha256: layout.masterSha256, strips };
-writeFileSync(new URL('成熟双主根根带审查.json', output), JSON.stringify(result, null, 2) + '\n');
-console.log(JSON.stringify(strips.map(({ side, signedAreas, pixels, transparentSamples }) =>
-  ({ side, signedAreas, pixels, transparentSamples }))));
+const result = { masterSha256: layout.masterSha256, strips, poses: poses.map(({ frame, ...sample }) => sample) };
+writeFileSync(new URL('成熟双主根位移露底.json', output), JSON.stringify(result) + '\n');
+console.log(JSON.stringify(poses.map(({dx, dy, changed, exposed, filledOpenings}) =>
+  ({ dx, dy, changed, exposed: exposed.length, filledOpenings: filledOpenings.length }))));
