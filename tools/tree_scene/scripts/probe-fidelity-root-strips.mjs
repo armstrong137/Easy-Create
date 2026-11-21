@@ -48,27 +48,79 @@ for (const [index, strip] of strips.entries()) {
 
 mkdirSync(output, { recursive: true });
 const crop = [350, 950, 360, 240];
+const elastic = process.argv.includes('--elastic');
+const fields = [{ center: [427, 1080], radius: 56 }, { center: [620, 1100], radius: 54 }];
+const [leftField, rightField] = fields;
+if (Math.hypot(...leftField.center.map((value, i) => value - rightField.center[i])) <= leftField.radius + rightField.radius) {
+  throw Error('双主根位移场相交');
+}
+for (const { center, radius } of fields) {
+  if (center.some((value, i) => value - radius < crop[i] || value + radius >= crop[i] + crop[i + 2])) {
+    throw Error('位移场触及审查裁片边界');
+  }
+}
+const displacement = ([x, y], dx, dy) => {
+  for (const [index, { center: [cx, cy], radius }] of fields.entries()) {
+    const distance = Math.hypot(x - cx, y - cy);
+    if (distance >= radius) continue;
+    const progress = 1 - distance / radius;
+    const weight = progress ** 2 * (3 - 2 * progress);
+    return [(index ? -dx : dx) * weight, dy * weight];
+  }
+  return [0, 0];
+};
+
+function sampleElastic(frame, dx, dy) {
+  const [left, top, width, height] = crop;
+  for (let y = top; y < top + height; y++) {
+    for (let x = left; x < left + width; x++) {
+      const [shiftX, shiftY] = displacement([x, y], dx, dy);
+      if (!shiftX && !shiftY) continue;
+      const sx = x - shiftX;
+      const sy = y - shiftY;
+      const rgba = [0, 0, 0, 0];
+      const x0 = Math.floor(sx);
+      const y0 = Math.floor(sy);
+      for (let yy = y0; yy <= y0 + 1; yy++) {
+        for (let xx = x0; xx <= x0 + 1; xx++) {
+          const i = (yy * master.width + xx) * 4;
+          const alpha = master.data[i + 3] * (1 - Math.abs(sx - xx)) * (1 - Math.abs(sy - yy));
+          rgba[3] += alpha;
+          for (let c = 0; c < 3; c++) rgba[c] += master.data[i + c] * alpha;
+        }
+      }
+      const i = (y * master.width + x) * 4;
+      frame.data[i + 3] = Math.round(rgba[3]);
+      for (let c = 0; c < 3; c++) frame.data[i + c] = rgba[3] ? Math.round(rgba[c] / rgba[3]) : 0;
+    }
+  }
+}
 const poses = [[-8, 3], [0, 0], [8, -3]].map(([dx, dy]) => {
   const frame = new PNG({ width: master.width, height: master.height });
   master.data.copy(frame.data);
   const touched = new Uint8Array(owners.length);
   const exposed = [];
   const filledOpenings = [];
-  for (let pixel = 0; pixel < owners.length; pixel++) {
-    if (owners[pixel]) frame.data.writeUInt32LE(0, pixel * 4);
-  }
-  for (let pixel = 0; pixel < owners.length; pixel++) {
-    const owner = owners[pixel];
-    if (!owner) continue;
-    const x = pixel % master.width + (owner === 1 ? dx : -dx);
-    const y = Math.floor(pixel / master.width) + dy;
-    const target = y * master.width + x;
-    if (x < 0 || y < 0 || x >= master.width || y >= master.height || touched[target]) {
-      throw Error('根带位移越界或重叠');
+  if (elastic) sampleElastic(frame, dx, dy);
+  else {
+    for (let pixel = 0; pixel < owners.length; pixel++) {
+      if (owners[pixel]) frame.data.writeUInt32LE(0, pixel * 4);
     }
-    touched[target] = owner;
-    frame.data.writeUInt32LE(master.data.readUInt32LE(pixel * 4), target * 4);
+    for (let pixel = 0; pixel < owners.length; pixel++) {
+      const owner = owners[pixel];
+      if (!owner) continue;
+      const x = pixel % master.width + (owner === 1 ? dx : -dx);
+      const y = Math.floor(pixel / master.width) + dy;
+      const target = y * master.width + x;
+      if (x < 0 || y < 0 || x >= master.width || y >= master.height || touched[target]) {
+        throw Error('根带位移越界或重叠');
+      }
+      touched[target] = owner;
+      frame.data.writeUInt32LE(master.data.readUInt32LE(pixel * 4), target * 4);
+    }
   }
+  const gradientBound = 1.5 * Math.hypot(dx, dy) / Math.min(...fields.map(field => field.radius));
+  if (elastic && gradientBound >= 1) throw Error('连续取样映射可能翻折');
   let changed = 0;
   for (let pixel = 0; pixel < owners.length; pixel++) {
     const offset = pixel * 4;
@@ -78,8 +130,8 @@ const poses = [[-8, 3], [0, 0], [8, -3]].map(([dx, dy]) => {
     if (before >= 128 && after < 8) exposed.push([pixel % master.width, Math.floor(pixel / master.width)]);
     if (before < 8 && after >= 128) filledOpenings.push([pixel % master.width, Math.floor(pixel / master.width)]);
   }
-  if ((!dx && changed) || (dx && !exposed.length)) throw Error('未取得预期根带对照');
-  return { dx, dy, changed, exposed, filledOpenings, frame };
+  if ((!dx && changed) || (dx && (!changed || !elastic && !exposed.length))) throw Error('未取得预期根带对照');
+  return { dx, dy, changed, exposed, filledOpenings, gradientBound: elastic ? gradientBound : null, frame };
 });
 
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -130,11 +182,11 @@ try {
   }, { source: source.toString('base64'), strips, crop, poses: poses.map(({ frame, ...sample }) => ({
     ...sample, image: PNG.sync.write(frame).toString('base64'),
   })) });
-  await page.screenshot({ path: fileURLToPath(new URL('成熟双主根位移露底.png', output)) });
+  await page.screenshot({ path: fileURLToPath(new URL((elastic ? '成熟双主根连续形变' : '成熟双主根位移露底') + '.png', output)) });
 } finally {
   await browser.close();
 }
-const result = { masterSha256: layout.masterSha256, strips, poses: poses.map(({ frame, ...sample }) => sample) };
-writeFileSync(new URL('成熟双主根位移露底.json', output), JSON.stringify(result) + '\n');
+const result = { elastic, fields, masterSha256: layout.masterSha256, strips, poses: poses.map(({ frame, ...sample }) => sample) };
+writeFileSync(new URL((elastic ? '成熟双主根连续形变' : '成熟双主根位移露底') + '.json', output), JSON.stringify(result) + '\n');
 console.log(JSON.stringify(poses.map(({dx, dy, changed, exposed, filledOpenings}) =>
   ({ dx, dy, changed, exposed: exposed.length, filledOpenings: filledOpenings.length }))));
