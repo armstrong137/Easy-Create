@@ -10,12 +10,12 @@ const output = new URL('../../../build/qa/fidelity-execution-baseline/', import.
 mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
-  const page = await browser.newPage({ viewport: { width: 870, height: 600 } });
+  const page = await browser.newPage({ viewport: { width: 990, height: 720 } });
   const evidence = await page.evaluate(async ({ source, candidate }) => {
     const image = new Image();
     image.src = source;
     await image.decode();
-    const [left, top, width, height] = [965, 738, 145, 100];
+    const [left, top, width, height] = [955, 728, 165, 120];
     const [px, py] = candidate.anchor.map((value, axis) => value + 0.5 - [left, top][axis]);
     function surface(w, h) {
       const canvas = document.createElement('canvas');
@@ -61,14 +61,20 @@ try {
       return color;
     }
 
-    const sheet = surface(870, 600);
+    const sheet = surface(width * 6, height * 6);
     const results = [];
     const [x0, y0, x1, y1] = candidate.hiddenExtensionRequest.region;
-    for (const [column, angle] of reviewAngles.entries()) {
+    const firstAngle = Math.min(...reviewAngles);
+    const lastAngle = Math.max(...reviewAngles);
+    for (let angle = firstAngle; angle <= lastAngle; angle += 0.5) {
       const rendered = surface(width, height);
       const pixels = rendered.createImageData(width, height);
       let changed = 0;
       let jointChanges = 0;
+      let fixedAreaChanges = 0;
+      let changedAtCropEdge = 0;
+      let newParentOverlaps = 0;
+      let newlyTransparentSourcePixels = 0;
       let jointHoles = 0;
       let jointOpeningsFilled = 0;
       for (let y = 0; y < height; y++) {
@@ -84,7 +90,13 @@ try {
             pixels.data[offset + 3] = totalAlpha;
           }
           const different = pixels.data.subarray(offset, offset + 4).some((value, c) => value !== original.data[offset + c]);
-          if (different) changed++;
+          if (different) {
+            changed++;
+            if (Math.hypot(x + 0.5 - px, y + 0.5 - py) <= fixedRadius) fixedAreaChanges++;
+            if (x === 0 || y === 0 || x === width - 1 || y === height - 1) changedAtCropEdge++;
+          }
+          if (alpha >= 128 && parent.data[offset + 3] >= 128) newParentOverlaps++;
+          if (tip.data[offset + 3] >= 128 && pixels.data[offset + 3] < 8) newlyTransparentSourcePixels++;
           if (left + x < x0 || left + x >= x1 || top + y < y0 || top + y >= y1) continue;
           if (different) jointChanges++;
           const fromAlpha = original.data[offset + 3];
@@ -93,13 +105,18 @@ try {
           if (fromAlpha < 8 && toAlpha >= 128) jointOpeningsFilled++;
         }
       }
-      results.push({ angle, changed, jointChanges, jointHoles, jointOpeningsFilled });
+      results.push({
+        angle, changed, jointChanges, jointHoles, jointOpeningsFilled,
+        fixedAreaChanges, changedAtCropEdge, newParentOverlaps, newlyTransparentSourcePixels,
+      });
+      const column = reviewAngles.indexOf(angle);
+      if (column < 0) continue;
       rendered.putImageData(pixels, 0, 0);
       for (const [row, color] of ['#101010', '#fff', '#f5ead0'].entries()) {
         sheet.fillStyle = color;
-        sheet.fillRect(column * 290, row * 200, 290, 200);
+        sheet.fillRect(column * width * 2, row * height * 2, width * 2, height * 2);
         sheet.imageSmoothingQuality = 'high';
-        sheet.drawImage(rendered.canvas, column * 290, row * 200, 290, 200);
+        sheet.drawImage(rendered.canvas, column * width * 2, row * height * 2, width * 2, height * 2);
       }
     }
     document.body.style.margin = '0';
@@ -107,13 +124,18 @@ try {
     return { crop: [left, top, width, height], pivot: candidate.anchor, joint: candidate.hiddenExtensionRequest.region, results };
   }, { source, candidate });
 
-  if (evidence.results.some(({ angle, changed, jointChanges }) =>
-    (angle === 0 ? changed !== 0 : changed === 0) || jointChanges !== 0)) {
+  if (evidence.results.some(({ angle, changed, jointChanges, fixedAreaChanges, changedAtCropEdge }) =>
+    (angle === 0 ? changed !== 0 : changed === 0) || jointChanges !== 0 || fixedAreaChanges !== 0 || changedAtCropEdge !== 0)) {
     throw Error(JSON.stringify(evidence));
   }
-  writeFileSync(new URL('细梢独立层双线性对照.json', output), JSON.stringify(evidence, null, 2) + '\n');
-  await page.locator('canvas').screenshot({ path: fileURLToPath(new URL('细梢独立层双线性三底.png', output)) });
-  console.log(JSON.stringify(evidence));
+  writeFileSync(new URL('细梢独立层转角扫描.json', output), JSON.stringify(evidence, null, 2) + '\n');
+  await page.locator('canvas').screenshot({ path: fileURLToPath(new URL('细梢独立层转角扫描.png', output)) });
+  const peak = key => Math.max(...evidence.results.map(row => row[key]));
+  console.log(JSON.stringify({
+    frames: evidence.results.length,
+    peakNewParentOverlaps: peak('newParentOverlaps'),
+    peakNewlyTransparentSourcePixels: peak('newlyTransparentSourcePixels'),
+  }));
 } finally {
   await browser.close();
 }
