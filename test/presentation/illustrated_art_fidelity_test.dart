@@ -116,6 +116,63 @@ void main() {
     );
   });
 
+  test('右外根趾候选在实际近景尺寸保留同源采样', () async {
+    final bytes = await File(
+      'assets/source/magic_tree/fidelity_v1/raw/'
+      'mature-right-outer-toe-detail-v1.png',
+    ).readAsBytes();
+    final codec = await ui.instantiateImageCodec(bytes);
+    final image = (await codec.getNextFrame()).image;
+    addTearDown(() {
+      image.dispose();
+      codec.dispose();
+    });
+    expect((image.width, image.height), (1254, 1254));
+
+    for (final edge in [363.0, 758.0, 1254.0]) {
+      final size = Size.square(edge);
+      for (final background in [Colors.transparent, const Color(0xFFF5EAD0)]) {
+        final direct = await render(
+          image,
+          FidelityMode.canvas,
+          size: size,
+          background: background,
+          filter: FilterQuality.high,
+        );
+        final mesh = await render(
+          image,
+          FidelityMode.mesh,
+          size: size,
+          background: background,
+          filter: FilterQuality.high,
+        );
+        var maxDelta = 0;
+        var pixelsOverOne = 0;
+        var changedPixels = 0;
+        for (var i = 0; i < direct.length; i += 4) {
+          var delta = 0;
+          for (var channel = 0; channel < 4; channel++) {
+            final difference = (mesh[i + channel] - direct[i + channel]).abs();
+            if (difference > delta) delta = difference;
+          }
+          if (delta > maxDelta) maxDelta = delta;
+          if (delta > 1) pixelsOverOne++;
+          if (delta > 0) changedPixels++;
+        }
+        final label =
+            '${edge.toInt()} 物理像素 / ${background == Colors.transparent ? '透明' : '羊皮'}';
+        debugPrint(
+          '$label：最大 $maxDelta，变化像素 $changedPixels，超过 1 的像素 $pixelsOverOne',
+        );
+        expect(maxDelta, lessThanOrEqualTo(2), reason: label);
+        expect(
+          pixelsOverOne,
+          lessThanOrEqualTo(direct.length ~/ 400),
+          reason: label,
+        );
+      }
+    }
+  });
   test('批准原图实际PNG在原尺寸恒等网格中保真', () async {
     final bytes = await File(
       'assets/source/magic_tree/references/树形正视图.png',
