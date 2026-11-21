@@ -7,6 +7,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../tools/tree_scene/fidelity_static_asset.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -351,7 +353,9 @@ void main() {
             ? blend['frameOutline']
             : support?['frameOutline'];
         canvas.save();
-        if (outline is String) canvas.clipPath(frameOutline(outline));
+        if (outline is String) {
+          canvas.clipPath(parseFidelityFrameOutline(outline));
+        }
         canvas.drawVertices(
           vertices,
           ui.BlendMode.srcOver,
@@ -415,50 +419,4 @@ void main() {
     await File('${output.path}/report.json').writeAsString(jsonEncode(report));
     debugPrint(jsonEncode(report));
   });
-}
-
-ui.Path frameOutline(String source) {
-  final tokens = RegExp(
-    r'[A-Z]|-?\d+(?:\.\d+)?',
-  ).allMatches(source).map((match) => match.group(0)!).iterator;
-  double read() {
-    if (!tokens.moveNext()) throw const FormatException('框角路径缺少坐标');
-    return double.parse(tokens.current);
-  }
-
-  final path = ui.Path();
-  var position = ui.Offset.zero;
-  while (tokens.moveNext()) {
-    switch (tokens.current) {
-      case 'M':
-        position = ui.Offset(read(), read());
-        path.moveTo(position.dx, position.dy);
-      case 'L':
-        position = ui.Offset(read(), read());
-        path.lineTo(position.dx, position.dy);
-      case 'H':
-        position = ui.Offset(read(), position.dy);
-        path.lineTo(position.dx, position.dy);
-      case 'V':
-        position = ui.Offset(position.dx, read());
-        path.lineTo(position.dx, position.dy);
-      case 'C':
-        final first = ui.Offset(read(), read());
-        final second = ui.Offset(read(), read());
-        position = ui.Offset(read(), read());
-        path.cubicTo(
-          first.dx,
-          first.dy,
-          second.dx,
-          second.dy,
-          position.dx,
-          position.dy,
-        );
-      case 'Z':
-        path.close();
-      default:
-        throw FormatException('未知框角路径指令 ${tokens.current}');
-    }
-  }
-  return path;
 }

@@ -133,11 +133,22 @@ export function auditFidelityArt(input, { masterPath } = {}) {
     const window = plaque.paperBindings.map(binding => bindingPoint(patch, binding, plaque.id + ' 纸窗'));
     plaque.textBindings.forEach(binding => bindingPoint(patch, binding, plaque.id + ' 文字'));
     auditPaperWindow(patch, window, plaque.id);
+    if (patch.frameClip != null) {
+      const { outline, origin, scale } = patch.frameClip;
+      requireValid(typeof outline === 'string' && outline.startsWith('M')
+        && Array.isArray(origin) && origin.length === 2 && origin.every(Number.isFinite)
+        && Number.isFinite(scale) && scale > 0, plaque.id + ' 框角裁切无效');
+    }
     if (plaque.paperPatchId != null) {
       const paper = patches.get(plaque.paperPatchId);
       requireValid(paper && paper.order < patch.order
         && paper.parentPortId === plaque.supportPortId
         && patch.parentPortId === plaque.supportPortId, plaque.id + ' 纸面层或共同端口无效');
+      if (plaque.supportPatchId != null) {
+        const support = patches.get(plaque.supportPatchId);
+        requireValid(support && support.order < paper.order && support.outsidePaperPatchId === paper.id
+          && support.parentPortId === plaque.supportPortId, plaque.id + ' 承托裁切或层序无效');
+      }
     }
   }
   return { pages: pages.size, patches: patches.size, ports: ports.size, plaques: plaques.size };

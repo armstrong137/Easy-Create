@@ -1,13 +1,13 @@
 {
-  "pages": 7,
-  "patches": 12,
+  "pages": 9,
+  "patches": 14,
   "ports": 4,
   "plaques": 4,
   "masterSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
-  "artSha256": "ede28d36e18dc8091999608e2a725bfc26c3acd4275f6fef62fdfdd0c40fce13",
+  "artSha256": "811501c13446da060a917afce57974b445e8bca63b0641af2b7c4974bde231c3",
   "untrimmedTreeDecodedBytes": 25160256,
   "treeDecodedBytes": 6666484,
-  "pageDecodedBytes": 25537104,
+  "pageDecodedBytes": 26565600,
   "pageSources": [
     {
       "id": "crown-rear-top-right",
@@ -50,6 +50,18 @@
       "width": 941,
       "height": 1671,
       "sha256": "1572f331ddc4b57df7297d5cecf1e4aaa15de1d254b39749e0ed92188ea37fcd"
+    },
+    {
+      "id": "chapter-b-support",
+      "width": 426,
+      "height": 382,
+      "sha256": "99d362eba4b1c050e672bd20158dbe207fab3e41f8dc6e49161d2dad05f8fa86"
+    },
+    {
+      "id": "section-b-support",
+      "width": 276,
+      "height": 342,
+      "sha256": "749ac2dbc10a0d7155a7402815c1fa8a8604f7eb175e747a04ca94f9800300bb"
     }
   ]
 }

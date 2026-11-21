@@ -81,6 +81,9 @@ function bindAt(positions, indices, point) {
 const shared = main.visibleSource.regions.find(region => region.layer === 'shared');
 const sharedImage = originalPages.get(shared.id);
 const sharedPatch = patches.find(patch => patch.id === shared.id);
+const supportSheet = PNG.sync.read(readFileSync(new URL(main.plaqueSupportDraft.source, root)));
+const nativeJoin = main.plaqueNativeJoinDraft;
+const blend = main.plaqueSupportBlendDraft;
 const sharedAnchors = new Map(main.plaqueSharedAnchorDraft.anchors.map(item => [item.id, item.motherAnchor]));
 for (const placement of main.plaqueRootClearanceDraft.placements) {
   const id = placement.id;
@@ -100,6 +103,46 @@ for (const placement of main.plaqueRootClearanceDraft.placements) {
     placement.anchor[1] + (y - frame.sourceJoinPoint[1]) * placement.scale,
   ]);
   const paperPatchId = id + '-paper';
+  let supportPatchId = null;
+  if (support) {
+    supportPatchId = id + '-support';
+    const [x, y, width, height] = support.sourceCrop;
+    const texture = new PNG({ width, height });
+    for (let row = 0; row < height; row++) {
+      const offset = ((y + row) * supportSheet.width + x) * 4;
+      supportSheet.data.copy(texture.data, row * width * 4, offset, offset + width * 4);
+    }
+    const [rx, ry] = support.sourceRootPort;
+    if (id === blend.id) {
+      const [start, end] = blend.sourceRightRootFadeOffsets.map(value => rx + value);
+      for (let row = 0; row < height; row++) for (let column = 0; column < width; column++) {
+        const alpha = (row * width + column) * 4 + 3;
+        texture.data[alpha] *= Math.max(0, Math.min(1, (end - (x + column + 0.5)) / (end - start)));
+      }
+    }
+    const path = new URL(supportPatchId + '.png', file);
+    writeFileSync(path, PNG.sync.write(texture));
+    addPage(supportPatchId, path);
+
+    const [fx, fy] = support.sourceFramePort;
+    const [u, v] = support.frameJoin;
+    const end = [placement.anchor[0] + (u - frame.sourceJoinPoint[0]) * placement.scale,
+      placement.anchor[1] + (v - frame.sourceJoinPoint[1]) * placement.scale];
+    const sourceVector = [fx - rx, fy - ry];
+    const targetVector = end.map((value, axis) => value - point[axis]);
+    const scale = Math.hypot(...targetVector) / Math.hypot(...sourceVector);
+    const angle = Math.atan2(targetVector[1], targetVector[0]) - Math.atan2(sourceVector[1], sourceVector[0]);
+    const map = ([px, py]) => {
+      const dx = px - rx, dy = py - ry;
+      return [point[0] + scale * (dx * Math.cos(angle) - dy * Math.sin(angle)),
+        point[1] + scale * (dx * Math.sin(angle) + dy * Math.cos(angle))];
+    };
+    patches.push({ id: supportPatchId, ...geometry, order: patches.length, pageId: supportPatchId,
+      parentPortId: port.id, outsidePaperPatchId: paperPatchId,
+      restXY: [[x, y], [x + width, y], [x + width, y + height], [x, y + height]].flatMap(map),
+      uvXY: [0, 0, width, 0, width, height, 0, height], indices: [0, 1, 2, 0, 2, 3] });
+  }
+
   const hole = ring.vertices.slice(ring.holeStart);
   const paperTriangles = ShapeUtils.triangulateShape(hole.map(([x, y]) => new Vector2(x, y)), []);
   const [frameWidth, frameHeight] = ring.sourceSize;
@@ -110,7 +153,10 @@ for (const placement of main.plaqueRootClearanceDraft.placements) {
     uvXY: hole.flatMap(([x, y]) => [x / frameWidth * paperPage.width, y / frameHeight * paperPage.height]),
     indices: paperTriangles.flat(),
   });
-  patches.push({ id, ...geometry, order: patches.length, pageId: ring.id,
+  const outline = id === nativeJoin.id ? nativeJoin.frameOutline
+    : id === blend.id ? blend.frameOutline : support?.frameOutline;
+  const frameClip = outline ? { outline, origin: rest[0], scale: placement.scale } : null;
+  patches.push({ id, ...geometry, order: patches.length, pageId: ring.id, frameClip,
     parentPortId: port.id, restXY: rest.flat(), uvXY: ring.vertices.flat(), indices: ring.indices });
 
   // 从实际轮廓取四个方向的接点，绑定到同一环网格的顶点。
@@ -126,7 +172,7 @@ for (const placement of main.plaqueRootClearanceDraft.placements) {
     const vertex = ring.vertices.indexOf(point);
     return bindAt(rest, ring.indices, rest[vertex]);
   });
-  plaques.push({ id, side: id.startsWith('chapter') ? 'left' : 'right', framePatchId: id, paperPatchId,
+  plaques.push({ id, side: id.startsWith('chapter') ? 'left' : 'right', framePatchId: id, paperPatchId, supportPatchId,
     paperBindings: bindings, textBindings: bindings, supportPortId: port.id });
 }
 const art = { schemaVersion: 1, canvas: main.canvas, masterSha256: main.masterSha256,

@@ -20,7 +20,7 @@ void main() {
           ByteData.sublistView(await File(path).readAsBytes()),
     );
     addTearDown(asset.dispose);
-    expect((asset.pageCount, asset.patchCount, asset.plaqueCount), (7, 12, 4));
+    expect((asset.pageCount, asset.patchCount, asset.plaqueCount), (9, 14, 4));
 
     Future<ui.Image> render(bool plaques) async {
       final recorder = ui.PictureRecorder();

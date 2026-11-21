@@ -80,13 +80,17 @@ class FidelityStaticAsset {
   void draw(ui.Canvas target, {bool includePlaques = true}) {
     if (_disposed) throw StateError('候选图集已释放');
     final plaques = {for (final item in _plaques) item['framePatchId']: item};
-    final paperPatches = {
-      for (final item in _plaques) item['paperPatchId'],
+    final auxiliary = {
+      for (final item in _plaques) ...[
+        item['paperPatchId'],
+        item['supportPatchId'],
+      ],
     }.whereType<String>().toSet();
+    final byId = {for (final patch in _patches) patch['id']: patch};
     for (final patch in _patches) {
       final plaque = plaques[patch['id']];
       if (!includePlaques &&
-          (plaque != null || paperPatches.contains(patch['id']))) {
+          (plaque != null || auxiliary.contains(patch['id']))) {
         continue;
       }
       final xy = _points(patch['restXY'] as List);
@@ -128,11 +132,48 @@ class FidelityStaticAsset {
         Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
         filterQuality: ui.FilterQuality.high,
       );
+      target.save();
+      final clip = patch['frameClip'] as Map?;
+      if (clip != null) {
+        final origin = (clip['origin'] as List).cast<num>();
+        final scale = (clip['scale'] as num).toDouble();
+        final outline = parseFidelityFrameOutline(clip['outline'] as String)
+            .transform(
+              Float64List.fromList([
+                scale,
+                0,
+                0,
+                0,
+                0,
+                scale,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                origin[0].toDouble(),
+                origin[1].toDouble(),
+                0,
+                1,
+              ]),
+            );
+        target.clipPath(outline);
+      }
+      if (patch['outsidePaperPatchId'] != null) {
+        final paper = byId[patch['outsidePaperPatchId']]!;
+        final outside = ui.Path()
+          ..fillType = ui.PathFillType.evenOdd
+          ..addRect(ui.Offset.zero & canvas)
+          ..addPolygon(_points(paper['restXY'] as List), true);
+        target.clipPath(outside);
+      }
       target.drawVertices(
         mesh,
         ui.BlendMode.srcOver,
         ui.Paint()..shader = shader,
       );
+      target.restore();
       mesh.dispose();
       shader.dispose();
     }
@@ -181,4 +222,50 @@ class FidelityStaticAsset {
       image.dispose();
     }
   }
+}
+
+ui.Path parseFidelityFrameOutline(String source) {
+  final tokens = RegExp(
+    r'[A-Z]|-?\d+(?:\.\d+)?',
+  ).allMatches(source).map((match) => match.group(0)!).iterator;
+  double read() {
+    if (!tokens.moveNext()) throw const FormatException('框角路径缺少坐标');
+    return double.parse(tokens.current);
+  }
+
+  final path = ui.Path();
+  var position = ui.Offset.zero;
+  while (tokens.moveNext()) {
+    switch (tokens.current) {
+      case 'M':
+        position = ui.Offset(read(), read());
+        path.moveTo(position.dx, position.dy);
+      case 'L':
+        position = ui.Offset(read(), read());
+        path.lineTo(position.dx, position.dy);
+      case 'H':
+        position = ui.Offset(read(), position.dy);
+        path.lineTo(position.dx, position.dy);
+      case 'V':
+        position = ui.Offset(position.dx, read());
+        path.lineTo(position.dx, position.dy);
+      case 'C':
+        final first = ui.Offset(read(), read());
+        final second = ui.Offset(read(), read());
+        position = ui.Offset(read(), read());
+        path.cubicTo(
+          first.dx,
+          first.dy,
+          second.dx,
+          second.dy,
+          position.dx,
+          position.dy,
+        );
+      case 'Z':
+        path.close();
+      default:
+        throw FormatException('未知框角路径指令 ${tokens.current}');
+    }
+  }
+  return path;
 }
