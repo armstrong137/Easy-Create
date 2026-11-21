@@ -1,0 +1,47 @@
+{
+  "pages": 6,
+  "patches": 8,
+  "ports": 4,
+  "plaques": 4,
+  "masterSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
+  "artSha256": "d010e049b4620325401341b638a5c757691afac5099604e0514b6801a33fac19",
+  "pageDecodedBytes": 37741232,
+  "pageSources": [
+    {
+      "id": "crown-rear-top-right",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "fec8f2eabb5e1ef081efb7d47853569722fe6e601f83db1f246611d175a74664"
+    },
+    {
+      "id": "wood-shared",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "3ed8e09e8f52989845fa35aa92646a5db28e9c163196fc1a24f3809020e4ce8d"
+    },
+    {
+      "id": "crown-middle-left-lower",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "4c284fccb644cf7d086df5977dc0caf8181268b3e05738d1a5e51ebaf646f46f"
+    },
+    {
+      "id": "crown-front-right-lower",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "75c25b6e106da7fd5fe3b1ec59c2d7ed2ed707d5878989c5084c71f56111f975"
+    },
+    {
+      "id": "chapter-detail",
+      "width": 1086,
+      "height": 1448,
+      "sha256": "c6de1235c73cdccb581c6c575f1811aa2fa4d4bd8bbffae5a642c842e6ca93ae"
+    },
+    {
+      "id": "section-detail",
+      "width": 1138,
+      "height": 1382,
+      "sha256": "05018c4d9360e6142f751c051d460367ca24144fa344a41b235dc1ca9bee7b3d"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { PNG } from 'pngjs';
+import { auditFidelityArt } from './audit-fidelity-art.mjs';
+
+const root = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
+const workspace = new URL('../../../', import.meta.url);
+const build = new URL('build/qa/fidelity-execution-baseline/', workspace);
+const file = new URL('static-art-candidate/tree_art.json', build);
+const main = JSON.parse(readFileSync(new URL('art_layout.json', root)));
+const masterFile = new URL(main.masterPath, root);
+const master = PNG.sync.read(readFileSync(masterFile));
+for (const script of ['probe-fidelity-visible-layers.mjs', 'probe-fidelity-plaque-mesh.mjs']) {
+  execFileSync(process.execPath, [fileURLToPath(new URL(script, import.meta.url))], { stdio: 'inherit' });
+}
+const rings = JSON.parse(readFileSync(new URL('枝牌开孔环网格.json', build)));
+const pages = [], patches = [], ports = [], plaques = [];
+function addPage(id, path) {
+  const bytes = readFileSync(path);
+  const { width, height } = PNG.sync.read(bytes);
+  pages.push({ id, path: relative(dirname(fileURLToPath(file)), fileURLToPath(path)).replaceAll('\\', '/'),
+    width, height, sha256: createHash('sha256').update(bytes).digest('hex') });
+}
+
+const geometry = { youngPageId: null, materialAges: null, birthAge: 0, matureAge: 1 };
+const [w, h] = main.canvas;
+const corners = [0, 0, w, 0, w, h, 0, h];
+for (const role of ['rear', 'shared', 'middle', 'front']) {
+  const region = main.visibleSource.regions.find(item => item.layer === role);
+  addPage(region.id, new URL('visible-layers/' + region.id + '.png', build));
+  patches.push({ id: region.id, ...geometry, order: patches.length, pageId: region.id,
+    parentPortId: null, restXY: corners, uvXY: corners, indices: [0, 1, 2, 0, 2, 3] });
+}
+for (const ring of rings) addPage(ring.id, new URL(ring.path, root));
+
+function bindAt(positions, indices, point) {
+  for (let i = 0; i < indices.length; i += 3) {
+    const [a, b, c] = indices.slice(i, i + 3).map(index => positions[index]);
+    const cross = ([x, y], [X, Y], [u, v]) => (X - x) * (v - y) - (Y - y) * (u - x);
+    const area = cross(a, b, c);
+    const weights = [cross(b, c, point), cross(c, a, point), cross(a, b, point)].map(value => value / area);
+    if (weights.every(weight => weight >= -1e-9 && weight <= 1 + 1e-9)) {
+      return { triangle: i / 3, barycentric: weights.map(weight => Math.max(0, Math.min(1, weight))) };
+    }
+  }
+  throw Error('找不到实体绑定三角 ' + point.join(','));
+}
+
+const shared = main.visibleSource.regions.find(region => region.layer === 'shared');
+const sharedImage = PNG.sync.read(readFileSync(new URL('visible-layers/' + shared.id + '.png', build)));
+const sharedPatch = patches.find(patch => patch.id === shared.id);
+const sharedAnchors = new Map(main.plaqueSharedAnchorDraft.anchors.map(item => [item.id, item.motherAnchor]));
+for (const placement of main.plaqueRootClearanceDraft.placements) {
+  const id = placement.id;
+  const frame = main.plaques.find(item => item.id === placement.source);
+  const ring = rings.find(item => item.id === placement.source);
+  const point = sharedAnchors.get(id) ?? placement.anchor;
+  if (sharedImage.data[(point[1] * w + point[0]) * 4 + 3] < 128) {
+    throw Error(id + ' 母枝挂点在共享层内无实体像素');
+  }
+  const support = main.plaqueSupportDraft.placements.find(item => item.id === id);
+  const port = { id: id + '-mother', patchId: shared.id,
+    ...bindAt([[0, 0], [w, 0], [w, h], [0, h]], sharedPatch.indices, point),
+    widthPx: support ? support.rootSolidColumn * placement.scale : 12 };
+  ports.push(port);
+  const rest = ring.vertices.map(([x, y]) => [
+    placement.anchor[0] + (x - frame.sourceJoinPoint[0]) * placement.scale,
+    placement.anchor[1] + (y - frame.sourceJoinPoint[1]) * placement.scale,
+  ]);
+  patches.push({ id, ...geometry, order: patches.length, pageId: ring.id,
+    parentPortId: port.id, restXY: rest.flat(), uvXY: ring.vertices.flat(), indices: ring.indices });
+
+  // 从实际轮廓取四个方向的接点，绑定到同一环网格的顶点。
+  const [l, t, r, b] = frame.textSafeRectInclusive;
+  const center = [(l + r) / 2, (t + b) / 2];
+  const window = ring.vertices.slice(ring.holeStart);
+  const exits = [[1, -1], [0, 1], [1, 1], [0, -1]].map(([axis, sign]) => {
+    const candidates = window.filter(point => sign * (point[axis] - center[axis]) > 0);
+    return candidates.reduce((best, point) =>
+      Math.abs(point[1 - axis] - center[1 - axis]) < Math.abs(best[1 - axis] - center[1 - axis]) ? point : best);
+  });
+  const bindings = exits.map(point => {
+    const vertex = ring.vertices.indexOf(point);
+    return bindAt(rest, ring.indices, rest[vertex]);
+  });
+  plaques.push({ id, side: id.startsWith('chapter') ? 'left' : 'right', framePatchId: id,
+    paperBindings: bindings, textBindings: bindings, supportPortId: port.id });
+}
+const art = { schemaVersion: 1, canvas: main.canvas, masterSha256: main.masterSha256,
+  ages: [0, .18, .42, .7, 1], pages, patches, ports, plaques };
+mkdirSync(new URL('.', file), { recursive: true });
+const encoded = JSON.stringify(art) + '\n';
+writeFileSync(file, encoded);
+const audit = auditFidelityArt(fileURLToPath(file), { masterPath: fileURLToPath(masterFile) });
+const report = { ...audit, masterSha256: main.masterSha256,
+  artSha256: createHash('sha256').update(encoded).digest('hex'),
+  pageDecodedBytes: pages.reduce((sum, page) => sum + page.width * page.height * 4, 0),
+  pageSources: pages.map(({ id, width, height, sha256 }) => ({ id, width, height, sha256 })) };
+writeFileSync(new URL('audit.json', new URL('.', file)), JSON.stringify(report, null, 2) + '\n');
+console.log(JSON.stringify(audit));

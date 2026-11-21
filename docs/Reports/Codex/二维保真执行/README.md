@@ -50,3 +50,9 @@ node tools/tree_scene/scripts/audit-fidelity-art.mjs <tree_art.json> <母稿.png
 ```
 
 真实章框的环状样件通过，六组单条件破坏均被拒绝。工具脚本合计 23 项通过。目前才建立验证工具。最终树资产包尚无完成版本，待补齐可见分区、实际端口、隐藏层和统一导出后再执行 G1 验收。
+
+## G1 静态候选资产包
+
+运行 `node tools/tree_scene/scripts/export-fidelity-static-candidate.mjs`，重生成真实母稿四层 PNG 与章、节环网格，再在 `build/qa/fidelity-execution-baseline/static-art-candidate/` 输出 schema 1 的 `tree_art.json` 和 `audit.json`。候选含六张纹理页、八个片区、四个实体母枝端口和四个纸窗绑定。母枝端口确实落在共享木体的实体像素，纸窗绑定取实际开孔轮廓四个方向的顶点，全部回到同一环网格三角。独立 CLI 使用实际成熟母稿路径复查通过。工具脚本合计 23 项通过。
+
+树层原位使用互斥像素归属，分层位移反例仍不通过。此导出只冻结静态数据接口的候选，文字暂用同一组纸窗绑定验证格式，端口宽度仍是草稿。框角遮罩、独立承托、复核过的高清补绘和隐藏木质仍需纳入正式导出。六页总解码体积约 35.99 MiB，未做裁空与分页。当前包位于本地验收输出目录，未接入正式页面，也未通过 G1。
