@@ -95,7 +95,7 @@ function sampleElastic(frame, dx, dy) {
     }
   }
 }
-const poses = [[-8, 3], [0, 0], [8, -3]].map(([dx, dy]) => {
+function makePose([dx, dy]) {
   const frame = new PNG({ width: master.width, height: master.height });
   master.data.copy(frame.data);
   const touched = new Uint8Array(owners.length);
@@ -132,8 +132,80 @@ const poses = [[-8, 3], [0, 0], [8, -3]].map(([dx, dy]) => {
   }
   if ((!dx && changed) || (dx && (!changed || !elastic && !exposed.length))) throw Error('未取得预期根带对照');
   return { dx, dy, changed, exposed, filledOpenings, gradientBound: elastic ? gradientBound : null, frame };
-});
+}
 
+const poses = [[-8, 3], [0, 0], [8, -3]].map(makePose);
+
+// 只记录裁片内闭合的透明区域。接触裁片边缘的透明属于外部背景。
+function rootHoles(frame) {
+  const [left, top, width, height] = crop;
+  const labels = new Int32Array(width * height);
+  const components = [];
+  for (let i = 0; i < labels.length; i++) {
+    const x = i % width, y = Math.floor(i / width);
+    const alpha = frame.data[((top + y) * frame.width + left + x) * 4 + 3];
+    if (alpha >= 128) labels[i] = -1;
+  }
+  for (let start = 0; start < labels.length; start++) {
+    if (labels[start] !== 0) continue;
+    const id = components.length + 1;
+    const pixels = [start];
+    labels[start] = id;
+    let touchesEdge = false;
+    for (let i = 0; i < pixels.length; i++) {
+      const pixel = pixels[i];
+      const x = pixel % width, y = Math.floor(pixel / width);
+      touchesEdge ||= x === 0 || y === 0 || x === width - 1 || y === height - 1;
+      const neighbors = [];
+      if (x > 0) neighbors.push(pixel - 1);
+      if (x < width - 1) neighbors.push(pixel + 1);
+      if (y > 0) neighbors.push(pixel - width);
+      if (y < height - 1) neighbors.push(pixel + width);
+      for (const neighbor of neighbors) {
+        if (labels[neighbor] !== 0) continue;
+        labels[neighbor] = id;
+        pixels.push(neighbor);
+      }
+    }
+    components.push({ id, pixels, touchesEdge });
+  }
+  return { labels, components };
+}
+
+function auditHoleMotion() {
+  const reference = rootHoles(master);
+  const originals = reference.components.filter(component => !component.touchesEdge && component.pixels.length >= 20);
+  if (!originals.length) throw Error('未找到需要观察的根孔');
+  const frames = [];
+  for (let step = -16; step <= 16; step++) {
+    const { frame, exposed, filledOpenings } = makePose([step / 2, -step * 3 / 16]);
+    const current = rootHoles(frame);
+    const matches = originals.map(hole => {
+      const histogram = new Map();
+      for (const pixel of hole.pixels) {
+        const id = current.labels[pixel];
+        if (id > 0) histogram.set(id, (histogram.get(id) ?? 0) + 1);
+      }
+      const [id, sharedPixels] = [...histogram].sort((a, b) => b[1] - a[1])[0] ?? [0, 0];
+      const match = current.components[id - 1];
+      return { id, sharedPixels, area: match?.pixels.length ?? 0, connectedToOutside: match?.touchesEdge ?? false };
+    });
+    if (matches.some(match => !match.id || match.connectedToOutside)
+        || new Set(matches.map(match => match.id)).size !== matches.length) {
+      throw Error('根孔闭合、合并或与背景连通，采样步 ' + step);
+    }
+    frames.push({ step, exposed: exposed.length, filledOpenings: filledOpenings.length, matches });
+  }
+  const [left, top, width] = crop;
+  const originalHoles = originals.map(({ pixels }) => {
+    const xs = pixels.map(pixel => left + pixel % width);
+    const ys = pixels.map(pixel => top + Math.floor(pixel / width));
+    return { area: pixels.length, bounds: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
+  });
+  return { alphaThreshold: 128, minReferenceArea: 20, originalHoles, frames };
+}
+
+const holeMotion = elastic ? auditHoleMotion() : null;
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   const page = await browser.newPage({ viewport: { width: 1080, height: 480 } });
@@ -186,7 +258,7 @@ try {
 } finally {
   await browser.close();
 }
-const result = { elastic, fields, masterSha256: layout.masterSha256, strips, poses: poses.map(({ frame, ...sample }) => sample) };
+const result = { elastic, fields, holeMotion, masterSha256: layout.masterSha256, strips, poses: poses.map(({ frame, ...sample }) => sample) };
 writeFileSync(new URL((elastic ? '成熟双主根连续形变' : '成熟双主根位移露底') + '.json', output), JSON.stringify(result) + '\n');
 console.log(JSON.stringify(poses.map(({dx, dy, changed, exposed, filledOpenings}) =>
   ({ dx, dy, changed, exposed: exposed.length, filledOpenings: filledOpenings.length }))));
