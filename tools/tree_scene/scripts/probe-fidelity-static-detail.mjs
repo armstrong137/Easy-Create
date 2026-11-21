@@ -18,7 +18,7 @@ try {
       headers: { 'access-control-allow-origin': '*' },
     });
   });
-  for (const [width, height] of [[430, 932], [900, 1280]]) {
+  for (const [width, height] of [[360, 800], [430, 932], [900, 1280]]) {
     const size = width * 3;
     const frameHeight = reading ? height * 3 : size;
     const zoom = reading ? 2 : 1;

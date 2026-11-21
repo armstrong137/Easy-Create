@@ -4,7 +4,7 @@ import { PNG } from 'pngjs';
 
 const sourceDir = new URL('../../../build/qa/fidelity-execution-baseline/flutter-scene/', import.meta.url);
 const pageSize = 256;
-for (const width of [1290, 2700]) {
+for (const width of [1080, 1290, 2700]) {
   const directory = new URL('阅读分页-' + width + '/', sourceDir);
   mkdirSync(directory, { recursive: true });
   const bytes = readFileSync(new URL('十四区原位母稿-' + width + '-阅读.png', sourceDir));
@@ -45,7 +45,7 @@ for (const width of [1290, 2700]) {
 }
 
 if (process.argv.includes('--verify')) {
-  const result = [430, 900].map(width => {
+  const result = [360, 430, 900].map(width => {
     const images = ['detail', 'pages'].map(mode => PNG.sync.read(readFileSync(
       new URL('两席阅读-' + width + '-' + mode + '.png', sourceDir),
     )));

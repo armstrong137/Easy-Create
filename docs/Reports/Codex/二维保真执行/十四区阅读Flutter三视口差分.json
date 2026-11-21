@@ -1,0 +1,35 @@
+[
+  {
+    "viewport": [
+      360,
+      800
+    ],
+    "dpr": 3,
+    "changed": 1009059,
+    "alphaChanged": 0,
+    "outside": 0,
+    "paper": 0
+  },
+  {
+    "viewport": [
+      430,
+      932
+    ],
+    "dpr": 3,
+    "changed": 1447849,
+    "alphaChanged": 0,
+    "outside": 0,
+    "paper": 0
+  },
+  {
+    "viewport": [
+      900,
+      1280
+    ],
+    "dpr": 3,
+    "changed": 5617090,
+    "alphaChanged": 0,
+    "outside": 0,
+    "paper": 0
+  }
+]

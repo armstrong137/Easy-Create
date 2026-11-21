@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -76,7 +77,7 @@ void main() {
     );
     output.createSync(recursive: true);
     final report = <Map<String, dynamic>>[];
-    for (final (width, height) in [(430, 932), (900, 1280)]) {
+    for (final (width, height) in [(360, 800), (430, 932), (900, 1280)]) {
       const dpr = 3;
       final projection = (reading ? 2 : 1) * width / tree.width;
       final cameraOrigin = reading
@@ -85,17 +86,60 @@ void main() {
               height * 0.58 - 912 * projection,
             )
           : ui.Offset(0, (height - width) / 2);
-      final frameRow = reading
-          ? readingFrames.singleWhere(
-              (row) =>
-                  row['pose'] == 1 && (row['viewport'] as List).first == width,
-            )
-          : null;
-      final positioned = {
-        if (frameRow != null)
-          for (final entry in (frameRow['frames'] as List).cast<Map>())
-            entry['id']: entry,
-      };
+      final positioned = <String, Map<String, Object>>{};
+      if (reading) {
+        final priorRows = readingFrames.where(
+          (row) => row['pose'] == 1 && (row['viewport'] as List).first == width,
+        );
+        final targetWidth = math.min(width * 0.42, 180.0);
+        final margin =
+            10 +
+            math.max(0, (width - 430) / 2) -
+            70 * ((width - 430) / 470).clamp(0, 1);
+        for (final placement in placements.where(
+          (entry) => (entry['id'] as String).endsWith('-b'),
+        )) {
+          final id = placement['id'] as String;
+          final chapter = id.startsWith('chapter');
+          final frame = sources.singleWhere(
+            (entry) => entry['id'] == placement['source'],
+          );
+          final size = point(frame['sourceSize'] as List);
+          final join = point(frame['sourceJoinPoint'] as List);
+          final scale = targetWidth / (chapter ? 885 : 925);
+          final scaled = size * scale;
+          final x = chapter ? margin.toDouble() : width - margin - scaled.dx;
+          final anchor = point(placement['anchor'] as List);
+          final y =
+              cameraOrigin.dy +
+              anchor.dy * projection +
+              (chapter ? -48 : 45) -
+              join.dy * scale;
+          final safe = (frame['textSafeRectInclusive'] as List).cast<int>();
+          final paperHeight = (safe[3] - safe[1] + 1) * scale;
+          final font = math.max(19.0, 98 * scale);
+          expect(paperHeight, greaterThanOrEqualTo(120));
+          expect(font, greaterThanOrEqualTo(18));
+          expect(y, greaterThanOrEqualTo(64));
+          expect(y + scaled.dy, lessThanOrEqualTo(height - 64));
+          final fullRect = [x, y, scaled.dx, scaled.dy];
+          if (priorRows.isNotEmpty) {
+            final reference = (priorRows.single['frames'] as List)
+                .cast<Map>()
+                .singleWhere((entry) => entry['id'] == id);
+            final expected = (reference['fullImageRect'] as List).cast<num>();
+            for (var i = 0; i < 4; i++) {
+              expect(fullRect[i], closeTo(expected[i], 0.000001));
+            }
+          }
+          positioned[id] = {
+            'fullImageRect': fullRect,
+            'font': font,
+            'frameWidth': targetWidth,
+            'paperSafeHeight': paperHeight,
+          };
+        }
+      }
       final recorder = ui.PictureRecorder();
       final canvas = ui.Canvas(recorder);
       canvas.drawColor(const ui.Color(0xFFF5EAD0), ui.BlendMode.src);
@@ -346,6 +390,7 @@ void main() {
         canvas.restore();
         seats.add({
           'id': placement['id'],
+          ...?readingFrame,
           'sourceFrame': [target.left, target.top, target.width, target.height],
           'triangles': (mesh['indices'] as List).length ~/ 3,
         });

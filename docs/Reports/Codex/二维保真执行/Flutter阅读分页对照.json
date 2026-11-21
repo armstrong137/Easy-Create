@@ -1,5 +1,12 @@
 [
   {
+    "width": 360,
+    "pages": 40,
+    "decodedBytes": 7744652,
+    "originalBytes": 10368000,
+    "changed": 0
+  },
+  {
     "width": 430,
     "pages": 53,
     "decodedBytes": 10529584,
