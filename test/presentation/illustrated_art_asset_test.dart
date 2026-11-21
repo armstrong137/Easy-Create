@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
 
 import '../../tools/tree_scene/fidelity_static_asset.dart';
 
@@ -22,13 +23,16 @@ void main() {
     addTearDown(asset.dispose);
     expect((asset.pageCount, asset.patchCount, asset.plaqueCount), (9, 14, 4));
 
-    Future<ui.Image> render(bool plaques) async {
+    Future<ui.Image> render(
+      bool plaques, {
+      Map<String, String> titles = const {},
+    }) async {
       final recorder = ui.PictureRecorder();
       final canvas = ui.Canvas(recorder);
       if (plaques) {
         canvas.drawColor(const ui.Color(0xFFF5EAD0), ui.BlendMode.src);
       }
-      asset.draw(canvas, includePlaques: plaques);
+      asset.draw(canvas, includePlaques: plaques, titles: titles);
       final picture = recorder.endRecording();
       final image = await picture.toImage(
         asset.canvas.width.toInt(),
@@ -97,7 +101,51 @@ void main() {
         reason: '${placement['id']} 中部应显示纸纹',
       );
     }
-    final png = (await whole.toByteData(
+    final font = FontLoader('LXGWWenKai');
+    font.addFont(
+      File(
+        'assets/fonts/LXGWWenKaiLite-Medium.ttf',
+      ).readAsBytes().then(ByteData.sublistView),
+    );
+    await font.load();
+    final labels = <String, String>{
+      for (final p
+          in (plan['plaqueRootClearanceDraft']['placements'] as List)
+              .cast<Map>())
+        p['id'] as String: p['title'] as String,
+    };
+    final labeled = await render(true, titles: labels);
+    final withLabels = await pixels(labeled);
+    final decodedManifest =
+        jsonDecode(await File('$directory/tree_art.json').readAsString())
+            as Map;
+    final patches = (decodedManifest['patches'] as List).cast<Map>();
+    final windows = <String, ui.Path>{};
+    for (final plaque in (decodedManifest['plaques'] as List).cast<Map>()) {
+      final paper = patches.singleWhere(
+        (patch) => patch['id'] == plaque['paperPatchId'],
+      );
+      final xy = (paper['restXY'] as List).cast<num>();
+      windows[plaque['id'] as String] = ui.Path()
+        ..addPolygon([
+          for (var i = 0; i < xy.length; i += 2)
+            ui.Offset(xy[i].toDouble(), xy[i + 1].toDouble()),
+        ], true);
+    }
+    final changed = {for (final id in labels.keys) id: 0};
+    for (var i = 0; i < withLabels.length; i++) {
+      if (withLabels[i] == renderedPixels[i]) continue;
+      final point = ui.Offset(i % labeled.width + .5, i ~/ labeled.width + .5);
+      final owner = windows.entries.singleWhere(
+        (pair) => pair.value.contains(point),
+        orElse: () => throw StateError('文字超出纸窗 $point'),
+      );
+      final id = owner.key;
+      changed[id] = changed[id]! + 1;
+    }
+    expect(changed.values.every((count) => count > 30), isTrue);
+    await File('$directory/文字像素审计.json').writeAsString(jsonEncode(changed));
+    final png = (await labeled.toByteData(
       format: ui.ImageByteFormat.png,
     ))!.buffer.asUint8List();
     await File('$directory/Flutter候选静态全景.png').writeAsBytes(png);

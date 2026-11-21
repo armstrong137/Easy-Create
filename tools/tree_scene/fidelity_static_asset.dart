@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -77,7 +78,11 @@ class FidelityStaticAsset {
   int get patchCount => _patches.length;
   int get plaqueCount => _plaques.length;
 
-  void draw(ui.Canvas target, {bool includePlaques = true}) {
+  void draw(
+    ui.Canvas target, {
+    bool includePlaques = true,
+    Map<String, String> titles = const {},
+  }) {
     if (_disposed) throw StateError('候选图集已释放');
     final plaques = {for (final item in _plaques) item['framePatchId']: item};
     final auxiliary = {
@@ -105,15 +110,11 @@ class FidelityStaticAsset {
         continue;
       }
       if (plaque != null && plaque['paperPatchId'] == null) {
-        final paper = (plaque['paperBindings'] as List).cast<Map>().map((
-          binding,
-        ) {
-          final start = (binding['triangle'] as int) * 3;
-          final weights = (binding['barycentric'] as List).cast<num>();
-          return xy[indices[start]] * weights[0].toDouble() +
-              xy[indices[start + 1]] * weights[1].toDouble() +
-              xy[indices[start + 2]] * weights[2].toDouble();
-        }).toList();
+        final paper = _boundPoints(
+          plaque['paperBindings'] as List,
+          xy,
+          indices,
+        );
         target.drawPath(
           ui.Path()..addPolygon(paper, true),
           ui.Paint()..color = const ui.Color(0xFFF3DEAD),
@@ -176,7 +177,76 @@ class FidelityStaticAsset {
       target.restore();
       mesh.dispose();
       shader.dispose();
+      if (plaque != null) {
+        final title = titles[plaque['id']];
+        if (title != null && title.isNotEmpty) {
+          final paper = byId[plaque['paperPatchId']];
+          final window = paper == null
+              ? _boundPoints(plaque['paperBindings'] as List, xy, indices)
+              : _points(paper['restXY'] as List);
+          _drawLabel(
+            target,
+            title,
+            _boundPoints(plaque['textBindings'] as List, xy, indices),
+            window,
+          );
+        }
+      }
     }
+  }
+
+  List<ui.Offset> _boundPoints(
+    List bindings,
+    List<ui.Offset> xy,
+    List<int> indices,
+  ) {
+    return bindings.cast<Map>().map((binding) {
+      final start = (binding['triangle'] as int) * 3;
+      final weights = (binding['barycentric'] as List).cast<num>();
+      return xy[indices[start]] * weights[0].toDouble() +
+          xy[indices[start + 1]] * weights[1].toDouble() +
+          xy[indices[start + 2]] * weights[2].toDouble();
+    }).toList();
+  }
+
+  void _drawLabel(
+    ui.Canvas target,
+    String title,
+    List<ui.Offset> bounds,
+    List<ui.Offset> window,
+  ) {
+    final region = (ui.Path()..addPolygon(bounds, true)).getBounds();
+    final characters = title.runes.toList();
+    final font = math.min(
+      region.width * 0.15,
+      region.height / (characters.length * 1.2 + 1),
+    );
+    if (font <= 0) return;
+    var y = region.top + region.height * 0.18;
+    target.save();
+    target.clipPath(ui.Path()..addPolygon(window, true));
+    for (final character in characters) {
+      final line =
+          (ui.ParagraphBuilder(
+                  ui.ParagraphStyle(
+                    textAlign: ui.TextAlign.center,
+                    fontFamily: 'LXGWWenKai',
+                  ),
+                )
+                ..pushStyle(
+                  ui.TextStyle(
+                    color: const ui.Color(0xFF503522),
+                    fontSize: font,
+                  ),
+                )
+                ..addText(String.fromCharCode(character)))
+              .build();
+      line.layout(ui.ParagraphConstraints(width: region.width));
+      target.drawParagraph(line, ui.Offset(region.left, y));
+      line.dispose();
+      y += font * 1.2;
+    }
+    target.restore();
   }
 
   bool _nativeRectangle(
