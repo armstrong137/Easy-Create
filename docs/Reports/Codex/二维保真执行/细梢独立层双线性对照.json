@@ -1,0 +1,41 @@
+{
+  "crop": [
+    965,
+    738,
+    145,
+    100
+  ],
+  "pivot": [
+    1014,
+    769
+  ],
+  "joint": [
+    999,
+    760,
+    1034,
+    784
+  ],
+  "results": [
+    {
+      "angle": -12,
+      "changed": 3560,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0
+    },
+    {
+      "angle": 0,
+      "changed": 0,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0
+    },
+    {
+      "angle": 12,
+      "changed": 3515,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0
+    }
+  ]
+}
