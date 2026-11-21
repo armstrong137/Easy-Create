@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -19,14 +18,13 @@ void main() {
       ).readAsBytes().then(ByteData.sublistView),
     );
     await font.load();
-    const root = 'assets/source/magic_tree/fidelity_v1/';
+    const root = 'assets/source/magic_tree/fidelity_v1';
     const reports = 'docs/Reports/Codex/二维保真执行/';
     final layout =
-        jsonDecode(await File('${root}art_layout.json').readAsString())
+        jsonDecode(await File('$root/art_layout.json').readAsString())
             as Map<String, dynamic>;
     final meshes =
-        (jsonDecode(await File('${reports}枝牌开孔环网格.json').readAsString())
-                as List)
+        (jsonDecode(await File('$reports枝牌开孔环网格.json').readAsString()) as List)
             .cast<Map>();
     final placements =
         (layout['plaqueRootClearanceDraft']['placements'] as List).cast<Map>();
@@ -36,7 +34,7 @@ void main() {
         ui.Offset((data[0] as num).toDouble(), (data[1] as num).toDouble());
     Future<ui.Image> load(String path) async {
       final codec = await ui.instantiateImageCodec(
-        await File(root + path).readAsBytes(),
+        await File('$root/$path').readAsBytes(),
       );
       final result = (await codec.getNextFrame()).image;
       addTearDown(() {
@@ -51,6 +49,19 @@ void main() {
     final frames = {
       for (final mesh in meshes) mesh['id']: await load(mesh['path'] as String),
     };
+    final supportDraft = layout['plaqueSupportDraft'] as Map;
+    final supportTexture = await load(supportDraft['source'] as String);
+    final supports = {
+      for (final entry in (supportDraft['placements'] as List).cast<Map>())
+        entry['id']: entry,
+    };
+    final sharedAnchors = {
+      for (final entry
+          in (layout['plaqueSharedAnchorDraft']['anchors'] as List).cast<Map>())
+        entry['id']: point(entry['motherAnchor'] as List),
+    };
+    final nativeJoin = layout['plaqueNativeJoinDraft'] as Map;
+    final blend = layout['plaqueSupportBlendDraft'] as Map;
     final output = Directory(
       'build/qa/fidelity-execution-baseline/flutter-scene',
     );
@@ -99,6 +110,55 @@ void main() {
         canvas.save();
         canvas.translate(origin.dx, origin.dy);
         canvas.scale(scale);
+        final id = placement['id'];
+        final support = supports[id];
+        if (support != null) {
+          // 遮罩用框的同帧坐标，裁掉承托在纸窗内的全部像素。
+          final outside = ui.Path()
+            ..fillType = ui.PathFillType.evenOdd
+            ..addRect(ui.Rect.fromLTRB(-3000, -3000, 4000, 4000))
+            ..addPath(hole, ui.Offset.zero);
+          canvas.save();
+          canvas.clipPath(outside);
+          final root = point(support['sourceRootPort'] as List);
+          final tip = point(support['sourceFramePort'] as List);
+          final destination = point(support['frameJoin'] as List);
+          final mother = (sharedAnchors[id]! - origin) / scale;
+          final direction = destination - mother;
+          final sourceDirection = tip - root;
+          canvas.translate(mother.dx, mother.dy);
+          canvas.rotate(direction.direction - sourceDirection.direction);
+          canvas.scale(direction.distance / sourceDirection.distance);
+          canvas.translate(-root.dx, -root.dy);
+          final bounds = (support['sourceCrop'] as List).cast<int>();
+          final crop = ui.Rect.fromLTWH(
+            bounds[0].toDouble(),
+            bounds[1].toDouble(),
+            bounds[2].toDouble(),
+            bounds[3].toDouble(),
+          );
+          if (id == blend['id']) {
+            final offsets = (blend['sourceRightRootFadeOffsets'] as List)
+                .cast<int>();
+            canvas.saveLayer(crop, ui.Paint());
+            canvas.drawImageRect(supportTexture, crop, crop, paint);
+            final fade = ui.Gradient.linear(
+              ui.Offset(root.dx + offsets[0], 0),
+              ui.Offset(root.dx + offsets[1], 0),
+              [const ui.Color(0xFFFFFFFF), const ui.Color(0x00FFFFFF)],
+            );
+            canvas.drawRect(
+              crop,
+              ui.Paint()
+                ..shader = fade
+                ..blendMode = ui.BlendMode.dstIn,
+            );
+            canvas.restore();
+          } else {
+            canvas.drawImageRect(supportTexture, crop, crop, paint);
+          }
+          canvas.restore();
+        }
         canvas.save();
         canvas.clipPath(hole);
         canvas.drawImageRect(
@@ -143,11 +203,19 @@ void main() {
           ]),
           filterQuality: ui.FilterQuality.high,
         );
+        final outline = id == nativeJoin['id']
+            ? nativeJoin['frameOutline']
+            : id == blend['id']
+            ? blend['frameOutline']
+            : support?['frameOutline'];
+        canvas.save();
+        if (outline is String) canvas.clipPath(frameOutline(outline));
         canvas.drawVertices(
           vertices,
           ui.BlendMode.srcOver,
           ui.Paint()..shader = shader,
         );
+        canvas.restore();
         vertices.dispose();
         shader.dispose();
         final window = (metadata['textSafeRectInclusive'] as List).cast<int>();
@@ -199,4 +267,50 @@ void main() {
     await File('${output.path}/report.json').writeAsString(jsonEncode(report));
     debugPrint(jsonEncode(report));
   });
+}
+
+ui.Path frameOutline(String source) {
+  final tokens = RegExp(
+    r'[A-Z]|-?\d+(?:\.\d+)?',
+  ).allMatches(source).map((match) => match.group(0)!).iterator;
+  double read() {
+    if (!tokens.moveNext()) throw const FormatException('框角路径缺少坐标');
+    return double.parse(tokens.current);
+  }
+
+  final path = ui.Path();
+  var position = ui.Offset.zero;
+  while (tokens.moveNext()) {
+    switch (tokens.current) {
+      case 'M':
+        position = ui.Offset(read(), read());
+        path.moveTo(position.dx, position.dy);
+      case 'L':
+        position = ui.Offset(read(), read());
+        path.lineTo(position.dx, position.dy);
+      case 'H':
+        position = ui.Offset(read(), position.dy);
+        path.lineTo(position.dx, position.dy);
+      case 'V':
+        position = ui.Offset(position.dx, read());
+        path.lineTo(position.dx, position.dy);
+      case 'C':
+        final first = ui.Offset(read(), read());
+        final second = ui.Offset(read(), read());
+        position = ui.Offset(read(), read());
+        path.cubicTo(
+          first.dx,
+          first.dy,
+          second.dx,
+          second.dy,
+          position.dx,
+          position.dy,
+        );
+      case 'Z':
+        path.close();
+      default:
+        throw FormatException('未知框角路径指令 ${tokens.current}');
+    }
+  }
+  return path;
 }
