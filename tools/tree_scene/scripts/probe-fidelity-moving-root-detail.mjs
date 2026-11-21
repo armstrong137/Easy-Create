@@ -13,10 +13,11 @@ const images = [layout.masterPath, detail.source].map(path =>
   'data:image/png;base64,' + readFileSync(new URL(path, root)).toString('base64'));
 const overview = process.argv.includes('--overview');
 const reading = process.argv.includes('--reading');
+const exportTextures = process.argv.includes('--export-textures');
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   const page = await browser.newPage({ viewport: { width: 1056, height: 704 } });
-  const details = await page.evaluate(async ({ images, detail, motion, overview }) => {
+  const details = await page.evaluate(async ({ images, detail, motion, overview, exportTextures }) => {
     const [master, candidate] = await Promise.all(images.map(async src => {
       const image = new Image();
       image.src = src;
@@ -69,6 +70,7 @@ try {
     sheet.fillRect(0, 0, 1056, 704);
     const results = [];
     const projectedDeltas = [];
+    const textures = [];
     for (const [column, angle] of reviewAngles.entries()) {
       const base = original.createImageData(size, size), enriched = original.createImageData(size, size);
       let rgbChanged = 0, maxDelta = 0;
@@ -124,20 +126,24 @@ try {
       for (const [row, frame] of [base, enriched].entries()) {
         const canvas = surface();
         canvas.putImageData(frame, 0, 0);
+        if (exportTextures && angle === 0) textures.push(canvas.canvas.toDataURL('image/png').split(',')[1]);
         sheet.drawImage(canvas.canvas, column * 352, row * 352, 352, 352);
       }
     }
     document.body.style.margin = '0';
     document.body.append(sheet.canvas);
-    return { size, sourceNative: candidate.width, sourcePixelsWithDetail, results, projectedDeltas };
-  }, { images, detail, motion, overview: overview || reading });
+    return { size, sourceNative: candidate.width, sourcePixelsWithDetail, results, projectedDeltas, textures };
+  }, { images, detail, motion, overview: overview || reading, exportTextures });
   if (!details.sourcePixelsWithDetail || details.results.some(({ rgbChanged, alphaChanged }) => !rgbChanged || alphaChanged)) {
     throw Error(JSON.stringify(details));
   }
   await page.screenshot({ path: fileURLToPath(new URL('右外根趾随动细纹.png', output)) });
-  const { projectedDeltas, ...localReport } = details;
+  const { projectedDeltas, textures, ...localReport } = details;
   writeFileSync(new URL('右外根趾随动细纹.json', output), JSON.stringify(localReport, null, 2) + '\n');
   console.log(JSON.stringify(localReport));
+  for (const [index, bytes] of textures.entries()) {
+    writeFileSync(new URL('右外根趾UV试验纹理-' + index + '.png', output), Buffer.from(bytes, 'base64'));
+  }
   if (overview || reading) composeScene(projectedDeltas, details.size);
 } finally {
   await browser.close();

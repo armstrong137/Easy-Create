@@ -224,7 +224,7 @@ void main() {
       }
     }
 
-    Future<Uint8List> renderPose(int degrees) async {
+    Future<Uint8List> renderPose(int degrees, {ui.Image? localTexture}) async {
       final vertices = uv.map((point) {
         final delta = point - center;
         final progress = ((delta.distance - fixed) / (full - fixed)).clamp(
@@ -258,11 +258,20 @@ void main() {
       final mesh = ui.Vertices(
         ui.VertexMode.triangles,
         vertices,
-        textureCoordinates: uv,
+        textureCoordinates: localTexture == null
+            ? uv
+            : uv
+                  .map(
+                    (point) =>
+                        (point -
+                            Offset(rect[0].toDouble(), rect[1].toDouble())) *
+                        scale,
+                  )
+                  .toList(),
         indices: indices,
       );
       final shader = ui.ImageShader(
-        image,
+        localTexture ?? image,
         TileMode.clamp,
         TileMode.clamp,
         Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
@@ -316,6 +325,44 @@ void main() {
       expect(gapSamples, greaterThan(100));
       debugPrint('$angle 度：移动像素 $movedPixels，固定区透明样点 $gapSamples');
     }
+    final textures = <ui.Image>[];
+    for (final i in [0, 1]) {
+      final png = await File(
+        'docs/Reports/Codex/二维保真执行/右外根趾UV试验纹理-$i.png',
+      ).readAsBytes();
+      final codec = await ui.instantiateImageCodec(png);
+      final texture = (await codec.getNextFrame()).image;
+      addTearDown(() {
+        texture.dispose();
+        codec.dispose();
+      });
+      expect((texture.width, texture.height), (size, size));
+      textures.add(texture);
+    }
+    final centroids = <double>[];
+    for (final angle in [-6, 0, 6]) {
+      final plain = await renderPose(angle, localTexture: textures[0]);
+      final detailed = await renderPose(angle, localTexture: textures[1]);
+      var changed = 0;
+      var totalY = 0;
+      var alphaChanged = 0;
+      for (var i = 0; i < plain.length; i += 4) {
+        if (plain[i + 3] != detailed[i + 3]) alphaChanged++;
+        if ([0, 1, 2].any(
+          (channel) => (plain[i + channel] - detailed[i + channel]).abs() > 2,
+        )) {
+          changed++;
+          totalY += (i ~/ 4) ~/ size;
+        }
+      }
+      expect(alphaChanged, 0);
+      expect(changed, greaterThan(100));
+      centroids.add(totalY / changed);
+      debugPrint('$angle 度：细纹差分 $changed 像素，透明度差分 $alphaChanged');
+    }
+    debugPrint('三个姿态的细纹纵向中心：$centroids');
+    expect(centroids[1] - centroids[0], greaterThan(1));
+    expect(centroids[2] - centroids[1], greaterThan(1));
   });
   test('批准原图实际PNG在原尺寸恒等网格中保真', () async {
     final bytes = await File(
