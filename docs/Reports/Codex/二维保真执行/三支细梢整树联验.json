@@ -1,0 +1,65 @@
+[
+  {
+    "poseIndex": 0,
+    "rgbaChanged": 5923,
+    "tips": [
+      {
+        "id": "crown-front-right-drooping-tip",
+        "angle": -12,
+        "changed": 3560
+      },
+      {
+        "id": "crown-middle-left-drooping-tip",
+        "angle": -8,
+        "changed": 817
+      },
+      {
+        "id": "crown-rear-right-tip",
+        "angle": -8,
+        "changed": 1546
+      }
+    ]
+  },
+  {
+    "poseIndex": 1,
+    "rgbaChanged": 0,
+    "tips": [
+      {
+        "id": "crown-front-right-drooping-tip",
+        "angle": 0,
+        "changed": 0
+      },
+      {
+        "id": "crown-middle-left-drooping-tip",
+        "angle": 0,
+        "changed": 0
+      },
+      {
+        "id": "crown-rear-right-tip",
+        "angle": 0,
+        "changed": 0
+      }
+    ]
+  },
+  {
+    "poseIndex": 2,
+    "rgbaChanged": 5900,
+    "tips": [
+      {
+        "id": "crown-front-right-drooping-tip",
+        "angle": 12,
+        "changed": 3518
+      },
+      {
+        "id": "crown-middle-left-drooping-tip",
+        "angle": 8,
+        "changed": 828
+      },
+      {
+        "id": "crown-rear-right-tip",
+        "angle": 8,
+        "changed": 1554
+      }
+    ]
+  }
+]

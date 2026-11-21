@@ -34,7 +34,7 @@ for (const poseIndex of [0, 1, 2]) {
       const y = top + Math.floor(local / width);
       if (x < 0 || y < 0 || x >= master.width || y >= master.height) throw Error('母稿坐标越界');
       const pixel = y * master.width + x;
-      if (touched.has(pixel)) throw Error('两支细梢重复覆盖母稿像素');
+      if (touched.has(pixel)) throw Error('多支细梢重复覆盖母稿像素');
       touched.add(pixel);
       const offset = pixel * 4;
       for (let c = 0; c < 4; c++) rendered.data[offset + c] = patch[i + c + 1];
@@ -46,14 +46,15 @@ for (const poseIndex of [0, 1, 2]) {
   if (poseIndex === 1 && !rendered.data.equals(master.data)) throw Error('整树原位与母稿不一致');
   const png = PNG.sync.write(rendered);
   buffers.push(png);
-  writeFileSync(new URL('两支细梢整树-' + poseIndex + '.png', output), png);
+  writeFileSync(new URL('三支细梢整树-' + poseIndex + '.png', output), png);
   results.push({ poseIndex, rgbaChanged: tipResults.reduce((sum, tip) => sum + tip.changed, 0), tips: tipResults });
 }
 
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
-  const page = await browser.newPage({ viewport: { width: 1080, height: 790 } });
-  await page.setContent('<body style="margin:0;background:#f5ead0"><canvas width="1080" height="790"></canvas>');
+  const height = 370 + tips.length * 210;
+  const page = await browser.newPage({ viewport: { width: 1080, height } });
+  await page.setContent('<body style="margin:0;background:#f5ead0"><canvas width="1080" height="' + height + '"></canvas>');
   await page.evaluate(async ({ images, crops }) => {
     const ctx = document.querySelector('canvas').getContext('2d');
     ctx.imageSmoothingQuality = 'high';
@@ -73,9 +74,9 @@ try {
     images: buffers.map(buffer => buffer.toString('base64')),
     crops: tips.map(tip => tip.crop),
   });
-  await page.screenshot({ path: fileURLToPath(new URL('两支细梢整树联验.png', output)) });
+  await page.screenshot({ path: fileURLToPath(new URL('三支细梢整树联验.png', output)) });
 } finally {
   await browser.close();
 }
-writeFileSync(new URL('两支细梢整树联验.json', output), JSON.stringify(results, null, 2) + '\n');
+writeFileSync(new URL('三支细梢整树联验.json', output), JSON.stringify(results, null, 2) + '\n');
 console.log(JSON.stringify(results));
