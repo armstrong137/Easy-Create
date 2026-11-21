@@ -1,0 +1,50 @@
+[
+  {
+    "mode": "overview",
+    "width": 360,
+    "dpr": 3,
+    "samples": 51325,
+    "nonzeroAlpha": 0,
+    "maxAlpha": 0
+  },
+  {
+    "mode": "overview",
+    "width": 430,
+    "dpr": 3,
+    "samples": 74387,
+    "nonzeroAlpha": 0,
+    "maxAlpha": 0
+  },
+  {
+    "mode": "overview",
+    "width": 900,
+    "dpr": 3,
+    "samples": 339608,
+    "nonzeroAlpha": 0,
+    "maxAlpha": 0
+  },
+  {
+    "mode": "base",
+    "width": 360,
+    "dpr": 3,
+    "samples": 257003,
+    "nonzeroAlpha": 0,
+    "maxAlpha": 0
+  },
+  {
+    "mode": "base",
+    "width": 430,
+    "dpr": 3,
+    "samples": 366105,
+    "nonzeroAlpha": 0,
+    "maxAlpha": 0
+  },
+  {
+    "mode": "base",
+    "width": 900,
+    "dpr": 3,
+    "samples": 366116,
+    "nonzeroAlpha": 0,
+    "maxAlpha": 0
+  }
+]

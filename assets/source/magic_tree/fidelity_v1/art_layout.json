@@ -3467,7 +3467,8 @@
         430,
         900
       ],
-      "maxOutwardOffset": 70
+      "maxOutwardOffset": 70,
+      "supportWindowClip": "承托按同帧纸窗开孔反区剪裁"
     }
   },
   "plaqueSupportDraft": {
