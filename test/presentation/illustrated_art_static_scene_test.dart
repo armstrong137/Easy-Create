@@ -20,6 +20,7 @@ void main() {
     await font.load();
     const variant = String.fromEnvironment('TREE_FIDELITY_STATIC_LAYER');
     final useDetail = variant == 'detail' || variant == 'plain';
+    final paged = variant == 'pages';
     const reading = bool.fromEnvironment('TREE_FIDELITY_STATIC_READING');
     const root = 'assets/source/magic_tree/fidelity_v1';
     const reports = 'docs/Reports/Codex/二维保真执行/';
@@ -124,18 +125,47 @@ void main() {
           (width * dpr, (reading ? height : width) * dpr),
         );
       }
-      if (reading && useDetail) {
+      if (reading && paged) {
+        final directory = '${output.path}/阅读分页-${width * dpr}';
+        final manifest =
+            jsonDecode(await File('$directory/pages.json').readAsString())
+                as Map;
+        expect(manifest['size'], [width * dpr, height * dpr]);
+        final pages = (manifest['pages'] as List).cast<Map>();
+        canvas.save();
+        canvas.scale(1 / dpr);
+        var decodedBytes = 0;
+        for (final page in pages) {
+          final tile = await load('$directory/${page['file']}', external: true);
+          final [x, y, w, h] = (page['rect'] as List).cast<int>();
+          expect((tile.width, tile.height), (w, h));
+          expect(
+            x >= 0 && y >= 0 && x + w <= width * dpr && y + h <= height * dpr,
+            isTrue,
+          );
+          decodedBytes += w * h * 4;
+          canvas.drawImage(
+            tile,
+            ui.Offset(x.toDouble(), y.toDouble()),
+            ui.Paint(),
+          );
+        }
+        expect(decodedBytes, manifest['decodedBytes']);
+        expect(decodedBytes, lessThanOrEqualTo(32 * 1024 * 1024));
+        canvas.restore();
+      } else if (reading && useDetail) {
         canvas.drawImageRect(
           detail,
           textureBounds,
           ui.Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
-          paint,
+          ui.Paint(),
         );
       }
       canvas.translate(cameraOrigin.dx, cameraOrigin.dy);
       canvas.scale(projection);
-      if (!reading || !useDetail)
+      if (!reading || !(useDetail || paged)) {
         canvas.drawImageRect(detail, textureBounds, scene, paint);
+      }
       final seats = <Map<String, dynamic>>[];
       for (final placement in placements) {
         final readingFrame = positioned[placement['id']];
@@ -327,7 +357,7 @@ void main() {
         format: ui.ImageByteFormat.png,
       ))!.buffer.asUint8List();
       await File(
-        '${output.path}/${reading ? '两席阅读' : '四席全景'}-$width${useDetail ? '-$variant' : ''}.png',
+        '${output.path}/${reading ? '两席阅读' : '四席全景'}-$width${useDetail || paged ? '-$variant' : ''}.png',
       ).writeAsBytes(png);
       picture.dispose();
       result.dispose();
