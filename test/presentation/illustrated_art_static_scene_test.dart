@@ -1,0 +1,202 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('成熟树同场绘制四块纸窗与实际枝框网格', () async {
+    const fontFamily = '四席验收文楷';
+    final font = FontLoader(fontFamily);
+    font.addFont(
+      File(
+        'assets/fonts/LXGWWenKaiLite-Medium.ttf',
+      ).readAsBytes().then(ByteData.sublistView),
+    );
+    await font.load();
+    const root = 'assets/source/magic_tree/fidelity_v1/';
+    const reports = 'docs/Reports/Codex/二维保真执行/';
+    final layout =
+        jsonDecode(await File('${root}art_layout.json').readAsString())
+            as Map<String, dynamic>;
+    final meshes =
+        (jsonDecode(await File('${reports}枝牌开孔环网格.json').readAsString())
+                as List)
+            .cast<Map>();
+    final placements =
+        (layout['plaqueRootClearanceDraft']['placements'] as List).cast<Map>();
+    final sources = (layout['plaques'] as List).cast<Map>();
+
+    ui.Offset point(List data) =>
+        ui.Offset((data[0] as num).toDouble(), (data[1] as num).toDouble());
+    Future<ui.Image> load(String path) async {
+      final codec = await ui.instantiateImageCodec(
+        await File(root + path).readAsBytes(),
+      );
+      final result = (await codec.getNextFrame()).image;
+      addTearDown(() {
+        result.dispose();
+        codec.dispose();
+      });
+      return result;
+    }
+
+    final tree = await load(layout['masterPath'] as String);
+    final paper = await load('raw/parchment-source-v1.png');
+    final frames = {
+      for (final mesh in meshes) mesh['id']: await load(mesh['path'] as String),
+    };
+    final output = Directory(
+      'build/qa/fidelity-execution-baseline/flutter-scene',
+    );
+    output.createSync(recursive: true);
+    final report = <Map<String, dynamic>>[];
+    for (final (width, height) in [(430, 932), (900, 1280)]) {
+      const dpr = 3;
+      final projection = width / tree.width;
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      canvas.drawColor(const ui.Color(0xFFF5EAD0), ui.BlendMode.src);
+      canvas.scale(dpr.toDouble());
+      canvas.translate(0, (height - width) / 2);
+      canvas.scale(projection);
+      final paint = ui.Paint()..filterQuality = ui.FilterQuality.high;
+      final scene = ui.Rect.fromLTWH(
+        0,
+        0,
+        tree.width.toDouble(),
+        tree.height.toDouble(),
+      );
+      canvas.drawImageRect(tree, scene, scene, paint);
+      final seats = <Map<String, dynamic>>[];
+      for (final placement in placements) {
+        final mesh = meshes.singleWhere(
+          (entry) => entry['id'] == placement['source'],
+        );
+        final metadata = sources.singleWhere(
+          (entry) => entry['id'] == mesh['id'],
+        );
+        final texture = frames[mesh['id']]!;
+        final anchor = point(placement['anchor'] as List);
+        final join = point(metadata['sourceJoinPoint'] as List);
+        final scale = (placement['scale'] as num).toDouble();
+        final size = ui.Size(
+          texture.width.toDouble(),
+          texture.height.toDouble(),
+        );
+        final origin = anchor - join * scale;
+        final target = origin & (size * scale);
+        expect(scene.contains(target.topLeft), isTrue);
+        expect(scene.contains(target.bottomRight), isTrue);
+        final uv = (mesh['vertices'] as List).cast<List>().map(point).toList();
+        final hole = ui.Path()
+          ..addPolygon(uv.skip(mesh['holeStart'] as int).toList(), true);
+        canvas.save();
+        canvas.translate(origin.dx, origin.dy);
+        canvas.scale(scale);
+        canvas.save();
+        canvas.clipPath(hole);
+        canvas.drawImageRect(
+          paper,
+          ui.Rect.fromLTWH(
+            0,
+            0,
+            paper.width.toDouble(),
+            paper.height.toDouble(),
+          ),
+          ui.Offset.zero & size,
+          paint,
+        );
+        canvas.restore();
+        final vertices = ui.Vertices(
+          ui.VertexMode.triangles,
+          uv,
+          textureCoordinates: uv,
+          indices: (mesh['indices'] as List).cast<int>(),
+        );
+        final shader = ui.ImageShader(
+          texture,
+          ui.TileMode.clamp,
+          ui.TileMode.clamp,
+          Float64List.fromList([
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+          ]),
+          filterQuality: ui.FilterQuality.high,
+        );
+        canvas.drawVertices(
+          vertices,
+          ui.BlendMode.srcOver,
+          ui.Paint()..shader = shader,
+        );
+        vertices.dispose();
+        shader.dispose();
+        final window = (metadata['textSafeRectInclusive'] as List).cast<int>();
+        final middle = (window[0] + window[2]) / 2;
+        var y = window[1] + 38.0;
+        for (final code in (placement['title'] as String).runes) {
+          final paragraph =
+              (ui.ParagraphBuilder(
+                      ui.ParagraphStyle(
+                        textAlign: ui.TextAlign.center,
+                        fontFamily: fontFamily,
+                      ),
+                    )
+                    ..pushStyle(
+                      ui.TextStyle(
+                        color: const ui.Color(0xFF503522),
+                        fontSize: 98,
+                      ),
+                    )
+                    ..addText(String.fromCharCode(code)))
+                  .build();
+          paragraph.layout(const ui.ParagraphConstraints(width: 150));
+          canvas.drawParagraph(paragraph, ui.Offset(middle - 75, y));
+          paragraph.dispose();
+          y += 112;
+        }
+        canvas.restore();
+        seats.add({
+          'id': placement['id'],
+          'sourceFrame': [target.left, target.top, target.width, target.height],
+          'triangles': (mesh['indices'] as List).length ~/ 3,
+        });
+      }
+      expect(seats.length, 4);
+      final picture = recorder.endRecording();
+      final result = await picture.toImage(width * dpr, height * dpr);
+      final png = (await result.toByteData(
+        format: ui.ImageByteFormat.png,
+      ))!.buffer.asUint8List();
+      await File('${output.path}/四席全景-$width.png').writeAsBytes(png);
+      picture.dispose();
+      result.dispose();
+      report.add({
+        'viewport': [width, height],
+        'dpr': dpr,
+        'seats': seats,
+      });
+    }
+    await File('${output.path}/report.json').writeAsString(jsonEncode(report));
+    debugPrint(jsonEncode(report));
+  });
+}
