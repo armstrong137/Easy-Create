@@ -67,6 +67,7 @@ try {
 
     const sheet = surface(width * 6, height * 6);
     const results = [];
+    const posePatches = [];
     const swept = {
       negative: { exposed: new Set(), overlap: new Set() },
       positive: { exposed: new Set(), overlap: new Set() },
@@ -78,6 +79,7 @@ try {
       const rendered = surface(width, height);
       const pixels = rendered.createImageData(width, height);
       const sweep = angle < 0 ? swept.negative : swept.positive;
+      const patch = reviewAngles.includes(angle) ? [] : null;
       let changed = 0;
       let jointChanges = 0;
       let fixedAreaChanges = 0;
@@ -101,6 +103,7 @@ try {
           const different = pixels.data.subarray(offset, offset + 4).some((value, c) => value !== original.data[offset + c]);
           if (different) {
             changed++;
+            if (patch) patch.push(offset / 4, ...pixels.data.subarray(offset, offset + 4));
             if (Math.hypot(x + 0.5 - px, y + 0.5 - py) <= fixedRadius) fixedAreaChanges++;
             if (x === 0 || y === 0 || x === width - 1 || y === height - 1) changedAtCropEdge++;
           }
@@ -126,6 +129,7 @@ try {
       });
       const column = reviewAngles.indexOf(angle);
       if (column < 0) continue;
+      posePatches.push({ angle, patch });
       rendered.putImageData(pixels, 0, 0);
       for (const [row, color] of ['#101010', '#fff', '#f5ead0'].entries()) {
         sheet.fillStyle = color;
@@ -155,14 +159,16 @@ try {
     document.body.append(overlay.canvas);
     document.body.style.margin = '0';
     document.body.append(sheet.canvas);
-    return { crop: [left, top, width, height], pivot: candidate.anchor, joint: candidate.hiddenExtensionRequest.region, results, swept: summaries };
+    return { crop: [left, top, width, height], pivot: candidate.anchor, joint: candidate.hiddenExtensionRequest.region, results, swept: summaries, posePatches };
   }, { source, candidate, crop });
 
   if (evidence.results.some(({ angle, changed, jointChanges, fixedAreaChanges, changedAtCropEdge }) =>
     (angle === 0 ? changed !== 0 : changed === 0) || jointChanges !== 0 || fixedAreaChanges !== 0 || changedAtCropEdge !== 0)) {
     throw Error(JSON.stringify(evidence));
   }
-  writeFileSync(new URL(outputPrefix + '细梢独立层转角扫描.json', output), JSON.stringify(evidence, null, 2) + '\n');
+  const { posePatches, ...scan } = evidence;
+  writeFileSync(new URL(outputPrefix + '细梢独立层转角扫描.json', output), JSON.stringify(scan, null, 2) + '\n');
+  writeFileSync(new URL(candidateId + '-poses.json', output), JSON.stringify({ crop, posePatches }));
   await page.locator('#poses').screenshot({ path: fileURLToPath(new URL(outputPrefix + '细梢独立层转角扫描.png', output)) });
   await page.locator('#sweep').screenshot({ path: fileURLToPath(new URL(outputPrefix + '细梢扫过区域母稿定位.png', output)) });
   const sweepReport = evidence.swept.map(({ direction, exposed, overlap }) => ({
