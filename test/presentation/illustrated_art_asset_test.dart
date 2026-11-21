@@ -20,7 +20,7 @@ void main() {
           ByteData.sublistView(await File(path).readAsBytes()),
     );
     addTearDown(asset.dispose);
-    expect((asset.pageCount, asset.patchCount, asset.plaqueCount), (6, 8, 4));
+    expect((asset.pageCount, asset.patchCount, asset.plaqueCount), (7, 12, 4));
 
     Future<ui.Image> render(bool plaques) async {
       final recorder = ui.PictureRecorder();
@@ -60,6 +60,43 @@ void main() {
     }
     expect(differences, 0);
     final whole = await render(true);
+    final renderedPixels = await pixels(whole);
+    final plan =
+        jsonDecode(
+              await File(
+                'assets/source/magic_tree/fidelity_v1/art_layout.json',
+              ).readAsString(),
+            )
+            as Map;
+    final sources = (plan['plaques'] as List).cast<Map>();
+    for (final placement
+        in (plan['plaqueRootClearanceDraft']['placements'] as List)
+            .cast<Map>()) {
+      final frame = sources.singleWhere(
+        (item) => item['id'] == placement['source'],
+      );
+      final [left, top, right, bottom] =
+          (frame['textSafeRectInclusive'] as List).cast<int>();
+      final [joinX, joinY] = (frame['sourceJoinPoint'] as List).cast<int>();
+      final [anchorX, anchorY] = (placement['anchor'] as List).cast<int>();
+      final scale = placement['scale'] as num;
+      final y = (anchorY + ((top + bottom) / 2 - joinY) * scale).round();
+      final start = (anchorX + ((3 * left + right) / 4 - joinX) * scale)
+          .round();
+      final end = (anchorX + ((left + 3 * right) / 4 - joinX) * scale).round();
+      final paperColors = <int>{};
+      for (var x = start; x <= end; x++) {
+        final value = renderedPixels[y * whole.width + x];
+        if ((value & 255) >= 190 && ((value >> 8) & 255) >= 160) {
+          paperColors.add(value);
+        }
+      }
+      expect(
+        paperColors.length,
+        greaterThan(8),
+        reason: '${placement['id']} 中部应显示纸纹',
+      );
+    }
     final png = (await whole.toByteData(
       format: ui.ImageByteFormat.png,
     ))!.buffer.asUint8List();

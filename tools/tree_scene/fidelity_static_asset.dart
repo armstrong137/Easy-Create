@@ -80,9 +80,15 @@ class FidelityStaticAsset {
   void draw(ui.Canvas target, {bool includePlaques = true}) {
     if (_disposed) throw StateError('候选图集已释放');
     final plaques = {for (final item in _plaques) item['framePatchId']: item};
+    final paperPatches = {
+      for (final item in _plaques) item['paperPatchId'],
+    }.whereType<String>().toSet();
     for (final patch in _patches) {
       final plaque = plaques[patch['id']];
-      if (plaque != null && !includePlaques) continue;
+      if (!includePlaques &&
+          (plaque != null || paperPatches.contains(patch['id']))) {
+        continue;
+      }
       final xy = _points(patch['restXY'] as List);
       final uv = _points(patch['uvXY'] as List);
       final indices = (patch['indices'] as List).cast<int>();
@@ -94,7 +100,7 @@ class FidelityStaticAsset {
         target.drawImage(page, xy.first, ui.Paint());
         continue;
       }
-      if (plaque != null) {
+      if (plaque != null && plaque['paperPatchId'] == null) {
         final paper = (plaque['paperBindings'] as List).cast<Map>().map((
           binding,
         ) {

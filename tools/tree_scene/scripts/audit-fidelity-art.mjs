@@ -133,6 +133,12 @@ export function auditFidelityArt(input, { masterPath } = {}) {
     const window = plaque.paperBindings.map(binding => bindingPoint(patch, binding, plaque.id + ' 纸窗'));
     plaque.textBindings.forEach(binding => bindingPoint(patch, binding, plaque.id + ' 文字'));
     auditPaperWindow(patch, window, plaque.id);
+    if (plaque.paperPatchId != null) {
+      const paper = patches.get(plaque.paperPatchId);
+      requireValid(paper && paper.order < patch.order
+        && paper.parentPortId === plaque.supportPortId
+        && patch.parentPortId === plaque.supportPortId, plaque.id + ' 纸面层或共同端口无效');
+    }
   }
   return { pages: pages.size, patches: patches.size, ports: ports.size, plaques: plaques.size };
 }

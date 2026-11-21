@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
+import { ShapeUtils, Vector2 } from 'three';
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 
 const root = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
@@ -21,8 +22,10 @@ const pages = [], patches = [], ports = [], plaques = [];
 function addPage(id, path) {
   const bytes = readFileSync(path);
   const { width, height } = PNG.sync.read(bytes);
+  const size = { width, height };
   pages.push({ id, path: relative(dirname(fileURLToPath(file)), fileURLToPath(path)).replaceAll('\\', '/'),
-    width, height, sha256: createHash('sha256').update(bytes).digest('hex') });
+    ...size, sha256: createHash('sha256').update(bytes).digest('hex') });
+  return size;
 }
 
 const geometry = { youngPageId: null, materialAges: null, birthAge: 0, matureAge: 1 };
@@ -60,6 +63,7 @@ for (const role of ['rear', 'shared', 'middle', 'front']) {
     indices: [0, 1, 2, 0, 2, 3] });
 }
 for (const ring of rings) addPage(ring.id, new URL(ring.path, root));
+const paperPage = addPage('parchment', new URL('raw/parchment-source-v1.png', root));
 
 function bindAt(positions, indices, point) {
   for (let i = 0; i < indices.length; i += 3) {
@@ -95,6 +99,17 @@ for (const placement of main.plaqueRootClearanceDraft.placements) {
     placement.anchor[0] + (x - frame.sourceJoinPoint[0]) * placement.scale,
     placement.anchor[1] + (y - frame.sourceJoinPoint[1]) * placement.scale,
   ]);
+  const paperPatchId = id + '-paper';
+  const hole = ring.vertices.slice(ring.holeStart);
+  const paperTriangles = ShapeUtils.triangulateShape(hole.map(([x, y]) => new Vector2(x, y)), []);
+  const [frameWidth, frameHeight] = ring.sourceSize;
+  patches.push({
+    id: paperPatchId, ...geometry, order: patches.length, pageId: 'parchment',
+    parentPortId: port.id,
+    restXY: rest.slice(ring.holeStart).flat(),
+    uvXY: hole.flatMap(([x, y]) => [x / frameWidth * paperPage.width, y / frameHeight * paperPage.height]),
+    indices: paperTriangles.flat(),
+  });
   patches.push({ id, ...geometry, order: patches.length, pageId: ring.id,
     parentPortId: port.id, restXY: rest.flat(), uvXY: ring.vertices.flat(), indices: ring.indices });
 
@@ -111,7 +126,7 @@ for (const placement of main.plaqueRootClearanceDraft.placements) {
     const vertex = ring.vertices.indexOf(point);
     return bindAt(rest, ring.indices, rest[vertex]);
   });
-  plaques.push({ id, side: id.startsWith('chapter') ? 'left' : 'right', framePatchId: id,
+  plaques.push({ id, side: id.startsWith('chapter') ? 'left' : 'right', framePatchId: id, paperPatchId,
     paperBindings: bindings, textBindings: bindings, supportPortId: port.id });
 }
 const art = { schemaVersion: 1, canvas: main.canvas, masterSha256: main.masterSha256,

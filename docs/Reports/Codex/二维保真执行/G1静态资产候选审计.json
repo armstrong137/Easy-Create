@@ -1,13 +1,13 @@
 {
-  "pages": 6,
-  "patches": 8,
+  "pages": 7,
+  "patches": 12,
   "ports": 4,
   "plaques": 4,
   "masterSha256": "dd9fef865484d6a227bc54db7e7b37ff6f1b32a47720b133b67d0b4d18d1ccec",
-  "artSha256": "ed9f421e00d36f2657c03cd1ed1753768f28169907315cdc7645fafd7591cf6e",
+  "artSha256": "ede28d36e18dc8091999608e2a725bfc26c3acd4275f6fef62fdfdd0c40fce13",
   "untrimmedTreeDecodedBytes": 25160256,
   "treeDecodedBytes": 6666484,
-  "pageDecodedBytes": 19247460,
+  "pageDecodedBytes": 25537104,
   "pageSources": [
     {
       "id": "crown-rear-top-right",
@@ -44,6 +44,12 @@
       "width": 1138,
       "height": 1382,
       "sha256": "05018c4d9360e6142f751c051d460367ca24144fa344a41b235dc1ca9bee7b3d"
+    },
+    {
+      "id": "parchment",
+      "width": 941,
+      "height": 1671,
+      "sha256": "1572f331ddc4b57df7297d5cecf1e4aaa15de1d254b39749e0ed92188ea37fcd"
     }
   ]
 }
