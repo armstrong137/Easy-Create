@@ -18,6 +18,8 @@ void main() {
       ).readAsBytes().then(ByteData.sublistView),
     );
     await font.load();
+    const variant = String.fromEnvironment('TREE_FIDELITY_STATIC_LAYER');
+    final useDetail = variant == 'detail' || variant == 'plain';
     const root = 'assets/source/magic_tree/fidelity_v1';
     const reports = 'docs/Reports/Codex/二维保真执行/';
     final layout =
@@ -32,9 +34,9 @@ void main() {
 
     ui.Offset point(List data) =>
         ui.Offset((data[0] as num).toDouble(), (data[1] as num).toDouble());
-    Future<ui.Image> load(String path) async {
+    Future<ui.Image> load(String path, {bool external = false}) async {
       final codec = await ui.instantiateImageCodec(
-        await File('$root/$path').readAsBytes(),
+        await File(external ? path : '$root/$path').readAsBytes(),
       );
       final result = (await codec.getNextFrame()).image;
       addTearDown(() {
@@ -83,7 +85,22 @@ void main() {
         tree.width.toDouble(),
         tree.height.toDouble(),
       );
-      canvas.drawImageRect(tree, scene, scene, paint);
+      final detail = useDetail
+          ? await load(
+              '${output.path}/${variant == 'detail' ? '十四区原位母稿' : '未补绘原位母稿'}-${width * dpr}.png',
+              external: true,
+            )
+          : tree;
+      final textureBounds = ui.Rect.fromLTWH(
+        0,
+        0,
+        detail.width.toDouble(),
+        detail.height.toDouble(),
+      );
+      if (useDetail) {
+        expect((detail.width, detail.height), (width * dpr, width * dpr));
+      }
+      canvas.drawImageRect(detail, textureBounds, scene, paint);
       final seats = <Map<String, dynamic>>[];
       for (final placement in placements) {
         final mesh = meshes.singleWhere(
@@ -255,7 +272,9 @@ void main() {
       final png = (await result.toByteData(
         format: ui.ImageByteFormat.png,
       ))!.buffer.asUint8List();
-      await File('${output.path}/四席全景-$width.png').writeAsBytes(png);
+      await File(
+        '${output.path}/四席全景-$width${useDetail ? '-$variant' : ''}.png',
+      ).writeAsBytes(png);
       picture.dispose();
       result.dispose();
       report.add({

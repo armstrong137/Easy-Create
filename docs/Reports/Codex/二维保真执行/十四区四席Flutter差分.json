@@ -1,0 +1,24 @@
+[
+  {
+    "viewport": [
+      430,
+      932
+    ],
+    "dpr": 3,
+    "changed": 457528,
+    "alphaChanged": 0,
+    "outside": 0,
+    "paper": 0
+  },
+  {
+    "viewport": [
+      900,
+      1280
+    ],
+    "dpr": 3,
+    "changed": 2079950,
+    "alphaChanged": 0,
+    "outside": 0,
+    "paper": 0
+  }
+]

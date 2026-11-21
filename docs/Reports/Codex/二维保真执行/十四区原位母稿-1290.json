@@ -1,0 +1,63 @@
+{
+  "size": 1290,
+  "rgbChanged": 438827,
+  "alphaChanged": 0,
+  "regionCounts": [
+    {
+      "id": "trunk-intersection",
+      "contributing": 48578
+    },
+    {
+      "id": "root-collar",
+      "contributing": 71199
+    },
+    {
+      "id": "right-main-shoulder",
+      "contributing": 49427
+    },
+    {
+      "id": "central-upper-crown",
+      "contributing": 50299
+    },
+    {
+      "id": "right-upper-crown",
+      "contributing": 48575
+    },
+    {
+      "id": "central-main-shoulder",
+      "contributing": 46470
+    },
+    {
+      "id": "left-upper-crown",
+      "contributing": 41434
+    },
+    {
+      "id": "left-main-shoulder",
+      "contributing": 46460
+    },
+    {
+      "id": "root-arch",
+      "contributing": 49465
+    },
+    {
+      "id": "left-lateral-root",
+      "contributing": 37556
+    },
+    {
+      "id": "right-lateral-root",
+      "contributing": 33618
+    },
+    {
+      "id": "lower-right-wood",
+      "contributing": 34248
+    },
+    {
+      "id": "top-right",
+      "contributing": 26844
+    },
+    {
+      "id": "top-center",
+      "contributing": 24142
+    }
+  ]
+}
