@@ -1,0 +1,737 @@
+[
+  {
+    "label": "幼苗",
+    "axes": [
+      {
+        "side": "left",
+        "samples": 154,
+        "minAlpha": 244,
+        "gaps": [],
+        "crossSections": [
+          {
+            "center": [
+              512.5,
+              1204.5
+            ],
+            "normal": [
+              -0.9260923597695477,
+              -0.37729688731351946
+            ],
+            "edges": [
+              {
+                "distance": 96,
+                "reason": "limit"
+              },
+              {
+                "distance": 40,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 136
+          },
+          {
+            "center": [
+              497,
+              1232.5
+            ],
+            "normal": [
+              -0.8232127859153064,
+              -0.5677329558036596
+            ],
+            "edges": [
+              {
+                "distance": 33,
+                "reason": "transparent"
+              },
+              {
+                "distance": 42,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 75
+          },
+          {
+            "center": [
+              478.5,
+              1259
+            ],
+            "normal": [
+              -0.8160244811016552,
+              -0.5780173407803391
+            ],
+            "edges": [
+              {
+                "distance": 24,
+                "reason": "transparent"
+              },
+              {
+                "distance": 9,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 33
+          },
+          {
+            "center": [
+              465,
+              1284
+            ],
+            "normal": [
+              -0.9333456062030595,
+              -0.3589790793088691
+            ],
+            "edges": [
+              {
+                "distance": 22,
+                "reason": "transparent"
+              },
+              {
+                "distance": 9,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 31
+          },
+          {
+            "center": [
+              451,
+              1305.5
+            ],
+            "normal": [
+              -0.6866235329637165,
+              -0.7270131525498175
+            ],
+            "edges": [
+              {
+                "distance": 23,
+                "reason": "transparent"
+              },
+              {
+                "distance": 5,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 28
+          }
+        ]
+      },
+      {
+        "side": "right",
+        "samples": 172,
+        "minAlpha": 214,
+        "gaps": [],
+        "crossSections": [
+          {
+            "center": [
+              549,
+              1205.5
+            ],
+            "normal": [
+              -0.9906211292434749,
+              0.13663739713703102
+            ],
+            "edges": [
+              {
+                "distance": 37,
+                "reason": "transparent"
+              },
+              {
+                "distance": 95,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 132
+          },
+          {
+            "center": [
+              560.5,
+              1235.5
+            ],
+            "normal": [
+              -0.8526012524109426,
+              0.5225620579292874
+            ],
+            "edges": [
+              {
+                "distance": 41,
+                "reason": "transparent"
+              },
+              {
+                "distance": 20,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 61
+          },
+          {
+            "center": [
+              585.5,
+              1263
+            ],
+            "normal": [
+              -0.6121731929914168,
+              0.7907237076139133
+            ],
+            "edges": [
+              {
+                "distance": 14,
+                "reason": "transparent"
+              },
+              {
+                "distance": 25,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 39
+          },
+          {
+            "center": [
+              613.5,
+              1289
+            ],
+            "normal": [
+              -0.7459376616259147,
+              0.6660157693088524
+            ],
+            "edges": [
+              {
+                "distance": 18,
+                "reason": "transparent"
+              },
+              {
+                "distance": 5,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 23
+          },
+          {
+            "center": [
+              629.5,
+              1313
+            ],
+            "normal": [
+              -0.9438583563660173,
+              0.3303504247281061
+            ],
+            "edges": [
+              {
+                "distance": 14,
+                "reason": "transparent"
+              },
+              {
+                "distance": 2,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 16
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "label": "中龄",
+    "axes": [
+      {
+        "side": "left",
+        "samples": 194,
+        "minAlpha": 250,
+        "gaps": [],
+        "crossSections": [
+          {
+            "center": [
+              593,
+              1059
+            ],
+            "normal": [
+              -0.939793423488437,
+              -0.3417430630867044
+            ],
+            "edges": [
+              {
+                "distance": 96,
+                "reason": "limit"
+              },
+              {
+                "distance": 96,
+                "reason": "limit"
+              }
+            ],
+            "visibleSpan": 192
+          },
+          {
+            "center": [
+              582.5,
+              1082
+            ],
+            "normal": [
+              -0.8792919665367741,
+              -0.47628314854075265
+            ],
+            "edges": [
+              {
+                "distance": 96,
+                "reason": "limit"
+              },
+              {
+                "distance": 96,
+                "reason": "limit"
+              }
+            ],
+            "visibleSpan": 192
+          },
+          {
+            "center": [
+              562.5,
+              1104.5
+            ],
+            "normal": [
+              -0.6139406135149204,
+              -0.7893522173763262
+            ],
+            "edges": [
+              {
+                "distance": 56,
+                "reason": "transparent"
+              },
+              {
+                "distance": 96,
+                "reason": "limit"
+              }
+            ],
+            "visibleSpan": 152
+          },
+          {
+            "center": [
+              532.5,
+              1124.5
+            ],
+            "normal": [
+              -0.4989644448669457,
+              -0.8666224568741688
+            ],
+            "edges": [
+              {
+                "distance": 58,
+                "reason": "transparent"
+              },
+              {
+                "distance": 94,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 152
+          },
+          {
+            "center": [
+              502.5,
+              1144
+            ],
+            "normal": [
+              -0.5952275506257376,
+              -0.8035571933447457
+            ],
+            "edges": [
+              {
+                "distance": 38,
+                "reason": "transparent"
+              },
+              {
+                "distance": 21,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 59
+          },
+          {
+            "center": [
+              485,
+              1167
+            ],
+            "normal": [
+              -0.95577900872195,
+              -0.2940858488375231
+            ],
+            "edges": [
+              {
+                "distance": 38,
+                "reason": "transparent"
+              },
+              {
+                "distance": 33,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 71
+          }
+        ]
+      },
+      {
+        "side": "right",
+        "samples": 205,
+        "minAlpha": 248,
+        "gaps": [],
+        "crossSections": [
+          {
+            "center": [
+              638.5,
+              1061
+            ],
+            "normal": [
+              -0.5881716976750462,
+              0.8087360843031886
+            ],
+            "edges": [
+              {
+                "distance": 59,
+                "reason": "transparent"
+              },
+              {
+                "distance": 96,
+                "reason": "limit"
+              }
+            ],
+            "visibleSpan": 155
+          },
+          {
+            "center": [
+              671.5,
+              1083.5
+            ],
+            "normal": [
+              -0.5368754921931593,
+              0.8436614877321076
+            ],
+            "edges": [
+              {
+                "distance": 51,
+                "reason": "transparent"
+              },
+              {
+                "distance": 53,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 104
+          },
+          {
+            "center": [
+              699.5,
+              1118
+            ],
+            "normal": [
+              -0.9018160287246321,
+              0.4321201804305529
+            ],
+            "edges": [
+              {
+                "distance": 56,
+                "reason": "transparent"
+              },
+              {
+                "distance": 52,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 108
+          },
+          {
+            "center": [
+              727.5,
+              1147
+            ],
+            "normal": [
+              -0.2900073952828708,
+              0.9570244044334736
+            ],
+            "edges": [
+              {
+                "distance": 61,
+                "reason": "transparent"
+              },
+              {
+                "distance": 32,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 93
+          },
+          {
+            "center": [
+              755,
+              1161.5
+            ],
+            "normal": [
+              -0.6536198703460924,
+              0.7568230077691596
+            ],
+            "edges": [
+              {
+                "distance": 8,
+                "reason": "transparent"
+              },
+              {
+                "distance": 27,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 35
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "label": "成熟",
+    "axes": [
+      {
+        "side": "left",
+        "samples": 239,
+        "minAlpha": 252,
+        "gaps": [],
+        "crossSections": [
+          {
+            "center": [
+              553,
+              991
+            ],
+            "normal": [
+              -0.7071067811865475,
+              -0.7071067811865475
+            ],
+            "edges": [
+              {
+                "distance": 96,
+                "reason": "limit"
+              },
+              {
+                "distance": 96,
+                "reason": "limit"
+              }
+            ],
+            "visibleSpan": 192
+          },
+          {
+            "center": [
+              526.5,
+              1013
+            ],
+            "normal": [
+              -0.5787470059411219,
+              -0.8155071447352173
+            ],
+            "edges": [
+              {
+                "distance": 96,
+                "reason": "limit"
+              },
+              {
+                "distance": 96,
+                "reason": "limit"
+              }
+            ],
+            "visibleSpan": 192
+          },
+          {
+            "center": [
+              491,
+              1036.5
+            ],
+            "normal": [
+              -0.52999894000318,
+              -0.847998304005088
+            ],
+            "edges": [
+              {
+                "distance": 96,
+                "reason": "limit"
+              },
+              {
+                "distance": 96,
+                "reason": "limit"
+              }
+            ],
+            "visibleSpan": 192
+          },
+          {
+            "center": [
+              451,
+              1060
+            ],
+            "normal": [
+              -0.4819187497721559,
+              -0.8762159086766471
+            ],
+            "edges": [
+              {
+                "distance": 91,
+                "reason": "transparent"
+              },
+              {
+                "distance": 96,
+                "reason": "limit"
+              }
+            ],
+            "visibleSpan": 187
+          },
+          {
+            "center": [
+              419,
+              1084
+            ],
+            "normal": [
+              -0.7348034446274879,
+              -0.6782801027330658
+            ],
+            "edges": [
+              {
+                "distance": 68,
+                "reason": "transparent"
+              },
+              {
+                "distance": 84,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 152
+          },
+          {
+            "center": [
+              401.5,
+              1112
+            ],
+            "normal": [
+              -0.9388763158866086,
+              -0.3442546491584232
+            ],
+            "edges": [
+              {
+                "distance": 79,
+                "reason": "transparent"
+              },
+              {
+                "distance": 96,
+                "reason": "limit"
+              }
+            ],
+            "visibleSpan": 175
+          }
+        ]
+      },
+      {
+        "side": "right",
+        "samples": 198,
+        "minAlpha": 252,
+        "gaps": [],
+        "crossSections": [
+          {
+            "center": [
+              645,
+              1003.5
+            ],
+            "normal": [
+              -0.9831300494835845,
+              0.18290791618299246
+            ],
+            "edges": [
+              {
+                "distance": 96,
+                "reason": "limit"
+              },
+              {
+                "distance": 96,
+                "reason": "limit"
+              }
+            ],
+            "visibleSpan": 192
+          },
+          {
+            "center": [
+              639.5,
+              1044
+            ],
+            "normal": [
+              -0.8944271909999157,
+              -0.44721359549995787
+            ],
+            "edges": [
+              {
+                "distance": 96,
+                "reason": "limit"
+              },
+              {
+                "distance": 96,
+                "reason": "limit"
+              }
+            ],
+            "visibleSpan": 192
+          },
+          {
+            "center": [
+              620.5,
+              1078
+            ],
+            "normal": [
+              -0.8448190755542284,
+              -0.5350520811843447
+            ],
+            "edges": [
+              {
+                "distance": 96,
+                "reason": "limit"
+              },
+              {
+                "distance": 96,
+                "reason": "limit"
+              }
+            ],
+            "visibleSpan": 192
+          },
+          {
+            "center": [
+              609.5,
+              1108.5
+            ],
+            "normal": [
+              -0.9953500135553001,
+              -0.09632419486019032
+            ],
+            "edges": [
+              {
+                "distance": 96,
+                "reason": "limit"
+              },
+              {
+                "distance": 96,
+                "reason": "limit"
+              }
+            ],
+            "visibleSpan": 192
+          },
+          {
+            "center": [
+              619.5,
+              1139
+            ],
+            "normal": [
+              -0.793606361291916,
+              0.6084315436571356
+            ],
+            "edges": [
+              {
+                "distance": 96,
+                "reason": "limit"
+              },
+              {
+                "distance": 23,
+                "reason": "transparent"
+              }
+            ],
+            "visibleSpan": 119
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -36,10 +36,24 @@ const audit = age.rootAxisReference.map(({ label, left, right }, index) => {
     let samples = 0;
     let minAlpha = 255;
     const gaps = [];
+    const crossSections = [];
     for (let j = 1; j < points.length; j++) {
       const [x, y] = points[j - 1];
       const [endX, endY] = points[j];
-      const steps = Math.ceil(Math.hypot(endX - x, endY - y));
+      const length = Math.hypot(endX - x, endY - y);
+      const steps = Math.ceil(length);
+      const center = [(x + endX) / 2, (y + endY) / 2];
+      const normal = [(y - endY) / length, (endX - x) / length];
+      const edges = [-1, 1].map(sign => {
+        for (let distance = 0; distance <= 96; distance++) {
+          const xx = Math.round(center[0] + sign * distance * normal[0]);
+          const yy = Math.round(center[1] + sign * distance * normal[1]);
+          if (xx < 0 || xx >= width || yy < 0 || yy >= height) return { distance, reason: 'image-edge' };
+          if (data[(yy * width + xx) * 4 + 3] < 128) return { distance, reason: 'transparent' };
+        }
+        return { distance: 96, reason: 'limit' };
+      });
+      crossSections.push({ center, normal, edges, visibleSpan: edges[0].distance + edges[1].distance });
       for (let k = 0; k <= steps; k++) {
         const px = Math.round(x + (endX - x) * k / steps);
         const py = Math.round(y + (endY - y) * k / steps);
@@ -50,14 +64,14 @@ const audit = age.rootAxisReference.map(({ label, left, right }, index) => {
         if (alpha < 128) gaps.push([px, py]);
       }
     }
-    return { side: side === 0 ? 'left' : 'right', samples, minAlpha, gaps };
+    return { side: side === 0 ? 'left' : 'right', samples, minAlpha, gaps, crossSections };
   }) };
 });
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   const page = await browser.newPage({ viewport: { width: 900, height: 750 } });
   await page.setContent('<body style="margin:0;background:#f5ead0"><canvas width="900" height="750"></canvas>');
-  await page.evaluate(async ({ images, rows }) => {
+  await page.evaluate(async ({ images, rows, audit }) => {
     const ctx = document.querySelector('canvas').getContext('2d');
     for (const [i, { label, crop: [x, y, w, h], left, right }] of rows.entries()) {
       const image = new Image();
@@ -76,14 +90,26 @@ try {
         ctx.beginPath();
         for (const [px, py] of points) ctx.lineTo(offsetX + (px - x) * scale, offsetY + (py - y) * scale);
         ctx.stroke();
+        ctx.lineWidth = 1;
+        for (const { center, normal, edges } of audit[i].axes[index].crossSections) {
+          ctx.setLineDash(edges.some(edge => edge.reason !== 'transparent') ? [3, 3] : []);
+          ctx.beginPath();
+          for (const [side, edge] of edges.entries()) {
+            const direction = side ? 1 : -1;
+            ctx.lineTo(offsetX + (center[0] - x + direction * edge.distance * normal[0]) * scale,
+              offsetY + (center[1] - y + direction * edge.distance * normal[1]) * scale);
+          }
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
       }
     }
-  }, { images: sources.map(png => PNG.sync.write(png).toString('base64')), rows: age.rootAxisReference });
-  await page.screenshot({ path: fileURLToPath(new URL('三年龄根轴对照.png', output)) });
+  }, { images: sources.map(png => PNG.sync.write(png).toString('base64')), rows: age.rootAxisReference, audit });
+  await page.screenshot({ path: fileURLToPath(new URL('三年龄根轴横截面.png', output)) });
 } finally {
   await browser.close();
 }
-writeFileSync(new URL('三年龄根轴对照.json', output), JSON.stringify(audit, null, 2) + '\n');
+writeFileSync(new URL('三年龄根轴横截面.json', output), JSON.stringify(audit, null, 2) + '\n');
 console.log(JSON.stringify(audit.map(({ label, axes }) => ({ label, axes: axes.map(({ side, samples, minAlpha, gaps }) =>
   ({ side, samples, minAlpha, gaps: gaps.length })) }))));
 if (audit.some(row => row.axes.some(axis => axis.gaps.length))) throw Error('根轴穿过低透明度区域');
