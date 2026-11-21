@@ -1,0 +1,36 @@
+{
+  "viewport": [
+    900,
+    1280
+  ],
+  "dpr": 3,
+  "patchPhysical": [
+    2144.497607655502,
+    2753.2535885167463,
+    378.9473684210526,
+    378.9473684210526
+  ],
+  "results": [
+    {
+      "index": 0,
+      "rgbChanged": 2956,
+      "maxDelta": 41,
+      "outsideChanged": 0,
+      "alphaChanged": 0
+    },
+    {
+      "index": 1,
+      "rgbChanged": 2931,
+      "maxDelta": 41,
+      "outsideChanged": 0,
+      "alphaChanged": 0
+    },
+    {
+      "index": 2,
+      "rgbChanged": 2955,
+      "maxDelta": 41,
+      "outsideChanged": 0,
+      "alphaChanged": 0
+    }
+  ]
+}

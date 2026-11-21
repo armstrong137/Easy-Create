@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { PNG } from 'pngjs';
 
 const root = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
 const output = new URL('../../../build/qa/fidelity-execution-baseline/', import.meta.url);
@@ -10,10 +11,11 @@ const detail = layout.motionDetailSourceDraft.find(item => item.id === 'root-rig
 const motion = layout.visibleSource.reviewCandidates.find(item => item.id === detail.id);
 const images = [layout.masterPath, detail.source].map(path =>
   'data:image/png;base64,' + readFileSync(new URL(path, root)).toString('base64'));
+const overview = process.argv.includes('--overview');
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   const page = await browser.newPage({ viewport: { width: 1056, height: 704 } });
-  const details = await page.evaluate(async ({ images, detail, motion }) => {
+  const details = await page.evaluate(async ({ images, detail, motion, overview }) => {
     const [master, candidate] = await Promise.all(images.map(async src => {
       const image = new Image();
       image.src = src;
@@ -65,6 +67,7 @@ try {
     sheet.fillStyle = '#f5ead0';
     sheet.fillRect(0, 0, 1056, 704);
     const results = [];
+    const projectedDeltas = [];
     for (const [column, angle] of reviewAngles.entries()) {
       const base = original.createImageData(size, size), enriched = original.createImageData(size, size);
       let rgbChanged = 0, maxDelta = 0;
@@ -109,6 +112,14 @@ try {
       let alphaChanged = 0;
       for (let i = 3; i < base.data.length; i += 4) if (base.data[i] !== enriched.data[i]) alphaChanged++;
       results.push({ angle, rgbChanged, maxDelta, alphaChanged });
+      if (overview) {
+        const pixels = [];
+        for (let i = 0; i < base.data.length; i += 4) {
+          const rgb = [0, 1, 2].map(c => enriched.data[i + c] - base.data[i + c]);
+          if (rgb.some(Boolean)) pixels.push([i / 4, ...rgb]);
+        }
+        projectedDeltas.push(pixels);
+      }
       for (const [row, frame] of [base, enriched].entries()) {
         const canvas = surface();
         canvas.putImageData(frame, 0, 0);
@@ -117,14 +128,70 @@ try {
     }
     document.body.style.margin = '0';
     document.body.append(sheet.canvas);
-    return { size, sourceNative: candidate.width, sourcePixelsWithDetail, results };
-  }, { images, detail, motion });
+    return { size, sourceNative: candidate.width, sourcePixelsWithDetail, results, projectedDeltas };
+  }, { images, detail, motion, overview });
   if (!details.sourcePixelsWithDetail || details.results.some(({ rgbChanged, alphaChanged }) => !rgbChanged || alphaChanged)) {
     throw Error(JSON.stringify(details));
   }
   await page.screenshot({ path: fileURLToPath(new URL('右外根趾随动细纹.png', output)) });
-  writeFileSync(new URL('右外根趾随动细纹.json', output), JSON.stringify(details, null, 2) + '\n');
-  console.log(JSON.stringify(details));
+  const { projectedDeltas, ...localReport } = details;
+  writeFileSync(new URL('右外根趾随动细纹.json', output), JSON.stringify(localReport, null, 2) + '\n');
+  console.log(JSON.stringify(localReport));
+  if (overview) composeOverview(projectedDeltas, details.size);
 } finally {
   await browser.close();
+}
+
+function composeOverview(deltas, size) {
+  const archive = new URL('../../../docs/Reports/Codex/二维保真执行/', import.meta.url);
+  const width = 900, height = 1280, dpr = 3;
+  const scale = width * dpr / layout.canvas[0];
+  const [left, top, patchWidth, patchHeight] = detail.rect;
+  const ox = left * scale;
+  const oy = (height - width) * dpr / 2 + top * scale;
+  const results = deltas.map((corrections, index) => {
+    const baselineFile = new URL('冠根枝牌高清共场900-姿态' + index + '.png', archive);
+    const baseline = PNG.sync.read(readFileSync(baselineFile));
+    if (baseline.width !== width * dpr || baseline.height !== height * dpr) throw Error('全景基线尺寸不符');
+    const accumulated = new Map();
+    for (const [pixel, ...rgb] of corrections) {
+      const x = Math.floor(ox + (pixel % size + 0.5) * patchWidth * scale / size);
+      const y = Math.floor(oy + (Math.floor(pixel / size) + 0.5) * patchHeight * scale / size);
+      const target = y * baseline.width + x;
+      const channels = accumulated.get(target) ?? [0, 0, 0];
+      for (let c = 0; c < 3; c++) channels[c] += rgb[c] / 4;
+      accumulated.set(target, channels);
+    }
+    let rgbChanged = 0, maxDelta = 0;
+    for (const [pixel, rgb] of accumulated) {
+      let changed = false;
+      for (let c = 0; c < 3; c++) {
+        const offset = pixel * 4 + c;
+        const before = baseline.data[offset];
+        baseline.data[offset] = Math.max(0, Math.min(255, Math.round(before + rgb[c])));
+        const delta = Math.abs(baseline.data[offset] - before);
+        maxDelta = Math.max(maxDelta, delta);
+        changed ||= delta > 0;
+      }
+      if (changed) rgbChanged++;
+    }
+    if (!rgbChanged) throw Error('全景中未出现随动细纹');
+    writeFileSync(new URL('右外根趾高清全景-姿态' + index + '.png', output), PNG.sync.write(baseline));
+    const original = PNG.sync.read(readFileSync(baselineFile));
+    let outsideChanged = 0, alphaChanged = 0;
+    for (let i = 0; i < baseline.data.length; i += 4) {
+      if (baseline.data[i + 3] !== original.data[i + 3]) alphaChanged++;
+      if (baseline.data.readUInt32LE(i) === original.data.readUInt32LE(i)) continue;
+      const pixel = i / 4;
+      const x = pixel % baseline.width;
+      const y = Math.floor(pixel / baseline.width);
+      if (x < Math.floor(ox) || x >= Math.ceil(ox + patchWidth * scale)
+        || y < Math.floor(oy) || y >= Math.ceil(oy + patchHeight * scale)) outsideChanged++;
+    }
+    if (outsideChanged || alphaChanged) throw Error('全景细纹影响超出目标补绘范围');
+    return { index, rgbChanged, maxDelta, outsideChanged, alphaChanged };
+  });
+  const report = { viewport: [width, height], dpr, patchPhysical: [ox, oy, patchWidth * scale, patchHeight * scale], results };
+  writeFileSync(new URL('右外根趾高清全景.json', output), JSON.stringify(report, null, 2) + '\n');
+  console.log(JSON.stringify(report));
 }
