@@ -1,0 +1,40 @@
+{
+  "viewport": [
+    430,
+    932
+  ],
+  "dpr": 3,
+  "paperSamples": [
+    [
+      308,
+      1038,
+      414,
+      1285
+    ],
+    [
+      875,
+      1354,
+      981,
+      1580
+    ]
+  ],
+  "changed": {
+    "rgb": 274079,
+    "alpha": 0,
+    "paper": 0
+  },
+  "supports": [
+    {
+      "id": "chapter-b",
+      "branchSpan": 241.52697318636845,
+      "supportScale": 0.6498744955149877,
+      "normalScale": 0.17297804568549752
+    },
+    {
+      "id": "section-b",
+      "branchSpan": 150.44334001411755,
+      "supportScale": 0.6597376890535794,
+      "normalScale": 0.27172299328795985
+    }
+  ]
+}
