@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 import { chromium } from 'playwright';
+import { fileURLToPath } from 'node:url';
 
 const root = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
 const output = new URL('../../../build/qa/fidelity-execution-baseline/visible-layers/', import.meta.url);
@@ -77,7 +78,7 @@ for (const [index, layer] of layers.entries()) {
 if (!composed.data.equals(master.data)) throw Error('四层原位重合与母稿不同');
 writeFileSync(new URL('composed.png', output), PNG.sync.write(composed));
 const browser = await chromium.launch({ channel: 'chrome' });
-let browserChecks;
+let browserChecks, movedChecks;
 try {
   const page = await browser.newPage();
   const assets = new Map([['master', bytes], ...layers.map(layer => [
@@ -88,7 +89,7 @@ try {
     headers: { 'access-control-allow-origin': '*' },
     body: assets.get(new URL(route.request().url()).pathname.slice(1)),
   }));
-  browserChecks = await page.evaluate(async ({ width, height, ids }) => {
+  ({ browserChecks, movedChecks } = await page.evaluate(async ({ width, height, ids, candidates }) => {
     const load = async name => {
       const image = new Image();
       image.crossOrigin = 'anonymous';
@@ -107,7 +108,7 @@ try {
     normalizedSource.drawImage(source, 0, 0);
     const merged = surface(width, height);
     for (const part of parts) merged.drawImage(part, 0, 0);
-    return [1254, 430, 1290].map(size => {
+    const browserChecks = [1254, 430, 1290].map(size => {
       const pixels = image => {
         const ctx = surface(size, size);
         ctx.imageSmoothingQuality = 'high';
@@ -123,11 +124,66 @@ try {
       for (let i = 0; i < actual.length; i++) if (actual[i] !== directImage[i]) directImageChanged++;
       return { size, changed, directImageChanged };
     });
-  }, { width, height, ids: drawOrder });
+    const sheet = surface(900, candidates.length * 300);
+    const movedChecks = candidates.map(({ id, polygon, shift }, row) => {
+      const [dx, dy] = shift;
+      const [xs, ys] = [0, 1].map(axis => polygon.map(point => point[axis]));
+      const left = Math.max(0, Math.min(...xs) - 35);
+      const top = Math.max(0, Math.min(...ys) - 35);
+      const cropWidth = Math.min(width, Math.max(...xs) + 35) - left;
+      const cropHeight = Math.min(height, Math.max(...ys) + 35) - top;
+      const copy = surface(cropWidth, cropHeight);
+      for (const [index, part] of parts.entries()) {
+        const moves = ids[index] === id;
+        copy.drawImage(part, -left + (moves ? dx : 0), -top + (moves ? dy : 0));
+      }
+      const before = normalizedSource.getImageData(left, top, cropWidth, cropHeight).data;
+      const after = copy.getImageData(0, 0, cropWidth, cropHeight).data;
+      const marked = surface(cropWidth, cropHeight);
+      marked.drawImage(source, -left, -top);
+      const inside = new Path2D('M' + polygon.join('L') + 'Z');
+      let exposed = 0, exposedTouchingRetained = 0;
+      for (let y = 1; y < cropHeight - 1; y++) {
+        for (let x = 1; x < cropWidth - 1; x++) {
+          const pixel = y * cropWidth + x;
+          if (before[4 * pixel + 3] < 128 || after[4 * pixel + 3] >= 8) continue;
+          exposed++;
+          const touchesRetained = [-cropWidth, cropWidth, -1, 1].some(delta => {
+            const neighbor = pixel + delta;
+            return before[4 * neighbor + 3] >= 128 &&
+              !marked.isPointInPath(inside, left + neighbor % cropWidth + 0.5, top + Math.floor(neighbor / cropWidth) + 0.5);
+          });
+          if (touchesRetained) exposedTouchingRetained++;
+          marked.fillStyle = touchesRetained ? '#ff00b8' : '#f9c400a0';
+          marked.fillRect(x, y, 1, 1);
+        }
+      }
+      marked.save();
+      marked.translate(-left, -top);
+      marked.strokeStyle = '#21dbff';
+      marked.stroke(inside);
+      marked.restore();
+      const originalCrop = surface(cropWidth, cropHeight);
+      originalCrop.drawImage(source, -left, -top);
+      const scale = Math.min(290 / cropWidth, 285 / cropHeight);
+      for (const [column, ctx] of [originalCrop, copy, marked].entries()) {
+        sheet.fillStyle = '#f5ead0';
+        sheet.fillRect(column * 300, row * 300, 300, 300);
+        sheet.drawImage(ctx.canvas, column * 300 + 5, row * 300 + 5, cropWidth * scale, cropHeight * scale);
+      }
+      return { id, shift, crop: [left, top, cropWidth, cropHeight], exposed, exposedTouchingRetained };
+    });
+    document.body.style.margin = '0';
+    document.body.append(sheet.canvas);
+    return { browserChecks, movedChecks };
+  }, { width, height, ids: drawOrder, candidates: parts.map(({ id, polygon }, i) => ({
+    id, polygon, shift: [[18, -18], [-20, 10], [26, -12]][i],
+  })) }));
+  await page.locator('canvas').screenshot({ path: fileURLToPath(new URL('moved-review.png', output)) });
 } finally {
   await browser.close();
 }
 if (browserChecks.some(check => check.changed)) throw Error(JSON.stringify(browserChecks));
-const report = { masterSha256: layout.masterSha256, width, height, rgbaChanged: 0, regions, browserChecks };
+const report = { masterSha256: layout.masterSha256, width, height, rgbaChanged: 0, regions, browserChecks, movedChecks };
 writeFileSync(new URL('report.json', output), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report));
