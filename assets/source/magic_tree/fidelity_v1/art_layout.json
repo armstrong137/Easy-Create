@@ -3438,6 +3438,33 @@
     "middle": "raw/middle-source-v1.png",
     "mature": "raw/mature-master-v2.png"
   },
+  "plaqueSharedAnchorDraft": {
+    "status": "全景和阅读态共用挂点候选，木质接缝待审",
+    "anchors": [
+      {
+        "id": "chapter-b",
+        "motherAnchor": [
+          500,
+          900
+        ]
+      },
+      {
+        "id": "section-b",
+        "motherAnchor": [
+          674,
+          926
+        ]
+      }
+    ],
+    "reading": {
+      "baseMargin": 10,
+      "interpolationWidth": [
+        430,
+        900
+      ],
+      "maxOutwardOffset": 70
+    }
+  },
   "plaqueSupportDraft": {
     "status": "阅读态独立承托候选，端部遮挡待审",
     "source": "raw/plaque-support-sheet-v1.png",
