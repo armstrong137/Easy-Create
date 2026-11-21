@@ -63,12 +63,17 @@ try {
 
     const sheet = surface(width * 6, height * 6);
     const results = [];
+    const swept = {
+      negative: { exposed: new Set(), overlap: new Set() },
+      positive: { exposed: new Set(), overlap: new Set() },
+    };
     const [x0, y0, x1, y1] = candidate.hiddenExtensionRequest.region;
     const firstAngle = Math.min(...reviewAngles);
     const lastAngle = Math.max(...reviewAngles);
     for (let angle = firstAngle; angle <= lastAngle; angle += 0.5) {
       const rendered = surface(width, height);
       const pixels = rendered.createImageData(width, height);
+      const sweep = angle < 0 ? swept.negative : swept.positive;
       let changed = 0;
       let jointChanges = 0;
       let fixedAreaChanges = 0;
@@ -95,8 +100,14 @@ try {
             if (Math.hypot(x + 0.5 - px, y + 0.5 - py) <= fixedRadius) fixedAreaChanges++;
             if (x === 0 || y === 0 || x === width - 1 || y === height - 1) changedAtCropEdge++;
           }
-          if (alpha >= 128 && parent.data[offset + 3] >= 128) newParentOverlaps++;
-          if (tip.data[offset + 3] >= 128 && pixels.data[offset + 3] < 8) newlyTransparentSourcePixels++;
+          if (alpha >= 128 && parent.data[offset + 3] >= 128) {
+            newParentOverlaps++;
+            sweep.overlap.add(offset / 4);
+          }
+          if (tip.data[offset + 3] >= 128 && pixels.data[offset + 3] < 8) {
+            newlyTransparentSourcePixels++;
+            sweep.exposed.add(offset / 4);
+          }
           if (left + x < x0 || left + x >= x1 || top + y < y0 || top + y >= y1) continue;
           if (different) jointChanges++;
           const fromAlpha = original.data[offset + 3];
@@ -119,9 +130,28 @@ try {
         sheet.drawImage(rendered.canvas, column * width * 2, row * height * 2, width * 2, height * 2);
       }
     }
+    const overlay = surface(width * 6, height * 3);
+    const summaries = [];
+    for (const [column, [direction, { exposed, overlap }]] of Object.entries(swept).entries()) {
+      const start = column * width * 3;
+      overlay.fillStyle = '#f5ead0';
+      overlay.fillRect(start, 0, width * 3, height * 3);
+      overlay.drawImage(reference.canvas, start, 0, width * 3, height * 3);
+      for (const [points, color] of [[exposed, '#ffd400ad'], [overlap, '#ff22b2d9']]) {
+        overlay.fillStyle = color;
+        for (const point of points) overlay.fillRect(start + (point % width) * 3, Math.floor(point / width) * 3, 3, 3);
+      }
+      overlay.strokeStyle = '#00bce9';
+      overlay.strokeRect(start + (x0 - left) * 3, (y0 - top) * 3, (x1 - x0) * 3, (y1 - y0) * 3);
+      const toSource = point => [left + point % width, top + Math.floor(point / width)];
+      summaries.push({ direction, exposed: [...exposed].map(toSource), overlap: [...overlap].map(toSource) });
+    }
+    overlay.canvas.id = 'sweep';
+    sheet.canvas.id = 'poses';
+    document.body.append(overlay.canvas);
     document.body.style.margin = '0';
     document.body.append(sheet.canvas);
-    return { crop: [left, top, width, height], pivot: candidate.anchor, joint: candidate.hiddenExtensionRequest.region, results };
+    return { crop: [left, top, width, height], pivot: candidate.anchor, joint: candidate.hiddenExtensionRequest.region, results, swept: summaries };
   }, { source, candidate });
 
   if (evidence.results.some(({ angle, changed, jointChanges, fixedAreaChanges, changedAtCropEdge }) =>
@@ -129,7 +159,12 @@ try {
     throw Error(JSON.stringify(evidence));
   }
   writeFileSync(new URL('细梢独立层转角扫描.json', output), JSON.stringify(evidence, null, 2) + '\n');
-  await page.locator('canvas').screenshot({ path: fileURLToPath(new URL('细梢独立层转角扫描.png', output)) });
+  await page.locator('#poses').screenshot({ path: fileURLToPath(new URL('细梢独立层转角扫描.png', output)) });
+  await page.locator('#sweep').screenshot({ path: fileURLToPath(new URL('细梢扫过区域母稿定位.png', output)) });
+  const sweepReport = evidence.swept.map(({ direction, exposed, overlap }) => ({
+    direction, exposedCount: exposed.length, overlapCount: overlap.length, exposed, overlap,
+  }));
+  writeFileSync(new URL('细梢扫过区域母稿坐标.json', output), JSON.stringify(sweepReport) + '\n');
   const peak = key => Math.max(...evidence.results.map(row => row[key]));
   console.log(JSON.stringify({
     frames: evidence.results.length,
