@@ -5,6 +5,7 @@ const root = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.me
 const output = new URL('../../../build/qa/fidelity-execution-baseline/flutter-scene/', import.meta.url);
 const layout = JSON.parse(readFileSync(new URL('art_layout.json', root)));
 const regions = layout.detailSourceDraft.regions;
+const reading = process.argv.includes('--reading');
 const browser = await chromium.launch({ channel: 'chrome' });
 mkdirSync(output, { recursive: true });
 
@@ -17,9 +18,16 @@ try {
       headers: { 'access-control-allow-origin': '*' },
     });
   });
-  for (const size of [1290, 2700]) {
-    const { png, plain, ...stats } = await page.evaluate(async ({ size, canvasSize, masterPath, regions }) => {
-      const scale = size / canvasSize;
+  for (const [width, height] of [[430, 932], [900, 1280]]) {
+    const size = width * 3;
+    const frameHeight = reading ? height * 3 : size;
+    const zoom = reading ? 2 : 1;
+    const origin = reading
+      ? [size / 2 - 587 * zoom * size / layout.canvas[0], frameHeight * 0.58 - 912 * zoom * size / layout.canvas[0]]
+      : [0, 0];
+    const suffix = reading ? '-阅读' : '';
+    const { png, plain, ...stats } = await page.evaluate(async ({ size, frameHeight, origin, zoom, canvasSize, masterPath, regions }) => {
+      const scale = zoom * size / canvasSize;
       const load = async path => {
         const image = new Image();
         image.crossOrigin = 'anonymous';
@@ -36,14 +44,14 @@ try {
         return ctx;
       }
       const master = await load(masterPath);
-      const scene = surface(size, size);
-      scene.drawImage(master, 0, 0, size, size);
+      const scene = surface(size, frameHeight);
+      scene.drawImage(master, ...origin, size * zoom, size * zoom);
       const plain = scene.canvas.toDataURL().split(',')[1];
-      const rest = scene.getImageData(0, 0, size, size);
-      const result = scene.createImageData(size, size);
+      const rest = scene.getImageData(0, 0, size, frameHeight);
+      const result = scene.createImageData(size, frameHeight);
       result.data.set(rest.data);
-      const changes = new Float32Array(size * size * 3);
-      const strongest = new Float32Array(size * size);
+      const changes = new Float32Array(size * frameHeight * 3);
+      const strongest = new Float32Array(size * frameHeight);
       const regionCounts = [];
       const smooth = value => {
         const t = Math.max(0, Math.min(1, value));
@@ -51,12 +59,18 @@ try {
       };
       for (const region of regions) {
         const [left, top, width, height] = region.rect;
-        const x0 = Math.floor(left * scale), y0 = Math.floor(top * scale);
-        const x1 = Math.ceil((left + width) * scale), y1 = Math.ceil((top + height) * scale);
+        const [tx, ty] = [origin[0] + left * scale, origin[1] + top * scale];
+        const [right, bottom] = [tx + width * scale, ty + height * scale];
+        const x0 = Math.max(0, Math.floor(tx)), y0 = Math.max(0, Math.floor(ty));
+        const x1 = Math.min(size, Math.ceil(right)), y1 = Math.min(frameHeight, Math.ceil(bottom));
         const w = x1 - x0, h = y1 - y0;
+        if (w <= 0 || h <= 0) {
+          regionCounts.push({ id: region.id, contributing: 0, outsideViewport: true });
+          continue;
+        }
         const texture = await load(region.source);
         const fine = surface(w, h), coarse = surface(w, h);
-        const draw = ctx => ctx.drawImage(texture, left * scale - x0, top * scale - y0, width * scale, height * scale);
+        const draw = ctx => ctx.drawImage(texture, tx - x0, ty - y0, width * scale, height * scale);
         draw(fine);
         coarse.filter = 'blur(' + Math.max(1.5, 3 * w / texture.width) + 'px)';
         draw(coarse);
@@ -71,8 +85,8 @@ try {
           if ([-2, 0, 2].some(dy => [-2, 0, 2].some(dx => rest.data[(pixel + dy * size + dx) * 4 + 3] < 240))) continue;
           let mismatch = 0;
           for (let c = 0; c < 3; c++) mismatch += Math.abs(rest.data[target + c] - low[source + c]) / 3;
-          const edge = Math.min(x, y, w - 1 - x, h - 1 - y);
-          const strength = 0.5 * smooth((edge - 8) / (0.12 * Math.min(w, h))) * Math.max(0, 1 - mismatch / 30);
+          const edge = Math.min(x0 + x - tx, y0 + y - ty, right - x0 - x - 1, bottom - y0 - y - 1);
+          const strength = 0.5 * smooth((edge - 8) / (0.12 * Math.min(width, height) * scale)) * Math.max(0, 1 - mismatch / 30);
           if (!strength) continue;
           contributing++;
           for (let c = 0; c < 3; c++) {
@@ -95,14 +109,14 @@ try {
         if ([0, 1, 2].some(c => rest.data[i + c] !== result.data[i + c])) rgbChanged++;
       }
       scene.putImageData(result, 0, 0);
-      return { plain, size, rgbChanged, alphaChanged, regionCounts, png: scene.canvas.toDataURL().split(',')[1] };
-    }, { size, canvasSize: layout.canvas[0], masterPath: layout.masterPath, regions });
-    if (stats.regionCounts.some(row => !row.contributing) || stats.alphaChanged || !stats.rgbChanged) {
+      return { plain, size, frameHeight, origin, rgbChanged, alphaChanged, regionCounts, png: scene.canvas.toDataURL().split(',')[1] };
+    }, { size, frameHeight, origin, zoom, canvasSize: layout.canvas[0], masterPath: layout.masterPath, regions });
+    if (stats.regionCounts.some(row => !row.contributing && !row.outsideViewport) || stats.alphaChanged || !stats.rgbChanged) {
       throw Error(JSON.stringify(stats));
     }
-    writeFileSync(new URL('未补绘原位母稿-' + size + '.png', output), Buffer.from(plain, 'base64'));
-    writeFileSync(new URL('十四区原位母稿-' + size + '.png', output), Buffer.from(png, 'base64'));
-   writeFileSync(new URL('十四区原位母稿-' + size + '.json', output), JSON.stringify(stats, null, 2) + '\n');
+    writeFileSync(new URL('未补绘原位母稿-' + size + suffix + '.png', output), Buffer.from(plain, 'base64'));
+    writeFileSync(new URL('十四区原位母稿-' + size + suffix + '.png', output), Buffer.from(png, 'base64'));
+   writeFileSync(new URL('十四区原位母稿-' + size + suffix + '.json', output), JSON.stringify(stats, null, 2) + '\n');
     console.log(JSON.stringify(stats));
   }
 } finally {

@@ -20,6 +20,7 @@ void main() {
     await font.load();
     const variant = String.fromEnvironment('TREE_FIDELITY_STATIC_LAYER');
     final useDetail = variant == 'detail' || variant == 'plain';
+    const reading = bool.fromEnvironment('TREE_FIDELITY_STATIC_READING');
     const root = 'assets/source/magic_tree/fidelity_v1';
     const reports = 'docs/Reports/Codex/二维保真执行/';
     final layout =
@@ -28,6 +29,11 @@ void main() {
     final meshes =
         (jsonDecode(await File('$reports枝牌开孔环网格.json').readAsString()) as List)
             .cast<Map>();
+    final readingFrames = reading
+        ? (jsonDecode(await File('$reports冠根阅读高清共场对照.json').readAsString())
+                  as List)
+              .cast<Map>()
+        : <Map>[];
     final placements =
         (layout['plaqueRootClearanceDraft']['placements'] as List).cast<Map>();
     final sources = (layout['plaques'] as List).cast<Map>();
@@ -71,13 +77,28 @@ void main() {
     final report = <Map<String, dynamic>>[];
     for (final (width, height) in [(430, 932), (900, 1280)]) {
       const dpr = 3;
-      final projection = width / tree.width;
+      final projection = (reading ? 2 : 1) * width / tree.width;
+      final cameraOrigin = reading
+          ? ui.Offset(
+              width / 2 - 587 * projection,
+              height * 0.58 - 912 * projection,
+            )
+          : ui.Offset(0, (height - width) / 2);
+      final frameRow = reading
+          ? readingFrames.singleWhere(
+              (row) =>
+                  row['pose'] == 1 && (row['viewport'] as List).first == width,
+            )
+          : null;
+      final positioned = {
+        if (frameRow != null)
+          for (final entry in (frameRow['frames'] as List).cast<Map>())
+            entry['id']: entry,
+      };
       final recorder = ui.PictureRecorder();
       final canvas = ui.Canvas(recorder);
       canvas.drawColor(const ui.Color(0xFFF5EAD0), ui.BlendMode.src);
       canvas.scale(dpr.toDouble());
-      canvas.translate(0, (height - width) / 2);
-      canvas.scale(projection);
       final paint = ui.Paint()..filterQuality = ui.FilterQuality.high;
       final scene = ui.Rect.fromLTWH(
         0,
@@ -87,7 +108,7 @@ void main() {
       );
       final detail = useDetail
           ? await load(
-              '${output.path}/${variant == 'detail' ? '十四区原位母稿' : '未补绘原位母稿'}-${width * dpr}.png',
+              '${output.path}/${variant == 'detail' ? '十四区原位母稿' : '未补绘原位母稿'}-${width * dpr}${reading ? '-阅读' : ''}.png',
               external: true,
             )
           : tree;
@@ -98,11 +119,27 @@ void main() {
         detail.height.toDouble(),
       );
       if (useDetail) {
-        expect((detail.width, detail.height), (width * dpr, width * dpr));
+        expect(
+          (detail.width, detail.height),
+          (width * dpr, (reading ? height : width) * dpr),
+        );
       }
-      canvas.drawImageRect(detail, textureBounds, scene, paint);
+      if (reading && useDetail) {
+        canvas.drawImageRect(
+          detail,
+          textureBounds,
+          ui.Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
+          paint,
+        );
+      }
+      canvas.translate(cameraOrigin.dx, cameraOrigin.dy);
+      canvas.scale(projection);
+      if (!reading || !useDetail)
+        canvas.drawImageRect(detail, textureBounds, scene, paint);
       final seats = <Map<String, dynamic>>[];
       for (final placement in placements) {
+        final readingFrame = positioned[placement['id']];
+        if (reading && readingFrame == null) continue;
         final mesh = meshes.singleWhere(
           (entry) => entry['id'] == placement['source'],
         );
@@ -112,15 +149,29 @@ void main() {
         final texture = frames[mesh['id']]!;
         final anchor = point(placement['anchor'] as List);
         final join = point(metadata['sourceJoinPoint'] as List);
-        final scale = (placement['scale'] as num).toDouble();
+        final bounds = (readingFrame?['fullImageRect'] as List?)?.cast<num>();
+        final scale = bounds == null
+            ? (placement['scale'] as num).toDouble()
+            : bounds[2] / projection / texture.width;
         final size = ui.Size(
           texture.width.toDouble(),
           texture.height.toDouble(),
         );
-        final origin = anchor - join * scale;
+        final origin = bounds == null
+            ? anchor - join * scale
+            : (ui.Offset(bounds[0].toDouble(), bounds[1].toDouble()) -
+                      cameraOrigin) /
+                  projection;
         final target = origin & (size * scale);
-        expect(scene.contains(target.topLeft), isTrue);
-        expect(scene.contains(target.bottomRight), isTrue);
+        final visibleViewport =
+            ui.Offset.zero & ui.Size(width.toDouble(), height.toDouble());
+        final boundary = reading ? visibleViewport : scene;
+        final projected = reading
+            ? (target.topLeft * projection + cameraOrigin) &
+                  (target.size * projection)
+            : target;
+        expect(boundary.contains(projected.topLeft), isTrue);
+        expect(boundary.contains(projected.bottomRight), isTrue);
         final uv = (mesh['vertices'] as List).cast<List>().map(point).toList();
         final hole = ui.Path()
           ..addPolygon(uv.skip(mesh['holeStart'] as int).toList(), true);
@@ -249,7 +300,10 @@ void main() {
                     ..pushStyle(
                       ui.TextStyle(
                         color: const ui.Color(0xFF503522),
-                        fontSize: 98,
+                        fontSize: reading
+                            ? (readingFrame!['font'] as num).toDouble() /
+                                  (projection * scale)
+                            : 98,
                       ),
                     )
                     ..addText(String.fromCharCode(code)))
@@ -266,14 +320,14 @@ void main() {
           'triangles': (mesh['indices'] as List).length ~/ 3,
         });
       }
-      expect(seats.length, 4);
+      expect(seats.length, reading ? 2 : 4);
       final picture = recorder.endRecording();
       final result = await picture.toImage(width * dpr, height * dpr);
       final png = (await result.toByteData(
         format: ui.ImageByteFormat.png,
       ))!.buffer.asUint8List();
       await File(
-        '${output.path}/四席全景-$width${useDetail ? '-$variant' : ''}.png',
+        '${output.path}/${reading ? '两席阅读' : '四席全景'}-$width${useDetail ? '-$variant' : ''}.png',
       ).writeAsBytes(png);
       picture.dispose();
       result.dispose();
