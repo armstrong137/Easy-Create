@@ -1,0 +1,377 @@
+[
+  {
+    "viewport": [
+      360,
+      800
+    ],
+    "dpr": 3,
+    "projection": 0.5741626794258373,
+    "visible": 1228422,
+    "covered": 1085137,
+    "coveredAtRequiredNativeDensity": 1085137,
+    "perRegion": {
+      "trunk-intersection": 57733,
+      "root-collar": 181438,
+      "right-main-shoulder": 169073,
+      "central-upper-crown": 188339,
+      "right-upper-crown": 132768,
+      "central-main-shoulder": 73861,
+      "left-upper-crown": 107542,
+      "left-main-shoulder": 42380,
+      "root-arch": 2157,
+      "left-lateral-root": 92760,
+      "right-lateral-root": 37086
+    },
+    "missing": [
+      {
+        "rect": [
+          672,
+          0,
+          224,
+          224
+        ],
+        "pixels": 58253
+      },
+      {
+        "rect": [
+          448,
+          0,
+          224,
+          224
+        ],
+        "pixels": 51776
+      },
+      {
+        "rect": [
+          672,
+          672,
+          224,
+          224
+        ],
+        "pixels": 14630
+      },
+      {
+        "rect": [
+          224,
+          0,
+          224,
+          224
+        ],
+        "pixels": 7777
+      },
+      {
+        "rect": [
+          224,
+          672,
+          224,
+          224
+        ],
+        "pixels": 4284
+      },
+      {
+        "rect": [
+          448,
+          672,
+          224,
+          224
+        ],
+        "pixels": 2181
+      },
+      {
+        "rect": [
+          448,
+          896,
+          224,
+          224
+        ],
+        "pixels": 1833
+      },
+      {
+        "rect": [
+          896,
+          672,
+          224,
+          224
+        ],
+        "pixels": 949
+      },
+      {
+        "rect": [
+          896,
+          0,
+          224,
+          224
+        ],
+        "pixels": 554
+      },
+      {
+        "rect": [
+          672,
+          1120,
+          224,
+          134
+        ],
+        "pixels": 469
+      },
+      {
+        "rect": [
+          224,
+          896,
+          224,
+          224
+        ],
+        "pixels": 362
+      },
+      {
+        "rect": [
+          448,
+          1120,
+          224,
+          134
+        ],
+        "pixels": 217
+      }
+    ]
+  },
+  {
+    "viewport": [
+      430,
+      932
+    ],
+    "dpr": 3,
+    "projection": 0.6858054226475279,
+    "visible": 1755906,
+    "covered": 1578084,
+    "coveredAtRequiredNativeDensity": 1578084,
+    "perRegion": {
+      "trunk-intersection": 85542,
+      "root-collar": 272127,
+      "right-main-shoulder": 239396,
+      "central-upper-crown": 268843,
+      "right-upper-crown": 189318,
+      "central-main-shoulder": 114073,
+      "left-upper-crown": 153500,
+      "left-main-shoulder": 65550,
+      "root-arch": 2212,
+      "left-lateral-root": 132381,
+      "right-lateral-root": 55142
+    },
+    "missing": [
+      {
+        "rect": [
+          672,
+          0,
+          224,
+          224
+        ],
+        "pixels": 73110
+      },
+      {
+        "rect": [
+          448,
+          0,
+          224,
+          224
+        ],
+        "pixels": 65500
+      },
+      {
+        "rect": [
+          672,
+          672,
+          224,
+          224
+        ],
+        "pixels": 14334
+      },
+      {
+        "rect": [
+          224,
+          0,
+          224,
+          224
+        ],
+        "pixels": 11101
+      },
+      {
+        "rect": [
+          224,
+          672,
+          224,
+          224
+        ],
+        "pixels": 5826
+      },
+      {
+        "rect": [
+          448,
+          896,
+          224,
+          224
+        ],
+        "pixels": 3464
+      },
+      {
+        "rect": [
+          896,
+          672,
+          224,
+          224
+        ],
+        "pixels": 1270
+      },
+      {
+        "rect": [
+          448,
+          672,
+          224,
+          224
+        ],
+        "pixels": 1116
+      },
+      {
+        "rect": [
+          896,
+          0,
+          224,
+          224
+        ],
+        "pixels": 742
+      },
+      {
+        "rect": [
+          672,
+          1120,
+          224,
+          134
+        ],
+        "pixels": 642
+      },
+      {
+        "rect": [
+          224,
+          896,
+          224,
+          224
+        ],
+        "pixels": 428
+      },
+      {
+        "rect": [
+          448,
+          1120,
+          224,
+          134
+        ],
+        "pixels": 289
+      }
+    ]
+  },
+  {
+    "viewport": [
+      900,
+      1280
+    ],
+    "dpr": 3,
+    "projection": 1.4354066985645932,
+    "visible": 7213363,
+    "covered": 6668148,
+    "coveredAtRequiredNativeDensity": 6668148,
+    "perRegion": {
+      "trunk-intersection": 1103826,
+      "root-collar": 1595982,
+      "right-main-shoulder": 1059208,
+      "central-upper-crown": 306547,
+      "right-upper-crown": 133858,
+      "central-main-shoulder": 776317,
+      "left-upper-crown": 203394,
+      "left-main-shoulder": 609061,
+      "root-arch": 32061,
+      "left-lateral-root": 581910,
+      "right-lateral-root": 265984
+    },
+    "missing": [
+      {
+        "rect": [
+          672,
+          672,
+          224,
+          224
+        ],
+        "pixels": 290952
+      },
+      {
+        "rect": [
+          448,
+          672,
+          224,
+          224
+        ],
+        "pixels": 103676
+      },
+      {
+        "rect": [
+          448,
+          896,
+          224,
+          224
+        ],
+        "pixels": 59535
+      },
+      {
+        "rect": [
+          224,
+          672,
+          224,
+          224
+        ],
+        "pixels": 55581
+      },
+      {
+        "rect": [
+          672,
+          896,
+          224,
+          224
+        ],
+        "pixels": 24610
+      },
+      {
+        "rect": [
+          896,
+          672,
+          224,
+          224
+        ],
+        "pixels": 5613
+      },
+      {
+        "rect": [
+          672,
+          1120,
+          224,
+          134
+        ],
+        "pixels": 2924
+      },
+      {
+        "rect": [
+          448,
+          1120,
+          224,
+          134
+        ],
+        "pixels": 1358
+      },
+      {
+        "rect": [
+          224,
+          896,
+          224,
+          224
+        ],
+        "pixels": 966
+      }
+    ]
+  }
+]
