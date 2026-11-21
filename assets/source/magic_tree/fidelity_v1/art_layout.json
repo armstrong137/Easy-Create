@@ -3419,6 +3419,7 @@
       {"id":"top-center","rect":[432,0,256,256],"source":"raw/mature-top-center-tile-v1.png","state":"360和430宽阅读构图离线试接，900宽阅读时出画，待全景和整套艺术准入","minimumNative900Dpr3":[1103,1103]}
     ]
   },
+  "motionDetailSourceDraft": [{"id":"root-right-outer-toe","source":"raw/mature-right-outer-toe-detail-v1.png","rect":[996,1014,176,176],"minimumNative900Dpr3":[758,758],"status":"只供木质内部配准试验，沿用母稿透明轮廓，随动待验"}],
   "ageReferenceDraft": {
     "status": "三年龄形态依据，幼苗根颈接合待艺术复核",
     "seedling": {

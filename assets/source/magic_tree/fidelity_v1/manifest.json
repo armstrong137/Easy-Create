@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 33,
+  "sourceVersionCount": 34,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -888,6 +888,34 @@
       "promptSha256": "0959bd2ac061674b52ff9800d2e2df0bc2b714bc9bd30d4b1ceb49705d53a330",
       "status": "candidate_source_not_runtime_approved",
       "role": "中顶冠高清候选，母稿目标矩形 [432,0,256,256]，保留母稿开孔和轮廓",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v2.png"
+      ]
+    },
+    {
+      "id": "mature-right-outer-toe-detail-v1",
+      "path": "raw/mature-right-outer-toe-detail-v1.png",
+      "sha256": "53b0024198934a20b6ef400fb16e7b3b850998e3a954535f49ee99fe222a6935",
+      "bytes": 1018415,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 1217197,
+        "alphaOnePixels": 14108,
+        "solidAtLeast240Pixels": 326064,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          120,
+          1058,
+          916
+        ]
+      },
+      "prompt": "raw/mature-right-outer-toe-detail-v1.prompt.txt",
+      "promptSha256": "e31bc6059e83b7efa48f35c90538868612f312a05154dc8483bdc4a003292600",
+      "status": "candidate_source_not_runtime_approved",
+      "role": "右外根趾高清材质候选，母稿目标矩形 [996,1014,176,176]，保留母稿开孔和轮廓",
       "runtimeReady": false,
       "referencedImages": [
         "raw/mature-master-v2.png"
