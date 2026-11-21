@@ -1,0 +1,161 @@
+import 'dart:convert';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/services.dart';
+
+/// 静态候选专用加载器，复用每页解码图像。
+class FidelityStaticAsset {
+  FidelityStaticAsset._(this.canvas, this._pages, this._patches, this._plaques);
+  final ui.Size canvas;
+  final Map<String, ui.Image> _pages;
+  final List<Map<String, dynamic>> _patches;
+  final List<Map<String, dynamic>> _plaques;
+  bool _disposed = false;
+
+  static Future<FidelityStaticAsset> load(
+    String manifest, {
+    Future<ByteData> Function(String key)? read,
+  }) async {
+    final loadBytes = read ?? rootBundle.load;
+    final bytes = await loadBytes(manifest);
+    final data =
+        jsonDecode(
+              utf8.decode(
+                bytes.buffer.asUint8List(
+                  bytes.offsetInBytes,
+                  bytes.lengthInBytes,
+                ),
+              ),
+            )
+            as Map<String, dynamic>;
+    if (data['schemaVersion'] != 1) {
+      throw const FormatException('未知的候选资产版本');
+    }
+    final uri = Uri.file(manifest, windows: false);
+    final pages = <String, ui.Image>{};
+    try {
+      for (final item in (data['pages'] as List).cast<Map<String, dynamic>>()) {
+        final id = item['id'] as String;
+        if (pages.containsKey(id)) throw FormatException('纹理页重复 $id');
+        final page = await loadBytes(uri.resolve(item['path'] as String).path);
+        final codec = await ui.instantiateImageCodec(
+          page.buffer.asUint8List(page.offsetInBytes, page.lengthInBytes),
+        );
+        try {
+          final image = (await codec.getNextFrame()).image;
+          if (image.width != item['width'] || image.height != item['height']) {
+            image.dispose();
+            throw FormatException('纹理页解码尺寸不符 $id');
+          }
+          pages[id] = image;
+        } finally {
+          codec.dispose();
+        }
+      }
+      final extent = (data['canvas'] as List).cast<num>();
+      final patches = (data['patches'] as List).cast<Map<String, dynamic>>()
+        ..sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
+      if (patches.any((patch) => !pages.containsKey(patch['pageId']))) {
+        throw const FormatException('网格引用了未知纹理页');
+      }
+      return FidelityStaticAsset._(
+        ui.Size(extent[0].toDouble(), extent[1].toDouble()),
+        pages,
+        patches,
+        (data['plaques'] as List).cast<Map<String, dynamic>>(),
+      );
+    } catch (_) {
+      for (final image in pages.values) {
+        image.dispose();
+      }
+      rethrow;
+    }
+  }
+
+  int get pageCount => _pages.length;
+  int get patchCount => _patches.length;
+  int get plaqueCount => _plaques.length;
+
+  void draw(ui.Canvas target, {bool includePlaques = true}) {
+    if (_disposed) throw StateError('候选图集已释放');
+    final plaques = {for (final item in _plaques) item['framePatchId']: item};
+    for (final patch in _patches) {
+      final plaque = plaques[patch['id']];
+      if (plaque != null && !includePlaques) continue;
+      final xy = _points(patch['restXY'] as List);
+      final uv = _points(patch['uvXY'] as List);
+      final indices = (patch['indices'] as List).cast<int>();
+      final page = _pages[patch['pageId']]!;
+      if (plaque == null && xy.length == 4 && _nativeRectangle(xy, uv, page)) {
+        // 原位等大合层保留透明接缝，等场景合完再由外层缩放。
+        target.drawImage(page, ui.Offset.zero, ui.Paint());
+        continue;
+      }
+      if (plaque != null) {
+        final paper = (plaque['paperBindings'] as List).cast<Map>().map((
+          binding,
+        ) {
+          final start = (binding['triangle'] as int) * 3;
+          final weights = (binding['barycentric'] as List).cast<num>();
+          return xy[indices[start]] * weights[0].toDouble() +
+              xy[indices[start + 1]] * weights[1].toDouble() +
+              xy[indices[start + 2]] * weights[2].toDouble();
+        }).toList();
+        target.drawPath(
+          ui.Path()..addPolygon(paper, true),
+          ui.Paint()..color = const ui.Color(0xFFF3DEAD),
+        );
+      }
+      final mesh = ui.Vertices(
+        ui.VertexMode.triangles,
+        xy,
+        textureCoordinates: uv,
+        indices: indices,
+      );
+      final shader = ui.ImageShader(
+        page,
+        ui.TileMode.clamp,
+        ui.TileMode.clamp,
+        Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
+        filterQuality: ui.FilterQuality.high,
+      );
+      target.drawVertices(
+        mesh,
+        ui.BlendMode.srcOver,
+        ui.Paint()..shader = shader,
+      );
+      mesh.dispose();
+      shader.dispose();
+    }
+  }
+
+  bool _nativeRectangle(List<ui.Offset> xy, List<ui.Offset> uv, ui.Image page) {
+    final bounds = [
+      ui.Offset.zero,
+      ui.Offset(page.width.toDouble(), 0),
+      ui.Offset(page.width.toDouble(), page.height.toDouble()),
+      ui.Offset(0, page.height.toDouble()),
+    ];
+    return List.generate(
+      4,
+      (i) => xy[i] == bounds[i] && uv[i] == bounds[i],
+    ).every((match) => match);
+  }
+
+  List<ui.Offset> _points(List coords) => [
+    for (var i = 0; i < coords.length; i += 2)
+      ui.Offset(
+        (coords[i] as num).toDouble(),
+        (coords[i + 1] as num).toDouble(),
+      ),
+  ];
+
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    for (final image in _pages.values) {
+      image.dispose();
+    }
+  }
+}

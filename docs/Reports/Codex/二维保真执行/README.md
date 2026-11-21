@@ -56,3 +56,11 @@ node tools/tree_scene/scripts/audit-fidelity-art.mjs <tree_art.json> <母稿.png
 运行 `node tools/tree_scene/scripts/export-fidelity-static-candidate.mjs`，重生成真实母稿四层 PNG 与章、节环网格，再在 `build/qa/fidelity-execution-baseline/static-art-candidate/` 输出 schema 1 的 `tree_art.json` 和 `audit.json`。候选含六张纹理页、八个片区、四个实体母枝端口和四个纸窗绑定。母枝端口确实落在共享木体的实体像素，纸窗绑定取实际开孔轮廓四个方向的顶点，全部回到同一环网格三角。独立 CLI 使用实际成熟母稿路径复查通过。工具脚本合计 23 项通过。
 
 树层原位使用互斥像素归属，分层位移反例仍不通过。此导出只冻结静态数据接口的候选，文字暂用同一组纸窗绑定验证格式，端口宽度仍是草稿。框角遮罩、独立承托、复核过的高清补绘和隐藏木质仍需纳入正式导出。六页总解码体积约 35.99 MiB，未做裁空与分页。当前包位于本地验收输出目录，未接入正式页面，也未通过 G1。
+
+### Flutter 直接消费导出候选包
+
+先运行 `node tools/tree_scene/scripts/export-fidelity-static-candidate.mjs`，再运行 `flutter test --no-pub --dart-define=TREE_FIDELITY_EXPORTED_CANDIDATE=true test/presentation/illustrated_art_asset_test.dart`。探针由同一清单读入六张 PNG、八个片区和四席绑点，每页解码一次。图层等大原位合成的 1254 × 1254 预乘 RGBA 与母稿零差分。四席全景 PNG 已输出到 `build/qa/fidelity-execution-baseline/static-art-candidate/`。
+
+测试从实际文件注入读入器。当前加载器默认使用 rootBundle，正式资产打包与页面接入仍待验证。修改真实纹理的尺寸声明会停止加载，异常时释放已解码的页。正常释放后禁止再次绘制。两项 Flutter 测试及静态分析通过。
+
+当前候选包的纸窗以四个绑点的四边形作验证，仍需接回完整纸面、文字、承托和高清分区。资产哈希由 Node 审计，Flutter 本轮实测校验解码尺寸。此处没有冻结正式 G1 基准。
