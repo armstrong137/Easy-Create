@@ -940,6 +940,26 @@
       "referencedImages": [
         "raw/mature-master-v2.png"
       ]
+    },
+    {
+      "id": "mature-left-root-hidden-wood-v1",
+      "path": "raw/mature-left-root-hidden-wood-v1.png",
+      "sha256": "50e3604baa170b714fd15a572a6a215a5ebb9dd67a65ec343112b5637d89a985",
+      "bytes": 1713903,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "opaque": 1572516,
+        "zeroPixels": 0
+      },
+      "prompt": "raw/mature-left-root-hidden-wood-v1.prompt.txt",
+      "promptSha256": "9ac720ecbf4295842035fa6b6a29a1dd6c2bcf7fa95226d365cb2b59c76aeb41",
+      "status": "candidate_source_not_runtime_approved",
+      "role": "成熟左主根后方低对比暗木候选，仅作揭露试验",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v2.png"
+      ]
     }
   ],
   "knownRisks": [

@@ -51,9 +51,10 @@ const crop = [350, 950, 360, 240];
 const elastic = process.argv.includes('--elastic');
 const withDonor = process.argv.includes('--hidden-donor');
 if (elastic && withDonor) throw Error('暗木供体仅用于刚性位移反例');
-const donorRegion = layout.hiddenExtension.regions.find(region => region.id === 'root-right-shadow-donor');
-const donor = withDonor ? PNG.sync.read(readFileSync(new URL(donorRegion.source, root))) : null;
-const reportName = withDonor ? '成熟右主根暗木揭露' : elastic ? '成熟双主根连续形变' : '成熟双主根位移露底';
+const donors = withDonor ? layout.hiddenExtension.regions
+  .filter(region => region.id.endsWith('-shadow-donor'))
+  .map(region => ({ region, image: PNG.sync.read(readFileSync(new URL(region.source, root))) })) : [];
+const reportName = withDonor ? '成熟双主根暗木揭露' : elastic ? '成熟双主根连续形变' : '成熟双主根位移露底';
 const fields = [{ center: [427, 1080], radius: 56 }, { center: [620, 1100], radius: 54 }];
 const [leftField, rightField] = fields;
 if (Math.hypot(...leftField.center.map((value, i) => value - rightField.center[i])) <= leftField.radius + rightField.radius) {
@@ -137,7 +138,9 @@ function makePose([dx, dy]) {
   }
   if ((!dx && changed) || (dx && (!changed || !elastic && !exposed.length))) throw Error('未取得预期根带对照');
   const donorPixels = [];
-  if (donor) {
+  const donorCounts = {};
+  for (const { region: donorRegion, image: donor } of donors) {
+    donorCounts[donorRegion.id] = 0;
     const [left, top, right, bottom] = donorRegion.trialWindow;
     const [rx, ry, rw, rh] = donorRegion.referenceRect;
     for (const [x, y] of exposed) {
@@ -150,9 +153,10 @@ function makePose([dx, dy]) {
       if (donor.data[sample + 3] !== 255) throw Error('隐藏供体不完整');
       frame.data.writeUInt32LE(donor.data.readUInt32LE(sample), offset);
       donorPixels.push([x, y]);
+      donorCounts[donorRegion.id]++;
     }
   }
-  return { dx, dy, changed, exposed, filledOpenings, donorPixels, gradientBound: elastic ? gradientBound : null, frame };
+  return { dx, dy, changed, exposed, filledOpenings, donorPixels, donorCounts, gradientBound: elastic ? gradientBound : null, frame };
 }
 
 const poses = [[-8, 3], [0, 0], [8, -3]].map(makePose);
@@ -283,5 +287,5 @@ try {
 }
 const result = { elastic, fields, holeMotion, masterSha256: layout.masterSha256, strips, poses: poses.map(({ frame, ...sample }) => sample) };
 writeFileSync(new URL(reportName + '.json', output), JSON.stringify(result) + '\n');
-console.log(JSON.stringify(poses.map(({dx, dy, changed, exposed, filledOpenings, donorPixels}) =>
-  ({ dx, dy, changed, exposed: exposed.length, filledOpenings: filledOpenings.length, donorPixels: donorPixels.length }))));
+console.log(JSON.stringify(poses.map(({dx, dy, changed, exposed, filledOpenings, donorPixels, donorCounts}) =>
+  ({ dx, dy, changed, exposed: exposed.length, filledOpenings: filledOpenings.length, donorPixels: donorPixels.length, donorCounts }))));
