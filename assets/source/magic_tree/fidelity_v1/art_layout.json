@@ -3414,7 +3414,8 @@
       {"id":"root-arch","rect":[500,916,256,256],"source":"raw/mature-root-arch-tile-v1.png","state":"九区离线试接，保留母稿开口，待整套艺术准入","minimumNative900Dpr3":[1103,1103]},
       {"id":"left-lateral-root","rect":[258,916,256,256],"source":"raw/mature-left-lateral-root-tile-v1.png","state":"十一区离线试接，保留母稿根孔，待整套艺术准入","minimumNative900Dpr3":[1103,1103]},
       {"id":"right-lateral-root","rect":[740,916,256,256],"source":"raw/mature-right-lateral-root-tile-v1.png","state":"十一区离线试接，保留母稿根孔，待整套艺术准入","minimumNative900Dpr3":[1103,1103]},
-      {"id":"lower-right-wood","rect":[656,656,256,256],"source":"raw/mature-lower-right-wood-tile-v1.png","state":"十二区离线试接，保留母稿轮廓，待整套艺术准入","minimumNative900Dpr3":[1103,1103]}
+      {"id":"lower-right-wood","rect":[656,656,256,256],"source":"raw/mature-lower-right-wood-tile-v1.png","state":"十二区离线试接，保留母稿轮廓，待整套艺术准入","minimumNative900Dpr3":[1103,1103]},
+      {"id":"top-right","rect":[656,0,256,256],"source":"raw/mature-top-right-tile-v1.png","state":"430宽离线试接，保留母稿叶缘，待整套艺术准入","minimumNative900Dpr3":[1103,1103]}
     ]
   },
   "ageReferenceDraft": {
