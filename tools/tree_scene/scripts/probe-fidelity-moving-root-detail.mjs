@@ -12,6 +12,7 @@ const motion = layout.visibleSource.reviewCandidates.find(item => item.id === de
 const images = [layout.masterPath, detail.source].map(path =>
   'data:image/png;base64,' + readFileSync(new URL(path, root)).toString('base64'));
 const overview = process.argv.includes('--overview');
+const reading = process.argv.includes('--reading');
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   const page = await browser.newPage({ viewport: { width: 1056, height: 704 } });
@@ -129,7 +130,7 @@ try {
     document.body.style.margin = '0';
     document.body.append(sheet.canvas);
     return { size, sourceNative: candidate.width, sourcePixelsWithDetail, results, projectedDeltas };
-  }, { images, detail, motion, overview });
+  }, { images, detail, motion, overview: overview || reading });
   if (!details.sourcePixelsWithDetail || details.results.some(({ rgbChanged, alphaChanged }) => !rgbChanged || alphaChanged)) {
     throw Error(JSON.stringify(details));
   }
@@ -137,29 +138,38 @@ try {
   const { projectedDeltas, ...localReport } = details;
   writeFileSync(new URL('右外根趾随动细纹.json', output), JSON.stringify(localReport, null, 2) + '\n');
   console.log(JSON.stringify(localReport));
-  if (overview) composeOverview(projectedDeltas, details.size);
+  if (overview || reading) composeScene(projectedDeltas, details.size);
 } finally {
   await browser.close();
 }
 
-function composeOverview(deltas, size) {
+function composeScene(deltas, size) {
   const archive = new URL('../../../docs/Reports/Codex/二维保真执行/', import.meta.url);
-  const width = 900, height = 1280, dpr = 3;
-  const scale = width * dpr / layout.canvas[0];
+  const [width, height] = reading ? [430, 932] : [900, 1280];
+  const dpr = 3;
+  const outputName = reading ? '右外根趾高清阅读' : '右外根趾高清全景';
+  const anchors = reading
+    ? JSON.parse(readFileSync(new URL('冠根阅读右移诊断对照.json', archive))).find(row => row.pose === 2).frames
+    : [];
+  const scale = (reading ? 2 : 1) * width * dpr / layout.canvas[0];
   const [left, top, patchWidth, patchHeight] = detail.rect;
-  const ox = left * scale;
-  const oy = (height - width) * dpr / 2 + top * scale;
-  const results = deltas.map((corrections, index) => {
-    const baselineFile = new URL('冠根枝牌高清共场900-姿态' + index + '.png', archive);
+  const ox = left * scale + (reading ? width * dpr / 2 - 860 * scale : 0);
+  const oy = top * scale + (reading ? height * 0.58 * dpr - 912 * scale : (height - width) * dpr / 2);
+  const indices = reading ? [2] : [0, 1, 2];
+  const results = indices.map(index => {
+    const corrections = deltas[index];
+    const baselineFile = new URL((reading ? '冠根阅读右移诊断430-姿态' : '冠根枝牌高清共场900-姿态') + index + '.png', archive);
     const baseline = PNG.sync.read(readFileSync(baselineFile));
-    if (baseline.width !== width * dpr || baseline.height !== height * dpr) throw Error('全景基线尺寸不符');
+    if (baseline.width !== width * dpr || baseline.height !== height * dpr) throw Error('共场基线尺寸不符');
     const accumulated = new Map();
+    const sampleWeight = reading ? (patchWidth * scale / size) * (patchHeight * scale / size) : 0.25;
     for (const [pixel, ...rgb] of corrections) {
       const x = Math.floor(ox + (pixel % size + 0.5) * patchWidth * scale / size);
       const y = Math.floor(oy + (Math.floor(pixel / size) + 0.5) * patchHeight * scale / size);
+      if (x < 0 || x >= baseline.width || y < 0 || y >= baseline.height) continue;
       const target = y * baseline.width + x;
       const channels = accumulated.get(target) ?? [0, 0, 0];
-      for (let c = 0; c < 3; c++) channels[c] += rgb[c] / 4;
+      for (let c = 0; c < 3; c++) channels[c] += rgb[c] * sampleWeight;
       accumulated.set(target, channels);
     }
     let rgbChanged = 0, maxDelta = 0;
@@ -176,22 +186,24 @@ function composeOverview(deltas, size) {
       if (changed) rgbChanged++;
     }
     if (!rgbChanged) throw Error('全景中未出现随动细纹');
-    writeFileSync(new URL('右外根趾高清全景-姿态' + index + '.png', output), PNG.sync.write(baseline));
+    writeFileSync(new URL(outputName + '-姿态' + index + '.png', output), PNG.sync.write(baseline));
     const original = PNG.sync.read(readFileSync(baselineFile));
-    let outsideChanged = 0, alphaChanged = 0;
+    let outsideChanged = 0, alphaChanged = 0, plaqueRectChanged = 0;
     for (let i = 0; i < baseline.data.length; i += 4) {
       if (baseline.data[i + 3] !== original.data[i + 3]) alphaChanged++;
       if (baseline.data.readUInt32LE(i) === original.data.readUInt32LE(i)) continue;
       const pixel = i / 4;
       const x = pixel % baseline.width;
       const y = Math.floor(pixel / baseline.width);
+      if (anchors.some(({ fullImageRect: [l, t, w, h] }) =>
+        x / dpr >= l && x / dpr < l + w && y / dpr >= t && y / dpr < t + h)) plaqueRectChanged++;
       if (x < Math.floor(ox) || x >= Math.ceil(ox + patchWidth * scale)
         || y < Math.floor(oy) || y >= Math.ceil(oy + patchHeight * scale)) outsideChanged++;
     }
-    if (outsideChanged || alphaChanged) throw Error('全景细纹影响超出目标补绘范围');
-    return { index, rgbChanged, maxDelta, outsideChanged, alphaChanged };
+    if (outsideChanged || alphaChanged || plaqueRectChanged) throw Error('全景细纹影响超出目标补绘范围');
+    return { index, rgbChanged, maxDelta, outsideChanged, alphaChanged, plaqueRectChanged };
   });
   const report = { viewport: [width, height], dpr, patchPhysical: [ox, oy, patchWidth * scale, patchHeight * scale], results };
-  writeFileSync(new URL('右外根趾高清全景.json', output), JSON.stringify(report, null, 2) + '\n');
+  writeFileSync(new URL(outputName + '.json', output), JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(report));
 }

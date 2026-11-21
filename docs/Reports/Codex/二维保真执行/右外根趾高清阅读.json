@@ -1,0 +1,23 @@
+{
+  "viewport": [
+    430,
+    932
+  ],
+  "dpr": 3,
+  "patchPhysical": [
+    924.8086124401914,
+    1831.5364593301435,
+    362.1052631578947,
+    362.1052631578947
+  ],
+  "results": [
+    {
+      "index": 2,
+      "rgbChanged": 2653,
+      "maxDelta": 47,
+      "outsideChanged": 0,
+      "alphaChanged": 0,
+      "plaqueRectChanged": 0
+    }
+  ]
+}
