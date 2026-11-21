@@ -1,0 +1,86 @@
+[
+  {
+    "viewport": [
+      430,
+      932
+    ],
+    "dpr": 3,
+    "bounds": [
+      {
+        "pose": 0,
+        "total": 0,
+        "outside": 0,
+        "byRegion": {
+          "crown-front-right-drooping-tip": 0,
+          "crown-middle-left-drooping-tip": 0,
+          "crown-rear-right-tip": 0,
+          "root-right-outer-toe": 0
+        }
+      },
+      {
+        "pose": 1,
+        "total": 34553,
+        "outside": 34553,
+        "byRegion": {
+          "crown-front-right-drooping-tip": 0,
+          "crown-middle-left-drooping-tip": 0,
+          "crown-rear-right-tip": 0,
+          "root-right-outer-toe": 0
+        }
+      },
+      {
+        "pose": 2,
+        "total": 0,
+        "outside": 0,
+        "byRegion": {
+          "crown-front-right-drooping-tip": 0,
+          "crown-middle-left-drooping-tip": 0,
+          "crown-rear-right-tip": 0,
+          "root-right-outer-toe": 0
+        }
+      }
+    ]
+  },
+  {
+    "viewport": [
+      900,
+      1280
+    ],
+    "dpr": 3,
+    "bounds": [
+      {
+        "pose": 0,
+        "total": 0,
+        "outside": 0,
+        "byRegion": {
+          "crown-front-right-drooping-tip": 0,
+          "crown-middle-left-drooping-tip": 0,
+          "crown-rear-right-tip": 0,
+          "root-right-outer-toe": 0
+        }
+      },
+      {
+        "pose": 1,
+        "total": 0,
+        "outside": 0,
+        "byRegion": {
+          "crown-front-right-drooping-tip": 0,
+          "crown-middle-left-drooping-tip": 0,
+          "crown-rear-right-tip": 0,
+          "root-right-outer-toe": 0
+        }
+      },
+      {
+        "pose": 2,
+        "total": 0,
+        "outside": 0,
+        "byRegion": {
+          "crown-front-right-drooping-tip": 0,
+          "crown-middle-left-drooping-tip": 0,
+          "crown-rear-right-tip": 0,
+          "root-right-outer-toe": 0
+        }
+      }
+    ]
+  }
+]
