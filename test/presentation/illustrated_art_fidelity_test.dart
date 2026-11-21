@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -171,6 +173,148 @@ void main() {
           reason: label,
         );
       }
+    }
+  });
+  test('根趾固定UV网格维持共享根基与源图开孔', () async {
+    const directory = 'assets/source/magic_tree/fidelity_v1/';
+    final layout =
+        jsonDecode(await File('${directory}art_layout.json').readAsString())
+            as Map<String, dynamic>;
+    final detail = (layout['motionDetailSourceDraft'] as List).single as Map;
+    final motion =
+        (layout['visibleSource']['reviewCandidates'] as List).firstWhere(
+              (entry) => entry['id'] == detail['id'],
+            )
+            as Map;
+    final rect = (detail['rect'] as List).cast<int>();
+    final anchor = (motion['anchor'] as List).cast<int>();
+    final pose = motion['fixedJointMotionDraft'] as Map;
+    final fixed = (pose['fixedRadius'] as num).toDouble();
+    final full = (pose['fullAngleRadius'] as num).toDouble();
+    final source = await File(
+      directory + (layout['masterPath'] as String),
+    ).readAsBytes();
+    final codec = await ui.instantiateImageCodec(source);
+    final image = (await codec.getNextFrame()).image;
+    addTearDown(() {
+      image.dispose();
+      codec.dispose();
+    });
+    const size = 758;
+    const cells = 44;
+    final scale = size / rect[2];
+    final center = Offset(anchor[0] + 0.5, anchor[1] + 0.5);
+    final uv = <Offset>[];
+    final indices = <int>[];
+    for (var y = 0; y <= cells; y++) {
+      for (var x = 0; x <= cells; x++) {
+        uv.add(
+          Offset(rect[0] + x * rect[2] / cells, rect[1] + y * rect[3] / cells),
+        );
+        if (x == cells || y == cells) continue;
+        final i = y * (cells + 1) + x;
+        indices.addAll([
+          i,
+          i + 1,
+          i + cells + 2,
+          i,
+          i + cells + 2,
+          i + cells + 1,
+        ]);
+      }
+    }
+
+    Future<Uint8List> renderPose(int degrees) async {
+      final vertices = uv.map((point) {
+        final delta = point - center;
+        final progress = ((delta.distance - fixed) / (full - fixed)).clamp(
+          0.0,
+          1.0,
+        );
+        // 圆外复位，根颈与周围母稿继续共用原位轮廓。
+        final outer = ((80 - delta.distance) / 28).clamp(0.0, 1.0);
+        final weight =
+            progress *
+            progress *
+            (3 - 2 * progress) *
+            outer *
+            outer *
+            (3 - 2 * outer);
+        final angle = degrees * math.pi / 180 * weight;
+        final moved =
+            center +
+            Offset(
+              delta.dx * math.cos(angle) - delta.dy * math.sin(angle),
+              delta.dx * math.sin(angle) + delta.dy * math.cos(angle),
+            );
+        return (moved - Offset(rect[0].toDouble(), rect[1].toDouble())) * scale;
+      }).toList();
+      for (var i = 0; i < indices.length; i += 3) {
+        final a = vertices[indices[i]];
+        final ab = vertices[indices[i + 1]] - a;
+        final ac = vertices[indices[i + 2]] - a;
+        expect(ab.dx * ac.dy - ab.dy * ac.dx, greaterThan(0));
+      }
+      final mesh = ui.Vertices(
+        ui.VertexMode.triangles,
+        vertices,
+        textureCoordinates: uv,
+        indices: indices,
+      );
+      final shader = ui.ImageShader(
+        image,
+        TileMode.clamp,
+        TileMode.clamp,
+        Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
+        filterQuality: FilterQuality.high,
+      );
+      final recorder = ui.PictureRecorder();
+      ui.Canvas(
+        recorder,
+      ).drawVertices(mesh, BlendMode.srcOver, Paint()..shader = shader);
+      final picture = recorder.endRecording();
+      final rendered = await picture.toImage(size, size);
+      final data = (await rendered.toByteData(
+        format: ui.ImageByteFormat.rawRgba,
+      ))!.buffer.asUint8List();
+      rendered.dispose();
+      picture.dispose();
+      mesh.dispose();
+      shader.dispose();
+      return data;
+    }
+
+    final rest = await renderPose(0);
+    for (final angle in [-6, 6]) {
+      final moved = await renderPose(angle);
+      var movedPixels = 0;
+      var fixedPixelsOverTwo = 0;
+      var gapSamples = 0;
+      for (var y = 0; y < size; y++) {
+        for (var x = 0; x < size; x++) {
+          final point = Offset(
+            rect[0] + (x + 0.5) / scale,
+            rect[1] + (y + 0.5) / scale,
+          );
+          final index = (y * size + x) * 4;
+          var delta = 0;
+          for (var c = 0; c < 4; c++) {
+            delta = math.max(delta, (rest[index + c] - moved[index + c]).abs());
+          }
+          if (delta > 2) movedPixels++;
+          if ((point - center).distance <= fixed - 6) {
+            if (delta > 2) fixedPixelsOverTwo++;
+            if (rest[index + 3] == 0) {
+              gapSamples++;
+              expect(moved[index + 3], 0);
+            }
+          }
+        }
+      }
+      expect(movedPixels, greaterThan(100));
+      expect(fixedPixelsOverTwo, 0);
+      expect(gapSamples, greaterThan(100));
+      debugPrint('$angle 度：移动像素 $movedPixels，固定区透明样点 $gapSamples');
     }
   });
   test('批准原图实际PNG在原尺寸恒等网格中保真', () async {
