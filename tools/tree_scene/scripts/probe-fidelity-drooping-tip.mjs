@@ -4,18 +4,22 @@ import { chromium } from 'playwright';
 
 const sourceDir = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
 const layout = JSON.parse(readFileSync(new URL('art_layout.json', sourceDir)));
-const candidate = layout.visibleSource.reviewCandidates[0];
+const candidateId = process.argv[2] ?? 'crown-front-right-drooping-tip';
+const candidate = layout.visibleSource.reviewCandidates.find(region => region.id === candidateId);
+if (!candidate) throw Error('未登记的细梢 ' + candidateId);
+const crop = candidate.reviewCrop ?? [955, 728, 165, 120];
+const outputPrefix = candidate.reviewCrop ? candidate.id + '-' : '';
 const source = 'data:image/png;base64,' + readFileSync(new URL(layout.masterPath, sourceDir)).toString('base64');
 const output = new URL('../../../build/qa/fidelity-execution-baseline/', import.meta.url);
 mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
-  const page = await browser.newPage({ viewport: { width: 990, height: 720 } });
-  const evidence = await page.evaluate(async ({ source, candidate }) => {
+  const page = await browser.newPage({ viewport: { width: crop[2] * 6, height: crop[3] * 6 } });
+  const evidence = await page.evaluate(async ({ source, candidate, crop }) => {
     const image = new Image();
     image.src = source;
     await image.decode();
-    const [left, top, width, height] = [955, 728, 165, 120];
+    const [left, top, width, height] = crop;
     const [px, py] = candidate.anchor.map((value, axis) => value + 0.5 - [left, top][axis]);
     function surface(w, h) {
       const canvas = document.createElement('canvas');
@@ -152,19 +156,19 @@ try {
     document.body.style.margin = '0';
     document.body.append(sheet.canvas);
     return { crop: [left, top, width, height], pivot: candidate.anchor, joint: candidate.hiddenExtensionRequest.region, results, swept: summaries };
-  }, { source, candidate });
+  }, { source, candidate, crop });
 
   if (evidence.results.some(({ angle, changed, jointChanges, fixedAreaChanges, changedAtCropEdge }) =>
     (angle === 0 ? changed !== 0 : changed === 0) || jointChanges !== 0 || fixedAreaChanges !== 0 || changedAtCropEdge !== 0)) {
     throw Error(JSON.stringify(evidence));
   }
-  writeFileSync(new URL('细梢独立层转角扫描.json', output), JSON.stringify(evidence, null, 2) + '\n');
-  await page.locator('#poses').screenshot({ path: fileURLToPath(new URL('细梢独立层转角扫描.png', output)) });
-  await page.locator('#sweep').screenshot({ path: fileURLToPath(new URL('细梢扫过区域母稿定位.png', output)) });
+  writeFileSync(new URL(outputPrefix + '细梢独立层转角扫描.json', output), JSON.stringify(evidence, null, 2) + '\n');
+  await page.locator('#poses').screenshot({ path: fileURLToPath(new URL(outputPrefix + '细梢独立层转角扫描.png', output)) });
+  await page.locator('#sweep').screenshot({ path: fileURLToPath(new URL(outputPrefix + '细梢扫过区域母稿定位.png', output)) });
   const sweepReport = evidence.swept.map(({ direction, exposed, overlap }) => ({
     direction, exposedCount: exposed.length, overlapCount: overlap.length, exposed, overlap,
   }));
-  writeFileSync(new URL('细梢扫过区域母稿坐标.json', output), JSON.stringify(sweepReport) + '\n');
+  writeFileSync(new URL(outputPrefix + '细梢扫过区域母稿坐标.json', output), JSON.stringify(sweepReport) + '\n');
   const peak = key => Math.max(...evidence.results.map(row => row[key]));
   console.log(JSON.stringify({
     frames: evidence.results.length,

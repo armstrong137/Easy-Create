@@ -1,0 +1,653 @@
+{
+  "crop": [
+    112,
+    671,
+    155,
+    126
+  ],
+  "pivot": [
+    222,
+    705
+  ],
+  "joint": [
+    148,
+    695,
+    232,
+    723
+  ],
+  "results": [
+    {
+      "angle": -8,
+      "changed": 817,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 33
+    },
+    {
+      "angle": -7.5,
+      "changed": 803,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 32
+    },
+    {
+      "angle": -7,
+      "changed": 801,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 29
+    },
+    {
+      "angle": -6.5,
+      "changed": 786,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 27
+    },
+    {
+      "angle": -6,
+      "changed": 779,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 23
+    },
+    {
+      "angle": -5.5,
+      "changed": 766,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 19
+    },
+    {
+      "angle": -5,
+      "changed": 763,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 18
+    },
+    {
+      "angle": -4.5,
+      "changed": 751,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 17
+    },
+    {
+      "angle": -4,
+      "changed": 749,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 16
+    },
+    {
+      "angle": -3.5,
+      "changed": 730,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 13
+    },
+    {
+      "angle": -3,
+      "changed": 713,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 12
+    },
+    {
+      "angle": -2.5,
+      "changed": 702,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 8
+    },
+    {
+      "angle": -2,
+      "changed": 685,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 5
+    },
+    {
+      "angle": -1.5,
+      "changed": 669,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 2
+    },
+    {
+      "angle": -1,
+      "changed": 638,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 0
+    },
+    {
+      "angle": -0.5,
+      "changed": 572,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 0
+    },
+    {
+      "angle": 0,
+      "changed": 0,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 0
+    },
+    {
+      "angle": 0.5,
+      "changed": 588,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 0
+    },
+    {
+      "angle": 1,
+      "changed": 637,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 0
+    },
+    {
+      "angle": 1.5,
+      "changed": 667,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 1
+    },
+    {
+      "angle": 2,
+      "changed": 682,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 2
+    },
+    {
+      "angle": 2.5,
+      "changed": 710,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 4
+    },
+    {
+      "angle": 3,
+      "changed": 721,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 7
+    },
+    {
+      "angle": 3.5,
+      "changed": 735,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 9
+    },
+    {
+      "angle": 4,
+      "changed": 747,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 10
+    },
+    {
+      "angle": 4.5,
+      "changed": 758,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 13
+    },
+    {
+      "angle": 5,
+      "changed": 770,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 15
+    },
+    {
+      "angle": 5.5,
+      "changed": 782,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 16
+    },
+    {
+      "angle": 6,
+      "changed": 792,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 16
+    },
+    {
+      "angle": 6.5,
+      "changed": 797,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 20
+    },
+    {
+      "angle": 7,
+      "changed": 805,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 22
+    },
+    {
+      "angle": 7.5,
+      "changed": 818,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 24
+    },
+    {
+      "angle": 8,
+      "changed": 829,
+      "jointChanges": 0,
+      "jointHoles": 0,
+      "jointOpeningsFilled": 0,
+      "fixedAreaChanges": 0,
+      "changedAtCropEdge": 0,
+      "newParentOverlaps": 0,
+      "newlyTransparentSourcePixels": 26
+    }
+  ],
+  "swept": [
+    {
+      "direction": "negative",
+      "exposed": [
+        [
+          142,
+          727
+        ],
+        [
+          143,
+          727
+        ],
+        [
+          143,
+          728
+        ],
+        [
+          141,
+          732
+        ],
+        [
+          139,
+          733
+        ],
+        [
+          140,
+          733
+        ],
+        [
+          141,
+          733
+        ],
+        [
+          138,
+          734
+        ],
+        [
+          139,
+          734
+        ],
+        [
+          140,
+          734
+        ],
+        [
+          141,
+          734
+        ],
+        [
+          138,
+          735
+        ],
+        [
+          139,
+          735
+        ],
+        [
+          140,
+          735
+        ],
+        [
+          141,
+          735
+        ],
+        [
+          142,
+          735
+        ],
+        [
+          138,
+          736
+        ],
+        [
+          139,
+          736
+        ],
+        [
+          140,
+          736
+        ],
+        [
+          141,
+          736
+        ],
+        [
+          142,
+          736
+        ],
+        [
+          143,
+          736
+        ],
+        [
+          141,
+          737
+        ],
+        [
+          142,
+          737
+        ],
+        [
+          141,
+          738
+        ],
+        [
+          142,
+          738
+        ],
+        [
+          141,
+          739
+        ],
+        [
+          142,
+          739
+        ],
+        [
+          140,
+          740
+        ],
+        [
+          141,
+          740
+        ],
+        [
+          142,
+          740
+        ],
+        [
+          140,
+          741
+        ],
+        [
+          141,
+          741
+        ],
+        [
+          142,
+          734
+        ],
+        [
+          142,
+          733
+        ],
+        [
+          142,
+          732
+        ]
+      ],
+      "overlap": []
+    },
+    {
+      "direction": "positive",
+      "exposed": [
+        [
+          138,
+          736
+        ],
+        [
+          142,
+          742
+        ],
+        [
+          143,
+          742
+        ],
+        [
+          140,
+          741
+        ],
+        [
+          141,
+          741
+        ],
+        [
+          142,
+          741
+        ],
+        [
+          143,
+          741
+        ],
+        [
+          149,
+          746
+        ],
+        [
+          140,
+          740
+        ],
+        [
+          141,
+          740
+        ],
+        [
+          142,
+          740
+        ],
+        [
+          141,
+          739
+        ],
+        [
+          143,
+          740
+        ],
+        [
+          144,
+          741
+        ],
+        [
+          142,
+          739
+        ],
+        [
+          149,
+          745
+        ],
+        [
+          141,
+          738
+        ],
+        [
+          139,
+          736
+        ],
+        [
+          142,
+          738
+        ],
+        [
+          143,
+          739
+        ],
+        [
+          138,
+          735
+        ],
+        [
+          140,
+          736
+        ],
+        [
+          141,
+          737
+        ],
+        [
+          139,
+          735
+        ],
+        [
+          144,
+          740
+        ],
+        [
+          138,
+          734
+        ],
+        [
+          141,
+          736
+        ],
+        [
+          142,
+          737
+        ]
+      ],
+      "overlap": []
+    }
+  ]
+}
