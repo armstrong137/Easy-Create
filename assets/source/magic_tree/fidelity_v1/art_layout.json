@@ -3887,7 +3887,7 @@
     ]
   },
   "hiddenExtension": {
-    "status": "尚无可配准补绘，不参与合成",
-    "regions": []
+    "status": "右主根暗木供体已登记，未准入",
+    "regions": [{"id":"root-right-shadow-donor","source":"raw/mature-right-root-hidden-wood-v1.png","referenceRect":[566,1024,128,128],"trialWindow":[628,1084,654,1118],"status":"待复核右主根揭露遮挡，禁止覆盖原有透明区域"}]
   }
 }

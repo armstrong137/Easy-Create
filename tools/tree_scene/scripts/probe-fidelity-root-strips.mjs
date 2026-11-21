@@ -49,6 +49,11 @@ for (const [index, strip] of strips.entries()) {
 mkdirSync(output, { recursive: true });
 const crop = [350, 950, 360, 240];
 const elastic = process.argv.includes('--elastic');
+const withDonor = process.argv.includes('--hidden-donor');
+if (elastic && withDonor) throw Error('暗木供体仅用于刚性位移反例');
+const donorRegion = layout.hiddenExtension.regions.find(region => region.id === 'root-right-shadow-donor');
+const donor = withDonor ? PNG.sync.read(readFileSync(new URL(donorRegion.source, root))) : null;
+const reportName = withDonor ? '成熟右主根暗木揭露' : elastic ? '成熟双主根连续形变' : '成熟双主根位移露底';
 const fields = [{ center: [427, 1080], radius: 56 }, { center: [620, 1100], radius: 54 }];
 const [leftField, rightField] = fields;
 if (Math.hypot(...leftField.center.map((value, i) => value - rightField.center[i])) <= leftField.radius + rightField.radius) {
@@ -131,7 +136,23 @@ function makePose([dx, dy]) {
     if (before < 8 && after >= 128) filledOpenings.push([pixel % master.width, Math.floor(pixel / master.width)]);
   }
   if ((!dx && changed) || (dx && (!changed || !elastic && !exposed.length))) throw Error('未取得预期根带对照');
-  return { dx, dy, changed, exposed, filledOpenings, gradientBound: elastic ? gradientBound : null, frame };
+  const donorPixels = [];
+  if (donor) {
+    const [left, top, right, bottom] = donorRegion.trialWindow;
+    const [rx, ry, rw, rh] = donorRegion.referenceRect;
+    for (const [x, y] of exposed) {
+      if (x < left || x >= right || y < top || y >= bottom) continue;
+      const ix = Math.floor((x - rx) / rw * donor.width);
+      const iy = Math.floor((y - ry) / rh * donor.height);
+      const offset = (y * master.width + x) * 4;
+      if (master.data[offset + 3] < 128 || frame.data[offset + 3] >= 8) throw Error('隐藏采样覆盖原可见区');
+      const sample = (iy * donor.width + ix) * 4;
+      if (donor.data[sample + 3] !== 255) throw Error('隐藏供体不完整');
+      frame.data.writeUInt32LE(donor.data.readUInt32LE(sample), offset);
+      donorPixels.push([x, y]);
+    }
+  }
+  return { dx, dy, changed, exposed, filledOpenings, donorPixels, gradientBound: elastic ? gradientBound : null, frame };
 }
 
 const poses = [[-8, 3], [0, 0], [8, -3]].map(makePose);
@@ -206,6 +227,7 @@ function auditHoleMotion() {
 }
 
 const holeMotion = elastic ? auditHoleMotion() : null;
+if (withDonor && !poses.some(pose => pose.donorPixels.length)) throw Error('没有露出登记的隐藏木质');
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   const page = await browser.newPage({ viewport: { width: 1080, height: 480 } });
@@ -244,7 +266,8 @@ try {
       rendered.src = 'data:image/png;base64,' + pose.image;
       await rendered.decode();
       ctx.drawImage(rendered, x, y, w, h, column * w, h, w, h);
-      for (const [points, color] of [[pose.exposed, '#e938a8a0'], [pose.filledOpenings, '#ffcf22c9']]) {
+      const filled = new Set(pose.donorPixels.map(point => point.join(',')));
+      for (const [points, color] of [[pose.exposed.filter(point => !filled.has(point.join(','))), '#e938a8a0'], [pose.filledOpenings, '#ffcf22c9']]) {
         ctx.fillStyle = color;
         for (const [px, py] of points) ctx.fillRect(column * w + px - x, h + py - y, 1, 1);
       }
@@ -254,11 +277,11 @@ try {
   }, { source: source.toString('base64'), strips, crop, poses: poses.map(({ frame, ...sample }) => ({
     ...sample, image: PNG.sync.write(frame).toString('base64'),
   })) });
-  await page.screenshot({ path: fileURLToPath(new URL((elastic ? '成熟双主根连续形变' : '成熟双主根位移露底') + '.png', output)) });
+  await page.screenshot({ path: fileURLToPath(new URL(reportName + '.png', output)) });
 } finally {
   await browser.close();
 }
 const result = { elastic, fields, holeMotion, masterSha256: layout.masterSha256, strips, poses: poses.map(({ frame, ...sample }) => sample) };
-writeFileSync(new URL((elastic ? '成熟双主根连续形变' : '成熟双主根位移露底') + '.json', output), JSON.stringify(result) + '\n');
-console.log(JSON.stringify(poses.map(({dx, dy, changed, exposed, filledOpenings}) =>
-  ({ dx, dy, changed, exposed: exposed.length, filledOpenings: filledOpenings.length }))));
+writeFileSync(new URL(reportName + '.json', output), JSON.stringify(result) + '\n');
+console.log(JSON.stringify(poses.map(({dx, dy, changed, exposed, filledOpenings, donorPixels}) =>
+  ({ dx, dy, changed, exposed: exposed.length, filledOpenings: filledOpenings.length, donorPixels: donorPixels.length }))));

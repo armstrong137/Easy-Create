@@ -920,6 +920,26 @@
       "referencedImages": [
         "raw/mature-master-v2.png"
       ]
+    },
+    {
+      "id": "mature-right-root-hidden-wood-v1",
+      "path": "raw/mature-right-root-hidden-wood-v1.png",
+      "sha256": "f6f946272c75dc8229061e7f3fd1c1a40c393fc73802b6d1cd32a47e5b133ad7",
+      "bytes": 3186320,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "opaque": 1572516,
+        "zeroPixels": 0
+      },
+      "prompt": "raw/mature-right-root-hidden-wood-v1.prompt.txt",
+      "promptSha256": "902790f728835e860b546a8f51ea94bf65f436b8ff080d469113beefccfb4253",
+      "status": "candidate_source_not_runtime_approved",
+      "role": "成熟右主根后方暗木候选，只用于已知露底遮挡区",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v2.png"
+      ]
     }
   ],
   "knownRisks": [
