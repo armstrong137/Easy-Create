@@ -39,3 +39,14 @@ node tools/tree_scene/scripts/capture-fidelity-probe.mjs build/tree-fidelity-fit
 `art_layout.json` 现含左右枝框的像素边界环、文字安全区及接合点。开孔从文字区中心沿四邻域追踪alpha<8的连通像素，保留内岛与凹口。扫描行包络会误切右框250个实体像素，实际边界环以有向面积核对连通区后，通过Chrome原生1:1透明裁切检查。左框515628个、右框525487个距窗缘至少两像素的采样点，裁切后alpha均为0。两图所有原alpha≥128像素的alpha均保持。 [三底截图](枝框开孔三底核查.png) [开孔实测](枝框开孔核查.json)
 
 任务2下一步是按主干连续木纹和遮挡边界缩小补绘区，配准成功后做整树原位叠图，同时核对接合端的真实母枝遮挡。当前证据覆盖素材裁切和候选配准，Flutter环网格、整树分区与G1仍待验收。
+
+## G1 资产包检查器
+
+新增 `audit-fidelity-art.mjs`。从实际 PNG 读取并校验纹理页 SHA-256 与解码宽高，检查像素 UV、三角方向、层序、父端口及重心绑定。传入母稿路径时另核对实际母稿哈希。年轻页与成熟页共用坐标时校验尺寸与 alpha。纸窗在原位坐标内缩两像素后，逐三角计算交集，拒绝窗内仍有纹理几何的资产。窗口实际渲染继续由 Flutter 环网格探针独立检查。
+
+```powershell
+node --test tools/tree_scene/scripts/audit-fidelity-art.test.mjs
+node tools/tree_scene/scripts/audit-fidelity-art.mjs <tree_art.json> <母稿.png>
+```
+
+真实章框的环状样件通过，六组单条件破坏均被拒绝。工具脚本合计 23 项通过。目前才建立验证工具。最终树资产包尚无完成版本，待补齐可见分区、实际端口、隐藏层和统一导出后再执行 G1 验收。
