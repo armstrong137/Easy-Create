@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-22 09:07:32　对应提交：0b862dc 之后的工作区状态
+> 生成时间：2026-11-22 09:10:25　对应提交：55f6639 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     275
-  Nodes:     7,851
-  Edges:     27,155
+  Files:     276
+  Nodes:     7,882
+  Edges:     27,203
   DB Size:   34.13 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,896
-  function        1,801
-  constant        1,337
-  import          1,069
+  function        1,805
+  constant        1,360
+  import          1,072
   variable        883
   class           541
-  file            267
+  file            268
   enum_member     29
   type_alias      19
   enum            7
@@ -34,7 +34,7 @@ Nodes by Kind:
 
 Files by Language:
   dart            124
-  javascript      95
+  javascript      96
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (275 files):
+Project Structure (276 files):
 
 |-- .agents
 |   `-- skills
@@ -321,6 +321,7 @@ Project Structure (275 files):
 |       |   |-- audit-fidelity-art.test.mjs (javascript, 17 symbols)
 |       |   |-- audit-reference-apertures.mjs (javascript, 38 symbols)
 |       |   |-- audit-reference-sources.mjs (javascript, 15 symbols)
+|       |   |-- audit-root-collar-registration.mjs (javascript, 25 symbols)
 |       |   |-- audit-shared-bark-chart.mjs (javascript, 30 symbols)
 |       |   |-- audit-volume-uv.mjs (javascript, 23 symbols)
 |       |   |-- build-hierarchical-bark-branch.mjs (javascript, 69 symbols)
@@ -356,7 +357,7 @@ Project Structure (275 files):
 |       |   |-- probe-fidelity-reading-pages.mjs (javascript, 28 symbols)
 |       |   |-- probe-fidelity-root-axes.mjs (javascript, 28 symbols)
 |       |   |-- probe-fidelity-root-strips.mjs (javascript, 35 symbols)
-|       |   |-- probe-fidelity-static-detail.mjs (javascript, 47 symbols)
+|       |   |-- probe-fidelity-static-detail.mjs (javascript, 53 symbols)
 |       |   |-- probe-fidelity-visible-layers.mjs (javascript, 36 symbols)
 |       |   |-- probe-root-collar-asset.mjs (javascript, 21 symbols)
 |       |   |-- probe-root-sections.mjs (javascript, 7 symbols)

@@ -6,15 +6,43 @@ import { PNG } from 'pngjs';
 const root = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
 const output = new URL('../../../build/qa/fidelity-execution-baseline/flutter-scene/', import.meta.url);
 const layout = JSON.parse(readFileSync(new URL('art_layout.json', root)));
-const regions = layout.detailSourceDraft.regions;
+const regions = [...layout.detailSourceDraft.regions];
 const reading = process.argv.includes('--reading');
 const asset = process.argv.includes('--asset');
 const wideAsset = process.argv.includes('--wide-asset');
 const sampleAudit = process.argv.includes('--sample-audit');
 const closeup = reading || sampleAudit;
+const registrationFlag = process.argv.indexOf('--registration');
+const candidateFiles = new Map();
+if (registrationFlag !== -1) {
+  if (!sampleAudit) throw Error('局部配准仅用于采样审计');
+  const report = JSON.parse(readFileSync(process.argv[registrationFlag + 1], 'utf8'));
+  const [left, top, collarWidth, collarHeight] = regions.find(region => region.id === 'root-collar').rect;
+  for (const source of report) {
+    const name = 'registered-' + source.id + '.png';
+    const bytes = readFileSync(source.file);
+    if (createHash('sha256').update(bytes).digest('hex') !== source.sha256) {
+      throw Error('根颈候选哈希不一致');
+    }
+    candidateFiles.set(name, bytes);
+    for (const [i, patch] of source.patches.entries()) {
+      const [u, v, w, h] = patch.bounds;
+      if (patch.maskIoU < .97 || patch.rgb > 30 || patch.native.some((n, axis) => n < patch.required[axis]) ||
+        u < 0 || v < 0 || u + w > 1 || v + h > 1) continue;
+      const [x, y, width, height] = patch.target;
+      regions.push({
+        id: 'registered-' + source.id + '-' + i,
+        source: name,
+        sourceCrop: [u * source.size[0], v * source.size[1], w * source.size[0], h * source.size[1]],
+        rect: [left + x * collarWidth, top + y * collarHeight, width * collarWidth, height * collarHeight],
+      });
+    }
+  }
+}
 const budget = regions.map(region => {
-  const bytes = readFileSync(new URL(region.source, root));
-  const native = [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+  const bytes = candidateFiles.get(region.source) ?? readFileSync(new URL(region.source, root));
+  const native = region.sourceCrop?.slice(2).map(Math.floor) ??
+    [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
   const required = region.rect.slice(2).map((length, axis) =>
     Math.ceil(length * 5400 / layout.canvas[axis]));
   return {
@@ -31,7 +59,7 @@ try {
   await page.route('https://fidelity-assets.invalid/**', route => {
     const file = new URL(route.request().url()).pathname.slice(1);
     return route.fulfill({
-      body: readFileSync(new URL(file, root)), contentType: 'image/png',
+      body: candidateFiles.get(file) ?? readFileSync(new URL(file, root)), contentType: 'image/png',
       headers: { 'access-control-allow-origin': '*' },
     });
   });
@@ -94,7 +122,9 @@ try {
         }
         const texture = await load(region.source);
         const fine = surface(w, h), coarse = surface(w, h);
-        const draw = ctx => ctx.drawImage(texture, tx - x0, ty - y0, width * scale, height * scale);
+        const draw = ctx => ctx.drawImage(texture,
+          ...(region.sourceCrop ?? [0, 0, texture.width, texture.height]),
+          tx - x0, ty - y0, width * scale, height * scale);
         draw(fine);
         coarse.filter = 'blur(' + Math.max(1.5, 3 * (wideAsset ? width * scale : w) / texture.width) + 'px)';
         draw(coarse);
@@ -159,7 +189,8 @@ try {
       const report = { viewport: [width, height], dpr: 3, zoom, origin, budget,
         coverage: { passingOnly, underBudgetOnly, both, underBudgetBounds: stats.underBudgetBounds },
         regionCounts: stats.regionCounts };
-      writeFileSync(new URL('宽屏原生采样审计.json', output), JSON.stringify(report, null, 2) + '\n');
+      const name = candidateFiles.size ? '宽屏原生采样审计-根颈试接.json' : '宽屏原生采样审计.json';
+      writeFileSync(new URL(name, output), JSON.stringify(report, null, 2) + '\n');
       console.log(JSON.stringify(report.coverage));
       continue;
     }

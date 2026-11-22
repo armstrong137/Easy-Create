@@ -180,4 +180,21 @@ Windows Chrome 重新采集了三组阅读截图，并验证实际响应了基�
 
 Windows Chrome 的三张阅读截图和三张全景截图哈希均与上一版一致。900 宽在同一浏览器页面由 1280 改高至 1600 后，重新请求的 47 张补绘页及基础页哈希全部吻合。网络请求记录在 `reading-report.json`。
 
+### 根颈左右补绘的局部配准
+
+把左右候选各划为六个重叠片区，以旧根颈纹理为配准参考。分别搜索平移和横纵比例，用 24 × 24 采样拟合并以 64 × 64 复核。此次试接筛选采用遮罩交并比至少 0.97、共同实体平均 RGB 通道差不高于 30、有效原生尺寸达标且取样框完全落在文件内。五个片区满足筛选条件，最低有效大小为 573 × 613 或 622 × 576，各区预算为 477 × 445。
+
+五区接入同一 900 宽、DPR 3 整树审计后，根颈独有且密度不足的补绘像素从 289,748 降至 222,501，减少 23.2%。这些数字按经母稿透明度、光色和边缘筛选后至少贡献 1 个 RGB 通道等级计算。仍有缺口分布在原来的根颈范围。候选只在审计模式加载，尚无整套美术准入，因此当前运行包继续采用原有源稿。
+
+```powershell
+$dir = 'build/qa/fidelity-execution-baseline/flutter-scene'
+$g = 'C:/Users/Armstrong/.codex/generated_images/01a1abf3-7b1d-7ec3-95ac-cdae601ad28a'
+$fit = "$dir/根颈补绘局部配准.json"
+New-Item -ItemType Directory -Force $dir | Out-Null
+node tools/tree_scene/scripts/audit-root-collar-registration.mjs "$g/exec-4dc13ce7-ffa2-4e3c-a3b1-58c1e9ed4f74.png" "$g/exec-44714aa0-5758-45e7-a93f-289367295b60.png" | Set-Content -Encoding utf8 $fit
+node tools/tree_scene/scripts/probe-fidelity-static-detail.mjs --sample-audit --registration $fit
+```
+
+试接结果写入 `宽屏原生采样审计-根颈试接.json`。错误候选 SHA-256 的负例会终止试接。下一步用剩余像素的位置掩码选择更窄的补绘范围并进行整图视觉复查。
+
 ![Flutter资产包文字绑点](Flutter资产包文字绑点.png)
