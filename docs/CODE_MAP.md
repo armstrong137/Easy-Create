@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-22 09:04:12　对应提交：37a3dbe 之后的工作区状态
+> 生成时间：2026-11-22 09:07:32　对应提交：0b862dc 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,18 +13,18 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     275
-  Nodes:     7,840
-  Edges:     27,115
+  Nodes:     7,851
+  Edges:     27,155
   DB Size:   34.13 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,896
-  function        1,795
-  constant        1,334
+  function        1,801
+  constant        1,337
   import          1,069
-  variable        881
+  variable        883
   class           541
   file            267
   enum_member     29
@@ -249,7 +249,7 @@ Project Structure (275 files):
 |   |-- presentation
 |   |   |-- home_loading_regression_test.dart (dart, 4 symbols)
 |   |   |-- home_page_test.dart (dart, 21 symbols)
-|   |   |-- illustrated_art_asset_test.dart (dart, 15 symbols)
+|   |   |-- illustrated_art_asset_test.dart (dart, 19 symbols)
 |   |   |-- illustrated_art_fidelity_test.dart (dart, 19 symbols)
 |   |   |-- illustrated_art_layer_rest_test.dart (dart, 13 symbols)
 |   |   |-- illustrated_art_plaque_aperture_test.dart (dart, 10 symbols)
@@ -331,7 +331,7 @@ Project Structure (275 files):
 |       |   |-- build.mjs (javascript, 10 symbols)
 |       |   |-- canvaskit-path-compat.test.mjs (javascript, 10 symbols)
 |       |   |-- capture-authored-growth.mjs (javascript, 17 symbols)
-|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 50 symbols)
+|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 57 symbols)
 |       |   |-- capture-fidelity-probe.mjs (javascript, 63 symbols)
 |       |   |-- capture-rectification.mjs (javascript, 16 symbols)
 |       |   |-- capture-state.mjs (javascript, 14 symbols)
@@ -397,7 +397,7 @@ Project Structure (275 files):
 |       |   `-- tree-growth.test.js (javascript, 5 symbols)
 |       |-- fidelity_candidate_preview.dart (dart, 14 symbols)
 |       |-- fidelity_preview.dart (dart, 25 symbols)
-|       |-- fidelity_static_asset.dart (dart, 29 symbols)
+|       |-- fidelity_static_asset.dart (dart, 31 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
 |       |-- seeded_outline_preview.dart (dart, 13 symbols)
 |       `-- volume_mesh_preview.dart (dart, 38 symbols)

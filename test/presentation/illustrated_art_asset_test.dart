@@ -109,6 +109,46 @@ void main() {
       asset.dispose();
     }
   }, skip: !run);
+  test('宽屏只读视口相交页且与全量解码逐像素一致', () async {
+    const viewport = ui.Size(900, 1280);
+    Future<FidelityStaticAsset> open(ui.Size? clip) async {
+      final asset = await FidelityStaticAsset.load(
+        '$directory/tree_art.json',
+        loadReadingDetail: true,
+        wideReadingDetail: true,
+        readingViewport: clip,
+        read: (path) async =>
+            ByteData.sublistView(await File(path).readAsBytes()),
+      );
+      addTearDown(asset.dispose);
+      return asset;
+    }
+
+    await loadReadingFont();
+    final visible = await open(viewport);
+    final full = await open(null);
+    expect(visible.pageCount, lessThan(full.pageCount));
+    Future<Uint32List> pixels(FidelityStaticAsset asset) async {
+      final recorder = ui.PictureRecorder();
+      asset.drawReading(ui.Canvas(recorder)..scale(3), viewport);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(2700, 3840);
+      picture.dispose();
+      final data = (await image.toByteData(
+        format: ui.ImageByteFormat.rawRgba,
+      ))!;
+      image.dispose();
+      return data.buffer.asUint32List();
+    }
+
+    final a = await pixels(visible);
+    final b = await pixels(full);
+    var changed = 0;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) changed++;
+    }
+    expect(changed, 0);
+  }, skip: !run);
   test('导出的G1候选资产可直接解码、绘制和释放', () async {
     const directory =
         'build/qa/fidelity-execution-baseline/static-art-candidate';

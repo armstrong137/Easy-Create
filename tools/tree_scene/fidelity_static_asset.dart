@@ -8,6 +8,29 @@ import 'package:flutter/services.dart';
 
 typedef _ReadingPlacement = ({ui.Offset pivot, double scale, ui.Offset shift});
 
+({double scale, ui.Offset origin}) _readingCamera(
+  ui.Size viewport,
+  ui.Size canvas,
+) {
+  final scale = 2 * viewport.width / canvas.width;
+  return (
+    scale: scale,
+    origin:
+        ui.Offset(viewport.width / 2, viewport.height * .58) -
+        const ui.Offset(587, 912) * scale,
+  );
+}
+
+ui.Rect _detailRect(Map<String, dynamic> tile) {
+  final [x, y, width, height] = (tile['rect'] as List).cast<num>();
+  return ui.Rect.fromLTWH(
+    x.toDouble(),
+    y.toDouble(),
+    width.toDouble(),
+    height.toDouble(),
+  );
+}
+
 /// 静态候选专用加载器，复用每页解码图像。
 class FidelityStaticAsset {
   FidelityStaticAsset._(
@@ -29,6 +52,7 @@ class FidelityStaticAsset {
     Future<ByteData> Function(String key)? read,
     bool loadReadingDetail = false,
     bool wideReadingDetail = false,
+    ui.Size? readingViewport,
   }) async {
     final loadBytes = read ?? rootBundle.load;
     final bytes = await loadBytes(manifest);
@@ -53,9 +77,24 @@ class FidelityStaticAsset {
         .cast<Map<String, dynamic>>();
     final detail = wideReadingDetail && wide.isNotEmpty ? wide : standard;
     final detailIds = [...standard, ...wide].map((tile) => tile['id']).toSet();
-    final selectedIds = loadReadingDetail
-        ? detail.map((tile) => tile['id']).toSet()
-        : const <Object?>{};
+    final extent = (data['canvas'] as List).cast<num>();
+    final canvas = ui.Size(extent[0].toDouble(), extent[1].toDouble());
+    ui.Rect? visible;
+    if (readingViewport != null && !readingViewport.isEmpty) {
+      final camera = _readingCamera(readingViewport, canvas);
+      visible =
+          ((-camera.origin / camera.scale) & (readingViewport / camera.scale))
+              .inflate(1);
+    }
+    final selected = loadReadingDetail
+        ? detail
+              .where(
+                (tile) =>
+                    visible == null || _detailRect(tile).overlaps(visible),
+              )
+              .toList()
+        : const <Map<String, dynamic>>[];
+    final selectedIds = selected.map((tile) => tile['id']).toSet();
     try {
       for (final item in (data['pages'] as List).cast<Map<String, dynamic>>()) {
         final id = item['id'] as String;
@@ -76,18 +115,17 @@ class FidelityStaticAsset {
           codec.dispose();
         }
       }
-      final extent = (data['canvas'] as List).cast<num>();
       final patches = (data['patches'] as List).cast<Map<String, dynamic>>()
         ..sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
       if (patches.any((patch) => !pages.containsKey(patch['pageId']))) {
         throw const FormatException('网格引用了未知纹理页');
       }
       return FidelityStaticAsset._(
-        ui.Size(extent[0].toDouble(), extent[1].toDouble()),
+        canvas,
         pages,
         patches,
         (data['plaques'] as List).cast<Map<String, dynamic>>(),
-        loadReadingDetail ? detail : const [],
+        selected,
       );
     } catch (_) {
       for (final image in pages.values) {
@@ -106,10 +144,7 @@ class FidelityStaticAsset {
     ui.Size viewport, {
     bool showDetail = true,
   }) {
-    final projection = 2 * viewport.width / canvas.width;
-    final origin =
-        ui.Offset(viewport.width / 2, viewport.height * .58) -
-        const ui.Offset(587, 912) * projection;
+    final (scale: projection, :origin) = _readingCamera(viewport, canvas);
     final sizes = <String, ({ui.Rect frame, ui.Rect paper, double fontSize})>{};
     final placements = <String, _ReadingPlacement>{};
     final titles = {'chapter-b': '第二章', 'section-b': '第二节'};
@@ -199,9 +234,9 @@ class FidelityStaticAsset {
       final plaque = plaques[patch['id']];
       final owner = owners[patch['id']];
       if (drawingTree && owner != null) {
-        for (final tile in showDetail ? _readingDetail : const []) {
+        for (final tile
+            in showDetail ? _readingDetail : const <Map<String, dynamic>>[]) {
           final image = _pages[tile['id']]!;
-          final [x, y, w, h] = (tile['rect'] as List).cast<num>();
           target.drawImageRect(
             image,
             ui.Rect.fromLTWH(
@@ -210,12 +245,7 @@ class FidelityStaticAsset {
               image.width.toDouble(),
               image.height.toDouble(),
             ),
-            ui.Rect.fromLTWH(
-              x.toDouble(),
-              y.toDouble(),
-              w.toDouble(),
-              h.toDouble(),
-            ),
+            _detailRect(tile),
             ui.Paint()
               ..blendMode = ui.BlendMode.srcATop
               ..filterQuality = ui.FilterQuality.low,

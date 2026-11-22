@@ -8,15 +8,15 @@ void main() => runApp(
     home: Builder(
       builder: (context) {
         final reading = Uri.base.queryParameters['view'] == 'reading';
+        final viewport = reading ? MediaQuery.sizeOf(context) : null;
         final wide =
-            reading &&
-            MediaQuery.sizeOf(context).width *
-                    MediaQuery.devicePixelRatioOf(context) >
-                1290;
+            viewport != null &&
+            viewport.width * MediaQuery.devicePixelRatioOf(context) > 1290;
         return FidelityCandidatePreview(
-          key: ValueKey(wide),
+          key: ValueKey((wide, viewport)),
           reading: reading,
           wideReadingDetail: wide,
+          readingViewport: viewport,
         );
       },
     ),
@@ -29,9 +29,11 @@ class FidelityCandidatePreview extends StatefulWidget {
     super.key,
     this.reading = false,
     this.wideReadingDetail = false,
+    this.readingViewport,
   });
   final bool reading;
   final bool wideReadingDetail;
+  final Size? readingViewport;
 
   @override
   State<FidelityCandidatePreview> createState() =>
@@ -54,6 +56,7 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
         'tree_fidelity_candidate/tree_art.json',
         loadReadingDetail: widget.reading,
         wideReadingDetail: widget.wideReadingDetail,
+        readingViewport: widget.readingViewport,
       );
       if (!mounted) {
         asset.dispose();

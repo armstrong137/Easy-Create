@@ -23,6 +23,8 @@ await mkdir(out, { recursive: true });
 const asset = JSON.parse(await readFile(source, 'utf8'));
 const detailIds = new Set((asset.readingDetail ?? []).map(tile => tile.id));
 const wideIds = new Set((asset.readingDetailWide ?? []).map(tile => tile.id));
+const tileRects = new Map([...(asset.readingDetail ?? []), ...(asset.readingDetailWide ?? [])]
+  .map(tile => ['assets/' + bundle + '/' + tile.id + '.png', tile.rect]));
 const variants = new Map();
 const expected = new Map();
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -41,6 +43,24 @@ expected.set('assets/' + bundle + '/tree_art.json', hash(manifest));
 auditFidelityArt(resolve(target, 'tree_art.json'), { masterPath: master });
 
 const served = new Map();
+function requiredAssets(width, height, variant) {
+  const scale = 2 * width / asset.canvas[0];
+  const left = 587 - width / (2 * scale);
+  const top = 912 - height * .58 / scale;
+  return [...expected].filter(([path]) => {
+    if (!variants.has(path) || variants.get(path) === 'base') return true;
+    if (variants.get(path) !== variant) return false;
+    const [x, y, w, h] = tileRects.get(path);
+    return x + w > left - 1 && x < left + width / scale + 1 &&
+      y + h > top - 1 && y < top + height / scale + 1;
+  });
+}
+
+function matchingResponses(required) {
+  return served.size === required.length &&
+    required.every(([path, sha]) => served.get(path) === sha);
+}
+
 const media = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json',
   '.html': 'text/html', '.png': 'image/png', '.ttf': 'font/ttf' };
 const server = createServer(async (request, response) => {
@@ -67,6 +87,7 @@ const url = 'http://127.0.0.1:' + server.address().port + '/';
 let browser;
 try {
   const records = [];
+  let resize;
   for (const [width, height] of [[360, 800], [430, 932], [900, 1280]]) {
     served.clear();
     browser = await chromium.launch({ channel: 'chrome' });
@@ -109,20 +130,32 @@ try {
         await writeFile(resolve(out, (reading ? '阅读异常-' : '异常-') + width + '.png'), screenshot);
         throw Error(JSON.stringify({ width, stable, errors, bounds, solidColor, served: served.size }));
       }
-      const required = [...expected].filter(([path]) =>
-        !variants.has(path) || variants.get(path) === 'base' || variants.get(path) === variant);
-      if (served.size !== required.length || required.some(([path, sha]) => served.get(path) !== sha)) {
+      const required = requiredAssets(width, height, variant);
+      if (!matchingResponses(required)) {
         throw Error('实际响应的资产集合或哈希不符 ' + JSON.stringify([...served.keys()]));
       }
       await writeFile(resolve(out, (reading ? '阅读-' : '全景-') + width + '.png'), screenshot);
       records.push({ viewport: [width, height], dpr: 3, bounds, variant, served: Object.fromEntries(served), screenshotSha256: hash(screenshot) });
+      if (variant === 'wide' && width === 900) {
+        const newHeight = 1600;
+        const next = requiredAssets(width, newHeight, variant);
+        served.clear();
+        await page.setViewportSize({ width, height: newHeight });
+        for (let attempt = 0; attempt < 60 && !matchingResponses(next) && !errors.length; attempt++) {
+          await page.waitForTimeout(250);
+        }
+        if (!matchingResponses(next) || errors.length) {
+          throw Error(JSON.stringify({ resize: [width, newHeight], responses: served.size, expected: next.length, errors }));
+        }
+        resize = { viewport: [width, newHeight], dpr: 3, served: Object.fromEntries(served) };
+      }
     } finally {
       await context.close();
       await browser.close();
       browser = undefined;
     }
   }
-  const report = { masterSha256: asset.masterSha256, pages: asset.pages.length, bundle: Object.fromEntries(expected), records };
+  const report = { masterSha256: asset.masterSha256, pages: asset.pages.length, bundle: Object.fromEntries(expected), records, resize };
   await writeFile(resolve(out, reading ? 'reading-report.json' : 'report.json'), JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(records.map(({ served, ...record }) => ({
     ...record, responses: Object.keys(served).length,
