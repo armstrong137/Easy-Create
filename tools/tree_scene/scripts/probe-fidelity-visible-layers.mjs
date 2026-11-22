@@ -8,6 +8,7 @@ const root = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.me
 const output = new URL('../../../build/qa/fidelity-execution-baseline/visible-layers/', import.meta.url);
 const layout = JSON.parse(readFileSync(new URL('art_layout.json', root)));
 const bytes = readFileSync(new URL(layout.masterPath, root));
+const checkUnderpaint = process.argv.includes('--underpaint');
 const sha256 = data => createHash('sha256').update(data).digest('hex');
 if (sha256(bytes) !== layout.masterSha256) throw Error('母稿哈希不符');
 const master = PNG.sync.read(bytes);
@@ -84,12 +85,19 @@ try {
   const assets = new Map([['master', bytes], ...layers.map(layer => [
     layer.id, readFileSync(new URL(layer.id + '.png', output)),
   ])]);
+  if (checkUnderpaint) {
+    const manifest = JSON.parse(readFileSync(new URL('manifest.json', root)));
+    const donor = manifest.sources.find(asset => asset.id === 'wood-hidden-source-v1');
+    const source = readFileSync(new URL(donor.path, root));
+    if (sha256(source) !== donor.sha256) throw Error('隐藏木质源稿哈希不符');
+    assets.set('underpaint', source);
+  }
   await page.route('https://layers.invalid/**', route => route.fulfill({
     contentType: 'image/png',
     headers: { 'access-control-allow-origin': '*' },
     body: assets.get(new URL(route.request().url()).pathname.slice(1)),
   }));
-  ({ browserChecks, movedChecks } = await page.evaluate(async ({ width, height, ids, candidates }) => {
+  ({ browserChecks, movedChecks } = await page.evaluate(async ({ width, height, ids, candidates, checkUnderpaint }) => {
     const load = async name => {
       const image = new Image();
       image.crossOrigin = 'anonymous';
@@ -124,7 +132,14 @@ try {
       for (let i = 0; i < actual.length; i++) if (actual[i] !== directImage[i]) directImageChanged++;
       return { size, changed, directImageChanged };
     });
-    const sheet = surface(900, candidates.length * 300);
+    let donorContext;
+    if (checkUnderpaint) {
+      const donor = await load('underpaint');
+      if (donor.width !== width || donor.height !== height) throw Error('隐藏木质稿与母稿画幅不同');
+      donorContext = surface(width, height);
+      donorContext.drawImage(donor, 0, 0);
+    }
+    const sheet = surface(checkUnderpaint ? 1200 : 900, candidates.length * 300);
     const movedChecks = candidates.map(({ id, polygon, shift }, row) => {
       const [dx, dy] = shift;
       const [xs, ys] = [0, 1].map(axis => polygon.map(point => point[axis]));
@@ -139,21 +154,34 @@ try {
       }
       const before = normalizedSource.getImageData(left, top, cropWidth, cropHeight).data;
       const after = copy.getImageData(0, 0, cropWidth, cropHeight).data;
+      const trial = donorContext ? copy.getImageData(0, 0, cropWidth, cropHeight) : null;
+      const donor = donorContext?.getImageData(left, top, cropWidth, cropHeight).data;
       const marked = surface(cropWidth, cropHeight);
       marked.drawImage(source, -left, -top);
       const inside = new Path2D('M' + polygon.join('L') + 'Z');
       let exposed = 0, exposedTouchingRetained = 0;
+      let donorPixels = 0, donorWouldFillOriginalOpenings = 0, boundaryColorSum = 0;
       for (let y = 1; y < cropHeight - 1; y++) {
         for (let x = 1; x < cropWidth - 1; x++) {
           const pixel = y * cropWidth + x;
+          if (donor?.[4 * pixel + 3] >= 128 && before[4 * pixel + 3] < 8) {
+            donorWouldFillOriginalOpenings++;
+          }
           if (before[4 * pixel + 3] < 128 || after[4 * pixel + 3] >= 8) continue;
           exposed++;
-          const touchesRetained = [-cropWidth, cropWidth, -1, 1].some(delta => {
+          const retained = [-cropWidth, cropWidth, -1, 1].filter(delta => {
             const neighbor = pixel + delta;
             return before[4 * neighbor + 3] >= 128 &&
               !marked.isPointInPath(inside, left + neighbor % cropWidth + 0.5, top + Math.floor(neighbor / cropWidth) + 0.5);
           });
+          const touchesRetained = retained.length > 0;
           if (touchesRetained) exposedTouchingRetained++;
+          if (touchesRetained && donor?.[4 * pixel + 3] >= 128) {
+            donorPixels++;
+            trial.data.set(donor.subarray(4 * pixel, 4 * pixel + 4), 4 * pixel);
+            boundaryColorSum += Math.min(...retained.map(delta => [0, 1, 2].reduce((sum, c) =>
+              sum + Math.abs(donor[4 * pixel + c] - before[4 * (pixel + delta) + c]), 0) / 3));
+          }
           marked.fillStyle = touchesRetained ? '#ff00b8' : '#f9c400a0';
           marked.fillRect(x, y, 1, 1);
         }
@@ -166,24 +194,43 @@ try {
       const originalCrop = surface(cropWidth, cropHeight);
       originalCrop.drawImage(source, -left, -top);
       const scale = Math.min(290 / cropWidth, 285 / cropHeight);
-      for (const [column, ctx] of [originalCrop, copy, marked].entries()) {
+      const columns = [originalCrop, copy, marked];
+      if (trial) {
+        let trialChanged = 0;
+        for (let offset = 0; offset < trial.data.length; offset += 4) {
+          if (trial.data.subarray(offset, offset + 4).every((value, c) => value === after[offset + c])) continue;
+          if (before[offset + 3] < 128 || after[offset + 3] >= 8) {
+            throw Error(id + ' 供体覆盖了原负空间或未露底区域');
+          }
+          trialChanged++;
+        }
+        if (trialChanged !== donorPixels) throw Error(id + ' 供体差分计数不符');
+        const candidate = surface(cropWidth, cropHeight);
+        candidate.putImageData(trial, 0, 0);
+        columns.push(candidate);
+      }
+      for (const [column, ctx] of columns.entries()) {
         sheet.fillStyle = '#f5ead0';
         sheet.fillRect(column * 300, row * 300, 300, 300);
         sheet.drawImage(ctx.canvas, column * 300 + 5, row * 300 + 5, cropWidth * scale, cropHeight * scale);
       }
-      return { id, shift, crop: [left, top, cropWidth, cropHeight], exposed, exposedTouchingRetained };
+      return { id, shift, crop: [left, top, cropWidth, cropHeight], exposed, exposedTouchingRetained,
+        ...(trial ? { donorPixels, donorWouldFillOriginalOpenings,
+          boundaryColorMean: donorPixels ? boundaryColorSum / donorPixels : null } : {}) };
     });
     document.body.style.margin = '0';
     document.body.append(sheet.canvas);
     return { browserChecks, movedChecks };
-  }, { width, height, ids: drawOrder, candidates: parts.map(({ id, polygon }, i) => ({
+  }, { width, height, ids: drawOrder, checkUnderpaint, candidates: parts.map(({ id, polygon }, i) => ({
     id, polygon, shift: [[18, -18], [-20, 10], [26, -12]][i],
   })) }));
-  await page.locator('canvas').screenshot({ path: fileURLToPath(new URL('moved-review.png', output)) });
+  await page.locator('canvas').screenshot({ path: fileURLToPath(new URL(
+    checkUnderpaint ? 'underpaint-review.png' : 'moved-review.png', output,
+  )) });
 } finally {
   await browser.close();
 }
 if (browserChecks.some(check => check.changed)) throw Error(JSON.stringify(browserChecks));
 const report = { masterSha256: layout.masterSha256, width, height, rgbaChanged: 0, regions, browserChecks, movedChecks };
-writeFileSync(new URL('report.json', output), JSON.stringify(report, null, 2) + '\n');
+writeFileSync(new URL(checkUnderpaint ? 'underpaint-report.json' : 'report.json', output), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report));
