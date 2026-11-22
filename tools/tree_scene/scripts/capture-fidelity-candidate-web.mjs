@@ -90,7 +90,9 @@ try {
           bounds = [Math.min(bounds[0], x), Math.min(bounds[1], y), Math.max(bounds[2], x), Math.max(bounds[3], y)];
         }
         const shape = [solidColor, ...bounds];
-        if (solidColor > image.width * image.height / 18 && previousShape
+        const hasTreeBounds = bounds[2] - bounds[0] >= width * 2.4
+          && bounds[3] - bounds[1] >= width * 2.3 && bounds[3] - bounds[1] < width * 3;
+        if (hasTreeBounds && solidColor > image.width * image.height / 18 && previousShape
           && shape.every((value, i) => Math.abs(value - previousShape[i]) <= (i === 0 ? 30 : 1))) stable++;
         else stable = 0;
         previousShape = shape;
@@ -100,9 +102,6 @@ try {
         throw Error(JSON.stringify({ width, stable, errors, bounds, solidColor, served: served.size }));
       }
       if ([...expected].some(([path, sha]) => served.get(path) !== sha)) throw Error('实际响应的资产哈希不符');
-      if (bounds[2] - bounds[0] < width * 2.4 || bounds[3] - bounds[1] < width * 2.3 || bounds[3] - bounds[1] >= width * 3) {
-        throw Error('画面未出现完整根冠 ' + bounds.join(','));
-      }
       await writeFile(resolve(out, '全景-' + width + '.png'), screenshot);
       records.push({ viewport: [width, height], dpr: 3, bounds, screenshotSha256: hash(screenshot) });
     } finally {

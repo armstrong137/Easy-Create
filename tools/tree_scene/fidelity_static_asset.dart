@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kIsWasm, kIsWeb;
 import 'package:flutter/services.dart';
 
 /// 静态候选专用加载器，复用每页解码图像。
@@ -127,11 +128,12 @@ class FidelityStaticAsset {
         indices: indices,
       );
       final shader = ui.ImageShader(
-        page,
+        // 当前 CanvasKit 会在释放着色器时释放传入的图像句柄。
+        kIsWeb && !kIsWasm ? page.clone() : page,
         ui.TileMode.clamp,
         ui.TileMode.clamp,
         Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
-        filterQuality: ui.FilterQuality.medium,
+        filterQuality: ui.FilterQuality.high,
       );
       target.save();
       final clip = patch['frameClip'] as Map?;

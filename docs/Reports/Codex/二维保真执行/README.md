@@ -93,4 +93,20 @@ Flutter 从每席实际纹理三角和重心坐标复算文字布局区域，调
 
 两项候选资产集成测试和静态分析通过。图片用于静态全景，字号随当前构图计算。阅读态仍须在统一包中按真实视口验收 18 逻辑像素门槛，尚未接入产品编辑及动态标题。
 
+### 静态候选包 Web 实渲
+
+在项目根目录依次执行：
+
+```powershell
+node tools/tree_scene/scripts/export-fidelity-static-candidate.mjs
+flutter build web --release --no-pub --no-web-resources-cdn --target tools/tree_scene/fidelity_candidate_preview.dart --output build/tree-fidelity-candidate
+node tools/tree_scene/scripts/capture-fidelity-candidate-web.mjs
+```
+
+采集脚本把九张纹理页和清单复制到独立 Web 构建的资源目录。预览从 Flutter 的 rootBundle 解码，使用与桌面测试相同的绘制器。实际 HTTP 响应的资产 SHA-256 与登记值逐一核对。Windows Chrome 在 360 × 800、430 × 932 和 900 × 1280 的视口均采集了 DPR 3 全景。原尺寸截图和带哈希的报告在 `build/qa/fidelity-execution-baseline/candidate-web/`。
+
+复现时 CanvasKit 在首个纸窗绘制后随着色器释放共享纸纹图像句柄，第二个纸窗创建着色器时异常。CanvasKit 路径为着色器传入单独克隆的句柄，继续共享像素并使用高质量采样。采集需等完整根冠范围稳定，启动页和空画布不能记为出图。两项 Flutter 候选包集成测试和静态分析通过。
+
+这组全景涵盖四块枝牌和文字。最大阅读近景、同镜头母稿差分及 Android 和 iPhone 真机仍待验证。G1 和 A2 保持原验收状态。
+
 ![Flutter资产包文字绑点](Flutter资产包文字绑点.png)

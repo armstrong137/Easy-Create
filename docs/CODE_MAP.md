@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-06 20:47:20　对应提交：f4a1715 之后的工作区状态
+> 生成时间：2026-11-22 08:41:19　对应提交：b27420e 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,29 +12,29 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     256
-  Nodes:     7,341
-  Edges:     26,178
-  DB Size:   31.79 MB
+  Files:     275
+  Nodes:     7,794
+  Edges:     27,015
+  DB Size:   33.52 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  method          1,876
-  function        1,746
-  constant        1,085
-  import          965
-  variable        828
-  class           537
-  file            248
+  method          1,894
+  function        1,792
+  constant        1,306
+  import          1,067
+  variable        871
+  class           541
+  file            267
   enum_member     29
   type_alias      18
   enum            7
   namespace       2
 
 Files by Language:
-  dart            118
-  javascript      82
+  dart            124
+  javascript      95
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (256 files):
+Project Structure (275 files):
 
 |-- .agents
 |   `-- skills
@@ -249,7 +249,11 @@ Project Structure (256 files):
 |   |-- presentation
 |   |   |-- home_loading_regression_test.dart (dart, 4 symbols)
 |   |   |-- home_page_test.dart (dart, 21 symbols)
-|   |   |-- illustrated_art_fidelity_test.dart (dart, 15 symbols)
+|   |   |-- illustrated_art_asset_test.dart (dart, 13 symbols)
+|   |   |-- illustrated_art_fidelity_test.dart (dart, 19 symbols)
+|   |   |-- illustrated_art_layer_rest_test.dart (dart, 13 symbols)
+|   |   |-- illustrated_art_plaque_aperture_test.dart (dart, 10 symbols)
+|   |   |-- illustrated_art_static_scene_test.dart (dart, 14 symbols)
 |   |   |-- illustrated_branch_hit_region_test.dart (dart, 5 symbols)
 |   |   |-- illustrated_tree_camera_layout_test.dart (dart, 5 symbols)
 |   |   |-- illustrated_tree_trunk_test.dart (dart, 12 symbols)
@@ -313,6 +317,8 @@ Project Structure (256 files):
 |       |   |-- audit-cage-intervals.test.mjs (javascript, 7 symbols)
 |       |   |-- audit-core-deformation.mjs (javascript, 39 symbols)
 |       |   |-- audit-development-tree.mjs (javascript, 56 symbols)
+|       |   |-- audit-fidelity-art.mjs (javascript, 14 symbols)
+|       |   |-- audit-fidelity-art.test.mjs (javascript, 17 symbols)
 |       |   |-- audit-reference-apertures.mjs (javascript, 38 symbols)
 |       |   |-- audit-reference-sources.mjs (javascript, 15 symbols)
 |       |   |-- audit-shared-bark-chart.mjs (javascript, 30 symbols)
@@ -325,6 +331,7 @@ Project Structure (256 files):
 |       |   |-- build.mjs (javascript, 10 symbols)
 |       |   |-- canvaskit-path-compat.test.mjs (javascript, 10 symbols)
 |       |   |-- capture-authored-growth.mjs (javascript, 17 symbols)
+|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 43 symbols)
 |       |   |-- capture-fidelity-probe.mjs (javascript, 63 symbols)
 |       |   |-- capture-rectification.mjs (javascript, 16 symbols)
 |       |   |-- capture-state.mjs (javascript, 14 symbols)
@@ -336,11 +343,21 @@ Project Structure (256 files):
 |       |   |-- compare-fidelity-png.mjs (javascript, 52 symbols)
 |       |   |-- compare-fidelity-png.test.mjs (javascript, 15 symbols)
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
+|       |   |-- export-fidelity-static-candidate.mjs (javascript, 81 symbols)
 |       |   |-- extract-reference-wood-sections.mjs (javascript, 11 symbols)
 |       |   |-- inspect-illustrated-atlas.mjs (javascript, 31 symbols)
 |       |   |-- probe-bough-deformation.mjs (javascript, 10 symbols)
 |       |   |-- probe-continuous-wood-field.mjs (javascript, 20 symbols)
 |       |   |-- probe-depth-collar.mjs (javascript, 19 symbols)
+|       |   |-- probe-fidelity-combined-tips.mjs (javascript, 31 symbols)
+|       |   |-- probe-fidelity-drooping-tip.mjs (javascript, 19 symbols)
+|       |   |-- probe-fidelity-moving-root-detail.mjs (javascript, 19 symbols)
+|       |   |-- probe-fidelity-plaque-mesh.mjs (javascript, 6 symbols)
+|       |   |-- probe-fidelity-reading-pages.mjs (javascript, 28 symbols)
+|       |   |-- probe-fidelity-root-axes.mjs (javascript, 28 symbols)
+|       |   |-- probe-fidelity-root-strips.mjs (javascript, 35 symbols)
+|       |   |-- probe-fidelity-static-detail.mjs (javascript, 15 symbols)
+|       |   |-- probe-fidelity-visible-layers.mjs (javascript, 36 symbols)
 |       |   |-- probe-root-collar-asset.mjs (javascript, 21 symbols)
 |       |   |-- probe-root-sections.mjs (javascript, 7 symbols)
 |       |   |-- probe-transported-bark.mjs (javascript, 33 symbols)
@@ -378,7 +395,9 @@ Project Structure (256 files):
 |       |   |-- quality-manager.test.js (javascript, 4 symbols)
 |       |   |-- startup-diagnostics.test.js (javascript, 4 symbols)
 |       |   `-- tree-growth.test.js (javascript, 5 symbols)
+|       |-- fidelity_candidate_preview.dart (dart, 14 symbols)
 |       |-- fidelity_preview.dart (dart, 25 symbols)
+|       |-- fidelity_static_asset.dart (dart, 22 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
 |       |-- seeded_outline_preview.dart (dart, 13 symbols)
 |       `-- volume_mesh_preview.dart (dart, 38 symbols)
