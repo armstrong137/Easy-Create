@@ -219,4 +219,23 @@ node tools/tree_scene/scripts/probe-fidelity-static-detail.mjs --sample-audit --
 
 Windows Chrome 同一 Flutter 预览从独立试接资源包成功采集三档 DPR 3。360、430、900 宽分别有 117,246、171,038、706,062 个阅读像素变化，最大 RGB 通道差为 10、8、12，差异全部在根颈及其采样边界内。三档全景截图的 SHA-256 与之前的基础候选相同。测试仍为两席阅读构图，剩余缺口、G1 美术整体准入及实体手机尚未通过。
 
+### 根颈余量归因与低频色差校正
+
+对 101,753 个低密度独有像素逐一回溯同位置的高密度页：60,447 个受母稿色差限制，36,826 个受边缘羽化限制，4,480 个高频信号不足。所有位置至少有一个通过透明度门槛的高密度采样。计数按每个像素影响最大的限制归类，不把同一个像素重复加入多项。
+
+对配准后的完整片区用 96 × 96 共同实体采样估计 RGB 中位差。估计与验证取不同采样点，仅当验证平均每通道误差至少降低 1 个 8 位等级时接受，校正量限制在每通道 ±12。通过校正的低频颜色只用于计算补绘匹配权重，最终颜色仍取母稿加原有高频差。宽屏四块导出与镜头裁剪使用同一套估计输入。四个片区触发校正，低密度独有像素从 101,753 减到 95,538。校正后仍有 56,538 个受色差限制、34,520 个受羽化限制、4,480 个高频信号不足。
+
+重新导出的独立 QA 包通过三档 Chrome 阅读实渲。与未试接的基础候选相比，360、430、900 宽的颜色差仍局限于根颈和两像素采样余量，最大 RGB 通道差为 12、8、13。资产包 86 页及 14 个片区通过现有资产审计。
+
+左右半幅源现已随四张窄带一起归档。以下命令从仓库直接复算配准报告，不依赖 Codex 生成目录：
+
+```powershell
+$a = 'assets/source/magic_tree/fidelity_v1/raw'
+$d = 'build/qa/fidelity-execution-baseline/flutter-scene'
+New-Item -ItemType Directory -Force $d | Out-Null
+$files = @("$a/mature-root-left-half-candidate-v1.png", "$a/mature-root-right-half-candidate-v1.png", "$a/mature-root-right-strip-candidate-v1.png", "$a/mature-root-strip-0-candidate-v1.png", "$a/mature-root-strip-1-candidate-v1.png", "$a/mature-root-strip-2-candidate-v1.png")
+node tools/tree_scene/scripts/audit-root-collar-registration.mjs @files | Set-Content -Encoding utf8 "$d/根颈补绘局部配准-仓库复跑.json"
+node tools/tree_scene/scripts/probe-fidelity-static-detail.mjs --sample-audit --scene-proof --registration "$d/根颈补绘局部配准-仓库复跑.json"
+```
+
 ![Flutter资产包文字绑点](Flutter资产包文字绑点.png)

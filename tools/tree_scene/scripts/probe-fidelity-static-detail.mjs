@@ -132,7 +132,40 @@ try {
         draw(coarse);
         const high = fine.getImageData(0, 0, w, h).data;
         const low = coarse.getImageData(0, 0, w, h).data;
+        let bias = [0, 0, 0];
+        if (region.id.startsWith('registered-')) {
+          // 用完整配准片区估计，宽屏分块和镜头裁剪必须得到相同校正。
+          const fitSize = 96;
+          const fitMaster = surface(fitSize, fitSize);
+          const fitTexture = surface(fitSize, fitSize);
+          fitMaster.drawImage(master, left, top, width, height, 0, 0, fitSize, fitSize);
+          fitTexture.filter = 'blur(1px)';
+          fitTexture.drawImage(texture, ...region.sourceCrop, 0, 0, fitSize, fitSize);
+          const masterColors = fitMaster.getImageData(0, 0, fitSize, fitSize).data;
+          const sourceColors = fitTexture.getImageData(0, 0, fitSize, fitSize).data;
+          const samples = (offset) => {
+            const values = [];
+            for (let y = 5 + offset; y < fitSize - 5; y += 5) for (let x = 5 + offset; x < fitSize - 5; x += 5) {
+              const i = (y * fitSize + x) * 4;
+              if (sourceColors[i + 3] < 248 || masterColors[i + 3] < 248) continue;
+              values.push([0, 1, 2].map(c => masterColors[i + c] - sourceColors[i + c]));
+            }
+            return values;
+          };
+          const training = samples(0);
+          const holdout = samples(2);
+          if (training.length >= 30 && holdout.length >= 30) {
+            const proposed = bias.map((_, c) => {
+              const values = training.map(value => value[c]).sort((a, b) => a - b);
+              return Math.max(-12, Math.min(12, values[Math.floor(values.length / 2)]));
+            });
+            const error = offset => holdout.reduce((sum, value) =>
+              sum + value.reduce((total, channel, c) => total + Math.abs(channel - offset[c]), 0), 0);
+            if (error(bias) - error(proposed) >= 3 * holdout.length) bias = proposed;
+          }
+        }
         let contributing = 0;
+        const inspectNative = coverage && passingIds.includes(region.id);
         for (let y = 9; y < h - 9; y++) for (let x = 9; x < w - 9; x++) {
           const source = (y * w + x) * 4;
           const pixel = (y0 + y) * size + x0 + x;
@@ -140,14 +173,25 @@ try {
           if (high[source + 3] < 220 || low[source + 3] < 220) continue;
           if ([-2, 0, 2].some(dy => [-2, 0, 2].some(dx => rest.data[(pixel + dy * size + dx) * 4 + 3] < 240))) continue;
           let mismatch = 0;
-          for (let c = 0; c < 3; c++) mismatch += Math.abs(rest.data[target + c] - low[source + c]) / 3;
+          for (let c = 0; c < 3; c++) mismatch += Math.abs(rest.data[target + c] - low[source + c] - bias[c]) / 3;
           const edge = Math.min(x0 + x - tx, y0 + y - ty, right - x0 - x - 1, bottom - y0 - y - 1);
-          const strength = 0.5 * smooth((edge - 8) / (0.12 * Math.min(width, height) * scale)) * Math.max(0, 1 - mismatch / 30);
+          const match = Math.max(0, 1 - mismatch / 30);
+          const strength = 0.5 * smooth((edge - 8) / (0.12 * Math.min(width, height) * scale)) * match;
+          let amplitude = 0;
+          if (coverage) {
+            for (let c = 0; c < 3; c++) {
+              amplitude = Math.max(amplitude, Math.abs(high[source + c] - low[source + c]));
+            }
+            if (inspectNative) {
+              coverage[pixel] |= 4;
+              if (amplitude * .5 >= 1) coverage[pixel] |= 8;
+              if (amplitude * .5 * match >= 1) coverage[pixel] |= 16;
+            }
+          }
           if (!strength) continue;
           contributing++;
           if (coverage) {
-            const delta = Math.max(...[0, 1, 2].map(c => Math.abs(high[source + c] - low[source + c])));
-            if (delta * strength >= 1) coverage[pixel] |= passingIds.includes(region.id) ? 1 : 2;
+            if (amplitude * strength >= 1) coverage[pixel] |= inspectNative ? 1 : 2;
           }
           for (let c = 0; c < 3; c++) {
             const delta = strength * (high[source + c] - low[source + c]);
@@ -155,7 +199,7 @@ try {
             strongest[pixel] = Math.max(strongest[pixel], Math.abs(delta));
           }
         }
-        regionCounts.push({ id: region.id, contributing });
+        regionCounts.push({ id: region.id, contributing, ...(region.id.startsWith('registered-') ? { bias } : {}) });
       }
       let rgbChanged = 0, alphaChanged = 0;
       for (let pixel = 0; pixel < strongest.length; pixel++) {
@@ -177,10 +221,16 @@ try {
           collar[2] / 4, collar[3] / 3],
         pixels: 0,
       })) : null;
+      const gapCauses = { noOpaqueSample: 0, lowSignal: 0, colorMismatch: 0, feather: 0 };
       if (coverageCounts) for (let pixel = 0; pixel < coverage.length; pixel++) {
-        const value = coverage[pixel];
+        const flags = coverage[pixel];
+        const value = flags & 3;
         coverageCounts[value]++;
         if (value !== 2) continue;
+        if (flags & 16) gapCauses.feather++;
+        else if (flags & 8) gapCauses.colorMismatch++;
+        else if (flags & 4) gapCauses.lowSignal++;
+        else gapCauses.noOpaqueSample++;
         const x = pixel % size, y = Math.floor(pixel / size);
         const column = Math.floor(((x + .5 - origin[0]) / scale - collar[0]) / (collar[2] / 4));
         const row = Math.floor(((y + .5 - origin[1]) / scale - collar[1]) / (collar[3] / 3));
@@ -200,7 +250,7 @@ try {
           const from = ((y + dy) * size + x + dx) * 4;
           const to = (dy * w + dx) * 4;
           frame.data.set(rest.data.subarray(from, from + 4), to);
-          if (coverage[from / 4] !== 2) continue;
+          if ((coverage[from / 4] & 3) !== 2) continue;
           frame.data[to] = 246;
           frame.data[to + 1] = 25;
           frame.data[to + 2] = 129;
@@ -210,19 +260,20 @@ try {
         gapMap = map.canvas.toDataURL().split(',')[1];
       }
       return { plain, size, frameHeight, origin, rgbChanged, alphaChanged, regionCounts, coverageCounts,
-        underBudgetBounds: coverageCounts?.[2] ? underBudgetBounds : null, gapMap, grid,
+        underBudgetBounds: coverageCounts?.[2] ? underBudgetBounds : null, gapMap, grid, gapCauses,
         png: sampleAudit && !sceneProof ? null : scene.canvas.toDataURL().split(',')[1] };
     }, { size, frameHeight, origin, rasterWidth, canvasSize: layout.canvas[0], masterPath: layout.masterPath, regions,
       passingIds: budget.filter(row => row.meets900).map(row => row.id), sampleAudit, sceneProof, wideAsset });
     if (sampleAudit) {
       const [, passingOnly, underBudgetOnly, both] = stats.coverageCounts;
-      if (stats.grid.reduce((sum, cell) => sum + cell.pixels, 0) !== underBudgetOnly) {
+      if (stats.grid.reduce((sum, cell) => sum + cell.pixels, 0) !== underBudgetOnly ||
+        Object.values(stats.gapCauses).reduce((sum, count) => sum + count, 0) !== underBudgetOnly) {
         throw Error('缺口网格计数与像素掩码不一致');
       }
       if (stats.alphaChanged) throw Error('宽屏补绘改变了树体透明度');
       const report = { viewport: [width, height], dpr: 3, zoom, origin, budget,
         coverage: { passingOnly, underBudgetOnly, both, underBudgetBounds: stats.underBudgetBounds },
-        regionCounts: stats.regionCounts, gapGrid: stats.grid };
+        regionCounts: stats.regionCounts, gapGrid: stats.grid, gapCauses: stats.gapCauses };
       const suffix = regions.some(region => /^registered-strip-[0-2]-/.test(region.id))
         ? '-根颈试接-多窄带' : regions.some(region => region.id.startsWith('registered-right-strip-'))
           ? '-根颈试接-右带' : candidateFiles.size ? '-根颈试接' : '';
@@ -240,6 +291,7 @@ try {
     }
     delete stats.gapMap;
     delete stats.grid;
+    delete stats.gapCauses;
     if ((!wideAsset && stats.regionCounts.some(row => !row.contributing && !row.outsideViewport)) || stats.alphaChanged || !stats.rgbChanged) {
       throw Error(JSON.stringify(stats));
     }
