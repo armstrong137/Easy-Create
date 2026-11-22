@@ -12,6 +12,26 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const run = bool.fromEnvironment('TREE_FIDELITY_EXPORTED_CANDIDATE');
   const directory = 'build/qa/fidelity-execution-baseline/static-art-candidate';
+  test('左章牌承托的裁口在接入母枝前完全退隐', () async {
+    final file = File('$directory/chapter-b-support.png');
+    final codec = await ui.instantiateImageCodec(await file.readAsBytes());
+    final image = (await codec.getNextFrame()).image;
+    codec.dispose();
+    final bytes = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+    int opaqueRows(int x) => [
+      for (var y = 0; y < image.height; y++)
+        if (bytes.getUint8((y * image.width + x) * 4 + 3) >= 128) y,
+    ].length;
+    try {
+      expect(opaqueRows(0), 0);
+      expect(opaqueRows(64), greaterThan(100));
+      for (var y = 0; y < image.height; y++) {
+        expect(bytes.getUint8(y * image.width * 4 + 3), 0);
+      }
+    } finally {
+      image.dispose();
+    }
+  }, skip: !run);
   Future<void>? fontReady;
   Future<void> loadReadingFont() => fontReady ??=
       (FontLoader('LXGWWenKai')..addFont(

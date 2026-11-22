@@ -117,6 +117,17 @@ for (const placement of main.plaqueRootClearanceDraft.placements) {
       supportSheet.data.copy(texture.data, row * width * 4, offset, offset + width * 4);
     }
     const [rx, ry] = support.sourceRootPort;
+    if (support.sourceRootFadeOffsets) {
+      const [start, end] = support.sourceRootFadeOffsets.map(value => rx + value);
+      for (let column = 0; column < width; column++) {
+        const t = Math.max(0, Math.min(1, (x + column + .5 - start) / (end - start)));
+        const opacity = t * t * (3 - 2 * t);
+        for (let row = 0; row < height; row++) {
+          const alpha = (row * width + column) * 4 + 3;
+          texture.data[alpha] = Math.round(texture.data[alpha] * opacity);
+        }
+      }
+    }
     if (id === blend.id) {
       const [start, end] = blend.sourceRightRootFadeOffsets.map(value => rx + value);
       for (let row = 0; row < height; row++) for (let column = 0; column < width; column++) {

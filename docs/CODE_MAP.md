@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-22 09:40:57　对应提交：9fce7a2 之后的工作区状态
+> 生成时间：2026-11-22 09:45:04　对应提交：ce653f9 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,18 +13,18 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     276
-  Nodes:     7,907
-  Edges:     27,237
+  Nodes:     7,913
+  Edges:     27,248
   DB Size:   34.13 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,896
-  function        1,805
-  constant        1,381
+  function        1,806
+  constant        1,384
   import          1,072
-  variable        887
+  variable        889
   class           541
   file            268
   enum_member     29
@@ -249,7 +249,7 @@ Project Structure (276 files):
 |   |-- presentation
 |   |   |-- home_loading_regression_test.dart (dart, 4 symbols)
 |   |   |-- home_page_test.dart (dart, 21 symbols)
-|   |   |-- illustrated_art_asset_test.dart (dart, 19 symbols)
+|   |   |-- illustrated_art_asset_test.dart (dart, 21 symbols)
 |   |   |-- illustrated_art_fidelity_test.dart (dart, 19 symbols)
 |   |   |-- illustrated_art_layer_rest_test.dart (dart, 13 symbols)
 |   |   |-- illustrated_art_plaque_aperture_test.dart (dart, 10 symbols)
@@ -344,7 +344,7 @@ Project Structure (276 files):
 |       |   |-- compare-fidelity-png.mjs (javascript, 52 symbols)
 |       |   |-- compare-fidelity-png.test.mjs (javascript, 15 symbols)
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
-|       |   |-- export-fidelity-static-candidate.mjs (javascript, 84 symbols)
+|       |   |-- export-fidelity-static-candidate.mjs (javascript, 89 symbols)
 |       |   |-- extract-reference-wood-sections.mjs (javascript, 11 symbols)
 |       |   |-- inspect-illustrated-atlas.mjs (javascript, 31 symbols)
 |       |   |-- probe-bough-deformation.mjs (javascript, 10 symbols)
