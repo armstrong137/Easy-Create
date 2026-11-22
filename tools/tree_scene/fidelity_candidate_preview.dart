@@ -7,14 +7,21 @@ void main() => runApp(
     debugShowCheckedModeBanner: false,
     home: Builder(
       builder: (context) {
-        final reading = Uri.base.queryParameters['view'] == 'reading';
-        final viewport = reading ? MediaQuery.sizeOf(context) : null;
+        final readingView = switch (Uri.base.queryParameters['view']) {
+          'reading' => FidelityReadingView.lowerPair,
+          'upper-chapter' => FidelityReadingView.upperChapter,
+          'upper-section' => FidelityReadingView.upperSection,
+          _ => null,
+        };
+        final viewport = readingView != null
+            ? MediaQuery.sizeOf(context)
+            : null;
         final wide =
             viewport != null &&
             viewport.width * MediaQuery.devicePixelRatioOf(context) > 1290;
         return FidelityCandidatePreview(
-          key: ValueKey((wide, viewport)),
-          reading: reading,
+          key: ValueKey((wide, viewport, readingView)),
+          readingView: readingView,
           wideReadingDetail: wide,
           readingViewport: viewport,
         );
@@ -27,11 +34,11 @@ void main() => runApp(
 class FidelityCandidatePreview extends StatefulWidget {
   const FidelityCandidatePreview({
     super.key,
-    this.reading = false,
+    this.readingView,
     this.wideReadingDetail = false,
     this.readingViewport,
   });
-  final bool reading;
+  final FidelityReadingView? readingView;
   final bool wideReadingDetail;
   final Size? readingViewport;
 
@@ -54,9 +61,10 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
     try {
       final asset = await FidelityStaticAsset.load(
         'tree_fidelity_candidate/tree_art.json',
-        loadReadingDetail: widget.reading,
+        loadReadingDetail: widget.readingView != null,
         wideReadingDetail: widget.wideReadingDetail,
         readingViewport: widget.readingViewport,
+        readingView: widget.readingView ?? FidelityReadingView.lowerPair,
       );
       if (!mounted) {
         asset.dispose();
@@ -83,7 +91,10 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
       body: RepaintBoundary(
         child: asset != null
             ? CustomPaint(
-                painter: _CandidatePainter(asset, reading: widget.reading),
+                painter: _CandidatePainter(
+                  asset,
+                  readingView: widget.readingView,
+                ),
                 child: const SizedBox.expand(),
               )
             : Center(
@@ -97,14 +108,15 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
 }
 
 class _CandidatePainter extends CustomPainter {
-  const _CandidatePainter(this.asset, {required this.reading});
+  const _CandidatePainter(this.asset, {required this.readingView});
   final FidelityStaticAsset asset;
-  final bool reading;
+  final FidelityReadingView? readingView;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (reading) {
-      asset.drawReading(canvas, size);
+    final view = readingView;
+    if (view != null) {
+      asset.drawReading(canvas, size, view: view);
       return;
     }
     final fitted = applyBoxFit(BoxFit.contain, asset.canvas, size).destination;
@@ -126,5 +138,5 @@ class _CandidatePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CandidatePainter oldDelegate) =>
-      asset != oldDelegate.asset || reading != oldDelegate.reading;
+      asset != oldDelegate.asset || readingView != oldDelegate.readingView;
 }

@@ -12,6 +12,37 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const run = bool.fromEnvironment('TREE_FIDELITY_EXPORTED_CANDIDATE');
   const directory = 'build/qa/fidelity-execution-baseline/static-art-candidate';
+  test('上方两席在各自阅读镜头中满足纸窗与留白', () async {
+    final asset = await FidelityStaticAsset.load(
+      '$directory/tree_art.json',
+      read: (path) async =>
+          ByteData.sublistView(await File(path).readAsBytes()),
+    );
+    addTearDown(asset.dispose);
+    for (final (view, id) in [
+      (FidelityReadingView.upperChapter, 'chapter-a'),
+      (FidelityReadingView.upperSection, 'section-a'),
+    ]) {
+      for (final (width, height) in [(360, 800), (430, 932), (900, 1280)]) {
+        final recorder = ui.PictureRecorder();
+        final seats = asset.drawReading(
+          ui.Canvas(recorder),
+          ui.Size(width.toDouble(), height.toDouble()),
+          view: view,
+        );
+        recorder.endRecording().dispose();
+        expect(seats.keys, [id]);
+        final seat = seats[id]!;
+        expect(seat.frame.width, closeTo(width == 360 ? 151.2 : 180, .001));
+        expect(seat.frame.left, greaterThanOrEqualTo(10));
+        expect(seat.frame.right, lessThanOrEqualTo(width - 10));
+        expect(seat.frame.top, greaterThanOrEqualTo(64));
+        expect(seat.frame.bottom, lessThanOrEqualTo(height - 64));
+        expect(seat.paper.height, greaterThanOrEqualTo(120));
+        expect(seat.fontSize, greaterThanOrEqualTo(18));
+      }
+    }
+  }, skip: !run);
   test('左章牌承托的裁口在接入母枝前完全退隐', () async {
     final file = File('$directory/chapter-b-support.png');
     final codec = await ui.instantiateImageCodec(await file.readAsBytes());

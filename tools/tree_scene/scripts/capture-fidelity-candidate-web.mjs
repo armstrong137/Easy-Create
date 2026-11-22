@@ -10,12 +10,14 @@ import { auditFidelityArt } from './audit-fidelity-art.mjs';
 const workspace = fileURLToPath(new URL('../../../', import.meta.url));
 const registered = process.argv.includes('--registered');
 const dpr = process.argv.includes('--dpr1') ? 1 : 3;
+const upper = process.argv.includes('--upper-chapter') ? 'upper-chapter'
+  : process.argv.includes('--upper-section') ? 'upper-section' : '';
 const source = resolve(workspace, 'build/qa/fidelity-execution-baseline',
   registered ? 'static-art-candidate-registered' : 'static-art-candidate', 'tree_art.json');
 const site = resolve(workspace, 'build/tree-fidelity-candidate');
 const out = resolve(workspace, 'build/qa/fidelity-execution-baseline',
-  (registered ? 'candidate-web-registered' : 'candidate-web') + (dpr === 1 ? '-dpr1' : ''));
-const reading = process.argv.includes('--reading');
+  (registered ? 'candidate-web-registered' : 'candidate-web') + (dpr === 1 ? '-dpr1' : '') + (upper ? '-' + upper : ''));
+const reading = upper || process.argv.includes('--reading');
 const bundle = 'tree_fidelity_candidate';
 const target = resolve(site, 'assets', bundle);
 const master = resolve(workspace, 'assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png');
@@ -49,8 +51,9 @@ auditFidelityArt(resolve(target, 'tree_art.json'), { masterPath: master });
 const served = new Map();
 function requiredAssets(width, height, variant) {
   const scale = 2 * width / asset.canvas[0];
-  const left = 587 - width / (2 * scale);
-  const top = 912 - height * .58 / scale;
+  const [cx, cy] = upper === 'upper-chapter' ? [220, 565] : upper === 'upper-section' ? [1030, 670] : [587, 912];
+  const left = cx - width / (2 * scale);
+  const top = cy - height * .58 / scale;
   return [...expected].filter(([path]) => {
     if (!variants.has(path) || variants.get(path) === 'base') return true;
     if (variants.get(path) !== variant) return false;
@@ -102,7 +105,7 @@ try {
       page.on('pageerror', error => errors.push(error.message));
       page.on('console', message => { if (message.type() === 'error' || message.text().includes('魔树候选资产加载失败')) errors.push(message.text()); });
       page.on('requestfailed', request => errors.push(request.failure()?.errorText + ' ' + request.url()));
-      await page.goto(reading ? url + '?view=reading' : url);
+      await page.goto(reading ? url + '?view=' + (upper || 'reading') : url);
       const variant = reading ? (width * dpr > 1290 ? 'wide' : 'standard') : 'base';
       try {
         await page.waitForSelector('flutter-view, flt-glass-pane', { state: 'attached', timeout: 12000 });
@@ -122,7 +125,11 @@ try {
           bounds = [Math.min(bounds[0], x), Math.min(bounds[1], y), Math.max(bounds[2], x), Math.max(bounds[3], y)];
         }
         const shape = [solidColor, ...bounds];
-        const hasTreeBounds = bounds[2] - bounds[0] >= width * dpr * .8
+        const hasParchment = [0, image.width - 1, (image.height - 1) * image.width, image.width * image.height - 1]
+          .some(pixel => image.data[pixel * 4] === 245 && image.data[pixel * 4 + 1] === 234 && image.data[pixel * 4 + 2] === 208);
+        const hasTreeBounds = upper ? hasParchment && bounds[2] - bounds[0] >= width * dpr * .36
+          && bounds[3] - bounds[1] >= width * dpr * .65
+          : bounds[2] - bounds[0] >= width * dpr * .8
           && bounds[3] - bounds[1] >= width * dpr * (2.3 / 3)
           && (reading ? bounds[3] < image.height - 10 * dpr / 3 : bounds[3] - bounds[1] < width * dpr);
         if (hasTreeBounds && solidColor > image.width * image.height / 18 && previousShape
@@ -140,7 +147,7 @@ try {
       }
       await writeFile(resolve(out, (reading ? '阅读-' : '全景-') + width + '.png'), screenshot);
       records.push({ viewport: [width, height], dpr, bounds, variant, served: Object.fromEntries(served), screenshotSha256: hash(screenshot) });
-      if (variant === 'wide' && width === 900) {
+      if (!upper && variant === 'wide' && width === 900) {
         const newHeight = 1600;
         const next = requiredAssets(width, newHeight, variant);
         served.clear();

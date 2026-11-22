@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-22 09:45:04　对应提交：ce653f9 之后的工作区状态
+> 生成时间：2026-11-22 09:50:28　对应提交：f3cf481 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,8 +13,8 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     276
-  Nodes:     7,913
-  Edges:     27,248
+  Nodes:     7,919
+  Edges:     27,268
   DB Size:   34.13 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
@@ -22,14 +22,14 @@ Index Statistics:
 Nodes by Kind:
   method          1,896
   function        1,806
-  constant        1,384
+  constant        1,386
   import          1,072
   variable        889
   class           541
   file            268
-  enum_member     29
+  enum_member     32
   type_alias      19
-  enum            7
+  enum            8
   namespace       2
 
 Files by Language:
@@ -332,7 +332,7 @@ Project Structure (276 files):
 |       |   |-- build.mjs (javascript, 10 symbols)
 |       |   |-- canvaskit-path-compat.test.mjs (javascript, 10 symbols)
 |       |   |-- capture-authored-growth.mjs (javascript, 17 symbols)
-|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 59 symbols)
+|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 61 symbols)
 |       |   |-- capture-fidelity-probe.mjs (javascript, 63 symbols)
 |       |   |-- capture-rectification.mjs (javascript, 16 symbols)
 |       |   |-- capture-state.mjs (javascript, 14 symbols)
@@ -398,7 +398,7 @@ Project Structure (276 files):
 |       |   `-- tree-growth.test.js (javascript, 5 symbols)
 |       |-- fidelity_candidate_preview.dart (dart, 14 symbols)
 |       |-- fidelity_preview.dart (dart, 25 symbols)
-|       |-- fidelity_static_asset.dart (dart, 31 symbols)
+|       |-- fidelity_static_asset.dart (dart, 35 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
 |       |-- seeded_outline_preview.dart (dart, 13 symbols)
 |       `-- volume_mesh_preview.dart (dart, 38 symbols)

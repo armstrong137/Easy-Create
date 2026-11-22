@@ -8,16 +8,23 @@ import 'package:flutter/services.dart';
 
 typedef _ReadingPlacement = ({ui.Offset pivot, double scale, ui.Offset shift});
 
+enum FidelityReadingView { lowerPair, upperChapter, upperSection }
+
 ({double scale, ui.Offset origin}) _readingCamera(
   ui.Size viewport,
   ui.Size canvas,
+  FidelityReadingView view,
 ) {
   final scale = 2 * viewport.width / canvas.width;
+  final center = switch (view) {
+    FidelityReadingView.lowerPair => const ui.Offset(587, 912),
+    FidelityReadingView.upperChapter => const ui.Offset(220, 565),
+    FidelityReadingView.upperSection => const ui.Offset(1030, 670),
+  };
   return (
     scale: scale,
     origin:
-        ui.Offset(viewport.width / 2, viewport.height * .58) -
-        const ui.Offset(587, 912) * scale,
+        ui.Offset(viewport.width / 2, viewport.height * .58) - center * scale,
   );
 }
 
@@ -53,6 +60,7 @@ class FidelityStaticAsset {
     bool loadReadingDetail = false,
     bool wideReadingDetail = false,
     ui.Size? readingViewport,
+    FidelityReadingView readingView = FidelityReadingView.lowerPair,
   }) async {
     final loadBytes = read ?? rootBundle.load;
     final bytes = await loadBytes(manifest);
@@ -81,7 +89,7 @@ class FidelityStaticAsset {
     final canvas = ui.Size(extent[0].toDouble(), extent[1].toDouble());
     ui.Rect? visible;
     if (readingViewport != null && !readingViewport.isEmpty) {
-      final camera = _readingCamera(readingViewport, canvas);
+      final camera = _readingCamera(readingViewport, canvas, readingView);
       visible =
           ((-camera.origin / camera.scale) & (readingViewport / camera.scale))
               .inflate(1);
@@ -143,11 +151,19 @@ class FidelityStaticAsset {
     ui.Canvas target,
     ui.Size viewport, {
     bool showDetail = true,
+    FidelityReadingView view = FidelityReadingView.lowerPair,
   }) {
-    final (scale: projection, :origin) = _readingCamera(viewport, canvas);
+    final (scale: projection, :origin) = _readingCamera(viewport, canvas, view);
     final sizes = <String, ({ui.Rect frame, ui.Rect paper, double fontSize})>{};
     final placements = <String, _ReadingPlacement>{};
-    final titles = {'chapter-b': '第二章', 'section-b': '第二节'};
+    final titles = switch (view) {
+      FidelityReadingView.lowerPair => const {
+        'chapter-b': '第二章',
+        'section-b': '第二节',
+      },
+      FidelityReadingView.upperChapter => const {'chapter-a': '第一章'},
+      FidelityReadingView.upperSection => const {'section-a': '第一节'},
+    };
     for (final plaque in _plaques) {
       final id = plaque['id'] as String;
       if (!titles.containsKey(id)) continue;
@@ -169,12 +185,15 @@ class FidelityStaticAsset {
       }
 
       final projected = project(frame);
-      final screenShift = ui.Offset(
-        projected.left.clamp(10, viewport.width - 10 - projected.width) -
-            projected.left,
-        projected.top.clamp(64, viewport.height - 64 - projected.height) -
-            projected.top,
-      );
+      // 直接接入原枝的上方框只能围绕实体挂点缩放。
+      final screenShift = plaque['supportPatchId'] == null
+          ? ui.Offset.zero
+          : ui.Offset(
+              projected.left.clamp(10, viewport.width - 10 - projected.width) -
+                  projected.left,
+              projected.top.clamp(64, viewport.height - 64 - projected.height) -
+                  projected.top,
+            );
       placements[id] = (
         pivot: pivot,
         scale: scale,

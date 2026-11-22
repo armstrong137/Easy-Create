@@ -107,7 +107,7 @@ for (const placement of main.plaqueRootClearanceDraft.placements) {
   ]);
   const paperPatchId = id + '-paper';
   let supportPatchId = null;
-  let framePort = null;
+  let framePort = point;
   if (support) {
     supportPatchId = id + '-support';
     const [x, y, width, height] = support.sourceCrop;
