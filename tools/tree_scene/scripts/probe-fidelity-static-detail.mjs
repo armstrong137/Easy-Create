@@ -1,4 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
 import { PNG } from 'pngjs';
 
@@ -8,6 +9,19 @@ const layout = JSON.parse(readFileSync(new URL('art_layout.json', root)));
 const regions = layout.detailSourceDraft.regions;
 const reading = process.argv.includes('--reading');
 const asset = process.argv.includes('--asset');
+const sampleAudit = process.argv.includes('--sample-audit');
+const closeup = reading || sampleAudit;
+const budget = regions.map(region => {
+  const bytes = readFileSync(new URL(region.source, root));
+  const native = [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+  const required = region.rect.slice(2).map((length, axis) =>
+    Math.ceil(length * 5400 / layout.canvas[axis]));
+  return {
+    id: region.id, source: region.source, native, required,
+    meets900: native.every((size, axis) => size >= required[axis]),
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+  };
+});
 const browser = await chromium.launch({ channel: 'chrome' });
 mkdirSync(output, { recursive: true });
 
@@ -20,15 +34,16 @@ try {
       headers: { 'access-control-allow-origin': '*' },
     });
   });
-  for (const [width, height] of asset ? [[860, 860]] : [[360, 800], [430, 932], [900, 1280]]) {
+  for (const [width, height] of sampleAudit ? [[900, 1280]]
+    : asset ? [[860, 860]] : [[360, 800], [430, 932], [900, 1280]]) {
     const size = width * 3;
-    const frameHeight = reading ? height * 3 : size;
-    const zoom = reading ? 2 : 1;
-    const origin = reading
+    const frameHeight = closeup ? height * 3 : size;
+    const zoom = closeup ? 2 : 1;
+    const origin = closeup
       ? [size / 2 - 587 * zoom * size / layout.canvas[0], frameHeight * 0.58 - 912 * zoom * size / layout.canvas[0]]
       : [0, 0];
     const suffix = reading ? '-阅读' : '';
-    const { png, plain, ...stats } = await page.evaluate(async ({ size, frameHeight, origin, zoom, canvasSize, masterPath, regions }) => {
+    const { png, plain, ...stats } = await page.evaluate(async ({ size, frameHeight, origin, zoom, canvasSize, masterPath, regions, passingIds, sampleAudit }) => {
       const scale = zoom * size / canvasSize;
       const load = async path => {
         const image = new Image();
@@ -48,12 +63,13 @@ try {
       const master = await load(masterPath);
       const scene = surface(size, frameHeight);
       scene.drawImage(master, ...origin, size * zoom, size * zoom);
-      const plain = scene.canvas.toDataURL().split(',')[1];
+      const plain = sampleAudit ? null : scene.canvas.toDataURL().split(',')[1];
       const rest = scene.getImageData(0, 0, size, frameHeight);
       const result = scene.createImageData(size, frameHeight);
       result.data.set(rest.data);
       const changes = new Float32Array(size * frameHeight * 3);
       const strongest = new Float32Array(size * frameHeight);
+      const coverage = sampleAudit ? new Uint8Array(size * frameHeight) : null;
       const regionCounts = [];
       const smooth = value => {
         const t = Math.max(0, Math.min(1, value));
@@ -91,6 +107,10 @@ try {
           const strength = 0.5 * smooth((edge - 8) / (0.12 * Math.min(width, height) * scale)) * Math.max(0, 1 - mismatch / 30);
           if (!strength) continue;
           contributing++;
+          if (coverage) {
+            const delta = Math.max(...[0, 1, 2].map(c => Math.abs(high[source + c] - low[source + c])));
+            if (delta * strength >= 1) coverage[pixel] |= passingIds.includes(region.id) ? 1 : 2;
+          }
           for (let c = 0; c < 3; c++) {
             const delta = strength * (high[source + c] - low[source + c]);
             changes[pixel * 3 + c] += delta;
@@ -111,8 +131,32 @@ try {
         if ([0, 1, 2].some(c => rest.data[i + c] !== result.data[i + c])) rgbChanged++;
       }
       scene.putImageData(result, 0, 0);
-      return { plain, size, frameHeight, origin, rgbChanged, alphaChanged, regionCounts, png: scene.canvas.toDataURL().split(',')[1] };
-    }, { size, frameHeight, origin, zoom, canvasSize: layout.canvas[0], masterPath: layout.masterPath, regions });
+      const coverageCounts = coverage ? [0, 0, 0, 0] : null;
+      const underBudgetBounds = [size, frameHeight, 0, 0];
+      if (coverageCounts) for (let pixel = 0; pixel < coverage.length; pixel++) {
+        const value = coverage[pixel];
+        coverageCounts[value]++;
+        if (value !== 2) continue;
+        const x = pixel % size, y = Math.floor(pixel / size);
+        underBudgetBounds[0] = Math.min(underBudgetBounds[0], x);
+        underBudgetBounds[1] = Math.min(underBudgetBounds[1], y);
+        underBudgetBounds[2] = Math.max(underBudgetBounds[2], x + 1);
+        underBudgetBounds[3] = Math.max(underBudgetBounds[3], y + 1);
+      }
+      return { plain, size, frameHeight, origin, rgbChanged, alphaChanged, regionCounts, coverageCounts,
+        underBudgetBounds: coverageCounts?.[2] ? underBudgetBounds : null,
+        png: sampleAudit ? null : scene.canvas.toDataURL().split(',')[1] };
+    }, { size, frameHeight, origin, zoom, canvasSize: layout.canvas[0], masterPath: layout.masterPath, regions,
+      passingIds: budget.filter(row => row.meets900).map(row => row.id), sampleAudit });
+    if (sampleAudit) {
+      const [, passingOnly, underBudgetOnly, both] = stats.coverageCounts;
+      const report = { viewport: [width, height], dpr: 3, zoom, origin, budget,
+        coverage: { passingOnly, underBudgetOnly, both, underBudgetBounds: stats.underBudgetBounds },
+        regionCounts: stats.regionCounts };
+      writeFileSync(new URL('宽屏原生采样审计.json', output), JSON.stringify(report, null, 2) + '\n');
+      console.log(JSON.stringify(report.coverage));
+      continue;
+    }
     if (stats.regionCounts.some(row => !row.contributing && !row.outsideViewport) || stats.alphaChanged || !stats.rgbChanged) {
       throw Error(JSON.stringify(stats));
     }
