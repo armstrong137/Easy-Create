@@ -1,11 +1,13 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { PNG } from 'pngjs';
 
 const root = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
 const output = new URL('../../../build/qa/fidelity-execution-baseline/flutter-scene/', import.meta.url);
 const layout = JSON.parse(readFileSync(new URL('art_layout.json', root)));
 const regions = layout.detailSourceDraft.regions;
 const reading = process.argv.includes('--reading');
+const asset = process.argv.includes('--asset');
 const browser = await chromium.launch({ channel: 'chrome' });
 mkdirSync(output, { recursive: true });
 
@@ -18,7 +20,7 @@ try {
       headers: { 'access-control-allow-origin': '*' },
     });
   });
-  for (const [width, height] of [[360, 800], [430, 932], [900, 1280]]) {
+  for (const [width, height] of asset ? [[860, 860]] : [[360, 800], [430, 932], [900, 1280]]) {
     const size = width * 3;
     const frameHeight = reading ? height * 3 : size;
     const zoom = reading ? 2 : 1;
@@ -114,9 +116,44 @@ try {
     if (stats.regionCounts.some(row => !row.contributing && !row.outsideViewport) || stats.alphaChanged || !stats.rgbChanged) {
       throw Error(JSON.stringify(stats));
     }
+    if (asset) {
+      const directory = new URL('../static-art-candidate/', output);
+      mkdirSync(directory, { recursive: true });
+      const original = PNG.sync.read(Buffer.from(plain, 'base64'));
+      const detail = PNG.sync.read(Buffer.from(png, 'base64'));
+      const pageSize = 516;
+      const tiles = [];
+      for (let y = 0; y < size; y += pageSize) for (let x = 0; x < size; x += pageSize) {
+        const tile = new PNG({ width: pageSize, height: pageSize });
+        let changed = 0;
+        let left = pageSize, top = pageSize, right = 0, bottom = 0;
+        for (let dy = 0; dy < pageSize; dy++) for (let dx = 0; dx < pageSize; dx++) {
+          const from = ((y + dy) * size + x + dx) * 4;
+          if (detail.data.readUInt32LE(from) === original.data.readUInt32LE(from)) continue;
+          detail.data.copy(tile.data, (dy * pageSize + dx) * 4, from, from + 4);
+          // 跨渲染器采样相位可能不同，限幅以免覆盖母稿的局部明暗。
+          tile.data[(dy * pageSize + dx) * 4 + 3] = 64;
+          left = Math.min(left, dx);
+          top = Math.min(top, dy);
+          right = Math.max(right, dx + 1);
+          bottom = Math.max(bottom, dy + 1);
+          changed++;
+        }
+        if (!changed) continue;
+        const id = 'reading-detail-' + x + '-' + y;
+        const width = right - left, height = bottom - top;
+        const cropped = new PNG({ width, height });
+        PNG.bitblt(tile, cropped, left, top, width, height, 0, 0);
+        writeFileSync(new URL(id + '.png', directory), PNG.sync.write(cropped));
+        tiles.push({ id, rect: [x + left, y + top, width, height].map(value => value * layout.canvas[0] / size), changed });
+      }
+      writeFileSync(new URL('reading-detail.json', directory), JSON.stringify({ size, tiles }));
+      if (!tiles.length) throw Error('没有可打包的高清细节');
+      continue;
+    }
     writeFileSync(new URL('未补绘原位母稿-' + size + suffix + '.png', output), Buffer.from(plain, 'base64'));
     writeFileSync(new URL('十四区原位母稿-' + size + suffix + '.png', output), Buffer.from(png, 'base64'));
-   writeFileSync(new URL('十四区原位母稿-' + size + suffix + '.json', output), JSON.stringify(stats, null, 2) + '\n');
+    writeFileSync(new URL('十四区原位母稿-' + size + suffix + '.json', output), JSON.stringify(stats, null, 2) + '\n');
     console.log(JSON.stringify(stats));
   }
 } finally {

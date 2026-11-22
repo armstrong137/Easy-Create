@@ -53,6 +53,9 @@ function check(change = () => {}) {
 }
 
 test('真实源框的环状资产通过', () => assert.equal(check().plaques, 1));
+test('阅读高清页超出母稿坐标时拒绝导出', () => assert.throws(() => check(asset => {
+  asset.readingDetail = [{ id: asset.pages[0].id, rect: [-1, 0, 1, 1], changed: 1 }];
+}), /阅读高清页范围/));
 test('源图哈希改变被拒绝', () => assert.throws(() => check((asset, directory) => {
   const altered = Buffer.concat([bytes, Buffer.from('校验负例')]);
   writeFileSync(join(directory, asset.pages[0].path), altered);

@@ -24,6 +24,7 @@ void main() {
     await loadReadingFont();
     final asset = await FidelityStaticAsset.load(
       '$directory/tree_art.json',
+      loadReadingDetail: true,
       read: (path) async =>
           ByteData.sublistView(await File(path).readAsBytes()),
     );
@@ -52,11 +53,45 @@ void main() {
       final picture = recorder.endRecording();
       final image = await picture.toImage(width * 3, height * 3);
       picture.dispose();
+      final detailPixels = (await image.toByteData(
+        format: ui.ImageByteFormat.rawRgba,
+      ))!.buffer.asUint8List();
       final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
       image.dispose();
       await File(
         '$directory/实渲阅读-$width.png',
       ).writeAsBytes(png.buffer.asUint8List());
+      final plainRecorder = ui.PictureRecorder();
+      asset.drawReading(
+        ui.Canvas(plainRecorder)..scale(3),
+        ui.Size(width.toDouble(), height.toDouble()),
+        showDetail: false,
+      );
+      final plainPicture = plainRecorder.endRecording();
+      final plain = await plainPicture.toImage(width * 3, height * 3);
+      plainPicture.dispose();
+      final plainPixels = (await plain.toByteData(
+        format: ui.ImageByteFormat.rawRgba,
+      ))!.buffer.asUint8List();
+      final plainPng = (await plain.toByteData(
+        format: ui.ImageByteFormat.png,
+      ))!;
+      plain.dispose();
+      var changed = 0;
+      var alphaChanged = 0;
+      for (var i = 0; i < detailPixels.length; i += 4) {
+        if (detailPixels[i + 3] != plainPixels[i + 3]) alphaChanged++;
+        if (detailPixels[i] != plainPixels[i] ||
+            detailPixels[i + 1] != plainPixels[i + 1] ||
+            detailPixels[i + 2] != plainPixels[i + 2]) {
+          changed++;
+        }
+      }
+      expect(changed, greaterThan(0));
+      expect(alphaChanged, 0);
+      await File(
+        '$directory/实渲阅读未补绘-$width.png',
+      ).writeAsBytes(plainPng.buffer.asUint8List());
     }
   }, skip: !run);
   test('导出的G1候选资产可直接解码、绘制和释放', () async {

@@ -177,8 +177,13 @@ for (const placement of main.plaqueRootClearanceDraft.placements) {
   plaques.push({ id, side: id.startsWith('chapter') ? 'left' : 'right', framePatchId: id, paperPatchId, supportPatchId,
     paperBindings: bindings, textBindings: bindings, supportPortId: port.id, framePort });
 }
+execFileSync(process.execPath, [
+  fileURLToPath(new URL('probe-fidelity-static-detail.mjs', import.meta.url)), '--asset',
+], { stdio: 'inherit' });
+const { tiles: readingDetail } = JSON.parse(readFileSync(new URL('reading-detail.json', file)));
+for (const tile of readingDetail) addPage(tile.id, new URL(tile.id + '.png', file));
 const art = { schemaVersion: 1, canvas: main.canvas, masterSha256: main.masterSha256,
-  ages: [0, .18, .42, .7, 1], pages, patches, ports, plaques };
+  ages: [0, .18, .42, .7, 1], pages, patches, ports, plaques, readingDetail };
 mkdirSync(new URL('.', file), { recursive: true });
 const encoded = JSON.stringify(art) + '\n';
 writeFileSync(file, encoded);

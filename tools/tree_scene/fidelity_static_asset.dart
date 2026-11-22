@@ -10,16 +10,24 @@ typedef _ReadingPlacement = ({ui.Offset pivot, double scale, ui.Offset shift});
 
 /// 静态候选专用加载器，复用每页解码图像。
 class FidelityStaticAsset {
-  FidelityStaticAsset._(this.canvas, this._pages, this._patches, this._plaques);
+  FidelityStaticAsset._(
+    this.canvas,
+    this._pages,
+    this._patches,
+    this._plaques,
+    this._readingDetail,
+  );
   final ui.Size canvas;
   final Map<String, ui.Image> _pages;
   final List<Map<String, dynamic>> _patches;
   final List<Map<String, dynamic>> _plaques;
+  final List<Map<String, dynamic>> _readingDetail;
   bool _disposed = false;
 
   static Future<FidelityStaticAsset> load(
     String manifest, {
     Future<ByteData> Function(String key)? read,
+    bool loadReadingDetail = false,
   }) async {
     final loadBytes = read ?? rootBundle.load;
     final bytes = await loadBytes(manifest);
@@ -38,9 +46,13 @@ class FidelityStaticAsset {
     }
     final uri = Uri.file(manifest, windows: false);
     final pages = <String, ui.Image>{};
+    final detail = ((data['readingDetail'] as List?) ?? const [])
+        .cast<Map<String, dynamic>>();
+    final detailIds = detail.map((tile) => tile['id']).toSet();
     try {
       for (final item in (data['pages'] as List).cast<Map<String, dynamic>>()) {
         final id = item['id'] as String;
+        if (!loadReadingDetail && detailIds.contains(id)) continue;
         if (pages.containsKey(id)) throw FormatException('纹理页重复 $id');
         final page = await loadBytes(uri.resolve(item['path'] as String).path);
         final codec = await ui.instantiateImageCodec(
@@ -68,6 +80,7 @@ class FidelityStaticAsset {
         pages,
         patches,
         (data['plaques'] as List).cast<Map<String, dynamic>>(),
+        loadReadingDetail ? detail : const [],
       );
     } catch (_) {
       for (final image in pages.values) {
@@ -83,8 +96,9 @@ class FidelityStaticAsset {
 
   Map<String, ({ui.Rect frame, ui.Rect paper, double fontSize})> drawReading(
     ui.Canvas target,
-    ui.Size viewport,
-  ) {
+    ui.Size viewport, {
+    bool showDetail = true,
+  }) {
     final projection = 2 * viewport.width / canvas.width;
     final origin =
         ui.Offset(viewport.width / 2, viewport.height * .58) -
@@ -130,7 +144,6 @@ class FidelityStaticAsset {
         fontSize: 19,
       );
     }
-    target.drawColor(const ui.Color(0xFFF5EAD0), ui.BlendMode.src);
     target.save();
     target.translate(origin.dx, origin.dy);
     target.scale(projection);
@@ -139,6 +152,7 @@ class FidelityStaticAsset {
       titles: titles,
       reading: placements,
       readingFont: 19 / projection,
+      showDetail: showDetail,
     );
     target.restore();
     return sizes;
@@ -156,6 +170,7 @@ class FidelityStaticAsset {
     required Map<String, String> titles,
     Map<String, _ReadingPlacement>? reading,
     double? readingFont,
+    bool showDetail = false,
   }) {
     if (_disposed) throw StateError('候选图集已释放');
     final plaques = {for (final item in _plaques) item['framePatchId']: item};
@@ -171,9 +186,37 @@ class FidelityStaticAsset {
         for (final key in ['framePatchId', 'paperPatchId', 'supportPatchId'])
           if (item[key] != null) item[key]: item['id'],
     };
+    var drawingTree = reading != null && _readingDetail.isNotEmpty;
+    if (drawingTree) target.saveLayer(ui.Offset.zero & canvas, ui.Paint());
     for (final patch in _patches) {
       final plaque = plaques[patch['id']];
       final owner = owners[patch['id']];
+      if (drawingTree && owner != null) {
+        for (final tile in showDetail ? _readingDetail : const []) {
+          final image = _pages[tile['id']]!;
+          final [x, y, w, h] = (tile['rect'] as List).cast<num>();
+          target.drawImageRect(
+            image,
+            ui.Rect.fromLTWH(
+              0,
+              0,
+              image.width.toDouble(),
+              image.height.toDouble(),
+            ),
+            ui.Rect.fromLTWH(
+              x.toDouble(),
+              y.toDouble(),
+              w.toDouble(),
+              h.toDouble(),
+            ),
+            ui.Paint()
+              ..blendMode = ui.BlendMode.srcATop
+              ..filterQuality = ui.FilterQuality.low,
+          );
+        }
+        target.restore();
+        drawingTree = false;
+      }
       final placement = reading?[owner];
       if (reading != null && owner != null && placement == null) continue;
       if (!includePlaques &&
@@ -205,7 +248,14 @@ class FidelityStaticAsset {
           xy.length == 4 &&
           _nativeRectangle(xy, uv, indices, page)) {
         // 原位等大合层保留透明接缝，等场景合完再由外层缩放。
-        target.drawImage(page, xy.first, ui.Paint());
+        target.drawImage(
+          page,
+          xy.first,
+          ui.Paint()
+            ..filterQuality = reading == null
+                ? ui.FilterQuality.none
+                : ui.FilterQuality.high,
+        );
         continue;
       }
       if (plaque != null && plaque['paperPatchId'] == null) {
@@ -314,6 +364,7 @@ class FidelityStaticAsset {
       }
       target.restore();
     }
+    if (drawingTree) target.restore();
   }
 
   List<ui.Offset> _boundPoints(

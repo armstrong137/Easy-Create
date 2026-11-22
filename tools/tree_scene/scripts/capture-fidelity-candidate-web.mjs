@@ -21,6 +21,7 @@ await mkdir(target, { recursive: true });
 await mkdir(out, { recursive: true });
 
 const asset = JSON.parse(await readFile(source, 'utf8'));
+const detailIds = new Set((asset.readingDetail ?? []).map(tile => tile.id));
 const expected = new Map();
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 for (const page of asset.pages) {
@@ -28,7 +29,7 @@ for (const page of asset.pages) {
   const data = await readFile(resolve(dirname(source), page.path));
   page.path = page.id + '.png';
   await writeFile(resolve(target, page.path), data);
-  expected.set('assets/' + bundle + '/' + page.path, page.sha256);
+  if (reading || !detailIds.has(page.id)) expected.set('assets/' + bundle + '/' + page.path, page.sha256);
 }
 const manifest = JSON.stringify(asset);
 await writeFile(resolve(target, 'tree_art.json'), manifest);

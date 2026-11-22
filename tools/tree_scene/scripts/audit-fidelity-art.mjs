@@ -92,12 +92,23 @@ export function auditFidelityArt(input, { masterPath } = {}) {
   }
 
   const patches = byId(asset.patches, '网格');
+  const detail = byId(asset.readingDetail ?? [], '阅读高清页');
+  for (const tile of detail.values()) {
+    const page = pages.get(tile.id);
+    const [x, y, width, height] = tile.rect ?? [];
+    requireValid(page && tile.rect?.length === 4 && tile.rect.every(Number.isFinite) &&
+      x >= 0 && y >= 0 && width > 0 && height > 0 &&
+      x + width <= asset.canvas[0] && y + height <= asset.canvas[1] &&
+      Number.isInteger(tile.changed) && tile.changed > 0 && tile.changed <= page.width * page.height,
+    tile.id + ' 阅读高清页范围无效');
+  }
   const ports = byId(asset.ports, '端口');
   const orders = new Set();
   for (const patch of patches.values()) {
     requireValid(Number.isInteger(patch.order) && !orders.has(patch.order), patch.id + ' 层序无效或重复');
     orders.add(patch.order);
     const page = pages.get(patch.pageId);
+    requireValid(!detail.has(patch.pageId), patch.id + ' 基础网格不能引用阅读高清页');
     requireValid(page, patch.id + ' 缺少纹理页');
     patch.rest = pairs(patch.restXY, patch.id + ' 原位');
     const uv = pairs(patch.uvXY, patch.id + ' UV');

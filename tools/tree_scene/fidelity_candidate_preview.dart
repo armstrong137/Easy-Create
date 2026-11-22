@@ -35,6 +35,7 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
     try {
       final asset = await FidelityStaticAsset.load(
         'tree_fidelity_candidate/tree_art.json',
+        loadReadingDetail: widget.reading,
       );
       if (!mounted) {
         asset.dispose();

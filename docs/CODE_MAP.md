@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-22 08:48:21　对应提交：03a3f9b 之后的工作区状态
+> 生成时间：2026-11-22 08:54:48　对应提交：beaa43d 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,18 +13,18 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     275
-  Nodes:     7,802
-  Edges:     27,049
-  DB Size:   33.61 MB
+  Nodes:     7,825
+  Edges:     27,088
+  DB Size:   33.66 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,896
   function        1,795
-  constant        1,307
-  import          1,067
-  variable        872
+  constant        1,320
+  import          1,068
+  variable        881
   class           541
   file            267
   enum_member     29
@@ -331,7 +331,7 @@ Project Structure (275 files):
 |       |   |-- build.mjs (javascript, 10 symbols)
 |       |   |-- canvaskit-path-compat.test.mjs (javascript, 10 symbols)
 |       |   |-- capture-authored-growth.mjs (javascript, 17 symbols)
-|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 44 symbols)
+|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 45 symbols)
 |       |   |-- capture-fidelity-probe.mjs (javascript, 63 symbols)
 |       |   |-- capture-rectification.mjs (javascript, 16 symbols)
 |       |   |-- capture-state.mjs (javascript, 14 symbols)
@@ -356,7 +356,7 @@ Project Structure (275 files):
 |       |   |-- probe-fidelity-reading-pages.mjs (javascript, 28 symbols)
 |       |   |-- probe-fidelity-root-axes.mjs (javascript, 28 symbols)
 |       |   |-- probe-fidelity-root-strips.mjs (javascript, 35 symbols)
-|       |   |-- probe-fidelity-static-detail.mjs (javascript, 15 symbols)
+|       |   |-- probe-fidelity-static-detail.mjs (javascript, 37 symbols)
 |       |   |-- probe-fidelity-visible-layers.mjs (javascript, 36 symbols)
 |       |   |-- probe-root-collar-asset.mjs (javascript, 21 symbols)
 |       |   |-- probe-root-sections.mjs (javascript, 7 symbols)
