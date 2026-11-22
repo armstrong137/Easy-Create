@@ -1,13 +1,20 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 
-const [leftPath, rightPath] = process.argv.slice(2);
-if (!leftPath || !rightPath) throw Error('请传入左右根颈补绘 PNG');
+const [leftPath, rightPath, stripPath] = process.argv.slice(2);
 const root = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
 const layout = JSON.parse(readFileSync(new URL('art_layout.json', root)));
 const collar = layout.detailSourceDraft.regions.find(region => region.id === 'root-collar');
 const reference = PNG.sync.read(readFileSync(new URL(collar.source, root)));
+if (!leftPath || !rightPath) throw Error('请传入左右根颈补绘 PNG，或使用 --reference-strip <输出 PNG>');
+if (leftPath === '--reference-strip') {
+  const x = Math.round(reference.width * .75);
+  const crop = new PNG({ width: reference.width - x, height: reference.height });
+  PNG.bitblt(reference, crop, x, 0, crop.width, crop.height, 0, 0);
+  writeFileSync(rightPath, PNG.sync.write(crop));
+  process.exit(0);
+}
 
 function sampled(image, x, y) {
   const channels = [0, 0, 0, 0];
@@ -68,19 +75,34 @@ function fit(source, seed, target) {
 }
 
 const report = [];
-for (const [id, file, start, usefulWidth] of [
-  ['left', leftPath, 0, 883], ['right', rightPath, .48, 1092],
-]) {
+const inputs = [
+  ['left', leftPath, 0, .52, 883], ['right', rightPath, .48, .52, 1092],
+];
+if (stripPath) inputs.push(['right-strip', stripPath, .75, .25, null]);
+for (const [id, file, start, span, usefulWidth] of inputs) {
   const bytes = readFileSync(file);
   const image = PNG.sync.read(bytes);
-  const width = usefulWidth / image.width;
+  let begin = 0, end = usefulWidth ?? image.width;
+  if (usefulWidth == null) {
+    const opaqueColumns = new Uint32Array(image.width);
+    for (let y = 0; y < image.height; y++) for (let x = 0; x < image.width; x++) {
+      if (image.data[(y * image.width + x) * 4 + 3] >= 128) opaqueColumns[x]++;
+    }
+    begin = opaqueColumns.findIndex(count => count > image.height / 10);
+    end = opaqueColumns.findLastIndex(count => count > image.height / 10) + 1;
+    if (begin < 0) throw Error('右侧根颈候选缺少有效透明图像');
+  }
+  const offset = begin / image.width;
+  const width = (end - begin) / image.width;
   const source = grid(image);
-  const target = [start, 0, .52, 1];
-  const full = fit(source, [0, 0, width, 1], target);
+  const target = [start, 0, span, 1];
+  const full = fit(source, [offset, 0, width, 1], target);
   const patches = [];
-  for (const y of [0, .29, .58]) for (const x of [0, .44]) {
-    const local = [start + x * .52, y, .56 * .52, .42];
-    const result = fit(source, [x * width, y, .56 * width, .42], local);
+  const strip = usefulWidth == null;
+  const patchWidth = strip ? 1 : .56;
+  for (const y of [0, .29, .58]) for (const x of strip ? [0] : [0, .44]) {
+    const local = [start + x * span, y, patchWidth * span, .42];
+    const result = fit(source, [offset + x * width, y, patchWidth * width, .42], local);
     const [u, v, w, h] = result.bounds;
     const native = [
       Math.floor((Math.min(1, u + w) - Math.max(0, u)) * image.width),
@@ -91,6 +113,6 @@ for (const [id, file, start, usefulWidth] of [
     patches.push({ target: local, ...result, native, required });
   }
   report.push({ id, file, size: [image.width, image.height], sha256: createHash('sha256').update(bytes).digest('hex'),
-    original: evaluate(source, [0, 0, width, 1], target, 64), full, patches });
+    original: evaluate(source, [offset, 0, width, 1], target, 64), full, patches });
 }
 console.log(JSON.stringify(report, null, 2));

@@ -169,31 +169,67 @@ try {
       scene.putImageData(result, 0, 0);
       const coverageCounts = coverage ? [0, 0, 0, 0] : null;
       const underBudgetBounds = [size, frameHeight, 0, 0];
+      const collar = regions.find(region => region.id === 'root-collar').rect;
+      const grid = coverageCounts ? Array.from({ length: 12 }, (_, index) => ({
+        rect: [collar[0] + index % 4 * collar[2] / 4, collar[1] + Math.floor(index / 4) * collar[3] / 3,
+          collar[2] / 4, collar[3] / 3],
+        pixels: 0,
+      })) : null;
       if (coverageCounts) for (let pixel = 0; pixel < coverage.length; pixel++) {
         const value = coverage[pixel];
         coverageCounts[value]++;
         if (value !== 2) continue;
         const x = pixel % size, y = Math.floor(pixel / size);
+        const column = Math.floor(((x + .5 - origin[0]) / scale - collar[0]) / (collar[2] / 4));
+        const row = Math.floor(((y + .5 - origin[1]) / scale - collar[1]) / (collar[3] / 3));
+        if (column >= 0 && column < 4 && row >= 0 && row < 3) grid[row * 4 + column].pixels++;
         underBudgetBounds[0] = Math.min(underBudgetBounds[0], x);
         underBudgetBounds[1] = Math.min(underBudgetBounds[1], y);
         underBudgetBounds[2] = Math.max(underBudgetBounds[2], x + 1);
         underBudgetBounds[3] = Math.max(underBudgetBounds[3], y + 1);
       }
+      let gapMap = null;
+      if (coverageCounts?.[2]) {
+        const [x, y, right, bottom] = underBudgetBounds;
+        const w = right - x, h = bottom - y;
+        const map = surface(w, h);
+        const frame = map.createImageData(w, h);
+        for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) {
+          const from = ((y + dy) * size + x + dx) * 4;
+          const to = (dy * w + dx) * 4;
+          frame.data.set(rest.data.subarray(from, from + 4), to);
+          if (coverage[from / 4] !== 2) continue;
+          frame.data[to] = 246;
+          frame.data[to + 1] = 25;
+          frame.data[to + 2] = 129;
+          frame.data[to + 3] = 255;
+        }
+        map.putImageData(frame, 0, 0);
+        gapMap = map.canvas.toDataURL().split(',')[1];
+      }
       return { plain, size, frameHeight, origin, rgbChanged, alphaChanged, regionCounts, coverageCounts,
-        underBudgetBounds: coverageCounts?.[2] ? underBudgetBounds : null,
+        underBudgetBounds: coverageCounts?.[2] ? underBudgetBounds : null, gapMap, grid,
         png: sampleAudit ? null : scene.canvas.toDataURL().split(',')[1] };
     }, { size, frameHeight, origin, rasterWidth, canvasSize: layout.canvas[0], masterPath: layout.masterPath, regions,
       passingIds: budget.filter(row => row.meets900).map(row => row.id), sampleAudit, wideAsset });
     if (sampleAudit) {
       const [, passingOnly, underBudgetOnly, both] = stats.coverageCounts;
+      if (stats.grid.reduce((sum, cell) => sum + cell.pixels, 0) !== underBudgetOnly) {
+        throw Error('缺口网格计数与像素掩码不一致');
+      }
       const report = { viewport: [width, height], dpr: 3, zoom, origin, budget,
         coverage: { passingOnly, underBudgetOnly, both, underBudgetBounds: stats.underBudgetBounds },
-        regionCounts: stats.regionCounts };
+        regionCounts: stats.regionCounts, gapGrid: stats.grid };
       const name = candidateFiles.size ? '宽屏原生采样审计-根颈试接.json' : '宽屏原生采样审计.json';
       writeFileSync(new URL(name, output), JSON.stringify(report, null, 2) + '\n');
+      if (stats.gapMap) {
+        writeFileSync(new URL(name.replace('.json', '-缺口.png'), output), Buffer.from(stats.gapMap, 'base64'));
+      }
       console.log(JSON.stringify(report.coverage));
       continue;
     }
+    delete stats.gapMap;
+    delete stats.grid;
     if ((!wideAsset && stats.regionCounts.some(row => !row.contributing && !row.outsideViewport)) || stats.alphaChanged || !stats.rgbChanged) {
       throw Error(JSON.stringify(stats));
     }

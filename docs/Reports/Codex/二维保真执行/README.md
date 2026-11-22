@@ -197,4 +197,12 @@ node tools/tree_scene/scripts/probe-fidelity-static-detail.mjs --sample-audit --
 
 试接结果写入 `宽屏原生采样审计-根颈试接.json`。错误候选 SHA-256 的负例会终止试接。下一步用剩余像素的位置掩码选择更窄的补绘范围并进行整图视觉复查。
 
+### 根颈剩余缺口的位置
+
+采样审计同时输出 `*-缺口.png`。粉色像素标记仍只由低密度源提供细节的位置，坐标起点为 JSON 中的 `underBudgetBounds`。解码 PNG 后逐像素核查，原始与五区试接分别有 289,748 和 222,501 个粉色像素，均与报告总数一致。
+
+五区试接后，母稿坐标内最高三格均在右侧根颈。三格合计 92,800 像素，占剩余缺口约 41.7%。优先补绘的完整窄带为 `[720,922,95,246]`，900 宽的原生预算为 410 × 1060。原图精确取样参考为 `build/qa/fidelity-execution-baseline/flutter-scene/根颈右带-源坐标取样.png`。局部配准入口支持第三张窄带候选，按三个重叠高度区分别复核。
+
+用 `node tools/tree_scene/scripts/audit-root-collar-registration.mjs --reference-strip <输出PNG>` 从原源稿复原 390 × 1008 的取样参考。将这个低密度参考作为第三个候选跑试接时，三个子区全部被筛除，剩余缺口仍为 222,501 像素。
+
 ![Flutter资产包文字绑点](Flutter资产包文字绑点.png)
