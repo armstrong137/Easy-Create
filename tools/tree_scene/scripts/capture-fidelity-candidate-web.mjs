@@ -9,10 +9,12 @@ import { auditFidelityArt } from './audit-fidelity-art.mjs';
 
 const workspace = fileURLToPath(new URL('../../../', import.meta.url));
 const registered = process.argv.includes('--registered');
+const dpr = process.argv.includes('--dpr1') ? 1 : 3;
 const source = resolve(workspace, 'build/qa/fidelity-execution-baseline',
   registered ? 'static-art-candidate-registered' : 'static-art-candidate', 'tree_art.json');
 const site = resolve(workspace, 'build/tree-fidelity-candidate');
-const out = resolve(workspace, 'build/qa/fidelity-execution-baseline', registered ? 'candidate-web-registered' : 'candidate-web');
+const out = resolve(workspace, 'build/qa/fidelity-execution-baseline',
+  (registered ? 'candidate-web-registered' : 'candidate-web') + (dpr === 1 ? '-dpr1' : ''));
 const reading = process.argv.includes('--reading');
 const bundle = 'tree_fidelity_candidate';
 const target = resolve(site, 'assets', bundle);
@@ -93,7 +95,7 @@ try {
   for (const [width, height] of [[360, 800], [430, 932], [900, 1280]]) {
     served.clear();
     browser = await chromium.launch({ channel: 'chrome' });
-    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 3, serviceWorkers: 'block' });
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, serviceWorkers: 'block' });
     try {
       const page = await context.newPage();
       const errors = [];
@@ -101,7 +103,7 @@ try {
       page.on('console', message => { if (message.type() === 'error' || message.text().includes('魔树候选资产加载失败')) errors.push(message.text()); });
       page.on('requestfailed', request => errors.push(request.failure()?.errorText + ' ' + request.url()));
       await page.goto(reading ? url + '?view=reading' : url);
-      const variant = reading ? (width > 430 ? 'wide' : 'standard') : 'base';
+      const variant = reading ? (width * dpr > 1290 ? 'wide' : 'standard') : 'base';
       try {
         await page.waitForSelector('flutter-view, flt-glass-pane', { state: 'attached', timeout: 12000 });
       } catch {
@@ -120,9 +122,9 @@ try {
           bounds = [Math.min(bounds[0], x), Math.min(bounds[1], y), Math.max(bounds[2], x), Math.max(bounds[3], y)];
         }
         const shape = [solidColor, ...bounds];
-        const hasTreeBounds = bounds[2] - bounds[0] >= width * 2.4
-          && bounds[3] - bounds[1] >= width * 2.3
-          && (reading ? bounds[3] < image.height - 10 : bounds[3] - bounds[1] < width * 3);
+        const hasTreeBounds = bounds[2] - bounds[0] >= width * dpr * .8
+          && bounds[3] - bounds[1] >= width * dpr * (2.3 / 3)
+          && (reading ? bounds[3] < image.height - 10 * dpr / 3 : bounds[3] - bounds[1] < width * dpr);
         if (hasTreeBounds && solidColor > image.width * image.height / 18 && previousShape
           && shape.every((value, i) => Math.abs(value - previousShape[i]) <= (i === 0 ? 30 : 1))) stable++;
         else stable = 0;
@@ -137,7 +139,7 @@ try {
         throw Error('实际响应的资产集合或哈希不符 ' + JSON.stringify([...served.keys()]));
       }
       await writeFile(resolve(out, (reading ? '阅读-' : '全景-') + width + '.png'), screenshot);
-      records.push({ viewport: [width, height], dpr: 3, bounds, variant, served: Object.fromEntries(served), screenshotSha256: hash(screenshot) });
+      records.push({ viewport: [width, height], dpr, bounds, variant, served: Object.fromEntries(served), screenshotSha256: hash(screenshot) });
       if (variant === 'wide' && width === 900) {
         const newHeight = 1600;
         const next = requiredAssets(width, newHeight, variant);
@@ -149,7 +151,7 @@ try {
         if (!matchingResponses(next) || errors.length) {
           throw Error(JSON.stringify({ resize: [width, newHeight], responses: served.size, expected: next.length, errors }));
         }
-        resize = { viewport: [width, newHeight], dpr: 3, served: Object.fromEntries(served) };
+        resize = { viewport: [width, newHeight], dpr, served: Object.fromEntries(served) };
       }
     } finally {
       await context.close();

@@ -244,6 +244,7 @@ try {
         pixels: 0,
       })) : null;
       const gapCauses = { noOpaqueSample: 0, lowSignal: 0, colorMismatch: 0, feather: 0 };
+      const seamGaps = [0, 0, 0];
       if (coverageCounts) for (let pixel = 0; pixel < coverage.length; pixel++) {
         const flags = coverage[pixel];
         const value = flags & 3;
@@ -254,6 +255,11 @@ try {
         else if (flags & 4) gapCauses.lowSignal++;
         else gapCauses.noOpaqueSample++;
         const x = pixel % size, y = Math.floor(pixel / size);
+        const sceneX = (x + .5 - origin[0]) / scale;
+        for (let i = 0; i < seamGaps.length; i++) {
+          const seamX = collar[0] + (i + 1) * collar[2] / 4;
+          if (Math.abs(sceneX - seamX) <= 12) seamGaps[i]++;
+        }
         const column = Math.floor(((x + .5 - origin[0]) / scale - collar[0]) / (collar[2] / 4));
         const row = Math.floor(((y + .5 - origin[1]) / scale - collar[1]) / (collar[3] / 3));
         if (column >= 0 && column < 4 && row >= 0 && row < 3) grid[row * 4 + column].pixels++;
@@ -282,7 +288,7 @@ try {
         gapMap = map.canvas.toDataURL().split(',')[1];
       }
       return { plain, size, frameHeight, origin, rgbChanged, alphaChanged, regionCounts, coverageCounts,
-        underBudgetBounds: coverageCounts?.[2] ? underBudgetBounds : null, gapMap, grid, gapCauses,
+        underBudgetBounds: coverageCounts?.[2] ? underBudgetBounds : null, gapMap, grid, gapCauses, seamGaps,
         png: sampleAudit && !sceneProof ? null : scene.canvas.toDataURL().split(',')[1] };
     }, { size, frameHeight, origin, rasterWidth, canvasSize: layout.canvas[0], masterPath: layout.masterPath, regions,
       passingIds: budget.filter(row => row.meets900).map(row => row.id), sampleAudit, sceneProof, wideAsset });
@@ -295,8 +301,9 @@ try {
       if (stats.alphaChanged) throw Error('宽屏补绘改变了树体透明度');
       const report = { viewport: [width, height], dpr: 3, zoom, origin, budget,
         coverage: { passingOnly, underBudgetOnly, both, underBudgetBounds: stats.underBudgetBounds },
-        regionCounts: stats.regionCounts, gapGrid: stats.grid, gapCauses: stats.gapCauses };
-      const suffix = regions.some(region => /^registered-strip-[0-2]-/.test(region.id))
+        regionCounts: stats.regionCounts, gapGrid: stats.grid, gapCauses: stats.gapCauses, seamGaps: stats.seamGaps };
+      const suffix = regions.some(region => region.id.startsWith('registered-seam-'))
+        ? '-根颈试接-跨缝' : regions.some(region => /^registered-strip-[0-2]-/.test(region.id))
         ? '-根颈试接-多窄带' : regions.some(region => region.id.startsWith('registered-right-strip-'))
           ? '-根颈试接-右带' : candidateFiles.size ? '-根颈试接' : '';
       const name = '宽屏原生采样审计' + suffix + '.json';
@@ -314,6 +321,7 @@ try {
     delete stats.gapMap;
     delete stats.grid;
     delete stats.gapCauses;
+    delete stats.seamGaps;
     if ((!wideAsset && stats.regionCounts.some(row => !row.contributing && !row.outsideViewport)) || stats.alphaChanged || !stats.rgbChanged) {
       throw Error(JSON.stringify(stats));
     }

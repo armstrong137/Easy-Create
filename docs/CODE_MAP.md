@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-22 09:35:42　对应提交：9e9f7d3 之后的工作区状态
+> 生成时间：2026-11-22 09:40:57　对应提交：9fce7a2 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,8 +13,8 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     276
-  Nodes:     7,901
-  Edges:     27,230
+  Nodes:     7,907
+  Edges:     27,237
   DB Size:   34.13 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
@@ -22,7 +22,7 @@ Index Statistics:
 Nodes by Kind:
   method          1,896
   function        1,805
-  constant        1,375
+  constant        1,381
   import          1,072
   variable        887
   class           541
@@ -321,7 +321,7 @@ Project Structure (276 files):
 |       |   |-- audit-fidelity-art.test.mjs (javascript, 17 symbols)
 |       |   |-- audit-reference-apertures.mjs (javascript, 38 symbols)
 |       |   |-- audit-reference-sources.mjs (javascript, 15 symbols)
-|       |   |-- audit-root-collar-registration.mjs (javascript, 38 symbols)
+|       |   |-- audit-root-collar-registration.mjs (javascript, 43 symbols)
 |       |   |-- audit-shared-bark-chart.mjs (javascript, 30 symbols)
 |       |   |-- audit-volume-uv.mjs (javascript, 23 symbols)
 |       |   |-- build-hierarchical-bark-branch.mjs (javascript, 69 symbols)
@@ -332,7 +332,7 @@ Project Structure (276 files):
 |       |   |-- build.mjs (javascript, 10 symbols)
 |       |   |-- canvaskit-path-compat.test.mjs (javascript, 10 symbols)
 |       |   |-- capture-authored-growth.mjs (javascript, 17 symbols)
-|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 58 symbols)
+|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 59 symbols)
 |       |   |-- capture-fidelity-probe.mjs (javascript, 63 symbols)
 |       |   |-- capture-rectification.mjs (javascript, 16 symbols)
 |       |   |-- capture-state.mjs (javascript, 14 symbols)
