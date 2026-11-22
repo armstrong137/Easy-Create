@@ -11,11 +11,13 @@ const reading = process.argv.includes('--reading');
 const asset = process.argv.includes('--asset');
 const wideAsset = process.argv.includes('--wide-asset');
 const sampleAudit = process.argv.includes('--sample-audit');
+const sceneProof = process.argv.includes('--scene-proof');
 const closeup = reading || sampleAudit;
+if (sceneProof && !sampleAudit) throw Error('整树图仅用于采样审计');
 const registrationFlag = process.argv.indexOf('--registration');
 const candidateFiles = new Map();
 if (registrationFlag !== -1) {
-  if (!sampleAudit) throw Error('局部配准仅用于采样审计');
+  if (!sampleAudit && !asset && !wideAsset) throw Error('局部配准仅用于采样审计或独立候选导出');
   const report = JSON.parse(readFileSync(process.argv[registrationFlag + 1], 'utf8'));
   const [left, top, collarWidth, collarHeight] = regions.find(region => region.id === 'root-collar').rect;
   for (const source of report) {
@@ -77,7 +79,7 @@ try {
       ? [size / 2 - 587 * zoom * size / layout.canvas[0], frameHeight * 0.58 - 912 * zoom * size / layout.canvas[0]]
       : [halo - tileLeft, halo - tileTop];
     const suffix = reading ? '-阅读' : '';
-    const { png, plain, ...stats } = await page.evaluate(async ({ size, frameHeight, origin, rasterWidth, canvasSize, masterPath, regions, passingIds, sampleAudit, wideAsset }) => {
+    const { png, plain, ...stats } = await page.evaluate(async ({ size, frameHeight, origin, rasterWidth, canvasSize, masterPath, regions, passingIds, sampleAudit, sceneProof, wideAsset }) => {
       const scale = rasterWidth / canvasSize;
       const load = async path => {
         const image = new Image();
@@ -97,7 +99,7 @@ try {
       const master = await load(masterPath);
       const scene = surface(size, frameHeight);
       scene.drawImage(master, ...origin, rasterWidth, rasterWidth);
-      const plain = sampleAudit ? null : scene.canvas.toDataURL().split(',')[1];
+      const plain = sampleAudit && !sceneProof ? null : scene.canvas.toDataURL().split(',')[1];
       const rest = scene.getImageData(0, 0, size, frameHeight);
       const result = scene.createImageData(size, frameHeight);
       result.data.set(rest.data);
@@ -209,23 +211,29 @@ try {
       }
       return { plain, size, frameHeight, origin, rgbChanged, alphaChanged, regionCounts, coverageCounts,
         underBudgetBounds: coverageCounts?.[2] ? underBudgetBounds : null, gapMap, grid,
-        png: sampleAudit ? null : scene.canvas.toDataURL().split(',')[1] };
+        png: sampleAudit && !sceneProof ? null : scene.canvas.toDataURL().split(',')[1] };
     }, { size, frameHeight, origin, rasterWidth, canvasSize: layout.canvas[0], masterPath: layout.masterPath, regions,
-      passingIds: budget.filter(row => row.meets900).map(row => row.id), sampleAudit, wideAsset });
+      passingIds: budget.filter(row => row.meets900).map(row => row.id), sampleAudit, sceneProof, wideAsset });
     if (sampleAudit) {
       const [, passingOnly, underBudgetOnly, both] = stats.coverageCounts;
       if (stats.grid.reduce((sum, cell) => sum + cell.pixels, 0) !== underBudgetOnly) {
         throw Error('缺口网格计数与像素掩码不一致');
       }
+      if (stats.alphaChanged) throw Error('宽屏补绘改变了树体透明度');
       const report = { viewport: [width, height], dpr: 3, zoom, origin, budget,
         coverage: { passingOnly, underBudgetOnly, both, underBudgetBounds: stats.underBudgetBounds },
         regionCounts: stats.regionCounts, gapGrid: stats.grid };
-      const suffix = regions.some(region => region.id.startsWith('registered-right-strip-'))
-        ? '-根颈试接-右带' : candidateFiles.size ? '-根颈试接' : '';
+      const suffix = regions.some(region => /^registered-strip-[0-2]-/.test(region.id))
+        ? '-根颈试接-多窄带' : regions.some(region => region.id.startsWith('registered-right-strip-'))
+          ? '-根颈试接-右带' : candidateFiles.size ? '-根颈试接' : '';
       const name = '宽屏原生采样审计' + suffix + '.json';
       writeFileSync(new URL(name, output), JSON.stringify(report, null, 2) + '\n');
       if (stats.gapMap) {
         writeFileSync(new URL(name.replace('.json', '-缺口.png'), output), Buffer.from(stats.gapMap, 'base64'));
+      }
+      if (sceneProof) {
+        writeFileSync(new URL(name.replace('.json', '-母稿.png'), output), Buffer.from(plain, 'base64'));
+        writeFileSync(new URL(name.replace('.json', '-整树.png'), output), Buffer.from(png, 'base64'));
       }
       console.log(JSON.stringify(report.coverage));
       continue;
@@ -236,7 +244,7 @@ try {
       throw Error(JSON.stringify(stats));
     }
     if (asset || wideAsset) {
-      const directory = new URL('../static-art-candidate/', output);
+      const directory = new URL(candidateFiles.size ? '../static-art-candidate-registered/' : '../static-art-candidate/', output);
       mkdirSync(directory, { recursive: true });
       const original = PNG.sync.read(Buffer.from(plain, 'base64'));
       const detail = PNG.sync.read(Buffer.from(png, 'base64'));
@@ -280,7 +288,8 @@ try {
     console.log(JSON.stringify(stats));
   }
   if (wideAsset) {
-    writeFileSync(new URL('../static-art-candidate/reading-detail-wide.json', output),
+    const directory = candidateFiles.size ? '../static-art-candidate-registered/' : '../static-art-candidate/';
+    writeFileSync(new URL(directory + 'reading-detail-wide.json', output),
       JSON.stringify({ size: 5400, tiles: wideTiles }));
   }
 } finally {

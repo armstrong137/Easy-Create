@@ -10,7 +10,10 @@ import { auditFidelityArt } from './audit-fidelity-art.mjs';
 const root = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
 const workspace = new URL('../../../', import.meta.url);
 const build = new URL('build/qa/fidelity-execution-baseline/', workspace);
-const file = new URL('static-art-candidate/tree_art.json', build);
+const hasRegistration = process.argv[2] === '--registration';
+const registration = hasRegistration ? process.argv[3] : null;
+if (hasRegistration && !registration) throw Error('请指定根颈局部配准报告');
+const file = new URL((hasRegistration ? 'static-art-candidate-registered' : 'static-art-candidate') + '/tree_art.json', build);
 const main = JSON.parse(readFileSync(new URL('art_layout.json', root)));
 const masterFile = new URL(main.masterPath, root);
 const master = PNG.sync.read(readFileSync(masterFile));
@@ -180,6 +183,7 @@ for (const placement of main.plaqueRootClearanceDraft.placements) {
 for (const mode of ['--asset', '--wide-asset']) {
   execFileSync(process.execPath, [
     fileURLToPath(new URL('probe-fidelity-static-detail.mjs', import.meta.url)), mode,
+    ...(registration ? ['--registration', registration] : []),
   ], { stdio: 'inherit' });
 }
 const { tiles: readingDetail } = JSON.parse(readFileSync(new URL('reading-detail.json', file)));

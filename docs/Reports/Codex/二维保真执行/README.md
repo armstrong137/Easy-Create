@@ -209,4 +209,14 @@ node tools/tree_scene/scripts/probe-fidelity-static-detail.mjs --sample-audit --
 
 把归档 PNG 作为配准命令的第三个位置参数。取样框完全位于源图内时，三个高度段各有 764 × 847 个有效像素，对应预算 410 × 445，共同实体 RGB 平均差 12.68 至 13.77。重复 900 宽审计，根颈独有低密度贡献降至 168,724，比五区试接再减少 53,777。独立结果和缺口图使用 `宽屏原生采样审计-根颈试接-右带` 文件名前缀。还需补足余下缺口并实渲整体，G1 待验收。
 
+### 四条根颈窄带的试接与整树对照
+
+以同样的参考提取方法生成左起第 0、1、2 条窄带，补齐此前的第 3 条右带。新增三张 ImageGen 源均为 780 × 2017，要求保持各自 390 × 1008 参考裁区的原轮廓、孔洞、遮挡和明暗，只补细木纹。源稿为 `assets/source/magic_tree/fidelity_v1/raw/mature-root-strip-{0,1,2}-candidate-v1.png`，其 SHA-256 分别为 `bab74e7ac623e332c61446c3654d7864124bc69a65fc1c63376c4a39270aa511`、`9cbede1a1b996b46a60ce8b7c9c326b5940e180e5b3c06e1f4bc3621c7ca1107`、`7a0fa97d92249e478398ff5962a51dd0967504c13a08e7691c87e12b6bb6e522`。
+
+新增九个局部取样段通过尺寸、掩码和色差筛选。已有片区与四带合用，剩余低密度独有像素从 168,724 降至 101,753。使用 `--sample-audit --scene-proof --registration <配准JSON>` 输出同镜头透明整树图。900 宽的试接与原始补绘整树相比，963,574 个像素发生颜色变化，全部落在根颈矩形内，alpha 差分为零。报告及整树图使用 `宽屏原生采样审计-根颈试接-多窄带` 前缀。
+
+复跑前三个参考时，给 `--reference-strip <输出PNG>` 补上列号 0、1、2。配准命令前三个参数与之前相同，随后按顺序追加三张新窄带。将生成的配准 JSON 传给 `export-fidelity-static-candidate.mjs --registration <配准JSON>`，可导出独立的 `static-art-candidate-registered` QA 资产包。接着用 `capture-fidelity-candidate-web.mjs --registered --reading` 实渲试接阅读态，用 `capture-fidelity-candidate-web.mjs --registered` 实渲全景。输出目录为 `candidate-web-registered`。
+
+Windows Chrome 同一 Flutter 预览从独立试接资源包成功采集三档 DPR 3。360、430、900 宽分别有 117,246、171,038、706,062 个阅读像素变化，最大 RGB 通道差为 10、8、12，差异全部在根颈及其采样边界内。三档全景截图的 SHA-256 与之前的基础候选相同。测试仍为两席阅读构图，剩余缺口、G1 美术整体准入及实体手机尚未通过。
+
 ![Flutter资产包文字绑点](Flutter资产包文字绑点.png)

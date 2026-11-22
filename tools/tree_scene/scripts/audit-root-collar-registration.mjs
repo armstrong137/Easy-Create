@@ -2,15 +2,18 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 
-const [leftPath, rightPath, stripPath] = process.argv.slice(2);
+const [leftPath, rightPath, stripPath, ...otherStrips] = process.argv.slice(2);
 const root = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
 const layout = JSON.parse(readFileSync(new URL('art_layout.json', root)));
 const collar = layout.detailSourceDraft.regions.find(region => region.id === 'root-collar');
 const reference = PNG.sync.read(readFileSync(new URL(collar.source, root)));
 if (!leftPath || !rightPath) throw Error('请传入左右根颈补绘 PNG，或使用 --reference-strip <输出 PNG>');
 if (leftPath === '--reference-strip') {
-  const x = Math.round(reference.width * .75);
-  const crop = new PNG({ width: reference.width - x, height: reference.height });
+  const column = stripPath === undefined ? 3 : Number(stripPath);
+  if (!Number.isInteger(column) || column < 0 || column > 3) throw Error('窄带列号必须在 0 至 3 之间');
+  const x = Math.round(reference.width * column / 4);
+  const right = Math.round(reference.width * (column + 1) / 4);
+  const crop = new PNG({ width: right - x, height: reference.height });
   PNG.bitblt(reference, crop, x, 0, crop.width, crop.height, 0, 0);
   writeFileSync(rightPath, PNG.sync.write(crop));
   process.exit(0);
@@ -81,6 +84,10 @@ const inputs = [
   ['left', leftPath, 0, .52, 883], ['right', rightPath, .48, .52, 1092],
 ];
 if (stripPath) inputs.push(['right-strip', stripPath, .75, .25, null]);
+for (const [column, path] of otherStrips.entries()) {
+  if (column > 2) throw Error('只支持另外三个窄带');
+  inputs.push(['strip-' + column, path, column / 4, .25, null]);
+}
 for (const [id, file, start, span, usefulWidth] of inputs) {
   const bytes = readFileSync(file);
   const image = PNG.sync.read(bytes);

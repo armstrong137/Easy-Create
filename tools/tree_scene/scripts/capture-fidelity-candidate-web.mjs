@@ -8,9 +8,11 @@ import { PNG } from 'pngjs';
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 
 const workspace = fileURLToPath(new URL('../../../', import.meta.url));
-const source = resolve(workspace, 'build/qa/fidelity-execution-baseline/static-art-candidate/tree_art.json');
+const registered = process.argv.includes('--registered');
+const source = resolve(workspace, 'build/qa/fidelity-execution-baseline',
+  registered ? 'static-art-candidate-registered' : 'static-art-candidate', 'tree_art.json');
 const site = resolve(workspace, 'build/tree-fidelity-candidate');
-const out = resolve(workspace, 'build/qa/fidelity-execution-baseline/candidate-web');
+const out = resolve(workspace, 'build/qa/fidelity-execution-baseline', registered ? 'candidate-web-registered' : 'candidate-web');
 const reading = process.argv.includes('--reading');
 const bundle = 'tree_fidelity_candidate';
 const target = resolve(site, 'assets', bundle);
