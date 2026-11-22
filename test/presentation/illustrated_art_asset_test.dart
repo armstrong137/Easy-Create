@@ -22,14 +22,28 @@ void main() {
           .load();
   test('阅读态按同帧纸窗验收 360、430、900 宽的两席', () async {
     await loadReadingFont();
-    final asset = await FidelityStaticAsset.load(
-      '$directory/tree_art.json',
-      loadReadingDetail: true,
-      read: (path) async =>
-          ByteData.sublistView(await File(path).readAsBytes()),
-    );
-    addTearDown(asset.dispose);
     for (final (width, height) in [(360, 800), (430, 932), (900, 1280)]) {
+      final requests = <String>[];
+      final asset = await FidelityStaticAsset.load(
+        '$directory/tree_art.json',
+        loadReadingDetail: true,
+        wideReadingDetail: width == 900,
+        read: (path) async {
+          requests.add(path);
+          return ByteData.sublistView(await File(path).readAsBytes());
+        },
+      );
+      addTearDown(asset.dispose);
+      final detailRequests = requests.where(
+        (path) => path.contains('reading-detail-'),
+      );
+      expect(detailRequests, isNotEmpty);
+      expect(
+        detailRequests.every(
+          (path) => path.contains('reading-detail-wide-') == (width == 900),
+        ),
+        isTrue,
+      );
       final recorder = ui.PictureRecorder();
       final canvas = ui.Canvas(recorder)..scale(3);
       final sizes = asset.drawReading(
@@ -92,6 +106,7 @@ void main() {
       await File(
         '$directory/实渲阅读未补绘-$width.png',
       ).writeAsBytes(plainPng.buffer.asUint8List());
+      asset.dispose();
     }
   }, skip: !run);
   test('导出的G1候选资产可直接解码、绘制和释放', () async {

@@ -92,7 +92,7 @@ export function auditFidelityArt(input, { masterPath } = {}) {
   }
 
   const patches = byId(asset.patches, '网格');
-  const detail = byId(asset.readingDetail ?? [], '阅读高清页');
+  const detail = byId([...(asset.readingDetail ?? []), ...(asset.readingDetailWide ?? [])], '阅读高清页');
   for (const tile of detail.values()) {
     const page = pages.get(tile.id);
     const [x, y, width, height] = tile.rect ?? [];

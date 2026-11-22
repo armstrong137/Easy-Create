@@ -5,16 +5,33 @@ import 'fidelity_static_asset.dart';
 void main() => runApp(
   MaterialApp(
     debugShowCheckedModeBanner: false,
-    home: FidelityCandidatePreview(
-      reading: Uri.base.queryParameters['view'] == 'reading',
+    home: Builder(
+      builder: (context) {
+        final reading = Uri.base.queryParameters['view'] == 'reading';
+        final wide =
+            reading &&
+            MediaQuery.sizeOf(context).width *
+                    MediaQuery.devicePixelRatioOf(context) >
+                1290;
+        return FidelityCandidatePreview(
+          key: ValueKey(wide),
+          reading: reading,
+          wideReadingDetail: wide,
+        );
+      },
     ),
   ),
 );
 
 /// 独立预览从资源包解码静态候选，绘制与窗口尺寸共用同一等比变换。
 class FidelityCandidatePreview extends StatefulWidget {
-  const FidelityCandidatePreview({super.key, this.reading = false});
+  const FidelityCandidatePreview({
+    super.key,
+    this.reading = false,
+    this.wideReadingDetail = false,
+  });
   final bool reading;
+  final bool wideReadingDetail;
 
   @override
   State<FidelityCandidatePreview> createState() =>
@@ -36,6 +53,7 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
       final asset = await FidelityStaticAsset.load(
         'tree_fidelity_candidate/tree_art.json',
         loadReadingDetail: widget.reading,
+        wideReadingDetail: widget.wideReadingDetail,
       );
       if (!mounted) {
         asset.dispose();

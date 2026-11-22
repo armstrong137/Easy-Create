@@ -22,6 +22,8 @@ await mkdir(out, { recursive: true });
 
 const asset = JSON.parse(await readFile(source, 'utf8'));
 const detailIds = new Set((asset.readingDetail ?? []).map(tile => tile.id));
+const wideIds = new Set((asset.readingDetailWide ?? []).map(tile => tile.id));
+const variants = new Map();
 const expected = new Map();
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 for (const page of asset.pages) {
@@ -29,7 +31,9 @@ for (const page of asset.pages) {
   const data = await readFile(resolve(dirname(source), page.path));
   page.path = page.id + '.png';
   await writeFile(resolve(target, page.path), data);
-  if (reading || !detailIds.has(page.id)) expected.set('assets/' + bundle + '/' + page.path, page.sha256);
+  const key = 'assets/' + bundle + '/' + page.path;
+  expected.set(key, page.sha256);
+  variants.set(key, wideIds.has(page.id) ? 'wide' : detailIds.has(page.id) ? 'standard' : 'base');
 }
 const manifest = JSON.stringify(asset);
 await writeFile(resolve(target, 'tree_art.json'), manifest);
@@ -74,6 +78,7 @@ try {
       page.on('console', message => { if (message.type() === 'error' || message.text().includes('魔树候选资产加载失败')) errors.push(message.text()); });
       page.on('requestfailed', request => errors.push(request.failure()?.errorText + ' ' + request.url()));
       await page.goto(reading ? url + '?view=reading' : url);
+      const variant = reading ? (width > 430 ? 'wide' : 'standard') : 'base';
       try {
         await page.waitForSelector('flutter-view, flt-glass-pane', { state: 'attached', timeout: 12000 });
       } catch {
@@ -104,9 +109,13 @@ try {
         await writeFile(resolve(out, (reading ? '阅读异常-' : '异常-') + width + '.png'), screenshot);
         throw Error(JSON.stringify({ width, stable, errors, bounds, solidColor, served: served.size }));
       }
-      if ([...expected].some(([path, sha]) => served.get(path) !== sha)) throw Error('实际响应的资产哈希不符');
+      const required = [...expected].filter(([path]) =>
+        !variants.has(path) || variants.get(path) === 'base' || variants.get(path) === variant);
+      if (served.size !== required.length || required.some(([path, sha]) => served.get(path) !== sha)) {
+        throw Error('实际响应的资产集合或哈希不符 ' + JSON.stringify([...served.keys()]));
+      }
       await writeFile(resolve(out, (reading ? '阅读-' : '全景-') + width + '.png'), screenshot);
-      records.push({ viewport: [width, height], dpr: 3, bounds, screenshotSha256: hash(screenshot) });
+      records.push({ viewport: [width, height], dpr: 3, bounds, variant, served: Object.fromEntries(served), screenshotSha256: hash(screenshot) });
     } finally {
       await context.close();
       await browser.close();
@@ -115,7 +124,9 @@ try {
   }
   const report = { masterSha256: asset.masterSha256, pages: asset.pages.length, bundle: Object.fromEntries(expected), records };
   await writeFile(resolve(out, reading ? 'reading-report.json' : 'report.json'), JSON.stringify(report, null, 2) + '\n');
-  console.log(JSON.stringify(records));
+  console.log(JSON.stringify(records.map(({ served, ...record }) => ({
+    ...record, responses: Object.keys(served).length,
+  }))));
 } finally {
   await browser?.close();
   await new Promise(done => server.close(done));

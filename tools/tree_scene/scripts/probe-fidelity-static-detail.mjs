@@ -9,6 +9,7 @@ const layout = JSON.parse(readFileSync(new URL('art_layout.json', root)));
 const regions = layout.detailSourceDraft.regions;
 const reading = process.argv.includes('--reading');
 const asset = process.argv.includes('--asset');
+const wideAsset = process.argv.includes('--wide-asset');
 const sampleAudit = process.argv.includes('--sample-audit');
 const closeup = reading || sampleAudit;
 const budget = regions.map(region => {
@@ -34,17 +35,22 @@ try {
       headers: { 'access-control-allow-origin': '*' },
     });
   });
-  for (const [width, height] of sampleAudit ? [[900, 1280]]
+  const wideTiles = [];
+  for (const [width, height, tileLeft = 0, tileTop = 0] of sampleAudit ? [[900, 1280]]
+    : wideAsset ? [[900, 900], [900, 900, 2700, 0], [900, 900, 0, 2700], [900, 900, 2700, 2700]]
     : asset ? [[860, 860]] : [[360, 800], [430, 932], [900, 1280]]) {
-    const size = width * 3;
+    const tileExtent = width * 3;
+    const halo = wideAsset ? 16 : 0;
+    const size = tileExtent + halo * 2;
     const frameHeight = closeup ? height * 3 : size;
     const zoom = closeup ? 2 : 1;
+    const rasterWidth = wideAsset ? 5400 : tileExtent * zoom;
     const origin = closeup
       ? [size / 2 - 587 * zoom * size / layout.canvas[0], frameHeight * 0.58 - 912 * zoom * size / layout.canvas[0]]
-      : [0, 0];
+      : [halo - tileLeft, halo - tileTop];
     const suffix = reading ? '-阅读' : '';
-    const { png, plain, ...stats } = await page.evaluate(async ({ size, frameHeight, origin, zoom, canvasSize, masterPath, regions, passingIds, sampleAudit }) => {
-      const scale = zoom * size / canvasSize;
+    const { png, plain, ...stats } = await page.evaluate(async ({ size, frameHeight, origin, rasterWidth, canvasSize, masterPath, regions, passingIds, sampleAudit, wideAsset }) => {
+      const scale = rasterWidth / canvasSize;
       const load = async path => {
         const image = new Image();
         image.crossOrigin = 'anonymous';
@@ -62,7 +68,7 @@ try {
       }
       const master = await load(masterPath);
       const scene = surface(size, frameHeight);
-      scene.drawImage(master, ...origin, size * zoom, size * zoom);
+      scene.drawImage(master, ...origin, rasterWidth, rasterWidth);
       const plain = sampleAudit ? null : scene.canvas.toDataURL().split(',')[1];
       const rest = scene.getImageData(0, 0, size, frameHeight);
       const result = scene.createImageData(size, frameHeight);
@@ -90,7 +96,7 @@ try {
         const fine = surface(w, h), coarse = surface(w, h);
         const draw = ctx => ctx.drawImage(texture, tx - x0, ty - y0, width * scale, height * scale);
         draw(fine);
-        coarse.filter = 'blur(' + Math.max(1.5, 3 * w / texture.width) + 'px)';
+        coarse.filter = 'blur(' + Math.max(1.5, 3 * (wideAsset ? width * scale : w) / texture.width) + 'px)';
         draw(coarse);
         const high = fine.getImageData(0, 0, w, h).data;
         const low = coarse.getImageData(0, 0, w, h).data;
@@ -146,8 +152,8 @@ try {
       return { plain, size, frameHeight, origin, rgbChanged, alphaChanged, regionCounts, coverageCounts,
         underBudgetBounds: coverageCounts?.[2] ? underBudgetBounds : null,
         png: sampleAudit ? null : scene.canvas.toDataURL().split(',')[1] };
-    }, { size, frameHeight, origin, zoom, canvasSize: layout.canvas[0], masterPath: layout.masterPath, regions,
-      passingIds: budget.filter(row => row.meets900).map(row => row.id), sampleAudit });
+    }, { size, frameHeight, origin, rasterWidth, canvasSize: layout.canvas[0], masterPath: layout.masterPath, regions,
+      passingIds: budget.filter(row => row.meets900).map(row => row.id), sampleAudit, wideAsset });
     if (sampleAudit) {
       const [, passingOnly, underBudgetOnly, both] = stats.coverageCounts;
       const report = { viewport: [width, height], dpr: 3, zoom, origin, budget,
@@ -157,22 +163,22 @@ try {
       console.log(JSON.stringify(report.coverage));
       continue;
     }
-    if (stats.regionCounts.some(row => !row.contributing && !row.outsideViewport) || stats.alphaChanged || !stats.rgbChanged) {
+    if ((!wideAsset && stats.regionCounts.some(row => !row.contributing && !row.outsideViewport)) || stats.alphaChanged || !stats.rgbChanged) {
       throw Error(JSON.stringify(stats));
     }
-    if (asset) {
+    if (asset || wideAsset) {
       const directory = new URL('../static-art-candidate/', output);
       mkdirSync(directory, { recursive: true });
       const original = PNG.sync.read(Buffer.from(plain, 'base64'));
       const detail = PNG.sync.read(Buffer.from(png, 'base64'));
-      const pageSize = 516;
+      const pageSize = wideAsset ? 540 : 516;
       const tiles = [];
-      for (let y = 0; y < size; y += pageSize) for (let x = 0; x < size; x += pageSize) {
+      for (let y = 0; y < tileExtent; y += pageSize) for (let x = 0; x < tileExtent; x += pageSize) {
         const tile = new PNG({ width: pageSize, height: pageSize });
         let changed = 0;
         let left = pageSize, top = pageSize, right = 0, bottom = 0;
         for (let dy = 0; dy < pageSize; dy++) for (let dx = 0; dx < pageSize; dx++) {
-          const from = ((y + dy) * size + x + dx) * 4;
+          const from = ((y + dy + halo) * size + x + dx + halo) * 4;
           if (detail.data.readUInt32LE(from) === original.data.readUInt32LE(from)) continue;
           detail.data.copy(tile.data, (dy * pageSize + dx) * 4, from, from + 4);
           // 跨渲染器采样相位可能不同，限幅以免覆盖母稿的局部明暗。
@@ -184,21 +190,29 @@ try {
           changed++;
         }
         if (!changed) continue;
-        const id = 'reading-detail-' + x + '-' + y;
+        const id = 'reading-detail-' + (wideAsset ? 'wide-' : '') +
+          (x + tileLeft) + '-' + (y + tileTop);
         const width = right - left, height = bottom - top;
         const cropped = new PNG({ width, height });
         PNG.bitblt(tile, cropped, left, top, width, height, 0, 0);
         writeFileSync(new URL(id + '.png', directory), PNG.sync.write(cropped));
-        tiles.push({ id, rect: [x + left, y + top, width, height].map(value => value * layout.canvas[0] / size), changed });
+        tiles.push({ id, rect: [
+          x + left + tileLeft, y + top + tileTop, width, height,
+        ].map(value => value * layout.canvas[0] / rasterWidth), changed });
       }
-      writeFileSync(new URL('reading-detail.json', directory), JSON.stringify({ size, tiles }));
       if (!tiles.length) throw Error('没有可打包的高清细节');
+      if (wideAsset) wideTiles.push(...tiles);
+      else writeFileSync(new URL('reading-detail.json', directory), JSON.stringify({ size, tiles }));
       continue;
     }
     writeFileSync(new URL('未补绘原位母稿-' + size + suffix + '.png', output), Buffer.from(plain, 'base64'));
     writeFileSync(new URL('十四区原位母稿-' + size + suffix + '.png', output), Buffer.from(png, 'base64'));
     writeFileSync(new URL('十四区原位母稿-' + size + suffix + '.json', output), JSON.stringify(stats, null, 2) + '\n');
     console.log(JSON.stringify(stats));
+  }
+  if (wideAsset) {
+    writeFileSync(new URL('../static-art-candidate/reading-detail-wide.json', output),
+      JSON.stringify({ size: 5400, tiles: wideTiles }));
   }
 } finally {
   await browser.close();

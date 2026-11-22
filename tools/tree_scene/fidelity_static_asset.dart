@@ -28,6 +28,7 @@ class FidelityStaticAsset {
     String manifest, {
     Future<ByteData> Function(String key)? read,
     bool loadReadingDetail = false,
+    bool wideReadingDetail = false,
   }) async {
     final loadBytes = read ?? rootBundle.load;
     final bytes = await loadBytes(manifest);
@@ -46,13 +47,19 @@ class FidelityStaticAsset {
     }
     final uri = Uri.file(manifest, windows: false);
     final pages = <String, ui.Image>{};
-    final detail = ((data['readingDetail'] as List?) ?? const [])
+    final standard = ((data['readingDetail'] as List?) ?? const [])
         .cast<Map<String, dynamic>>();
-    final detailIds = detail.map((tile) => tile['id']).toSet();
+    final wide = ((data['readingDetailWide'] as List?) ?? const [])
+        .cast<Map<String, dynamic>>();
+    final detail = wideReadingDetail && wide.isNotEmpty ? wide : standard;
+    final detailIds = [...standard, ...wide].map((tile) => tile['id']).toSet();
+    final selectedIds = loadReadingDetail
+        ? detail.map((tile) => tile['id']).toSet()
+        : const <Object?>{};
     try {
       for (final item in (data['pages'] as List).cast<Map<String, dynamic>>()) {
         final id = item['id'] as String;
-        if (!loadReadingDetail && detailIds.contains(id)) continue;
+        if (detailIds.contains(id) && !selectedIds.contains(id)) continue;
         if (pages.containsKey(id)) throw FormatException('纹理页重复 $id');
         final page = await loadBytes(uri.resolve(item['path'] as String).path);
         final codec = await ui.instantiateImageCodec(

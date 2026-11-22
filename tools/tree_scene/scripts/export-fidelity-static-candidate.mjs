@@ -177,13 +177,16 @@ for (const placement of main.plaqueRootClearanceDraft.placements) {
   plaques.push({ id, side: id.startsWith('chapter') ? 'left' : 'right', framePatchId: id, paperPatchId, supportPatchId,
     paperBindings: bindings, textBindings: bindings, supportPortId: port.id, framePort });
 }
-execFileSync(process.execPath, [
-  fileURLToPath(new URL('probe-fidelity-static-detail.mjs', import.meta.url)), '--asset',
-], { stdio: 'inherit' });
+for (const mode of ['--asset', '--wide-asset']) {
+  execFileSync(process.execPath, [
+    fileURLToPath(new URL('probe-fidelity-static-detail.mjs', import.meta.url)), mode,
+  ], { stdio: 'inherit' });
+}
 const { tiles: readingDetail } = JSON.parse(readFileSync(new URL('reading-detail.json', file)));
-for (const tile of readingDetail) addPage(tile.id, new URL(tile.id + '.png', file));
+const { tiles: readingDetailWide } = JSON.parse(readFileSync(new URL('reading-detail-wide.json', file)));
+for (const tile of [...readingDetail, ...readingDetailWide]) addPage(tile.id, new URL(tile.id + '.png', file));
 const art = { schemaVersion: 1, canvas: main.canvas, masterSha256: main.masterSha256,
-  ages: [0, .18, .42, .7, 1], pages, patches, ports, plaques, readingDetail };
+  ages: [0, .18, .42, .7, 1], pages, patches, ports, plaques, readingDetail, readingDetailWide };
 mkdirSync(new URL('.', file), { recursive: true });
 const encoded = JSON.stringify(art) + '\n';
 writeFileSync(file, encoded);
