@@ -133,6 +133,14 @@ try {
         const high = fine.getImageData(0, 0, w, h).data;
         const low = coarse.getImageData(0, 0, w, h).data;
         let bias = [0, 0, 0];
+        let localBias;
+        const interpolateBias = (grid, x, y, channel) => {
+          const u = Math.max(0, Math.min(1, 2 * x - .5));
+          const v = Math.max(0, Math.min(1, 2 * y - .5));
+          const a = grid[0][channel] * (1 - u) + grid[1][channel] * u;
+          const b = grid[2][channel] * (1 - u) + grid[3][channel] * u;
+          return a * (1 - v) + b * v;
+        };
         if (region.id.startsWith('registered-')) {
           // 用完整配准片区估计，宽屏分块和镜头裁剪必须得到相同校正。
           const fitSize = 96;
@@ -148,20 +156,29 @@ try {
             for (let y = 5 + offset; y < fitSize - 5; y += 5) for (let x = 5 + offset; x < fitSize - 5; x += 5) {
               const i = (y * fitSize + x) * 4;
               if (sourceColors[i + 3] < 248 || masterColors[i + 3] < 248) continue;
-              values.push([0, 1, 2].map(c => masterColors[i + c] - sourceColors[i + c]));
+              values.push({ x: (x + .5) / fitSize, y: (y + .5) / fitSize,
+                channels: [0, 1, 2].map(c => masterColors[i + c] - sourceColors[i + c]) });
             }
             return values;
           };
           const training = samples(0);
           const holdout = samples(2);
           if (training.length >= 30 && holdout.length >= 30) {
-            const proposed = bias.map((_, c) => {
-              const values = training.map(value => value[c]).sort((a, b) => a - b);
+            const median = points => bias.map((_, c) => {
+              const values = points.map(value => value.channels[c]).sort((a, b) => a - b);
               return Math.max(-12, Math.min(12, values[Math.floor(values.length / 2)]));
             });
+            const proposed = median(training);
             const error = offset => holdout.reduce((sum, value) =>
-              sum + value.reduce((total, channel, c) => total + Math.abs(channel - offset[c]), 0), 0);
-            if (error(bias) - error(proposed) >= 3 * holdout.length) bias = proposed;
+              sum + value.channels.reduce((total, channel, c) => total + Math.abs(channel - offset(value, c)), 0), 0);
+            if (error((_, c) => bias[c]) - error((_, c) => proposed[c]) >= 3 * holdout.length) bias = proposed;
+            const grid = Array.from({ length: 4 }, (_, i) => {
+              const quadrant = training.filter(p => Number(p.x >= .5) + 2 * Number(p.y >= .5) === i);
+              return quadrant.length >= 20 ? median(quadrant) : bias;
+            });
+            if (error((_, c) => bias[c]) - error((p, c) => interpolateBias(grid, p.x, p.y, c)) >= 3 * holdout.length) {
+              localBias = grid;
+            }
           }
         }
         let contributing = 0;
@@ -173,7 +190,12 @@ try {
           if (high[source + 3] < 220 || low[source + 3] < 220) continue;
           if ([-2, 0, 2].some(dy => [-2, 0, 2].some(dx => rest.data[(pixel + dy * size + dx) * 4 + 3] < 240))) continue;
           let mismatch = 0;
-          for (let c = 0; c < 3; c++) mismatch += Math.abs(rest.data[target + c] - low[source + c] - bias[c]) / 3;
+          const u = (x0 + x + .5 - tx) / (width * scale);
+          const v = (y0 + y + .5 - ty) / (height * scale);
+          for (let c = 0; c < 3; c++) {
+            const correction = localBias ? interpolateBias(localBias, u, v, c) : bias[c];
+            mismatch += Math.abs(rest.data[target + c] - low[source + c] - correction) / 3;
+          }
           const edge = Math.min(x0 + x - tx, y0 + y - ty, right - x0 - x - 1, bottom - y0 - y - 1);
           const match = Math.max(0, 1 - mismatch / 30);
           const strength = 0.5 * smooth((edge - 8) / (0.12 * Math.min(width, height) * scale)) * match;
@@ -199,7 +221,7 @@ try {
             strongest[pixel] = Math.max(strongest[pixel], Math.abs(delta));
           }
         }
-        regionCounts.push({ id: region.id, contributing, ...(region.id.startsWith('registered-') ? { bias } : {}) });
+        regionCounts.push({ id: region.id, contributing, ...(region.id.startsWith('registered-') ? { bias, localBias } : {}) });
       }
       let rgbChanged = 0, alphaChanged = 0;
       for (let pixel = 0; pixel < strongest.length; pixel++) {
