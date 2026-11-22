@@ -3422,6 +3422,15 @@
   "motionDetailSourceDraft": [{"id":"root-right-outer-toe","source":"raw/mature-right-outer-toe-detail-v1.png","rect":[996,1014,176,176],"minimumNative900Dpr3":[758,758],"status":"只供木质内部配准试验，沿用母稿透明轮廓，随动待验"}],
   "ageReferenceDraft": {
     "status": "三年龄形态依据，幼苗根颈接合待艺术复核",
+    "seedlingRootCandidate": {
+      "source": "raw/seedling-grounded-roots-candidate-v1.png",
+      "sha256": "61a9ca9d05e8f916444adc96e020dc9971d9640bc7aa78be39d544889d1b4205",
+      "size": [1086, 1448],
+      "alpha": {"zeroPixels":1264420,"solidAtLeast240Pixels":172988},
+      "prompt": "raw/seedling-grounded-roots-candidate-v1.prompt.txt",
+      "rightAxis": [[547,1191],[551,1220],[570,1251],[600,1270],[626,1284],[651,1298]],
+      "status": "同画幅根区试接候选，保留原上部，待三年龄整套艺术准入"
+    },
     "seedling": {
       "upper": "raw/seedling-source-v2.png",
       "roots": "raw/seedling-source-v3.png",

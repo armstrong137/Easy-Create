@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
@@ -6,32 +7,162 @@ const root = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.me
 const output = new URL('../../../build/qa/fidelity-execution-baseline/', import.meta.url);
 mkdirSync(output, { recursive: true });
 const { ageReferenceDraft: age } = JSON.parse(readFileSync(new URL('art_layout.json', root)));
+const ageReview = process.argv.includes('--age-review');
+const candidateIndex = process.argv.indexOf('--seedling-candidate');
+const candidatePath = candidateIndex < 0 ? null : process.argv[candidateIndex + 1];
+const rootOnly = process.argv.includes('--root-only');
+if (candidateIndex >= 0 && (!candidatePath || !ageReview)) throw Error('幼苗候选需与 --age-review 同用');
+if (rootOnly && !candidatePath) throw Error('根区试接须指定幼苗候选');
 const load = file => PNG.sync.read(readFileSync(new URL(file, root)));
 const seed = load(age.seedling.upper);
 const rootSource = load(age.seedling.roots);
 const [dx, dy] = age.seedling.rootTranslation;
 const [first, last] = age.seedling.transitionRows;
 // 使用登记的根颈过渡取样，保留上部源像素。
-for (let y = first; y < seed.height; y++) {
-  const t = Math.min(1, (y - first) / (last - first));
-  const blend = t * t * (3 - 2 * t);
-  for (let x = 0; x < seed.width; x++) {
-    const i = (y * seed.width + x) * 4;
-    const inRoot = x - dx >= 0 && x - dx < rootSource.width && y - dy >= 0 && y - dy < rootSource.height;
-    const j = inRoot ? ((y - dy) * rootSource.width + x - dx) * 4 : 0;
-    const from = seed.data[i + 3] * (1 - blend);
-    const to = inRoot ? rootSource.data[j + 3] * blend : 0;
-    for (let channel = 0; channel < 3; channel++) {
-      seed.data[i + channel] = from + to
-        ? (seed.data[i + channel] * from + rootSource.data[j + channel] * to) / (from + to)
-        : 0;
+function blendRoots(image, roots, dx, dy) {
+  for (let y = first; y < image.height; y++) {
+    const t = Math.min(1, (y - first) / (last - first));
+    const blend = t * t * (3 - 2 * t);
+    for (let x = 0; x < image.width; x++) {
+      const i = (y * image.width + x) * 4;
+      const inRoot = x - dx >= 0 && x - dx < roots.width && y - dy >= 0 && y - dy < roots.height;
+      const j = inRoot ? ((y - dy) * roots.width + x - dx) * 4 : 0;
+      const from = image.data[i + 3] * (1 - blend);
+      const to = inRoot ? roots.data[j + 3] * blend : 0;
+      for (let channel = 0; channel < 3; channel++) {
+        image.data[i + channel] = from + to
+          ? (image.data[i + channel] * from + roots.data[j + channel] * to) / (from + to)
+          : 0;
+      }
+      image.data[i + 3] = from + to;
     }
-    seed.data[i + 3] = from + to;
   }
 }
+blendRoots(seed, rootSource, dx, dy);
 const sources = [seed, load(age.middle), load(age.mature)];
-const audit = age.rootAxisReference.map(({ label, left, right }, index) => {
-  const { width, height, data } = sources[index];
+let reviewSources = sources;
+let seedlingCandidate;
+if (candidatePath) {
+  const bytes = readFileSync(candidatePath);
+  const candidate = PNG.sync.read(bytes);
+  const sameCanvas = candidate.width === seed.width && candidate.height === seed.height;
+  let upperIntersection = 0, upperUnion = 0, joinIntersection = 0, joinUnion = 0;
+  if (sameCanvas) {
+    for (let y = 0; y < last; y++) for (let x = 0; x < seed.width; x++) {
+      const offset = (y * seed.width + x) * 4 + 3;
+      const a = seed.data[offset] >= 128, b = candidate.data[offset] >= 128;
+      if (a || b) {
+        if (y < first) upperUnion++;
+        else joinUnion++;
+      }
+      if (a && b) {
+        if (y < first) upperIntersection++;
+        else joinIntersection++;
+      }
+    }
+  }
+  seedlingCandidate = {
+    path: candidatePath, sha256: createHash('sha256').update(bytes).digest('hex'),
+    size: [candidate.width, candidate.height], sameCanvas,
+    upperMaskIoU: upperUnion ? upperIntersection / upperUnion : null,
+    joinMaskIoU: joinUnion ? joinIntersection / joinUnion : null,
+  };
+  if (rootOnly) {
+    if (!sameCanvas || seedlingCandidate.joinMaskIoU < .95) throw Error('幼苗根颈未通过原位试接初检');
+    const composite = new PNG({ width: seed.width, height: seed.height });
+    seed.data.copy(composite.data);
+    blendRoots(composite, candidate, 0, 0);
+    const prefixLength = first * seed.width * 4;
+    if (!composite.data.subarray(0, prefixLength).equals(seed.data.subarray(0, prefixLength))) {
+      throw Error('幼苗试接改动了接合线以上的像素');
+    }
+    seedlingCandidate.upperChanged = 0;
+    writeFileSync(new URL('幼苗根区候选接合.png', output), PNG.sync.write(composite));
+    reviewSources = [composite, ...sources.slice(1)];
+  } else {
+    reviewSources = [candidate, ...sources.slice(1)];
+  }
+}
+function alphaBounds({ width, height, data }) {
+  let left = width, top = height, right = 0, bottom = 0;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    if (data[(y * width + x) * 4 + 3] < 128) continue;
+    left = Math.min(left, x);
+    top = Math.min(top, y);
+    right = Math.max(right, x + 1);
+    bottom = Math.max(bottom, y + 1);
+  }
+  if (right <= left || bottom <= top) throw Error('年龄参考未找到实体区域');
+  return [left, top, right - left, bottom - top];
+}
+
+async function renderAgeReview(browser) {
+  const bounds = reviewSources.map(alphaBounds);
+  const images = reviewSources.map(image => PNG.sync.write(image).toString('base64'));
+  if (!candidatePath) writeFileSync(new URL('幼苗根颈接合原像素.png', output), Buffer.from(images[0], 'base64'));
+  const prefix = rootOnly ? '三年龄三底-幼苗根区候选' : candidatePath ? '三年龄三底-幼苗候选' : '三年龄三底';
+  const report = [];
+  for (const deviceScaleFactor of [1, 3]) {
+    const page = await browser.newPage({ viewport: { width: 1080, height: 1200 }, deviceScaleFactor });
+    await page.setContent('<body style="margin:0"><canvas></canvas>');
+    const rows = await page.evaluate(async ({ images, bounds, dpr }) => {
+      const sheet = document.querySelector('canvas');
+      sheet.style.width = '1080px';
+      sheet.style.height = '1200px';
+      sheet.width = 1080 * dpr;
+      sheet.height = 1200 * dpr;
+      const ctx = sheet.getContext('2d');
+      const labels = ['幼苗', '中龄', '成熟'];
+      const stats = [];
+      for (const [column, src] of images.entries()) {
+        const image = new Image();
+        image.src = 'data:image/png;base64,' + src;
+        await image.decode();
+        const [x, y, width, height] = bounds[column];
+        const scale = Math.min([160, 260, 330][column] / height, 340 / width) * dpr;
+        const cell = document.createElement('canvas');
+        cell.width = 360 * dpr;
+        cell.height = 400 * dpr;
+        const layer = cell.getContext('2d');
+        layer.imageSmoothingQuality = 'high';
+        const ground = 365 * dpr;
+        layer.drawImage(image, cell.width / 2 - (x + width / 2) * scale,
+          ground - (y + height) * scale, image.width * scale, image.height * scale);
+        const pixels = layer.getImageData(0, 0, cell.width, cell.height).data;
+        const contact = [];
+        for (let row = 1; row <= 6; row++) {
+          let solid = 0, visible = 0;
+          for (let dy = 0; dy < dpr; dy++) for (let px = 0; px < cell.width; px++) {
+            const alpha = pixels[((ground - row * dpr + dy) * cell.width + px) * 4 + 3];
+            if (alpha >= 128) solid++;
+            if (alpha >= 8) visible++;
+          }
+          contact.push({ logicalRow: row, solid, visible });
+        }
+        stats.push({ label: labels[column], contact, renderedHeight: height * scale / dpr });
+        for (const [row, color] of ['#101010', '#fff', '#f5ead0'].entries()) {
+          const dx = column * cell.width, dy = row * cell.height;
+          ctx.fillStyle = color;
+          ctx.fillRect(dx, dy, cell.width, cell.height);
+          ctx.drawImage(cell, dx, dy);
+          ctx.fillStyle = row === 0 ? '#ddd' : '#583c2b';
+          ctx.font = 15 * dpr + 'px sans-serif';
+          ctx.fillText(labels[column], dx + 14 * dpr, dy + 25 * dpr);
+        }
+      }
+      return stats;
+    }, { images, bounds, dpr: deviceScaleFactor });
+    await page.screenshot({ path: fileURLToPath(new URL(prefix + '-DPR' + deviceScaleFactor + '.png', output)) });
+    report.push({ dpr: deviceScaleFactor, bounds, rows });
+    await page.close();
+  }
+  writeFileSync(new URL(prefix + '.json', output), JSON.stringify({ seedlingCandidate, densities: report }, null, 2) + '\n');
+}
+const registeredRoot = rootOnly && seedlingCandidate.sha256 === age.seedlingRootCandidate?.sha256;
+const referenceAxes = age.rootAxisReference.map((row, index) =>
+  index === 0 && registeredRoot ? { ...row, right: age.seedlingRootCandidate.rightAxis } : row);
+const audit = referenceAxes.map(({ label, left, right }, index) => {
+  const { width, height, data } = (rootOnly ? reviewSources : sources)[index];
   return { label, axes: [left, right].map((points, side) => {
     let samples = 0;
     let minAlpha = 255;
@@ -90,9 +221,10 @@ const sections = Object.entries(age.matureRootSectionsDraft).map(([side, entries
     return { edges, visibility, span: Math.hypot(endX - x, endY - y), endpointAlpha: alpha };
   }),
 }));
-const outputName = authored ? '成熟双主根手绘截面' : '三年龄根轴横截面';
+const outputName = authored ? '成熟双主根手绘截面' : rootOnly ? '三年龄根轴横截面-幼苗根区候选' : '三年龄根轴横截面';
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
+  if (ageReview) await renderAgeReview(browser);
   const page = await browser.newPage({ viewport: { width: 900, height: 750 } });
   await page.setContent('<body style="margin:0;background:#f5ead0"><canvas width="900" height="750"></canvas>');
   await page.evaluate(async ({ images, rows, audit, authored, sections }) => {
@@ -141,7 +273,7 @@ try {
         ctx.setLineDash([]);
       }
     }
-  }, { images: sources.map(png => PNG.sync.write(png).toString('base64')), rows: age.rootAxisReference, audit, authored, sections });
+  }, { images: (rootOnly ? reviewSources : sources).map(png => PNG.sync.write(png).toString('base64')), rows: referenceAxes, audit, authored, sections });
   await page.screenshot({ path: fileURLToPath(new URL(outputName + '.png', output)) });
 } finally {
   await browser.close();
