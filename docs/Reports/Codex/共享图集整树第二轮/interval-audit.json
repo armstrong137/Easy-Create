@@ -1,0 +1,34 @@
+{
+  "success": true,
+  "meshSha256": "d63d99da7e95592e6898a966108b76572cd518cbe4891a40157ef0cb847ddbe6",
+  "metadataSha256": "c4fc64cb603ed4479ce29427afc65f787908b0ba5b8ad7c7c2a4d2c5bb6e3ac4",
+  "intervals": [
+    {
+      "from": 0,
+      "to": 0.18,
+      "triangles": 3400,
+      "minimumSignedArea": 4.509367901306405e-8,
+      "minimumAreaAfterRoundingBound": 3.293907647986095e-8,
+      "unsafeTriangles": 0
+    },
+    {
+      "from": 0.18,
+      "to": 0.5,
+      "triangles": 3400,
+      "minimumSignedArea": 9.331073957952185e-8,
+      "minimumAreaAfterRoundingBound": 7.605132462220385e-8,
+      "unsafeTriangles": 0
+    },
+    {
+      "from": 0.5,
+      "to": 1,
+      "triangles": 3400,
+      "minimumSignedArea": 0.000013410246598344333,
+      "minimumAreaAfterRoundingBound": 0.000013364463069846719,
+      "unsafeTriangles": 0
+    }
+  ],
+  "coordinateRoundingBound": 9.775161629477224e-7,
+  "candidateScope": "完整样件第二轮：共享木体、冠层及承托枝牌，视觉待审查",
+  "scope": "X-Z顶点姿态的线性插值；smoothstep只重参数化[0,1]，二次面积式覆盖整个区间。保守Float32坐标误差界不代表GPU逐像素、自然造型、挂点正确或整树业务验收。"
+}

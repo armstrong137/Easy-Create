@@ -1,0 +1,94 @@
+{
+  "sources": [
+    {
+      "path": "tools/tree_scene/scripts/build-shared-atlas-tree.mjs",
+      "sha256": "0af222d1d5e0ea5b06c4a09f31f2cbabf93a8a6b1cb54c06aad66daf8121808d"
+    },
+    {
+      "path": "tools/tree_scene/scripts/probe-transported-bark.mjs",
+      "sha256": "6e058e204bbc3f4fbd62d54f28adb259307645b9d309619e2fd11c5c270ae870"
+    },
+    {
+      "path": "tools/tree_scene/scripts/audit-shared-bark-chart.mjs",
+      "sha256": "929175eadbff9641b0f5871531698f1857a0ad56b6a40a0c8552efd324f9c261"
+    },
+    {
+      "path": "assets/source/magic_tree/textures_source/shared_tree_bark_field_v1.png",
+      "sha256": "a400ea51acb8fd6b1f71fa75e2d021bcc1c2ae8d36840dabcb7a9389188d5643"
+    },
+    {
+      "path": "assets/source/magic_tree/textures_source/shared_tree_bark_field_v1.prompt.txt",
+      "sha256": "a2f668e3f601c8f69a3f644408e4b27a5dab37713c0093005d7dae8383e20a55"
+    },
+    {
+      "path": "assets/source/magic_tree/textures_source/reference_canopy_v1.png",
+      "sha256": "58c9cfadc8e07357cc7542095ae0f55f55a59de80a652b3040ae87d21f378c8f"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/Reports/Codex/共享图集整树第二轮/atlas-audit.json",
+      "sha256": "aaabd07264718be7523f51fe83a4581b3f94b0874db0c0bf50930a08749aed66"
+    },
+    {
+      "path": "docs/Reports/Codex/共享图集整树第二轮/atlas.png",
+      "sha256": "dc5b1826026cc7041d7f97e8f0c242b08508e1fb56602a6611b7fb36b7ac8b48"
+    },
+    {
+      "path": "docs/Reports/Codex/共享图集整树第二轮/chart.json",
+      "sha256": "6a296cb038b2db4678674daa90750d14b019e42eba48bbc2eb25eb62aa39cb4a"
+    },
+    {
+      "path": "docs/Reports/Codex/共享图集整树第二轮/deformation.webm",
+      "sha256": "07a0a5847139a50ea8d9258d6cb6d978cd6389d8fb9fafd7f646730d5cac430f"
+    },
+    {
+      "path": "docs/Reports/Codex/共享图集整树第二轮/index.html",
+      "sha256": "da6687de0f455ed835e0e0de43edaf51c6827e2af75ae843b61d916dd616409d"
+    },
+    {
+      "path": "docs/Reports/Codex/共享图集整树第二轮/interval-audit.json",
+      "sha256": "2f99205884033401017a59f649aa9004228ac78cd3763ab04a28631ae6089f81"
+    },
+    {
+      "path": "docs/Reports/Codex/共享图集整树第二轮/mesh.bin",
+      "sha256": "d63d99da7e95592e6898a966108b76572cd518cbe4891a40157ef0cb847ddbe6"
+    },
+    {
+      "path": "docs/Reports/Codex/共享图集整树第二轮/mesh.json",
+      "sha256": "c4fc64cb603ed4479ce29427afc65f787908b0ba5b8ad7c7c2a4d2c5bb6e3ac4"
+    },
+    {
+      "path": "docs/Reports/Codex/共享图集整树第二轮/README.md",
+      "sha256": "8880bfff58df09370b714b7553e645486bd9fa154fbc2a9b424fa3475b95a1cf"
+    },
+    {
+      "path": "docs/Reports/Codex/共享图集整树第二轮/result.json",
+      "sha256": "971c3194d4c73017d9e3051407114b66ffc3c383a5d2a17d5038fbe3627c8e6c"
+    },
+    {
+      "path": "docs/Reports/Codex/共享图集整树第二轮/video-review.json",
+      "sha256": "d321e188e7d8353c460a07a59e0a8266c3a375bf9d55348b53b88136f6570015"
+    },
+    {
+      "path": "docs/Reports/Codex/共享图集整树第二轮/中龄.png",
+      "sha256": "28af7daf7293a4251df709483e9be8c768bef83b33fa5872ef2a20108297eae1"
+    },
+    {
+      "path": "docs/Reports/Codex/共享图集整树第二轮/幼苗.png",
+      "sha256": "f2cf9adf6c8878ea6c99bcea66c836dc3b7c4fd37b3fdd784bc7fbd37ce08168"
+    },
+    {
+      "path": "docs/Reports/Codex/共享图集整树第二轮/成熟.png",
+      "sha256": "dce623481825b198d737d05e1d60599b95c8cc5f4b1864483e8c390b09723aea"
+    },
+    {
+      "path": "docs/Reports/Codex/共享图集整树第二轮/枝牌近景.png",
+      "sha256": "7ad1049cb126d260c678ee2642365917dea6889b93860654f0ff0b1ceb20e612"
+    },
+    {
+      "path": "docs/Reports/Codex/共享图集整树第二轮/视频中段.png",
+      "sha256": "07f6baeec1702b201be51755ed6591340fbf4c41d538003ecc11443e001cd95f"
+    }
+  ]
+}

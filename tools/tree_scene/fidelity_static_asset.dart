@@ -131,7 +131,7 @@ class FidelityStaticAsset {
         ui.TileMode.clamp,
         ui.TileMode.clamp,
         Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
-        filterQuality: ui.FilterQuality.high,
+        filterQuality: ui.FilterQuality.medium,
       );
       target.save();
       final clip = patch['frameClip'] as Map?;

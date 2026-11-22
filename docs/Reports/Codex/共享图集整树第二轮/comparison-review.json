@@ -1,0 +1,51 @@
+{
+  "images": [
+    {
+      "alt": "批准树形参考",
+      "width": 1089,
+      "height": 1444
+    },
+    {
+      "alt": "第一轮成熟",
+      "width": 560,
+      "height": 700
+    },
+    {
+      "alt": "第二轮成熟",
+      "width": 560,
+      "height": 700
+    },
+    {
+      "alt": "批准枝牌参考",
+      "width": 941,
+      "height": 1672
+    },
+    {
+      "alt": "第二轮幼苗",
+      "width": 560,
+      "height": 700
+    },
+    {
+      "alt": "第二轮中龄",
+      "width": 560,
+      "height": 700
+    },
+    {
+      "alt": "第二轮枝牌近景",
+      "width": 560,
+      "height": 700
+    }
+  ],
+  "videos": [
+    {
+      "duration": 5.125,
+      "width": 560,
+      "height": 700
+    },
+    {
+      "duration": 5.125,
+      "width": 560,
+      "height": 700
+    }
+  ]
+}

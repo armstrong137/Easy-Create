@@ -1,0 +1,120 @@
+import { createHash } from 'node:crypto';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { dirname, extname, isAbsolute, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { PNG } from 'pngjs';
+import { auditFidelityArt } from './audit-fidelity-art.mjs';
+
+const workspace = fileURLToPath(new URL('../../../', import.meta.url));
+const source = resolve(workspace, 'build/qa/fidelity-execution-baseline/static-art-candidate/tree_art.json');
+const site = resolve(workspace, 'build/tree-fidelity-candidate');
+const out = resolve(workspace, 'build/qa/fidelity-execution-baseline/candidate-web');
+const bundle = 'tree_fidelity_candidate';
+const target = resolve(site, 'assets', bundle);
+const master = resolve(workspace, 'assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png');
+auditFidelityArt(source, { masterPath: master });
+await readFile(resolve(site, 'main.dart.js'));
+await mkdir(target, { recursive: true });
+await mkdir(out, { recursive: true });
+
+const asset = JSON.parse(await readFile(source, 'utf8'));
+const expected = new Map();
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+for (const page of asset.pages) {
+  if (!/^[a-z0-9-]+$/.test(page.id)) throw Error('资源页 ID 不适合打包');
+  const data = await readFile(resolve(dirname(source), page.path));
+  page.path = page.id + '.png';
+  await writeFile(resolve(target, page.path), data);
+  expected.set('assets/' + bundle + '/' + page.path, page.sha256);
+}
+const manifest = JSON.stringify(asset);
+await writeFile(resolve(target, 'tree_art.json'), manifest);
+expected.set('assets/' + bundle + '/tree_art.json', hash(manifest));
+auditFidelityArt(resolve(target, 'tree_art.json'), { masterPath: master });
+
+const served = new Map();
+const media = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json',
+  '.html': 'text/html', '.png': 'image/png', '.ttf': 'font/ttf' };
+const server = createServer(async (request, response) => {
+  try {
+    const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    const path = resolve(site, '.' + (pathname === '/' ? '/index.html' : pathname));
+    const local = relative(site, path);
+    if (local.startsWith('..') || isAbsolute(local)) {
+      response.writeHead(403).end();
+      return;
+    }
+    const bytes = await readFile(path);
+    const key = local.replaceAll('\\', '/');
+    if (expected.has(key)) served.set(key, hash(bytes));
+    response.writeHead(200, { 'Content-Type': media[extname(path)] ?? 'application/octet-stream',
+      'Cache-Control': 'no-store' }).end(bytes);
+  } catch {
+    response.writeHead(404).end();
+  }
+});
+
+await new Promise(ready => server.listen(0, '127.0.0.1', ready));
+const url = 'http://127.0.0.1:' + server.address().port + '/';
+let browser;
+try {
+  const records = [];
+  for (const [width, height] of [[360, 800], [430, 932], [900, 1280]]) {
+    served.clear();
+    browser = await chromium.launch({ channel: 'chrome' });
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 3, serviceWorkers: 'block' });
+    try {
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      page.on('console', message => { if (message.type() === 'error' || message.text().includes('魔树候选资产加载失败')) errors.push(message.text()); });
+      page.on('requestfailed', request => errors.push(request.failure()?.errorText + ' ' + request.url()));
+      await page.goto(url);
+      try {
+        await page.waitForSelector('flutter-view, flt-glass-pane', { state: 'attached', timeout: 12000 });
+      } catch {
+        throw Error(JSON.stringify({ errors, served: [...served.keys()], body: (await page.locator('body').innerText()).slice(0, 300) }));
+      }
+      let previousShape, stable = 0, screenshot, bounds, solidColor;
+      for (let attempt = 0; attempt < 45 && stable < 2; attempt++) {
+        screenshot = await page.screenshot();
+        const image = PNG.sync.read(screenshot);
+        bounds = [image.width, image.height, 0, 0];
+        solidColor = 0;
+        for (let y = 0; y < image.height; y++) for (let x = 0; x < image.width; x++) {
+          const i = (y * image.width + x) * 4;
+          if (image.data[i] > 175 || image.data[i + 1] > 170 || image.data[i + 2] > 135) continue;
+          solidColor++;
+          bounds = [Math.min(bounds[0], x), Math.min(bounds[1], y), Math.max(bounds[2], x), Math.max(bounds[3], y)];
+        }
+        const shape = [solidColor, ...bounds];
+        if (solidColor > image.width * image.height / 18 && previousShape
+          && shape.every((value, i) => Math.abs(value - previousShape[i]) <= (i === 0 ? 30 : 1))) stable++;
+        else stable = 0;
+        previousShape = shape;
+      }
+      if (stable < 2 || errors.length) {
+        await writeFile(resolve(out, '异常-' + width + '.png'), screenshot);
+        throw Error(JSON.stringify({ width, stable, errors, bounds, solidColor, served: served.size }));
+      }
+      if ([...expected].some(([path, sha]) => served.get(path) !== sha)) throw Error('实际响应的资产哈希不符');
+      if (bounds[2] - bounds[0] < width * 2.4 || bounds[3] - bounds[1] < width * 2.3 || bounds[3] - bounds[1] >= width * 3) {
+        throw Error('画面未出现完整根冠 ' + bounds.join(','));
+      }
+      await writeFile(resolve(out, '全景-' + width + '.png'), screenshot);
+      records.push({ viewport: [width, height], dpr: 3, bounds, screenshotSha256: hash(screenshot) });
+    } finally {
+      await context.close();
+      await browser.close();
+      browser = undefined;
+    }
+  }
+  const report = { masterSha256: asset.masterSha256, pages: asset.pages.length, bundle: Object.fromEntries(expected), records };
+  await writeFile(resolve(out, 'report.json'), JSON.stringify(report, null, 2) + '\n');
+  console.log(JSON.stringify(records));
+} finally {
+  await browser?.close();
+  await new Promise(done => server.close(done));
+}

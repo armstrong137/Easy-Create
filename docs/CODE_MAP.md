@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-06 20:26:59　对应提交：8b84797 之后的工作区状态
+> 生成时间：2026-11-06 20:47:20　对应提交：f4a1715 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     255
-  Nodes:     7,268
-  Edges:     26,094
-  DB Size:   31.69 MB
+  Files:     256
+  Nodes:     7,341
+  Edges:     26,178
+  DB Size:   31.79 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,876
-  function        1,745
-  constant        1,025
-  import          964
-  variable        818
+  function        1,746
+  constant        1,085
+  import          965
+  variable        828
   class           537
-  file            247
+  file            248
   enum_member     29
   type_alias      18
   enum            7
@@ -34,7 +34,7 @@ Nodes by Kind:
 
 Files by Language:
   dart            118
-  javascript      81
+  javascript      82
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (255 files):
+Project Structure (256 files):
 
 |-- .agents
 |   `-- skills
@@ -321,6 +321,7 @@ Project Structure (255 files):
 |       |   |-- build-native-seedling.mjs (javascript, 43 symbols)
 |       |   |-- build-reference-wood-skin.mjs (javascript, 62 symbols)
 |       |   |-- build-rooted-bark-body.mjs (javascript, 82 symbols)
+|       |   |-- build-shared-atlas-tree.mjs (javascript, 73 symbols)
 |       |   |-- build.mjs (javascript, 10 symbols)
 |       |   |-- canvaskit-path-compat.test.mjs (javascript, 10 symbols)
 |       |   |-- capture-authored-growth.mjs (javascript, 17 symbols)

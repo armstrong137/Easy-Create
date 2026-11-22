@@ -6,14 +6,16 @@ import { resolve } from 'node:path';
 import { rasterTexturedTriangle } from './raster-textured-triangle.mjs';
 
 // 复用已验证的局部分枝几何，只验证连续材质图集，不恢复退役整树。
-const rooted=process.argv.includes('--rooted');
+const tree=process.argv.includes('--tree');
+const roundTwo=tree && process.argv.includes('--round-two');
+const rooted=tree || process.argv.includes('--rooted');
 const hierarchical=rooted || process.argv.includes('--hierarchical');
 const painted=hierarchical || process.argv.includes('--painted');
-const directory=rooted ? 'build/qa/rooted-bark-proof' : hierarchical ? 'build/qa/hierarchical-bark-proof' : 'build/qa/branch-development-proof';
-const output=rooted ? 'build/qa/rooted-painted-bark' : hierarchical ? 'build/qa/hierarchical-painted-bark' : painted ? 'build/qa/painted-shared-bark' : 'build/qa/transported-bark';
+const directory=roundTwo ? 'build/qa/shared-atlas-tree-round2-proof' : tree ? 'build/qa/shared-atlas-tree-proof' : rooted ? 'build/qa/rooted-bark-proof' : hierarchical ? 'build/qa/hierarchical-bark-proof' : 'build/qa/branch-development-proof';
+const output=roundTwo ? 'build/qa/shared-atlas-tree-second-review' : tree ? 'build/qa/shared-atlas-tree-first-review' : rooted ? 'build/qa/rooted-painted-bark' : hierarchical ? 'build/qa/hierarchical-painted-bark' : painted ? 'build/qa/painted-shared-bark' : 'build/qa/transported-bark';
 await mkdir(output,{recursive:true});
 const metadata=JSON.parse(await readFile(`${directory}/mesh.json`));
-if(metadata.vertexCount!==(rooted ? 1704 : hierarchical ? 1023 : 801) || metadata.triangleCount!==(rooted ? 3004 : hierarchical ? 1798 : 1408)) throw Error('分叉网格版本不匹配');
+if(metadata.vertexCount!==(tree ? 1929 : rooted ? 1704 : hierarchical ? 1023 : 801) || metadata.triangleCount!==(tree ? 3400 : rooted ? 3004 : hierarchical ? 1798 : 1408)) throw Error('分叉网格版本不匹配');
 const binary=await readFile(`${directory}/mesh.bin`);
 const values=name=>{
   const section=metadata.sections[name];
@@ -21,18 +23,23 @@ const values=name=>{
 };
 const corners=values('corners');
 const faces=Array.from({length:corners.length/9},(_,i)=>[corners[i*9],corners[i*9+3],corners[i*9+6]]);
-const sourcePath=rooted ? 'assets/source/magic_tree/textures_source/rooted_bark_field_v1.png'
+const sourcePath=tree ? 'assets/source/magic_tree/textures_source/shared_tree_bark_field_v1.png'
+  : rooted ? 'assets/source/magic_tree/textures_source/rooted_bark_field_v1.png'
   : hierarchical ? 'assets/source/magic_tree/textures_source/hierarchical_fork_bark_field_v1.png'
   : painted ? 'assets/source/magic_tree/textures_source/shared_fork_bark_field_v1.png'
   : 'assets/source/magic_tree/textures_source/pbr/bark_old_basecolor.png';
 const source=await readFile(sourcePath);
+const canopyPath='assets/source/magic_tree/textures_source/reference_canopy_v1.png';
+const canopy=tree ? await readFile(canopyPath) : null;
+const canopyInfo=tree ? JSON.parse(await readFile('docs/Reports/Codex/参考主导统一源资产/sources.json')).sources.find(s=>s.name==='canopy') : null;
+if(tree && createHash('sha256').update(canopy).digest('hex')!==canopyInfo.sha256) throw Error('冠簇源稿与归档范围不匹配');
 const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
 try {
   const page=await browser.newPage({viewport:{width:560,height:700}});
   await page.setContent('<body style="margin:0"><canvas width="560" height="700"></canvas>');
   await page.addScriptTag({content:rasterTexturedTriangle.toString()});
-  const bake=await page.evaluate(async ({poses,faces,normals,ages,photo,painted,hierarchical,rooted,contacts})=>{
-    const resolution=painted ? 2 : 1,width=(rooted ? 600 : 400)*resolution,height=720*resolution,count=width*height;
+  const bake=await page.evaluate(async ({poses,faces,normals,ages,photo,painted,hierarchical,rooted,contacts,tree,roundTwo,canopyPhoto,canopyBounds,attachments,plaque})=>{
+    const resolution=painted ? 2 : 1,width=(tree ? 700 : rooted ? 600 : 400)*resolution,height=720*resolution,count=width*height;
     const ctx=document.querySelector('canvas').getContext('2d');
     const source=new Image();source.src=photo;await source.decode();
     const photoCanvas=new OffscreenCanvas(source.width,source.height),photoContext=photoCanvas.getContext('2d');
@@ -40,7 +47,35 @@ try {
     const pixels=photoContext.getImageData(0,0,source.width,source.height);
     for(let i=3;i<pixels.data.length;i+=4) if(pixels.data[i]!==255) throw Error('树皮材质源包含透明像素');
     const rest=poses.at(-1);
-    const uv=Array.from({length:rest.length/3},(_,i)=>[((rest[i*3]+(rooted ? 1.5 : .5))*95+20)*resolution,((6.9-rest[i*3+2])*95+20)*resolution]);
+    const uv=Array.from({length:rest.length/3},(_,i)=>[
+      (tree ? (rest[i*3]<0 ? rest[i*3]*.93 : rest[i*3])*95+210 : (rest[i*3]+(rooted ? 1.5 : .5))*95+20)*resolution,
+      ((6.9-rest[i*3+2])*95+20)*resolution,
+    ]);
+    let leaves,leafPatches=[];
+    if(tree) {
+      leaves=new Image();leaves.src=canopyPhoto;await leaves.decode();
+      const leafCanvas=new OffscreenCanvas(leaves.width,leaves.height),leafContext=leafCanvas.getContext('2d');leafContext.drawImage(leaves,0,0);
+      const leafData=leafContext.getImageData(0,0,leaves.width,leaves.height).data;
+      leafPatches=canopyBounds.map(([left,top,right,bottom])=>{
+        let anchor;
+        if(!roundTwo) for(let y=bottom-2;y>bottom-12 && !anchor;y--) {
+          const xs=[];for(let x=left;x<=right;x++) if(leafData[(y*leaves.width+x)*4+3]>=200) xs.push(x);
+          if(xs.length) anchor=[xs[Math.floor(xs.length/2)],y];
+        }
+        for(let y=bottom-2;y>bottom-36 && !anchor;y--) {
+          const runs=[];let run=[];
+          for(let x=left;x<=right;x++) {
+            if(leafData[(y*leaves.width+x)*4+3]>=200) run.push(x);
+            else {if(run.length>=6) runs.push(run);run=[];}
+          }
+          if(run.length>=6) runs.push(run);
+          runs.sort((a,b)=>b.length-a.length);
+          if(runs.length) anchor=[runs[0][Math.floor(runs[0].length/2)],y];
+        }
+        if(!anchor) throw Error('冠簇基点不在实际不透明枝基');
+        return {bounds:[left,top,right,bottom],anchor,alpha:leafData[(anchor[1]*leaves.width+anchor[0])*4+3]};
+      });
+    }
     const atlas=new ImageData(width,height);
     const white={width:1,height:1,data:new Uint8ClampedArray([255,255,255,255])};
     if(!painted) for(const face of faces) window.rasterTexturedTriangle(atlas,white,face.map(i=>uv[i]),[[.5,.5],[.5,.5],[.5,.5]]);
@@ -134,11 +169,18 @@ try {
       let segment=0;
       while(segment<ages.length-2 && age>ages[segment+1]) segment++;
       const t=(age-ages[segment])/(ages[segment+1]-ages[segment]);
-      const positions=Array.from({length:uv.length},(_,i)=>{
+      const world=Array.from({length:uv.length},(_,i)=>{
         const x=poses[segment][i*3]*(1-t)+poses[segment+1][i*3]*t;
         const z=poses[segment][i*3+2]*(1-t)+poses[segment+1][i*3+2]*t;
-        return near ? (rooted ? [280+x*150,350-(z-.1)*190] : [280+(x-1)*160,350-(z-3.2)*160]) : [170+x*95,660-z*90];
+        return [x,z];
       });
+      const plaqueCenter=tree ? [plaque.base.reduce((s,i)=>s+world[i][0],0)/plaque.base.length,
+        (Math.max(...plaque.base.map(i=>world[i][1]))+Math.min(...plaque.top.map(i=>world[i][1])))/2] : null;
+      const view=([x,z])=>{
+        if(tree) return near ? [280+(x-plaqueCenter[0])*190,350-(z-plaqueCenter[1])*190] : [280+(x-.35)*60,660-z*60];
+        return near ? (rooted ? [280+x*150,350-(z-.1)*190] : [280+(x-1)*160,350-(z-3.2)*160]) : [170+x*95,660-z*90];
+      };
+      const positions=world.map(view);
       const image=ctx.createImageData(560,700),detail=.07+.93*age;
       for(let i=0;i<atlas.data.length;i+=4) for(let c=0;c<3;c++) atlas.data[i+c]=[112,95,65][c]*lighting[i/4]*(1-detail)+original[i+c]*detail;
       let minimumArea=Infinity;
@@ -150,6 +192,18 @@ try {
         window.rasterTexturedTriangle(image,atlas,current,source);
       }
       ctx.putImageData(image,0,0);ctx.globalCompositeOperation='destination-over';
+      const drawCanopy=front=>{
+        if(!tree) return;
+        const screenScale=near ? 190 : 60;
+        for(const entry of attachments) {
+          if(entry.front!==front) continue;
+          const patch=leafPatches[entry.component],point=positions[entry.vertex];
+          const [left,top,right,bottom]=patch.bounds,scale=(.44+(entry.width-.44)*age)*screenScale/(right-left+1);
+          ctx.save();ctx.translate(...point);ctx.scale(entry.mirror ? -scale : scale,scale);
+          ctx.drawImage(leaves,left,top,right-left+1,bottom-top+1,left-patch.anchor[0],top-patch.anchor[1],right-left+1,bottom-top+1);ctx.restore();
+        }
+      };
+      drawCanopy(false);
       if(rooted) for(const contact of contacts) {
         const points=[contact.tip,...contact.width].map(i=>positions[i]);
         const x=positions[contact.tip][0],y=Math.max(...points.map(p=>p[1]))+1;
@@ -159,13 +213,32 @@ try {
         ctx.fillStyle=shadow;ctx.fillRect(-1,-1,2,2);ctx.restore();
       }
       ctx.fillStyle='#f6efdf';ctx.fillRect(0,0,560,700);ctx.globalCompositeOperation='source-over';
+      drawCanopy(true);
+      let paperVisible=false;
+      if(tree && age>.45) {
+        const scale=near ? 190 : 60;
+        const left=Math.min(...plaque.base.map(i=>world[i][0]))+.07,right=Math.max(...plaque.base.map(i=>world[i][0]))-.07;
+        const bottom=Math.max(...plaque.base.map(i=>world[i][1]))+.06,top=Math.min(...plaque.top.map(i=>world[i][1]))-.07;
+        const unroll=Math.min(1,(age-.45)/.35),height=(top-bottom)*unroll;
+        if(right>left && height>0) {
+          const a=view([left,bottom+height]),b=view([right,bottom]);
+          const gradient=ctx.createLinearGradient(a[0],a[1],b[0],b[1]);gradient.addColorStop(0,'#f1dfb6');gradient.addColorStop(1,'#d6b57c');
+          ctx.fillStyle=gradient;ctx.beginPath();ctx.roundRect(a[0],a[1],b[0]-a[0],b[1]-a[1],Math.min(6,scale*.04));ctx.fill();
+          ctx.strokeStyle='#9c7542';ctx.lineWidth=Math.max(.6,scale*.008);ctx.stroke();paperVisible=true;
+          if(unroll===1) {
+            const size=Math.min(scale*.16,(b[1]-a[1])/4.1);ctx.font=`${size}px Microsoft YaHei`;ctx.fillStyle='#38291b';ctx.textAlign='center';
+            [...plaque.title].forEach((text,i)=>ctx.fillText(text,(a[0]+b[0])/2,a[1]+(b[1]-a[1])*(.27+i*.25)));ctx.textAlign='left';
+          }
+        }
+      }
       ctx.fillStyle='rgba(246,239,223,.94)';ctx.fillRect(0,0,560,42);
-      ctx.fillStyle='#493824';ctx.font='16px Microsoft YaHei';ctx.fillText(`${rooted ? '局部根颈与枝架' : hierarchical ? '局部两级分叉' : '局部分叉'} · 树龄 ${age.toFixed(2)}`,20,30);
-      return {age,minimumArea,triangles:faces.length};
+      ctx.fillStyle='#493824';ctx.font='16px Microsoft YaHei';ctx.fillText(tree ? `树龄 ${age.toFixed(2)} · 演示时间 ${(age*5).toFixed(2)} 秒` : `${rooted ? '局部根颈与枝架' : hierarchical ? '局部两级分叉' : '局部分叉'} · 树龄 ${age.toFixed(2)}`,20,30);
+      return {age,minimumArea,triangles:faces.length,...(tree ? {canopyParts:attachments.length,paperVisible,minimumAnchorAlpha:Math.min(...leafPatches.map(p=>p.alpha))} : {})};
     };
     return {covered,unfinished,sourceEmptySamples,sourceSize:[source.width,source.height],atlasSize:[width,height],vertices:uv.length,triangles:faces.length,
-      fixedUV:true,sourceOpaque:true,scope:rooted ? '共享根颈及两级枝材质；不含冠层木牌，不是完整A2样件' : '共享局部分叉材质；不含根冠枝牌，不是完整A2样件'};
-  },{poses:metadata.vertexPoseSections.map(values),faces,normals:values('normals'),ages:metadata.poseFrames.map(p=>p.age),photo:`data:image/png;base64,${source.toString('base64')}`,painted,hierarchical,rooted,contacts:metadata.rootContacts ?? []});
+      fixedUV:true,sourceOpaque:true,...(tree ? {leafPatches} : {}),scope:tree ? `完整样件${roundTwo ? '第二轮' : '首轮'}；视觉待审查，未接入正式应用` : rooted ? '共享根颈及两级枝材质；不含冠层木牌，不是完整A2样件' : '共享局部分叉材质；不含根冠枝牌，不是完整A2样件'};
+  },{poses:metadata.vertexPoseSections.map(values),faces,normals:values('normals'),ages:metadata.poseFrames.map(p=>p.age),photo:`data:image/png;base64,${source.toString('base64')}`,painted,hierarchical,rooted,contacts:metadata.rootContacts ?? [],tree,roundTwo,canopyPhoto:tree ? `data:image/png;base64,${canopy.toString('base64')}` : null,
+    canopyBounds:canopyInfo?.major.map(p=>p.bounds) ?? [],attachments:metadata.canopyAttachments ?? [],plaque:metadata.plaque});
   const checks=[];
   for(const [name,age,near=false] of [['young',0],['middle',.5],['mature',1],['close',1,true]]) {
     checks.push(await page.evaluate(([age,near])=>window.renderTransported(age,near),[age,near]));
