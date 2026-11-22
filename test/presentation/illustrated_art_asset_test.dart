@@ -63,6 +63,35 @@ void main() {
       if (reference[i] != actual[i]) differences++;
     }
     expect(differences, 0);
+    final comparisonDir = await Directory('$directory/同镜头差分').create();
+    for (final width in [360, 430, 900]) {
+      final height = {360: 800, 430: 932, 900: 1280}[width]!;
+      for (final zoom in [1, 2]) {
+        for (final isMaster in [true, false]) {
+          final recorder = ui.PictureRecorder();
+          final canvas = ui.Canvas(recorder);
+          final scale = width * 3 * zoom / asset.canvas.width;
+          // 固定中心和变换，透明背景用于测量轮廓。
+          canvas.translate(width * 1.5, height * 1.5);
+          canvas.scale(scale);
+          canvas.translate(-asset.canvas.width / 2, -asset.canvas.height / 2);
+          if (isMaster) {
+            canvas.drawImage(master, ui.Offset.zero, ui.Paint());
+          } else {
+            asset.draw(canvas, includePlaques: false);
+          }
+          final picture = recorder.endRecording();
+          final image = await picture.toImage(width * 3, height * 3);
+          picture.dispose();
+          final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+          image.dispose();
+          final mode = isMaster ? '母稿' : '候选';
+          await File(
+            '${comparisonDir.path}/$width-$zoom-$mode.png',
+          ).writeAsBytes(png.buffer.asUint8List());
+        }
+      }
+    }
     final whole = await render(true);
     final renderedPixels = await pixels(whole);
     final plan =

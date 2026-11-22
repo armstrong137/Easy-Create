@@ -107,6 +107,24 @@ node tools/tree_scene/scripts/capture-fidelity-candidate-web.mjs
 
 复现时 CanvasKit 在首个纸窗绘制后随着色器释放共享纸纹图像句柄，第二个纸窗创建着色器时异常。CanvasKit 路径为着色器传入单独克隆的句柄，继续共享像素并使用高质量采样。采集需等完整根冠范围稳定，启动页和空画布不能记为出图。两项 Flutter 候选包集成测试和静态分析通过。
 
-这组全景涵盖四块枝牌和文字。最大阅读近景、同镜头母稿差分及 Android 和 iPhone 真机仍待验证。G1 和 A2 保持原验收状态。
+这组全景涵盖四块枝牌和文字。Android 和 iPhone 真机仍待验证。
+
+### 原位树体同镜头差分
+
+Windows Flutter 候选包集成测试生成母稿直绘和分层绘制的两套透明图。两者共用当前矩形绘制的采样设置、场景中心和变换。360 × 800、430 × 932、900 × 1280 均以 DPR 3 采集 1 倍全景及 2 倍居中近景。六组不透明内部最大通道误差和 p99 均为 0，轮廓最大偏移仅在 360 宽全景为 1 物理像素，其余为 0。360 宽 2 倍热图没有连续的拼缝差异。全图最大通道误差为 127，记录在原始报告中，由不透明内部阈值之外的像素产生。原生 1:1 仍完全相等。
+
+```powershell
+flutter test --no-pub --dart-define=TREE_FIDELITY_EXPORTED_CANDIDATE=true test/presentation/illustrated_art_asset_test.dart
+$d = 'build/qa/fidelity-execution-baseline/static-art-candidate/同镜头差分'
+foreach ($w in 360, 430, 900) {
+  foreach ($z in 1, 2) {
+    $ref = "$d/$w-$z-母稿.png"
+    node tools/tree_scene/scripts/compare-fidelity-png.mjs $ref "$d/$w-$z-候选.png" --foreground-mask $ref --out "$d/$w-$z" --max-error 2 --p99-error 1 --max-contour-error 1
+    if ($LASTEXITCODE -ne 0) { throw "树体差分失败 $w/$z" }
+  }
+}
+```
+
+该测量覆盖基础树体，不含四席阅读构图或高倍新增细节。直接用候选四席网格的纸窗外接高度换算，360 宽的 2 倍投影仅得到章纸窗 110.5、节纸窗 105.5 逻辑像素，低于 120 的目标。章框外接宽约 118.5，阅读态目标是 151.2。下一步应将阅读态框纸和文字同帧重排，并复查承托挂点、上下安全区和 18 逻辑像素字号；整树上限仍为 2 倍。G1 和 A2 继续待验收。
 
 ![Flutter资产包文字绑点](Flutter资产包文字绑点.png)
