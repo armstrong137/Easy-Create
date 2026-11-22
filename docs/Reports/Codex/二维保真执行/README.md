@@ -205,4 +205,8 @@ node tools/tree_scene/scripts/probe-fidelity-static-detail.mjs --sample-audit --
 
 用 `node tools/tree_scene/scripts/audit-root-collar-registration.mjs --reference-strip <输出PNG>` 从原源稿复原 390 × 1008 的取样参考。将这个低密度参考作为第三个候选跑试接时，三个子区全部被筛除，剩余缺口仍为 222,501 像素。
 
+右带 ImageGen 候选已归档为 `assets/source/magic_tree/fidelity_v1/raw/mature-root-right-strip-candidate-v1.png`，原生 780 × 2017，SHA-256 为 `837d842085ca508bfa184ee344381480eeb3eb48222e0841bd944a67b3babd84`。生成使用 390 × 1008 的原始裁区作为图像参考，要求保持坐标、透明孔洞、遮挡和光向，只补木纹，输出有效宽度至少 500、高度至少 1292。该 PNG 仍为审计候选。
+
+把归档 PNG 作为配准命令的第三个位置参数。取样框完全位于源图内时，三个高度段各有 764 × 847 个有效像素，对应预算 410 × 445，共同实体 RGB 平均差 12.68 至 13.77。重复 900 宽审计，根颈独有低密度贡献降至 168,724，比五区试接再减少 53,777。独立结果和缺口图使用 `宽屏原生采样审计-根颈试接-右带` 文件名前缀。还需补足余下缺口并实渲整体，G1 待验收。
+
 ![Flutter资产包文字绑点](Flutter资产包文字绑点.png)

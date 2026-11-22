@@ -54,7 +54,7 @@ function evaluate(source, bounds, target, stride) {
   return { maskIoU, rgb, score: rgb + 100 * (1 - maskIoU) };
 }
 
-function fit(source, seed, target) {
+function fit(source, seed, target, stayInside = false) {
   let best = seed;
   for (const step of [.04, .02, .01]) {
     const center = best;
@@ -63,6 +63,8 @@ function fit(source, seed, target) {
       for (const dw of [-1, 0, 1]) for (const dh of [-1, 0, 1]) {
         const bounds = center.map((value, i) => value + step * [dx, dy, dw, dh][i]);
         if (bounds[2] <= 0 || bounds[3] <= 0) continue;
+        if (stayInside && (bounds[0] < 0 || bounds[1] < 0 ||
+          bounds[0] + bounds[2] > 1 || bounds[1] + bounds[3] > 1)) continue;
         const result = evaluate(source, bounds, target, 24);
         if (result.score < score) {
           best = bounds;
@@ -96,13 +98,13 @@ for (const [id, file, start, span, usefulWidth] of inputs) {
   const width = (end - begin) / image.width;
   const source = grid(image);
   const target = [start, 0, span, 1];
-  const full = fit(source, [offset, 0, width, 1], target);
+  const full = fit(source, [offset, 0, width, 1], target, usefulWidth == null);
   const patches = [];
   const strip = usefulWidth == null;
   const patchWidth = strip ? 1 : .56;
   for (const y of [0, .29, .58]) for (const x of strip ? [0] : [0, .44]) {
     const local = [start + x * span, y, patchWidth * span, .42];
-    const result = fit(source, [offset + x * width, y, patchWidth * width, .42], local);
+    const result = fit(source, [offset + x * width, y, patchWidth * width, .42], local, strip);
     const [u, v, w, h] = result.bounds;
     const native = [
       Math.floor((Math.min(1, u + w) - Math.max(0, u)) * image.width),

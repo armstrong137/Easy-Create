@@ -220,7 +220,9 @@ try {
       const report = { viewport: [width, height], dpr: 3, zoom, origin, budget,
         coverage: { passingOnly, underBudgetOnly, both, underBudgetBounds: stats.underBudgetBounds },
         regionCounts: stats.regionCounts, gapGrid: stats.grid };
-      const name = candidateFiles.size ? '宽屏原生采样审计-根颈试接.json' : '宽屏原生采样审计.json';
+      const suffix = regions.some(region => region.id.startsWith('registered-right-strip-'))
+        ? '-根颈试接-右带' : candidateFiles.size ? '-根颈试接' : '';
+      const name = '宽屏原生采样审计' + suffix + '.json';
       writeFileSync(new URL(name, output), JSON.stringify(report, null, 2) + '\n');
       if (stats.gapMap) {
         writeFileSync(new URL(name.replace('.json', '-缺口.png'), output), Buffer.from(stats.gapMap, 'base64'));
