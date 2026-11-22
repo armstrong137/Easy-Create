@@ -3431,6 +3431,30 @@
       "rightAxis": [[547,1191],[551,1220],[570,1251],[600,1270],[626,1284],[651,1298]],
       "status": "同画幅根区试接候选，保留原上部，待三年龄整套艺术准入"
     },
+    "seedlingRootSectionsDraft": {
+      "left": [
+        {"edges":[[487,1226],[506,1240]],"visibility":"分根离开根颈"},
+        {"edges":[[474,1256],[490,1267]],"visibility":"可见木质中段"},
+        {"edges":[[449,1303],[462,1318]],"visibility":"细根趾前段"}
+      ],
+      "right": [
+        {"edges":[[553,1240],[567,1232]],"visibility":"分根离开根颈"},
+        {"edges":[[578,1271],[592,1250]],"visibility":"可见木质中段"},
+        {"edges":[[633,1301],[645,1280]],"visibility":"细根趾前段"}
+      ]
+    },
+    "middleRootSectionsDraft": {
+      "left": [
+        {"edges":[[522,1110],[543,1136]],"visibility":"上拱邻根遮挡，按当前根的木纹界线"},
+        {"edges":[[492,1130],[516,1163]],"visibility":"前根可见中段"},
+        {"edges":[[471,1162],[497,1172]],"visibility":"根趾前段"}
+      ],
+      "right": [
+        {"edges":[[684,1130],[715,1104]],"visibility":"右根拱肩，按当前根的木纹界线"},
+        {"edges":[[720,1154],[735,1138]],"visibility":"前根可见中段"},
+        {"edges":[[748,1170],[758,1158]],"visibility":"根趾前段"}
+      ]
+    },
     "seedling": {
       "upper": "raw/seedling-source-v2.png",
       "roots": "raw/seedling-source-v3.png",

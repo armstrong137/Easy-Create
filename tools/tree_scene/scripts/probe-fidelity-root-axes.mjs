@@ -199,35 +199,65 @@ const audit = referenceAxes.map(({ label, left, right }, index) => {
   }) };
 });
 const authored = process.argv.includes('--authored');
-function crossesAxis(edges, axis) {
+const ageAuthored = process.argv.includes('--age-authored');
+if (ageAuthored && !registeredRoot) throw Error('三年龄手绘截面要求已登记的新幼苗根区');
+function axisCrossing(edges, axis) {
   const orientation = ([ax, ay], [bx, by], [px, py]) => (bx - ax) * (py - ay) - (by - ay) * (px - ax);
   const [a, b] = edges;
-  return axis.slice(1).some((d, index) => {
+  let traversed = 0;
+  for (const [index, d] of axis.slice(1).entries()) {
     const c = axis[index];
-    return orientation(a, b, c) * orientation(a, b, d) < 0
-      && orientation(c, d, a) * orientation(c, d, b) < 0;
-  });
+    const length = Math.hypot(d[0] - c[0], d[1] - c[1]);
+    const start = orientation(a, b, c), end = orientation(a, b, d);
+    if (start * end < 0 && orientation(c, d, a) * orientation(c, d, b) < 0) {
+      return { distance: traversed + length * start / (start - end), direction: Math.sign(start) };
+    }
+    traversed += length;
+  }
+  return null;
 }
-const sections = Object.entries(age.matureRootSectionsDraft).map(([side, entries]) => ({
-  side,
-  sections: entries.map(({ edges, visibility }) => {
+const sectionDrafts = [
+  ageAuthored ? age.seedlingRootSectionsDraft : null,
+  ageAuthored ? age.middleRootSectionsDraft : null,
+  age.matureRootSectionsDraft,
+];
+const sectionsByAge = sectionDrafts.map((draft, index) => draft && Object.entries(draft).map(([side, entries]) => {
+  const { width, height, data } = (rootOnly ? reviewSources : sources)[index];
+  let previousDistance = -1;
+  const sections = entries.map(({ edges, visibility }) => {
     const [[x, y], [endX, endY]] = edges;
-    const { width, height, data } = sources[2];
-    const alpha = edges.map(([px, py]) => {
+    const span = Math.hypot(endX - x, endY - y);
+    if (span === 0) throw Error('手绘截面不能为零宽');
+    const steps = Math.ceil(span);
+    const alpha = Array.from({ length: steps + 1 }, (_, i) => {
+      const px = Math.round(x + (endX - x) * i / steps), py = Math.round(y + (endY - y) * i / steps);
       if (px < 0 || py < 0 || px >= width || py >= height) throw Error('手绘截面越界');
       return data[(py * width + px) * 4 + 3];
     });
-    if (!crossesAxis(edges, age.rootAxisReference[2][side])) throw Error('手绘截面未穿过对应主根轴 ' + side + ' ' + JSON.stringify(edges));
-    return { edges, visibility, span: Math.hypot(endX - x, endY - y), endpointAlpha: alpha };
-  }),
+    const crossing = axisCrossing(edges, referenceAxes[index][side]);
+    const minAlpha = Math.min(...alpha);
+    if (!crossing || crossing.distance <= previousDistance || minAlpha < 128) {
+      throw Error('手绘截面未按顺序穿过对应实体根轴 ' + side + ' ' + JSON.stringify({ edges, crossing, minAlpha }));
+    }
+    previousDistance = crossing.distance;
+    return { edges, visibility, span, ...crossing, minAlpha, endpointAlpha: [alpha[0], alpha.at(-1)] };
+  });
+  return { side, sections };
 }));
-const outputName = authored ? '成熟双主根手绘截面' : rootOnly ? '三年龄根轴横截面-幼苗根区候选' : '三年龄根轴横截面';
+if (ageAuthored) {
+  for (const side of [0, 1]) {
+    const directions = new Set(sectionsByAge.flatMap(row => row[side].sections.map(section => section.direction)));
+    if (directions.size !== 1) throw Error(sectionsByAge[0][side].side + ' 主根截面端点顺序在不同年龄间不一致');
+  }
+}
+const outputName = ageAuthored ? '三年龄双主根手绘截面' : authored ? '成熟双主根手绘截面'
+  : rootOnly ? '三年龄根轴横截面-幼苗根区候选' : '三年龄根轴横截面';
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   if (ageReview) await renderAgeReview(browser);
   const page = await browser.newPage({ viewport: { width: 900, height: 750 } });
   await page.setContent('<body style="margin:0;background:#f5ead0"><canvas width="900" height="750"></canvas>');
-  await page.evaluate(async ({ images, rows, audit, authored, sections }) => {
+  await page.evaluate(async ({ images, rows, audit, authored, sectionsByAge }) => {
     const ctx = document.querySelector('canvas').getContext('2d');
     for (const [i, { label, crop: [x, y, w, h], left, right }] of rows.entries()) {
       const image = new Image();
@@ -248,8 +278,7 @@ try {
         ctx.stroke();
         ctx.lineWidth = 1;
         if (authored) {
-          if (i !== 2) continue;
-          for (const { edges } of sections[index].sections) {
+          for (const { edges } of sectionsByAge[i]?.[index].sections ?? []) {
             ctx.beginPath();
             for (const [px, py] of edges) {
               const sx = offsetX + (px - x) * scale;
@@ -273,12 +302,14 @@ try {
         ctx.setLineDash([]);
       }
     }
-  }, { images: (rootOnly ? reviewSources : sources).map(png => PNG.sync.write(png).toString('base64')), rows: referenceAxes, audit, authored, sections });
+  }, { images: (rootOnly ? reviewSources : sources).map(png => PNG.sync.write(png).toString('base64')),
+    rows: referenceAxes, audit, authored: authored || ageAuthored, sectionsByAge });
   await page.screenshot({ path: fileURLToPath(new URL(outputName + '.png', output)) });
 } finally {
   await browser.close();
 }
-writeFileSync(new URL(outputName + '.json', output), JSON.stringify(authored ? sections : audit, null, 2) + '\n');
+writeFileSync(new URL(outputName + '.json', output),
+  JSON.stringify(ageAuthored ? sectionsByAge : authored ? sectionsByAge[2] : audit, null, 2) + '\n');
 console.log(JSON.stringify(audit.map(({ label, axes }) => ({ label, axes: axes.map(({ side, samples, minAlpha, gaps }) =>
   ({ side, samples, minAlpha, gaps: gaps.length })) }))));
 if (audit.some(row => row.axes.some(axis => axis.gaps.length))) throw Error('根轴穿过低透明度区域');
