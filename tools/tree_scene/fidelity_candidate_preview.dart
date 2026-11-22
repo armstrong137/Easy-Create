@@ -3,15 +3,18 @@ import 'package:flutter/material.dart';
 import 'fidelity_static_asset.dart';
 
 void main() => runApp(
-  const MaterialApp(
+  MaterialApp(
     debugShowCheckedModeBanner: false,
-    home: FidelityCandidatePreview(),
+    home: FidelityCandidatePreview(
+      reading: Uri.base.queryParameters['view'] == 'reading',
+    ),
   ),
 );
 
 /// 独立预览从资源包解码静态候选，绘制与窗口尺寸共用同一等比变换。
 class FidelityCandidatePreview extends StatefulWidget {
-  const FidelityCandidatePreview({super.key});
+  const FidelityCandidatePreview({super.key, this.reading = false});
+  final bool reading;
 
   @override
   State<FidelityCandidatePreview> createState() =>
@@ -58,7 +61,7 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
       body: RepaintBoundary(
         child: asset != null
             ? CustomPaint(
-                painter: _CandidatePainter(asset),
+                painter: _CandidatePainter(asset, reading: widget.reading),
                 child: const SizedBox.expand(),
               )
             : Center(
@@ -72,11 +75,16 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
 }
 
 class _CandidatePainter extends CustomPainter {
-  const _CandidatePainter(this.asset);
+  const _CandidatePainter(this.asset, {required this.reading});
   final FidelityStaticAsset asset;
+  final bool reading;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (reading) {
+      asset.drawReading(canvas, size);
+      return;
+    }
     final fitted = applyBoxFit(BoxFit.contain, asset.canvas, size).destination;
     final bounds = Alignment.center.inscribe(fitted, Offset.zero & size);
     canvas.save();
@@ -96,5 +104,5 @@ class _CandidatePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CandidatePainter oldDelegate) =>
-      asset != oldDelegate.asset;
+      asset != oldDelegate.asset || reading != oldDelegate.reading;
 }

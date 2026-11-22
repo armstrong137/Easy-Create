@@ -12,6 +12,53 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const run = bool.fromEnvironment('TREE_FIDELITY_EXPORTED_CANDIDATE');
   const directory = 'build/qa/fidelity-execution-baseline/static-art-candidate';
+  Future<void>? fontReady;
+  Future<void> loadReadingFont() => fontReady ??=
+      (FontLoader('LXGWWenKai')..addFont(
+            File(
+              'assets/fonts/LXGWWenKaiLite-Medium.ttf',
+            ).readAsBytes().then(ByteData.sublistView),
+          ))
+          .load();
+  test('阅读态按同帧纸窗验收 360、430、900 宽的两席', () async {
+    await loadReadingFont();
+    final asset = await FidelityStaticAsset.load(
+      '$directory/tree_art.json',
+      read: (path) async =>
+          ByteData.sublistView(await File(path).readAsBytes()),
+    );
+    addTearDown(asset.dispose);
+    for (final (width, height) in [(360, 800), (430, 932), (900, 1280)]) {
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder)..scale(3);
+      final sizes = asset.drawReading(
+        canvas,
+        ui.Size(width.toDouble(), height.toDouble()),
+      );
+      expect(sizes.keys, unorderedEquals(['chapter-b', 'section-b']));
+      expect(
+        sizes['chapter-b']!.frame.overlaps(sizes['section-b']!.frame),
+        isFalse,
+      );
+      for (final seat in sizes.values) {
+        expect(seat.frame.width, closeTo(width == 360 ? 151.2 : 180, .001));
+        expect(seat.paper.height, greaterThanOrEqualTo(120));
+        expect(seat.frame.top, greaterThanOrEqualTo(64));
+        expect(seat.frame.bottom, lessThanOrEqualTo(height - 64));
+        expect(seat.frame.left, greaterThanOrEqualTo(0));
+        expect(seat.frame.right, lessThanOrEqualTo(width));
+        expect(seat.fontSize, greaterThanOrEqualTo(18));
+      }
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(width * 3, height * 3);
+      picture.dispose();
+      final png = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+      image.dispose();
+      await File(
+        '$directory/实渲阅读-$width.png',
+      ).writeAsBytes(png.buffer.asUint8List());
+    }
+  }, skip: !run);
   test('导出的G1候选资产可直接解码、绘制和释放', () async {
     const directory =
         'build/qa/fidelity-execution-baseline/static-art-candidate';
@@ -130,13 +177,7 @@ void main() {
         reason: '${placement['id']} 中部应显示纸纹',
       );
     }
-    final font = FontLoader('LXGWWenKai');
-    font.addFont(
-      File(
-        'assets/fonts/LXGWWenKaiLite-Medium.ttf',
-      ).readAsBytes().then(ByteData.sublistView),
-    );
-    await font.load();
+    await loadReadingFont();
     final labels = <String, String>{
       for (final p
           in (plan['plaqueRootClearanceDraft']['placements'] as List)

@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-22 08:43:44　对应提交：0a6bd36 之后的工作区状态
+> 生成时间：2026-11-22 08:48:21　对应提交：03a3f9b 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,22 +13,22 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     275
-  Nodes:     7,794
-  Edges:     27,016
-  DB Size:   33.54 MB
+  Nodes:     7,802
+  Edges:     27,049
+  DB Size:   33.61 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  method          1,894
-  function        1,792
-  constant        1,306
+  method          1,896
+  function        1,795
+  constant        1,307
   import          1,067
-  variable        871
+  variable        872
   class           541
   file            267
   enum_member     29
-  type_alias      18
+  type_alias      19
   enum            7
   namespace       2
 
@@ -249,7 +249,7 @@ Project Structure (275 files):
 |   |-- presentation
 |   |   |-- home_loading_regression_test.dart (dart, 4 symbols)
 |   |   |-- home_page_test.dart (dart, 21 symbols)
-|   |   |-- illustrated_art_asset_test.dart (dart, 13 symbols)
+|   |   |-- illustrated_art_asset_test.dart (dart, 15 symbols)
 |   |   |-- illustrated_art_fidelity_test.dart (dart, 19 symbols)
 |   |   |-- illustrated_art_layer_rest_test.dart (dart, 13 symbols)
 |   |   |-- illustrated_art_plaque_aperture_test.dart (dart, 10 symbols)
@@ -331,7 +331,7 @@ Project Structure (275 files):
 |       |   |-- build.mjs (javascript, 10 symbols)
 |       |   |-- canvaskit-path-compat.test.mjs (javascript, 10 symbols)
 |       |   |-- capture-authored-growth.mjs (javascript, 17 symbols)
-|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 43 symbols)
+|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 44 symbols)
 |       |   |-- capture-fidelity-probe.mjs (javascript, 63 symbols)
 |       |   |-- capture-rectification.mjs (javascript, 16 symbols)
 |       |   |-- capture-state.mjs (javascript, 14 symbols)
@@ -343,7 +343,7 @@ Project Structure (275 files):
 |       |   |-- compare-fidelity-png.mjs (javascript, 52 symbols)
 |       |   |-- compare-fidelity-png.test.mjs (javascript, 15 symbols)
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
-|       |   |-- export-fidelity-static-candidate.mjs (javascript, 81 symbols)
+|       |   |-- export-fidelity-static-candidate.mjs (javascript, 82 symbols)
 |       |   |-- extract-reference-wood-sections.mjs (javascript, 11 symbols)
 |       |   |-- inspect-illustrated-atlas.mjs (javascript, 31 symbols)
 |       |   |-- probe-bough-deformation.mjs (javascript, 10 symbols)
@@ -397,7 +397,7 @@ Project Structure (275 files):
 |       |   `-- tree-growth.test.js (javascript, 5 symbols)
 |       |-- fidelity_candidate_preview.dart (dart, 14 symbols)
 |       |-- fidelity_preview.dart (dart, 25 symbols)
-|       |-- fidelity_static_asset.dart (dart, 22 symbols)
+|       |-- fidelity_static_asset.dart (dart, 29 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
 |       |-- seeded_outline_preview.dart (dart, 13 symbols)
 |       `-- volume_mesh_preview.dart (dart, 38 symbols)

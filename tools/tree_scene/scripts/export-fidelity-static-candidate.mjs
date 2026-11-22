@@ -104,6 +104,7 @@ for (const placement of main.plaqueRootClearanceDraft.placements) {
   ]);
   const paperPatchId = id + '-paper';
   let supportPatchId = null;
+  let framePort = null;
   if (support) {
     supportPatchId = id + '-support';
     const [x, y, width, height] = support.sourceCrop;
@@ -128,6 +129,7 @@ for (const placement of main.plaqueRootClearanceDraft.placements) {
     const [u, v] = support.frameJoin;
     const end = [placement.anchor[0] + (u - frame.sourceJoinPoint[0]) * placement.scale,
       placement.anchor[1] + (v - frame.sourceJoinPoint[1]) * placement.scale];
+    framePort = end;
     const sourceVector = [fx - rx, fy - ry];
     const targetVector = end.map((value, axis) => value - point[axis]);
     const scale = Math.hypot(...targetVector) / Math.hypot(...sourceVector);
@@ -138,7 +140,7 @@ for (const placement of main.plaqueRootClearanceDraft.placements) {
         point[1] + scale * (dx * Math.sin(angle) + dy * Math.cos(angle))];
     };
     patches.push({ id: supportPatchId, ...geometry, order: patches.length, pageId: supportPatchId,
-      parentPortId: port.id, outsidePaperPatchId: paperPatchId,
+      parentPortId: port.id, outsidePaperPatchId: paperPatchId, supportAxis: [...point, ...end],
       restXY: [[x, y], [x + width, y], [x + width, y + height], [x, y + height]].flatMap(map),
       uvXY: [0, 0, width, 0, width, height, 0, height], indices: [0, 1, 2, 0, 2, 3] });
   }
@@ -173,7 +175,7 @@ for (const placement of main.plaqueRootClearanceDraft.placements) {
     return bindAt(rest, ring.indices, rest[vertex]);
   });
   plaques.push({ id, side: id.startsWith('chapter') ? 'left' : 'right', framePatchId: id, paperPatchId, supportPatchId,
-    paperBindings: bindings, textBindings: bindings, supportPortId: port.id });
+    paperBindings: bindings, textBindings: bindings, supportPortId: port.id, framePort });
 }
 const art = { schemaVersion: 1, canvas: main.canvas, masterSha256: main.masterSha256,
   ages: [0, .18, .42, .7, 1], pages, patches, ports, plaques };

@@ -11,6 +11,7 @@ const workspace = fileURLToPath(new URL('../../../', import.meta.url));
 const source = resolve(workspace, 'build/qa/fidelity-execution-baseline/static-art-candidate/tree_art.json');
 const site = resolve(workspace, 'build/tree-fidelity-candidate');
 const out = resolve(workspace, 'build/qa/fidelity-execution-baseline/candidate-web');
+const reading = process.argv.includes('--reading');
 const bundle = 'tree_fidelity_candidate';
 const target = resolve(site, 'assets', bundle);
 const master = resolve(workspace, 'assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png');
@@ -71,7 +72,7 @@ try {
       page.on('pageerror', error => errors.push(error.message));
       page.on('console', message => { if (message.type() === 'error' || message.text().includes('魔树候选资产加载失败')) errors.push(message.text()); });
       page.on('requestfailed', request => errors.push(request.failure()?.errorText + ' ' + request.url()));
-      await page.goto(url);
+      await page.goto(reading ? url + '?view=reading' : url);
       try {
         await page.waitForSelector('flutter-view, flt-glass-pane', { state: 'attached', timeout: 12000 });
       } catch {
@@ -91,18 +92,19 @@ try {
         }
         const shape = [solidColor, ...bounds];
         const hasTreeBounds = bounds[2] - bounds[0] >= width * 2.4
-          && bounds[3] - bounds[1] >= width * 2.3 && bounds[3] - bounds[1] < width * 3;
+          && bounds[3] - bounds[1] >= width * 2.3
+          && (reading ? bounds[3] < image.height - 10 : bounds[3] - bounds[1] < width * 3);
         if (hasTreeBounds && solidColor > image.width * image.height / 18 && previousShape
           && shape.every((value, i) => Math.abs(value - previousShape[i]) <= (i === 0 ? 30 : 1))) stable++;
         else stable = 0;
         previousShape = shape;
       }
       if (stable < 2 || errors.length) {
-        await writeFile(resolve(out, '异常-' + width + '.png'), screenshot);
+        await writeFile(resolve(out, (reading ? '阅读异常-' : '异常-') + width + '.png'), screenshot);
         throw Error(JSON.stringify({ width, stable, errors, bounds, solidColor, served: served.size }));
       }
       if ([...expected].some(([path, sha]) => served.get(path) !== sha)) throw Error('实际响应的资产哈希不符');
-      await writeFile(resolve(out, '全景-' + width + '.png'), screenshot);
+      await writeFile(resolve(out, (reading ? '阅读-' : '全景-') + width + '.png'), screenshot);
       records.push({ viewport: [width, height], dpr: 3, bounds, screenshotSha256: hash(screenshot) });
     } finally {
       await context.close();
@@ -111,7 +113,7 @@ try {
     }
   }
   const report = { masterSha256: asset.masterSha256, pages: asset.pages.length, bundle: Object.fromEntries(expected), records };
-  await writeFile(resolve(out, 'report.json'), JSON.stringify(report, null, 2) + '\n');
+  await writeFile(resolve(out, reading ? 'reading-report.json' : 'report.json'), JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(records));
 } finally {
   await browser?.close();

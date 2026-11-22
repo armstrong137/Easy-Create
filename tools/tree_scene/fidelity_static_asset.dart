@@ -6,6 +6,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart' show kIsWasm, kIsWeb;
 import 'package:flutter/services.dart';
 
+typedef _ReadingPlacement = ({ui.Offset pivot, double scale, ui.Offset shift});
+
 /// 静态候选专用加载器，复用每页解码图像。
 class FidelityStaticAsset {
   FidelityStaticAsset._(this.canvas, this._pages, this._patches, this._plaques);
@@ -79,10 +81,81 @@ class FidelityStaticAsset {
   int get patchCount => _patches.length;
   int get plaqueCount => _plaques.length;
 
+  Map<String, ({ui.Rect frame, ui.Rect paper, double fontSize})> drawReading(
+    ui.Canvas target,
+    ui.Size viewport,
+  ) {
+    final projection = 2 * viewport.width / canvas.width;
+    final origin =
+        ui.Offset(viewport.width / 2, viewport.height * .58) -
+        const ui.Offset(587, 912) * projection;
+    final sizes = <String, ({ui.Rect frame, ui.Rect paper, double fontSize})>{};
+    final placements = <String, _ReadingPlacement>{};
+    final titles = {'chapter-b': '第二章', 'section-b': '第二节'};
+    for (final plaque in _plaques) {
+      final id = plaque['id'] as String;
+      if (!titles.containsKey(id)) continue;
+      ui.Rect bounds(String key) {
+        final patch = _patches.singleWhere((item) => item['id'] == plaque[key]);
+        return (ui.Path()..addPolygon(_points(patch['restXY'] as List), true))
+            .getBounds();
+      }
+
+      final pivot = _points(plaque['framePort'] as List).single;
+      final frame = bounds('framePatchId');
+      final paper = bounds('paperPatchId');
+      final scale =
+          math.min(viewport.width * .42, 180) / (frame.width * projection);
+      ui.Rect project(ui.Rect rect) {
+        final offset = pivot + (rect.topLeft - pivot) * scale;
+        return (origin + offset * projection) &
+            (rect.size * (scale * projection));
+      }
+
+      final projected = project(frame);
+      final screenShift = ui.Offset(
+        projected.left.clamp(10, viewport.width - 10 - projected.width) -
+            projected.left,
+        projected.top.clamp(64, viewport.height - 64 - projected.height) -
+            projected.top,
+      );
+      placements[id] = (
+        pivot: pivot,
+        scale: scale,
+        shift: screenShift / projection,
+      );
+      sizes[id] = (
+        frame: projected.shift(screenShift),
+        paper: project(paper).shift(screenShift),
+        fontSize: 19,
+      );
+    }
+    target.drawColor(const ui.Color(0xFFF5EAD0), ui.BlendMode.src);
+    target.save();
+    target.translate(origin.dx, origin.dy);
+    target.scale(projection);
+    _draw(
+      target,
+      titles: titles,
+      reading: placements,
+      readingFont: 19 / projection,
+    );
+    target.restore();
+    return sizes;
+  }
+
   void draw(
     ui.Canvas target, {
     bool includePlaques = true,
     Map<String, String> titles = const {},
+  }) => _draw(target, includePlaques: includePlaques, titles: titles);
+
+  void _draw(
+    ui.Canvas target, {
+    bool includePlaques = true,
+    required Map<String, String> titles,
+    Map<String, _ReadingPlacement>? reading,
+    double? readingFont,
   }) {
     if (_disposed) throw StateError('候选图集已释放');
     final plaques = {for (final item in _plaques) item['framePatchId']: item};
@@ -93,13 +166,38 @@ class FidelityStaticAsset {
       ],
     }.whereType<String>().toSet();
     final byId = {for (final patch in _patches) patch['id']: patch};
+    final owners = {
+      for (final item in _plaques)
+        for (final key in ['framePatchId', 'paperPatchId', 'supportPatchId'])
+          if (item[key] != null) item[key]: item['id'],
+    };
     for (final patch in _patches) {
       final plaque = plaques[patch['id']];
+      final owner = owners[patch['id']];
+      final placement = reading?[owner];
+      if (reading != null && owner != null && placement == null) continue;
       if (!includePlaques &&
           (plaque != null || auxiliary.contains(patch['id']))) {
         continue;
       }
-      final xy = _points(patch['restXY'] as List);
+      var xy = _points(patch['restXY'] as List);
+      if (patch['supportAxis'] case final List axis when placement != null) {
+        final [root, tip] = _points(axis);
+        final before = tip - root;
+        final after = before + placement.shift;
+        final square = before.distanceSquared;
+        final real = (after.dx * before.dx + after.dy * before.dy) / square;
+        final imaginary =
+            (after.dy * before.dx - after.dx * before.dy) / square;
+        xy = xy.map((point) {
+          final local = point - root;
+          return root +
+              ui.Offset(
+                real * local.dx - imaginary * local.dy,
+                imaginary * local.dx + real * local.dy,
+              );
+        }).toList();
+      }
       final uv = _points(patch['uvXY'] as List);
       final indices = (patch['indices'] as List).cast<int>();
       final page = _pages[patch['pageId']]!;
@@ -136,6 +234,13 @@ class FidelityStaticAsset {
         filterQuality: ui.FilterQuality.high,
       );
       target.save();
+      if (placement != null && patch['outsidePaperPatchId'] == null) {
+        final pivot = placement.pivot;
+        final moved = pivot + placement.shift;
+        target.translate(moved.dx, moved.dy);
+        target.scale(placement.scale);
+        target.translate(-pivot.dx, -pivot.dy);
+      }
       final clip = patch['frameClip'] as Map?;
       if (clip != null) {
         final origin = (clip['origin'] as List).cast<num>();
@@ -165,10 +270,21 @@ class FidelityStaticAsset {
       }
       if (patch['outsidePaperPatchId'] != null) {
         final paper = byId[patch['outsidePaperPatchId']]!;
+        final points = _points(paper['restXY'] as List);
         final outside = ui.Path()
           ..fillType = ui.PathFillType.evenOdd
           ..addRect(ui.Offset.zero & canvas)
-          ..addPolygon(_points(paper['restXY'] as List), true);
+          ..addPolygon(
+            placement == null
+                ? points
+                : [
+                    for (final point in points)
+                      placement.pivot +
+                          placement.shift +
+                          (point - placement.pivot) * placement.scale,
+                  ],
+            true,
+          );
         target.clipPath(outside);
       }
       target.drawVertices(
@@ -176,7 +292,6 @@ class FidelityStaticAsset {
         ui.BlendMode.srcOver,
         ui.Paint()..shader = shader,
       );
-      target.restore();
       mesh.dispose();
       shader.dispose();
       if (plaque != null) {
@@ -191,9 +306,13 @@ class FidelityStaticAsset {
             title,
             _boundPoints(plaque['textBindings'] as List, xy, indices),
             window,
+            readingFont == null || placement == null
+                ? null
+                : readingFont / placement.scale,
           );
         }
       }
+      target.restore();
     }
   }
 
@@ -216,13 +335,16 @@ class FidelityStaticAsset {
     String title,
     List<ui.Offset> bounds,
     List<ui.Offset> window,
+    double? fixedFont,
   ) {
     final region = (ui.Path()..addPolygon(bounds, true)).getBounds();
     final characters = title.runes.toList();
-    final font = math.min(
-      region.width * 0.15,
-      region.height / (characters.length * 1.2 + 1),
-    );
+    final font =
+        fixedFont ??
+        math.min(
+          region.width * 0.15,
+          region.height / (characters.length * 1.2 + 1),
+        );
     if (font <= 0) return;
     var y = region.top + region.height * 0.18;
     target.save();
