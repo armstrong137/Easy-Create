@@ -12,6 +12,35 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const run = bool.fromEnvironment('TREE_FIDELITY_EXPORTED_CANDIDATE');
   const directory = 'build/qa/fidelity-execution-baseline/static-art-candidate';
+  test('上方章牌修剪方形尾端并保留母枝接点与纸窗', () async {
+    final data =
+        jsonDecode(await File('$directory/tree_art.json').readAsString())
+            as Map;
+    final patches = (data['patches'] as List).cast<Map>();
+    final frame = patches.singleWhere((patch) => patch['id'] == 'chapter-a');
+    final clip = frame['frameClip'] as Map?;
+    expect(clip, isNotNull);
+    final outline = parseFidelityFrameOutline(clip!['outline'] as String);
+    expect(outline.contains(const ui.Offset(1050, 1155)), isTrue);
+    expect(outline.contains(const ui.Offset(1080, 1430)), isFalse);
+    expect(outline.contains(const ui.Offset(-10, -10)), isTrue);
+    expect(outline.contains(const ui.Offset(1095, 500)), isTrue);
+    expect(outline.contains(const ui.Offset(10, 1455)), isTrue);
+    final paper = patches.singleWhere(
+      (patch) => patch['id'] == 'chapter-a-paper',
+    );
+    final [left, top] = (clip['origin'] as List).cast<num>();
+    final scale = (clip['scale'] as num).toDouble();
+    final xy = (paper['restXY'] as List).cast<num>();
+    for (var i = 0; i < xy.length; i += 2) {
+      expect(
+        outline.contains(
+          ui.Offset((xy[i] - left) / scale, (xy[i + 1] - top) / scale),
+        ),
+        isTrue,
+      );
+    }
+  }, skip: !run);
   test('上方两席在各自阅读镜头中满足纸窗与留白', () async {
     final asset = await FidelityStaticAsset.load(
       '$directory/tree_art.json',

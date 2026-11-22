@@ -170,7 +170,7 @@ for (const placement of main.plaqueRootClearanceDraft.placements) {
     indices: paperTriangles.flat(),
   });
   const outline = id === nativeJoin.id ? nativeJoin.frameOutline
-    : id === blend.id ? blend.frameOutline : support?.frameOutline;
+    : id === blend.id ? blend.frameOutline : support?.frameOutline ?? placement.frameOutline;
   const frameClip = outline ? { outline, origin: rest[0], scale: placement.scale } : null;
   patches.push({ id, ...geometry, order: patches.length, pageId: ring.id, frameClip,
     parentPortId: port.id, restXY: rest.flat(), uvXY: ring.vertices.flat(), indices: ring.indices });
