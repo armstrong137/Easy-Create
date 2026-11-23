@@ -51,6 +51,11 @@ class IllustratedArtAsset {
   final Map<String, ui.Image> _pages;
   final List<Map<String, dynamic>> _patches;
   final List<Map<String, dynamic>> _plaques;
+  late final _plaqueOwners = {
+    for (final plaque in _plaques)
+      for (final key in ['framePatchId', 'paperPatchId', 'supportPatchId'])
+        if (plaque[key] != null) plaque[key]: plaque['id'],
+  };
   final List<Map<String, dynamic>> _readingDetail;
   ui.Image? _restComposite;
   bool _disposed = false;
@@ -146,7 +151,7 @@ class IllustratedArtAsset {
     }
   }
 
-  int get pageCount => _pages.length;
+  int get pageCount => _pages.length + (_restComposite == null ? 0 : 1);
   int get patchCount => _patches.length;
   int get plaqueCount => _plaques.length;
 
@@ -162,6 +167,14 @@ class IllustratedArtAsset {
       );
     } finally {
       picture.dispose();
+    }
+    final retained = {
+      for (final patch in _patches)
+        if (_plaqueOwners.containsKey(patch['id'])) patch['pageId'],
+      for (final tile in _readingDetail) tile['id'],
+    };
+    for (final pageId in _pages.keys.toList()) {
+      if (!retained.contains(pageId)) _pages.remove(pageId)!.dispose();
     }
   }
 
@@ -297,18 +310,7 @@ class IllustratedArtAsset {
   }) {
     if (_disposed) throw StateError('候选图集已释放');
     final plaques = {for (final item in _plaques) item['framePatchId']: item};
-    final auxiliary = {
-      for (final item in _plaques) ...[
-        item['paperPatchId'],
-        item['supportPatchId'],
-      ],
-    }.whereType<String>().toSet();
     final byId = {for (final patch in _patches) patch['id']: patch};
-    final owners = {
-      for (final item in _plaques)
-        for (final key in ['framePatchId', 'paperPatchId', 'supportPatchId'])
-          if (item[key] != null) item[key]: item['id'],
-    };
     var drawingTree = reading != null && _readingDetail.isNotEmpty;
     if (drawingTree) target.saveLayer(ui.Offset.zero & canvas, ui.Paint());
     final rest = _restComposite;
@@ -324,7 +326,7 @@ class IllustratedArtAsset {
     }
     for (final patch in _patches) {
       final plaque = plaques[patch['id']];
-      final owner = owners[patch['id']];
+      final owner = _plaqueOwners[patch['id']];
       if (rest != null && owner == null) continue;
       if (drawingTree && owner != null) {
         for (final tile
@@ -349,10 +351,7 @@ class IllustratedArtAsset {
       }
       final placement = reading?[owner];
       if (reading != null && owner != null && placement == null) continue;
-      if (!includePlaques &&
-          (plaque != null || auxiliary.contains(patch['id']))) {
-        continue;
-      }
+      if (!includePlaques && owner != null) continue;
       var xy = _points(patch['restXY'] as List);
       if (patch['supportAxis'] case final List axis when placement != null) {
         final [root, tip] = _points(axis);
@@ -594,9 +593,11 @@ class IllustratedArtAsset {
     if (_disposed) return;
     _disposed = true;
     _restComposite?.dispose();
+    _restComposite = null;
     for (final image in _pages.values) {
       image.dispose();
     }
+    _pages.clear();
   }
 }
 

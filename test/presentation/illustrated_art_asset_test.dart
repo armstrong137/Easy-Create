@@ -238,7 +238,7 @@ void main() {
           ByteData.sublistView(await File(path).readAsBytes()),
     );
     addTearDown(asset.dispose);
-    expect((asset.pageCount, asset.patchCount, asset.plaqueCount), (9, 14, 4));
+    expect((asset.pageCount, asset.patchCount, asset.plaqueCount), (6, 14, 4));
 
     Future<ui.Image> render(
       bool plaques, {
@@ -390,6 +390,7 @@ void main() {
     ))!.buffer.asUint8List();
     await File('$directory/Flutter候选静态全景.png').writeAsBytes(png);
     asset.dispose();
+    expect(asset.pageCount, 0);
     expect(() => asset.draw(ui.Canvas(ui.PictureRecorder())), throwsStateError);
   }, skip: !run);
   test('真实纹理页的尺寸声明错误会停止加载', () async {
