@@ -11,8 +11,13 @@ const ageReview = process.argv.includes('--age-review');
 const candidateIndex = process.argv.indexOf('--seedling-candidate');
 const candidatePath = candidateIndex < 0 ? null : process.argv[candidateIndex + 1];
 const rootOnly = process.argv.includes('--root-only');
+const middleCandidate = process.argv.includes('--middle-branches-candidate')
+  ? age.middleLowBranchesCandidate : null;
 if (candidateIndex >= 0 && (!candidatePath || !ageReview)) throw Error('幼苗候选需与 --age-review 同用');
 if (rootOnly && !candidatePath) throw Error('根区试接须指定幼苗候选');
+if (middleCandidate && (!ageReview || process.argv.includes('--age-authored'))) {
+  throw Error('中龄低枝候选仅用于三龄静态对照，须指定 --age-review');
+}
 const load = file => PNG.sync.read(readFileSync(new URL(file, root)));
 const seed = load(age.seedling.upper);
 const rootSource = load(age.seedling.roots);
@@ -39,7 +44,7 @@ function blendRoots(image, roots, dx, dy) {
   }
 }
 blendRoots(seed, rootSource, dx, dy);
-const sources = [seed, load(age.middle), load(age.mature)];
+const sources = [seed, load(middleCandidate?.source ?? age.middle), load(age.mature)];
 let reviewSources = sources;
 let seedlingCandidate;
 let registeredShortRoot = false;
@@ -102,8 +107,9 @@ async function renderAgeReview(browser) {
   const bounds = reviewSources.map(alphaBounds);
   const images = reviewSources.map(image => PNG.sync.write(image).toString('base64'));
   if (!candidatePath) writeFileSync(new URL('幼苗根颈接合原像素.png', output), Buffer.from(images[0], 'base64'));
-  const prefix = registeredShortRoot ? '三年龄三底-幼苗短根候选'
+  const basePrefix = registeredShortRoot ? '三年龄三底-幼苗短根候选'
     : rootOnly ? '三年龄三底-幼苗根区候选' : candidatePath ? '三年龄三底-幼苗候选' : '三年龄三底';
+  const prefix = middleCandidate ? basePrefix + '-中龄低枝候选' : basePrefix;
   const report = [];
   for (const deviceScaleFactor of [1, 3]) {
     const page = await browser.newPage({ viewport: { width: 1080, height: 1200 }, deviceScaleFactor });
@@ -159,10 +165,13 @@ async function renderAgeReview(browser) {
     report.push({ dpr: deviceScaleFactor, bounds, rows });
     await page.close();
   }
-  writeFileSync(new URL(prefix + '.json', output), JSON.stringify({ seedlingCandidate, densities: report }, null, 2) + '\n');
+  const middleSource = middleCandidate?.source ?? age.middle;
+  const middleSha256 = createHash('sha256').update(readFileSync(new URL(middleSource, root))).digest('hex');
+  writeFileSync(new URL(prefix + '.json', output), JSON.stringify({ seedlingCandidate, middleSource, middleSha256, densities: report }, null, 2) + '\n');
 }
 const registeredRoot = rootOnly && seedlingCandidate.sha256 === age.seedlingRootCandidate?.sha256;
 const referenceAxes = age.rootAxisReference.map((row, index) =>
+  index === 1 && middleCandidate ? { ...row, ...middleCandidate.rootAxis } :
   index !== 0 ? row : registeredShortRoot
     ? { ...row, left: age.seedlingShortRootCandidate.leftAxis, right: age.seedlingShortRootCandidate.rightAxis }
     : registeredRoot ? { ...row, right: age.seedlingRootCandidate.rightAxis } : row);
@@ -255,9 +264,10 @@ if (ageAuthored) {
     if (directions.size !== 1) throw Error(sectionsByAge[0][side].side + ' 主根截面端点顺序在不同年龄间不一致');
   }
 }
-const outputName = ageAuthored ? '三年龄双主根手绘截面' : authored ? '成熟双主根手绘截面'
+const baseOutputName = ageAuthored ? '三年龄双主根手绘截面' : authored ? '成熟双主根手绘截面'
   : registeredShortRoot ? '三年龄根轴横截面-幼苗短根候选'
   : rootOnly ? '三年龄根轴横截面-幼苗根区候选' : '三年龄根轴横截面';
+const outputName = middleCandidate ? baseOutputName + '-中龄低枝候选' : baseOutputName;
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   if (ageReview) await renderAgeReview(browser);
