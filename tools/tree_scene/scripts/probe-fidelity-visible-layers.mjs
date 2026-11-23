@@ -5,15 +5,64 @@ import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
 
 const root = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
-const output = new URL('../../../build/qa/fidelity-execution-baseline/visible-layers/', import.meta.url);
+const localUnderpaint = process.argv.includes('--underpaint-local');
+const output = new URL(`../../../build/qa/fidelity-execution-baseline/visible-layers${localUnderpaint ? '-local' : ''}/`, import.meta.url);
 const layout = JSON.parse(readFileSync(new URL('art_layout.json', root)));
 const bytes = readFileSync(new URL(layout.masterPath, root));
-const checkUnderpaint = process.argv.includes('--underpaint');
+const checkUnderpaint = localUnderpaint || process.argv.includes('--underpaint');
 const sha256 = data => createHash('sha256').update(data).digest('hex');
 if (sha256(bytes) !== layout.masterSha256) throw Error('母稿哈希不符');
 const master = PNG.sync.read(bytes);
 const { width, height } = master;
 if (width !== layout.canvas[0] || height !== layout.canvas[1]) throw Error('母稿尺寸不符');
+
+function readDonor(entry) {
+  const source = readFileSync(new URL(entry.path, root));
+  if (sha256(source) !== entry.sha256) throw Error('隐藏供体哈希不符：' + entry.path);
+  return source;
+}
+
+function localDonorAtlas(sources) {
+  const atlas = new PNG({ width, height });
+  const drafts = layout.hiddenExtension;
+  const sourceRecords = [];
+  for (const draft of [drafts.crownShoulderDraft, drafts.frontRightShoulderDraft,
+    drafts.rearRightShoulderDraft, drafts.middleCrownFoliageDraft]) {
+    const entry = sources.find(item => item.path === draft.source);
+    if (!entry) throw Error('隐藏供体未登记：' + draft.source);
+    if (draft.restOpacity !== 0) throw Error('隐藏供体原位权重须为零：' + draft.source);
+    const donor = PNG.sync.read(readDonor(entry));
+    const [left, top, w, h] = draft.referenceRect;
+    if (![left, top, w, h].every(Number.isInteger) || left < 0 || top < 0 ||
+        w <= 0 || h <= 0 || left + w > width || top + h > height ||
+        donor.width < w || donor.height < h) throw Error('隐藏供体裁区无效：' + draft.source);
+    const window = draft.reviewWindow;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = ((top + y) * width + left + x) * 4;
+      if (window) {
+        // 后方叶层只补原木质供体缺口，并排除原始负空间。
+        if (left + x < window[0] || top + y < window[1] || left + x >= window[2] ||
+            top + y >= window[3] || atlas.data[i + 3] >= 128 || master.data[i + 3] < 128) continue;
+        const u = Math.floor((x + .5) * donor.width / w);
+        const v = Math.floor((y + .5) * donor.height / h);
+        const from = (v * donor.width + u) * 4;
+        if (donor.data[from + 3] >= 128) donor.data.copy(atlas.data, i, from, from + 4);
+        continue;
+      }
+      const u0 = Math.floor(x * donor.width / w), u1 = Math.floor((x + 1) * donor.width / w);
+      const v0 = Math.floor(y * donor.height / h), v1 = Math.floor((y + 1) * donor.height / h);
+      for (let c = 0; c < 4; c++) {
+        let sum = 0;
+        for (let v = v0; v < v1; v++) for (let u = u0; u < u1; u++) {
+          sum += donor.data[(v * donor.width + u) * 4 + c];
+        }
+        atlas.data[i + c] = Math.round(sum / ((u1 - u0) * (v1 - v0)));
+      }
+    }
+    sourceRecords.push({ path: entry.path, sha256: entry.sha256, referenceRect: draft.referenceRect });
+  }
+  return { atlas: PNG.sync.write(atlas), sourceRecords };
+}
 
 const [shared, ...parts] = layout.visibleSource.regions;
 if (shared.coverage !== 'remainder') throw Error('共享域须接收剩余像素');
@@ -79,7 +128,7 @@ for (const [index, layer] of layers.entries()) {
 if (!composed.data.equals(master.data)) throw Error('四层原位重合与母稿不同');
 writeFileSync(new URL('composed.png', output), PNG.sync.write(composed));
 const browser = await chromium.launch({ channel: 'chrome' });
-let browserChecks, movedChecks;
+let browserChecks, movedChecks, donorSources;
 try {
   const page = await browser.newPage();
   const assets = new Map([['master', bytes], ...layers.map(layer => [
@@ -87,10 +136,14 @@ try {
   ])]);
   if (checkUnderpaint) {
     const manifest = JSON.parse(readFileSync(new URL('manifest.json', root)));
-    const donor = manifest.sources.find(asset => asset.id === 'wood-hidden-source-v1');
-    const source = readFileSync(new URL(donor.path, root));
-    if (sha256(source) !== donor.sha256) throw Error('隐藏木质源稿哈希不符');
-    assets.set('underpaint', source);
+    if (localUnderpaint) {
+      const { atlas, sourceRecords } = localDonorAtlas(manifest.sources);
+      donorSources = sourceRecords;
+      assets.set('underpaint', atlas);
+    } else {
+      const donor = manifest.sources.find(asset => asset.id === 'wood-hidden-source-v1');
+      assets.set('underpaint', readDonor(donor));
+    }
   }
   await page.route('https://layers.invalid/**', route => route.fulfill({
     contentType: 'image/png',
@@ -231,6 +284,7 @@ try {
   await browser.close();
 }
 if (browserChecks.some(check => check.changed)) throw Error(JSON.stringify(browserChecks));
-const report = { masterSha256: layout.masterSha256, width, height, rgbaChanged: 0, regions, browserChecks, movedChecks };
+const report = { masterSha256: layout.masterSha256, width, height, rgbaChanged: 0, regions, browserChecks, movedChecks,
+  ...(donorSources ? { donorSources } : {}) };
 writeFileSync(new URL(checkUnderpaint ? 'underpaint-report.json' : 'report.json', output), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report));
