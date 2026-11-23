@@ -8,6 +8,8 @@ import { fidelityHash as hash, stageFidelityCandidate } from './stage-fidelity-c
 
 const workspace = fileURLToPath(new URL('../../../', import.meta.url));
 const registered = process.argv.includes('--registered');
+const comparison = process.argv.includes('--compare-master') ? 'master'
+  : process.argv.includes('--compare-layers') ? 'layers' : '';
 const dpr = process.argv.includes('--dpr1') ? 1 : 3;
 const tone = process.argv.includes('--on-black') ? 'black'
   : process.argv.includes('--on-white') ? 'white' : '';
@@ -19,7 +21,7 @@ const source = resolve(workspace, 'build/qa/fidelity-execution-baseline',
 const site = resolve(workspace, 'build/tree-fidelity-candidate');
 const out = resolve(workspace, 'build/qa/fidelity-execution-baseline',
   (registered ? 'candidate-web-registered' : 'candidate-web') + (dpr === 1 ? '-dpr1' : '') +
-  (upper ? '-' + upper : '') + (tone ? '-' + tone : ''));
+  (upper ? '-' + upper : '') + (tone ? '-' + tone : '') + (comparison ? '-compare-' + comparison : ''));
 const reading = upper || process.argv.includes('--reading');
 const bundle = 'tree_fidelity_candidate';
 const target = resolve(site, 'assets', bundle);
@@ -40,6 +42,9 @@ for (const page of asset.pages) {
   variants.set(key, wideIds.has(page.id) ? 'wide' : detailIds.has(page.id) ? 'standard' : 'base');
 }
 expected.set('assets/' + bundle + '/tree_art.json', manifestSha256);
+if (comparison === 'master') {
+  expected.set('assets/assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png', asset.masterSha256);
+}
 
 const served = new Map();
 function requiredAssets(width, height, variant) {
@@ -101,8 +106,9 @@ try {
       const query = new URLSearchParams();
       if (reading) query.set('view', upper || 'reading');
       if (tone) query.set('background', tone);
+      if (comparison) query.set('compare', comparison);
       await page.goto(url + (query.size ? '?' + query : ''));
-      const variant = reading ? (width * dpr > 1290 ? 'wide' : 'standard') : 'base';
+      const variant = reading && !comparison ? (width * dpr > 1290 ? 'wide' : 'standard') : 'base';
       try {
         await page.waitForSelector('flutter-view, flt-glass-pane', { state: 'attached', timeout: 12000 });
       } catch {

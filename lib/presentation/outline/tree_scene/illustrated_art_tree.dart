@@ -1,4 +1,7 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'illustrated_art_asset.dart';
 
@@ -9,11 +12,15 @@ class IllustratedArtTree extends StatelessWidget {
     required this.manifest,
     this.readingView,
     this.backgroundColor = const Color(0xFFF5EAD0),
+    this.compareTree = false,
+    this.referenceAsset,
   });
 
   final String manifest;
   final FidelityReadingView? readingView;
   final Color backgroundColor;
+  final bool compareTree;
+  final String? referenceAsset;
 
   @override
   Widget build(BuildContext context) {
@@ -27,11 +34,20 @@ class IllustratedArtTree extends StatelessWidget {
         return ColoredBox(
           color: backgroundColor,
           child: _StaticArtScene(
-            key: ValueKey((manifest, readingView, viewport, wide)),
+            key: ValueKey((
+              manifest,
+              readingView,
+              viewport,
+              wide,
+              compareTree,
+              referenceAsset,
+            )),
             manifest: manifest,
             readingView: readingView,
             wide: wide,
             readingViewport: viewport,
+            compareTree: compareTree,
+            referenceAsset: referenceAsset,
           ),
         );
       },
@@ -46,12 +62,16 @@ class _StaticArtScene extends StatefulWidget {
     required this.readingView,
     required this.wide,
     required this.readingViewport,
+    required this.compareTree,
+    required this.referenceAsset,
   });
 
   final String manifest;
   final FidelityReadingView? readingView;
   final bool wide;
   final Size? readingViewport;
+  final bool compareTree;
+  final String? referenceAsset;
 
   @override
   State<_StaticArtScene> createState() => _StaticArtSceneState();
@@ -59,6 +79,7 @@ class _StaticArtScene extends StatefulWidget {
 
 class _StaticArtSceneState extends State<_StaticArtScene> {
   IllustratedArtAsset? _asset;
+  ui.Image? _reference;
   bool _failed = false;
 
   @override
@@ -68,20 +89,44 @@ class _StaticArtSceneState extends State<_StaticArtScene> {
   }
 
   Future<void> _open() async {
+    IllustratedArtAsset? asset;
+    ui.Image? reference;
     try {
-      final asset = await IllustratedArtAsset.load(
+      asset = await IllustratedArtAsset.load(
         widget.manifest,
-        loadReadingDetail: widget.readingView != null,
+        loadReadingDetail: widget.readingView != null && !widget.compareTree,
         wideReadingDetail: widget.wide,
         readingViewport: widget.readingViewport,
         readingView: widget.readingView ?? FidelityReadingView.lowerPair,
       );
+      final referenceAsset = widget.referenceAsset;
+      if (referenceAsset != null) {
+        final bytes = await rootBundle.load(referenceAsset);
+        final codec = await ui.instantiateImageCodec(
+          bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+        );
+        try {
+          reference = (await codec.getNextFrame()).image;
+          if (reference.width != asset.canvas.width ||
+              reference.height != asset.canvas.height) {
+            throw const FormatException('母稿尺寸与候选画布不一致');
+          }
+        } finally {
+          codec.dispose();
+        }
+      }
       if (!mounted) {
         asset.dispose();
+        reference?.dispose();
         return;
       }
-      setState(() => _asset = asset);
+      setState(() {
+        _asset = asset;
+        _reference = reference;
+      });
     } catch (error) {
+      asset?.dispose();
+      reference?.dispose();
       debugPrint('魔树候选资产加载失败：$error');
       if (mounted) setState(() => _failed = true);
     }
@@ -90,6 +135,7 @@ class _StaticArtSceneState extends State<_StaticArtScene> {
   @override
   void dispose() {
     _asset?.dispose();
+    _reference?.dispose();
     super.dispose();
   }
 
@@ -102,6 +148,8 @@ class _StaticArtSceneState extends State<_StaticArtScene> {
               painter: _StaticArtPainter(
                 asset,
                 readingView: widget.readingView,
+                compareTree: widget.compareTree,
+                reference: _reference,
               ),
               child: const SizedBox.expand(),
             )
@@ -115,14 +163,25 @@ class _StaticArtSceneState extends State<_StaticArtScene> {
 }
 
 class _StaticArtPainter extends CustomPainter {
-  const _StaticArtPainter(this.asset, {required this.readingView});
+  const _StaticArtPainter(
+    this.asset, {
+    required this.readingView,
+    required this.compareTree,
+    this.reference,
+  });
 
   final IllustratedArtAsset asset;
   final FidelityReadingView? readingView;
+  final bool compareTree;
+  final ui.Image? reference;
 
   @override
   void paint(Canvas canvas, Size size) {
     final view = readingView;
+    if (compareTree || reference != null) {
+      asset.drawComparison(canvas, size, view: view, master: reference);
+      return;
+    }
     if (view != null) {
       asset.drawReading(canvas, size, view: view);
       return;
@@ -146,5 +205,8 @@ class _StaticArtPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_StaticArtPainter oldDelegate) =>
-      asset != oldDelegate.asset || readingView != oldDelegate.readingView;
+      asset != oldDelegate.asset ||
+      readingView != oldDelegate.readingView ||
+      compareTree != oldDelegate.compareTree ||
+      reference != oldDelegate.reference;
 }

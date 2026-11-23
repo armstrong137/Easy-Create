@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-23 19:09:19　对应提交：f5c9715 之后的工作区状态
+> 生成时间：2026-11-23 19:13:41　对应提交：ab625a0 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,17 +13,17 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     279
-  Nodes:     7,967
-  Edges:     27,357
-  DB Size:   34.20 MB
+  Nodes:     7,971
+  Edges:     27,367
+  DB Size:   34.24 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  method          1,897
+  method          1,898
   function        1,810
-  constant        1,409
-  import          1,083
+  constant        1,410
+  import          1,085
   variable        894
   class           542
   file            271
@@ -175,8 +175,8 @@ Project Structure (279 files):
 |   |   |   `-- starfield.dart (dart, 31 symbols)
 |   |   |-- outline
 |   |   |   |-- tree_scene
-|   |   |   |   |-- illustrated_art_asset.dart (dart, 35 symbols)
-|   |   |   |   |-- illustrated_art_tree.dart (dart, 15 symbols)
+|   |   |   |   |-- illustrated_art_asset.dart (dart, 36 symbols)
+|   |   |   |   |-- illustrated_art_tree.dart (dart, 17 symbols)
 |   |   |   |   |-- illustrated_tree_camera_layout.dart (dart, 15 symbols)
 |   |   |   |   |-- illustrated_tree_growth.dart (dart, 7 symbols)
 |   |   |   |   |-- illustrated_tree_scene.dart (dart, 36 symbols)
@@ -334,7 +334,7 @@ Project Structure (279 files):
 |       |   |-- build.mjs (javascript, 10 symbols)
 |       |   |-- canvaskit-path-compat.test.mjs (javascript, 10 symbols)
 |       |   |-- capture-authored-growth.mjs (javascript, 17 symbols)
-|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 59 symbols)
+|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 60 symbols)
 |       |   |-- capture-fidelity-probe.mjs (javascript, 63 symbols)
 |       |   |-- capture-rectification.mjs (javascript, 16 symbols)
 |       |   |-- capture-state.mjs (javascript, 14 symbols)

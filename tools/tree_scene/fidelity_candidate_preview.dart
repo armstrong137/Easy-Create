@@ -15,6 +15,7 @@ void main() {
     'white' => const Color(0xFFFFFFFF),
     _ => const Color(0xFFF5EAD0),
   };
+  final comparison = Uri.base.queryParameters['compare'];
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -23,6 +24,10 @@ void main() {
           manifest: 'tree_fidelity_candidate/tree_art.json',
           readingView: view,
           backgroundColor: background,
+          compareTree: comparison != null,
+          referenceAsset: comparison == 'master'
+              ? 'assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png'
+              : null,
         ),
       ),
     ),

@@ -147,6 +147,50 @@ class IllustratedArtAsset {
   int get patchCount => _patches.length;
   int get plaqueCount => _plaques.length;
 
+  /// 用场景的正式镜头与采样设置比较母稿和分层树体。
+  void drawComparison(
+    ui.Canvas target,
+    ui.Size viewport, {
+    FidelityReadingView? view,
+    ui.Image? master,
+  }) {
+    final camera = view == null
+        ? (
+            scale: math.min(
+              viewport.width / canvas.width,
+              viewport.height / canvas.height,
+            ),
+            origin: ui.Offset.zero,
+          )
+        : _readingCamera(viewport, canvas, view);
+    final origin = view == null
+        ? (ui.Offset(viewport.width, viewport.height) -
+                  ui.Offset(canvas.width, canvas.height) * camera.scale) /
+              2
+        : camera.origin;
+    target.save();
+    target.translate(origin.dx, origin.dy);
+    target.scale(camera.scale);
+    if (master == null) {
+      _draw(
+        target,
+        includePlaques: false,
+        titles: const {},
+        reading: view == null ? null : const {},
+      );
+    } else {
+      target.drawImage(
+        master,
+        ui.Offset.zero,
+        ui.Paint()
+          ..filterQuality = view == null
+              ? ui.FilterQuality.none
+              : ui.FilterQuality.high,
+      );
+    }
+    target.restore();
+  }
+
   Map<String, ({ui.Rect frame, ui.Rect paper, double fontSize})> drawReading(
     ui.Canvas target,
     ui.Size viewport, {
