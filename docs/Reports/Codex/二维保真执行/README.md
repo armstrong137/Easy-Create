@@ -329,3 +329,11 @@ node tools/tree_scene/scripts/probe-fidelity-static-detail.mjs --sample-audit --
 ```
 
 ![Flutter资产包文字绑点](Flutter资产包文字绑点.png)
+
+### 原尺寸合成后的跨端复跑
+
+以 `8d88a23` 的静态组件重新生成独立移动验收工程、构建 Android ARM64 Flutter bundle，再运行 `stage-fidelity-native-preview.mjs --verify`。88 项 Flutter 资源校验通过。Android GPU 实渲及 iPhone 仍待设备验证。
+
+重新采集注册包的 Chrome DPR 3 全景，360、430、900 宽均实际返回清单及 9 张基础纹理。剖看 360 宽全景，四个窗面完整，章节标题可辨，左上章牌右下承托与主枝交界处仍有一截偏亮、向上伸出的尖端。此处应与上章单独阅读截图同位置复核，后续调整需保留实体挂点、纸窗和原始负空间；基础树体零差分只约束树体，不能替这处枝牌接合放行。复跑记录见 `build/qa/fidelity-execution-baseline/candidate-web-registered/report.json`。
+
+纯树与四席同镜头裁图确认，向上的尖端属于章框素材附带的旧树干。沿源图右缘负空间修改上章专用轮廓，让底部实体接合继续进入当前主枝。360 宽 DPR 3 全景修整前后共 1157 个像素有变化，限定于物理像素 x=240–261、y=1112–1189。修前修后局部见 `build/qa/fidelity-execution-baseline/上章尖端修整-全景对照.png`。三档宽度的全景与上章阅读镜头均重新采集，7 项 Flutter 候选测试通过，包括新增的尖木排除及框边保留断言。G1 整体及真机仍待验收。

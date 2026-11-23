@@ -22,6 +22,8 @@ void main() {
     expect(clip, isNotNull);
     final outline = parseFidelityFrameOutline(clip!['outline'] as String);
     expect(outline.contains(const ui.Offset(1050, 1155)), isTrue);
+    expect(outline.contains(const ui.Offset(1060, 760)), isFalse);
+    expect(outline.contains(const ui.Offset(810, 760)), isTrue);
     expect(outline.contains(const ui.Offset(1080, 1430)), isFalse);
     expect(outline.contains(const ui.Offset(-10, -10)), isTrue);
     expect(outline.contains(const ui.Offset(1095, 500)), isTrue);
