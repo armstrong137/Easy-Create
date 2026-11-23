@@ -35,6 +35,7 @@ if (registrationFlag !== -1) {
       regions.push({
         id: 'registered-' + source.id + '-' + i,
         source: name,
+        woodBand: source.woodBand === true,
         sourceCrop: [u * source.size[0], v * source.size[1], w * source.size[0], h * source.size[1]],
         rect: [left + x * collarWidth, top + y * collarHeight, width * collarWidth, height * collarHeight],
       });
@@ -128,10 +129,21 @@ try {
           ...(region.sourceCrop ?? [0, 0, texture.width, texture.height]),
           tx - x0, ty - y0, width * scale, height * scale);
         draw(fine);
-        coarse.filter = 'blur(' + Math.max(1.5, 3 * (wideAsset ? width * scale : w) / texture.width) + 'px)';
+        const bandScale = rasterWidth / 5400;
+        const coarseRadius = region.woodBand ? 4 * bandScale
+          : Math.max(1.5, 3 * (wideAsset ? width * scale : w) / texture.width);
+        coarse.filter = 'blur(' + coarseRadius + 'px)';
         draw(coarse);
         const high = fine.getImageData(0, 0, w, h).data;
         const low = coarse.getImageData(0, 0, w, h).data;
+        let middle;
+        if (region.woodBand) {
+          // 保留已配准的木纹中频，滤去供体的细颗粒和低频明暗。
+          const band = surface(w, h);
+          band.filter = 'blur(' + 1.2 * bandScale + 'px)';
+          draw(band);
+          middle = band.getImageData(0, 0, w, h).data;
+        }
         let bias = [0, 0, 0];
         let localBias;
         const interpolateBias = (grid, x, y, channel) => {
@@ -198,11 +210,16 @@ try {
           }
           const edge = Math.min(x0 + x - tx, y0 + y - ty, right - x0 - x - 1, bottom - y0 - y - 1);
           const match = Math.max(0, 1 - mismatch / 30);
-          const strength = 0.5 * smooth((edge - 8) / (0.12 * Math.min(width, height) * scale)) * match;
+          const strength = (middle ? 1.6 : 0.5) * smooth((edge - 8) / (0.12 * Math.min(width, height) * scale)) * match;
+          const woodDelta = middle
+            ? Math.max(-19, Math.min(19, .2126 * (middle[source] - low[source]) +
+              .7152 * (middle[source + 1] - low[source + 1]) +
+              .0722 * (middle[source + 2] - low[source + 2])))
+            : 0;
           let amplitude = 0;
           if (coverage) {
             for (let c = 0; c < 3; c++) {
-              amplitude = Math.max(amplitude, Math.abs(high[source + c] - low[source + c]));
+              amplitude = Math.max(amplitude, Math.abs(middle ? woodDelta : high[source + c] - low[source + c]));
             }
             if (inspectNative) {
               coverage[pixel] |= 4;
@@ -216,7 +233,7 @@ try {
             if (amplitude * strength >= 1) coverage[pixel] |= inspectNative ? 1 : 2;
           }
           for (let c = 0; c < 3; c++) {
-            const delta = strength * (high[source + c] - low[source + c]);
+            const delta = strength * (middle ? woodDelta : high[source + c] - low[source + c]);
             changes[pixel * 3 + c] += delta;
             strongest[pixel] = Math.max(strongest[pixel], Math.abs(delta));
           }

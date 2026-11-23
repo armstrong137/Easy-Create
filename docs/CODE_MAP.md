@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-23 20:44:24　对应提交：4e5d09b 之后的工作区状态
+> 生成时间：2026-11-23 20:55:29　对应提交：178a47f 之后的工作区状态
 
 ## 一、索引状态
 
@@ -15,7 +15,7 @@ Index Statistics:
   Files:     279
   Nodes:     7,984
   Edges:     27,405
-  DB Size:   34.36 MB
+  DB Size:   34.37 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
