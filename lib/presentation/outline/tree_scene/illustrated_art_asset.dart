@@ -52,6 +52,7 @@ class IllustratedArtAsset {
   final List<Map<String, dynamic>> _patches;
   final List<Map<String, dynamic>> _plaques;
   final List<Map<String, dynamic>> _readingDetail;
+  ui.Image? _restComposite;
   bool _disposed = false;
 
   static Future<IllustratedArtAsset> load(
@@ -128,13 +129,15 @@ class IllustratedArtAsset {
       if (patches.any((patch) => !pages.containsKey(patch['pageId']))) {
         throw const FormatException('网格引用了未知纹理页');
       }
-      return IllustratedArtAsset._(
+      final asset = IllustratedArtAsset._(
         canvas,
         pages,
         patches,
         (data['plaques'] as List).cast<Map<String, dynamic>>(),
         selected,
       );
+      await asset._composeRest();
+      return asset;
     } catch (_) {
       for (final image in pages.values) {
         image.dispose();
@@ -146,6 +149,21 @@ class IllustratedArtAsset {
   int get pageCount => _pages.length;
   int get patchCount => _patches.length;
   int get plaqueCount => _plaques.length;
+
+  Future<void> _composeRest() async {
+    // 先在母稿像素网格合层，避免缩放时分别对透明分区边缘滤波。
+    final recorder = ui.PictureRecorder();
+    _draw(ui.Canvas(recorder), includePlaques: false, titles: const {});
+    final picture = recorder.endRecording();
+    try {
+      _restComposite = await picture.toImage(
+        canvas.width.toInt(),
+        canvas.height.toInt(),
+      );
+    } finally {
+      picture.dispose();
+    }
+  }
 
   /// 用场景的正式镜头与采样设置比较母稿和分层树体。
   void drawComparison(
@@ -293,9 +311,21 @@ class IllustratedArtAsset {
     };
     var drawingTree = reading != null && _readingDetail.isNotEmpty;
     if (drawingTree) target.saveLayer(ui.Offset.zero & canvas, ui.Paint());
+    final rest = _restComposite;
+    if (rest != null) {
+      target.drawImage(
+        rest,
+        ui.Offset.zero,
+        ui.Paint()
+          ..filterQuality = reading == null
+              ? ui.FilterQuality.none
+              : ui.FilterQuality.high,
+      );
+    }
     for (final patch in _patches) {
       final plaque = plaques[patch['id']];
       final owner = owners[patch['id']];
+      if (rest != null && owner == null) continue;
       if (drawingTree && owner != null) {
         for (final tile
             in showDetail ? _readingDetail : const <Map<String, dynamic>>[]) {
@@ -563,6 +593,7 @@ class IllustratedArtAsset {
   void dispose() {
     if (_disposed) return;
     _disposed = true;
+    _restComposite?.dispose();
     for (final image in _pages.values) {
       image.dispose();
     }
