@@ -11,7 +11,8 @@ const registered = process.argv.includes('--registered');
 const glow = process.argv.includes('--root-glow');
 const comparison = process.argv.includes('--compare-master') ? 'master'
   : process.argv.includes('--compare-layers') ? 'layers' : '';
-const dpr = process.argv.includes('--dpr1') ? 1 : 3;
+const nativeSize = process.argv.includes('--native-size');
+const dpr = nativeSize || process.argv.includes('--dpr1') ? 1 : 3;
 const tone = process.argv.includes('--on-black') ? 'black'
   : process.argv.includes('--on-white') ? 'white' : '';
 const backdrop = tone === 'black' ? [0, 0, 0] : tone === 'white' ? [255, 255, 255] : [245, 234, 208];
@@ -23,8 +24,11 @@ const site = resolve(workspace, 'build/tree-fidelity-candidate');
 const out = resolve(workspace, 'build/qa/fidelity-execution-baseline',
   (registered ? 'candidate-web-registered' : 'candidate-web') + (dpr === 1 ? '-dpr1' : '') +
   (upper ? '-' + upper : '') + (tone ? '-' + tone : '') + (comparison ? '-compare-' + comparison : '') +
-  (glow ? '-root-glow' : ''));
+  (glow ? '-root-glow' : '') + (nativeSize ? '-native-size' : ''));
 const reading = upper || process.argv.includes('--reading');
+if (nativeSize && (!comparison || reading || glow)) {
+  throw Error('原尺寸采集只用于无微光、无阅读缩放的母稿和分层对照');
+}
 const bundle = 'tree_fidelity_candidate';
 const target = resolve(site, 'assets', bundle);
 const master = resolve(workspace, 'assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png');
@@ -95,7 +99,8 @@ let browser;
 try {
   const records = [];
   let resize;
-  for (const [width, height] of [[360, 800], [430, 932], [900, 1280]]) {
+  const viewports = nativeSize ? [asset.canvas] : [[360, 800], [430, 932], [900, 1280]];
+  for (const [width, height] of viewports) {
     served.clear();
     browser = await chromium.launch({ channel: 'chrome' });
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: dpr, serviceWorkers: 'block' });
@@ -114,6 +119,7 @@ try {
       const variant = reading && !comparison ? (width * dpr > 1290 ? 'wide' : 'standard') : 'base';
       try {
         await page.waitForSelector('flutter-view, flt-glass-pane', { state: 'attached', timeout: 12000 });
+        await page.waitForSelector('#app_boot_cover', { state: 'detached', timeout: 12000 });
       } catch {
         throw Error(JSON.stringify({ errors, served: [...served.keys()], body: (await page.locator('body').innerText()).slice(0, 300) }));
       }
@@ -138,7 +144,7 @@ try {
           : bounds[2] - bounds[0] >= width * dpr * .8
           && bounds[3] - bounds[1] >= width * dpr * (2.3 / 3)
           && (reading ? bounds[3] < image.height - 10 * dpr / 3 : bounds[3] - bounds[1] < width * dpr);
-        if (hasTreeBounds && solidColor > image.width * image.height / 18 && previousShape
+        if ((!nativeSize || hasBackdrop) && hasTreeBounds && solidColor > image.width * image.height / 18 && previousShape
           && shape.every((value, i) => Math.abs(value - previousShape[i]) <= (i === 0 ? 30 : 1))) stable++;
         else stable = 0;
         previousShape = shape;
