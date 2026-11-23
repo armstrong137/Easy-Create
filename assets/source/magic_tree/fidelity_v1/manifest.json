@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 39,
+  "sourceVersionCount": 40,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -1043,6 +1043,35 @@
       "runtimeReady": false,
       "referencedImages": [
         "raw/mature-master-v2.png"
+      ]
+    },
+    {
+      "id": "middle-low-branches-candidate-v1",
+      "path": "raw/middle-low-branches-candidate-v1.png",
+      "sha256": "d284ec15568fd23a3ea504f97e9382baa4343b309e305e6c2d6c9e4d01aa14d4",
+      "bytes": 1860834,
+      "width": 1199,
+      "height": 1312,
+      "alpha": {
+        "zeroPixels": 846961,
+        "alphaOnePixels": 102080,
+        "solidAtLeast240Pixels": 369436,
+        "total": 1573088,
+        "boundsAtAlpha8": [
+          53,
+          36,
+          1150,
+          1245
+        ]
+      },
+      "prompt": "raw/middle-low-branches-candidate-v1.prompt.txt",
+      "promptSha256": "6ae5946834dff0717f315bccccfcb5ab6d50d8179931b5796fd41e9bfdef2194",
+      "status": "qa_candidate",
+      "role": "中龄低位左右主枝对应的设计对照，后续用于配准复核",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v2.png",
+        "raw/middle-source-v1.png"
       ]
     }
   ],
