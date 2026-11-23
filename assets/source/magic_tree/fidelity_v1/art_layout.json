@@ -3502,7 +3502,7 @@
     },
     "mature": "raw/mature-master-v2.png"
   },
-  "plaqueNativeJoinDraft": {"id":"section-a","mode":"现有母稿枝条直接承托","motherAnchor":[947,737],"frameOutline":"M0,0 H1138 V1382 H263 C222,1330 183,1315 141,1288 C110,1266 108,1224 72,1200 C52,1186 17,1192 0,1176 L0,1094 C45,1097 88,1110 119,1074 C146,1042 151,984 151,909 L151,660 L0,612 Z","status":"全景候选，枝框过渡待艺术准入"},
+  "plaqueNativeJoinDraft": {"id":"section-a","mode":"现有母稿枝条直接承托","motherAnchor":[947,737],"frameOutline":"M0,0 H1138 V1382 H263 C222,1330 183,1315 141,1288 C110,1266 108,1224 72,1200 C52,1186 40,1182 29,1163 C19,1148 25,1129 38,1121 C64,1116 94,1101 119,1074 C146,1042 151,984 151,909 L151,660 L0,612 Z","status":"全景候选，枝框过渡待艺术准入"},
   "plaqueSupportBlendDraft": {"id":"section-b","motherAnchor":[674,926],"sourceRightRootFadeOffsets":[-85,10],"frameOutline":"M0,0 H1138 V1382 H263 C222,1330 183,1315 141,1288 C110,1266 108,1224 72,1200 C52,1186 17,1192 0,1176 L0,1094 C45,1097 88,1110 119,1074 C146,1042 151,984 151,909 L151,660 L0,612 Z","status":"全景和阅读候选，整套艺术准入待定"},
   "plaqueSharedAnchorDraft": {
     "status": "全景和阅读态共用挂点候选，木质接缝待审",

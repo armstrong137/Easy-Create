@@ -418,3 +418,7 @@ node tools/tree_scene/scripts/capture-fidelity-candidate-web.mjs --registered --
 在独立 Flutter Web 预览分别使用 `--registered --native-size --compare-master` 和 `--registered --native-size --compare-layers`，采集实际母稿尺寸的 1 倍设备像素截图。分别追加 `--on-black`、`--on-white` 复跑三底。采集先等待启动遮罩移除，并核对原尺寸截图的实际背景色。原尺寸选项与阅读变换或根盘微光同时传入时拒绝运行。
 
 1254 × 1254 三底对应图均通过零容差全帧差分。去掉 `--native-size` 复跑三档 DPR 3 全景，再加 `--reading` 复跑三档 2 倍镜头，六组均为零差分。九组结果和热图位于 `build/qa/fidelity-execution-baseline/同组件母稿对照/`。这些是有底色的截图，透明边界证据继续使用原位 RGBA 和黑白反算。当前结论覆盖基础树体采样。独立移动验收工程已使用实际归档候选和微光开关刷新，Android ARM64 Flutter bundle 通过 88 项资源哈希核对，实体安装与渲染待测。
+
+### 上方节牌枝端复审
+
+重新审查 360、430、900 宽的上方章、节阅读镜头。上节框左侧接入母枝处露出原素材的纵向裁口。沿源图左下旧木片收圆并保留源坐标 (92,1140) 母枝接口。修整前，测试点 (18,1140) 仍在裁切区域内，修整后被排除，开孔纸面所有顶点仍在轮廓内。新全景差分像素为 85 / 117 / 496，上节近景为 476 / 636 / 619，差异只在节牌枝端。9 项 Flutter 候选测试通过。局部图和坐标见 `上方节牌-枝端修整并排.png` 和 `上方节牌-枝端修整差分.json`。当前仍为独立美术候选。
