@@ -330,6 +330,11 @@ try {
       mkdirSync(directory, { recursive: true });
       const original = PNG.sync.read(Buffer.from(plain, 'base64'));
       const detail = PNG.sync.read(Buffer.from(png, 'base64'));
+      const lumaDelta = offset =>
+        .2126 * (detail.data[offset] - original.data[offset]) +
+        .7152 * (detail.data[offset + 1] - original.data[offset + 1]) +
+        .0722 * (detail.data[offset + 2] - original.data[offset + 2]);
+      const stride = size * 4;
       const pageSize = wideAsset ? 540 : 516;
       const tiles = [];
       for (let y = 0; y < tileExtent; y += pageSize) for (let x = 0; x < tileExtent; x += pageSize) {
@@ -339,9 +344,22 @@ try {
         for (let dy = 0; dy < pageSize; dy++) for (let dx = 0; dx < pageSize; dx++) {
           const from = ((y + dy + halo) * size + x + dx + halo) * 4;
           if (detail.data.readUInt32LE(from) === original.data.readUInt32LE(from)) continue;
-          detail.data.copy(tile.data, (dy * pageSize + dx) * 4, from, from + 4);
-          // 跨渲染器采样相位可能不同，限幅以免覆盖母稿的局部明暗。
-          tile.data[(dy * pageSize + dx) * 4 + 3] = 64;
+          const to = (dy * pageSize + dx) * 4;
+          if (wideAsset) {
+            // 计算区带有余量，可在裁掉余量前读取分块边缘的邻像素。
+            const center = lumaDelta(from);
+            const sign = Math.sign(center);
+            const support = Math.max(0, sign * lumaDelta(from - 4), sign * lumaDelta(from + 4),
+              sign * lumaDelta(from - stride), sign * lumaDelta(from + stride));
+            const delta = sign * Math.min(Math.abs(center), 1.3 * support + 1, 28);
+            for (let channel = 0; channel < 3; channel++) {
+              tile.data[to + channel] = Math.round(Math.max(0, Math.min(255, original.data[from + channel] + delta)));
+            }
+            tile.data[to + 3] = 128;
+          } else {
+            detail.data.copy(tile.data, to, from, from + 4);
+            tile.data[to + 3] = 64;
+          }
           left = Math.min(left, dx);
           top = Math.min(top, dy);
           right = Math.max(right, dx + 1);
