@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 41,
+  "sourceVersionCount": 42,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -1097,6 +1097,34 @@
       "promptSha256": "8533bc1ebee5827249311f5b7c50f3d8acb1c56a81ee0d2d62db9319e73ce8f6",
       "status": "qa_candidate",
       "role": "上方节牌母枝四个实体片区的中频木纹供体",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v2.png"
+      ]
+    },
+    {
+      "id": "mature-right-front-crown-hidden-wood-v1",
+      "path": "raw/mature-right-front-crown-hidden-wood-v1.png",
+      "sha256": "bdeae14999dac851743da0596893b49d3785a8ec4bf3b931b9534b6f4a138dc7",
+      "bytes": 2585823,
+      "width": 1345,
+      "height": 1170,
+      "alpha": {
+        "zeroPixels": 28990,
+        "alphaOnePixels": 25098,
+        "solidAtLeast240Pixels": 1461817,
+        "total": 1573650,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1345,
+          1170
+        ]
+      },
+      "prompt": "raw/mature-right-front-crown-hidden-wood-v1.prompt.txt",
+      "promptSha256": "4be6296f09860a8737d216388ade4018380df415b426d6947fa0923e7f098546",
+      "status": "qa_candidate",
+      "role": "右前冠木肩供体，仅限出露后复查，静态原位权重为零",
       "runtimeReady": false,
       "referencedImages": [
         "raw/mature-master-v2.png"

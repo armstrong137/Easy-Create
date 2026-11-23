@@ -9,6 +9,7 @@ import { fidelityHash as hash, stageFidelityCandidate } from './stage-fidelity-c
 const workspace = fileURLToPath(new URL('../../../', import.meta.url));
 const registered = process.argv.includes('--registered');
 const glow = process.argv.includes('--root-glow');
+const debugOverlay = process.argv.includes('--debug-overlay');
 const comparison = process.argv.includes('--compare-master') ? 'master'
   : process.argv.includes('--compare-layers') ? 'layers' : '';
 const nativeSize = process.argv.includes('--native-size');
@@ -24,11 +25,12 @@ const site = resolve(workspace, 'build/tree-fidelity-candidate');
 const out = resolve(workspace, 'build/qa/fidelity-execution-baseline',
   (registered ? 'candidate-web-registered' : 'candidate-web') + (dpr === 1 ? '-dpr1' : '') +
   (upper ? '-' + upper : '') + (tone ? '-' + tone : '') + (comparison ? '-compare-' + comparison : '') +
-  (glow ? '-root-glow' : '') + (nativeSize ? '-native-size' : ''));
+  (glow ? '-root-glow' : '') + (debugOverlay ? '-debug' : '') + (nativeSize ? '-native-size' : ''));
 const reading = upper || process.argv.includes('--reading');
-if (nativeSize && (!comparison || reading || glow)) {
-  throw Error('原尺寸采集只用于无微光、无阅读缩放的母稿和分层对照');
+if (nativeSize && (!comparison || reading || glow || debugOverlay)) {
+  throw Error('原尺寸采集只用于无微光、无调试标记、无阅读缩放的母稿和分层对照');
 }
+if (comparison && debugOverlay) throw Error('母稿同源对照不显示枝牌调试标记');
 const bundle = 'tree_fidelity_candidate';
 const target = resolve(site, 'assets', bundle);
 const master = resolve(workspace, 'assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png');
@@ -115,6 +117,7 @@ try {
       if (tone) query.set('background', tone);
       if (comparison) query.set('compare', comparison);
       if (glow) query.set('glow', 'on');
+      if (debugOverlay) query.set('debug', 'on');
       await page.goto(url + (query.size ? '?' + query : ''));
       const variant = reading && !comparison ? (width * dpr > 1290 ? 'wide' : 'standard') : 'base';
       try {

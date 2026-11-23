@@ -12,6 +12,27 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const run = bool.fromEnvironment('TREE_FIDELITY_EXPORTED_CANDIDATE');
   const directory = 'build/qa/fidelity-execution-baseline/static-art-candidate';
+  test('静态诊断标记从母枝真实端口取点', () async {
+    final asset = await IllustratedArtAsset.load(
+      '$directory/tree_art.json',
+      read: (path) async =>
+          ByteData.sublistView(await File(path).readAsBytes()),
+    );
+    addTearDown(asset.dispose);
+    final recorder = ui.PictureRecorder();
+    asset.draw(ui.Canvas(recorder), debugOverlay: true);
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(1254, 1254);
+    picture.dispose();
+    final actual = (await image.toByteData(
+      format: ui.ImageByteFormat.rawRgba,
+    ))!;
+    image.dispose();
+    for (final (x, y) in [(297, 622), (500, 900), (947, 737), (674, 926)]) {
+      final i = (y * 1254 + x) * 4;
+      expect(actual.getUint32(i), 0x27e3bdff);
+    }
+  }, skip: !run);
   test('上方节牌收圆旧枝端并保留母枝接口', () async {
     final data =
         jsonDecode(await File('$directory/tree_art.json').readAsString())

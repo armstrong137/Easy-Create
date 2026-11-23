@@ -45,6 +45,7 @@ class IllustratedArtAsset {
     this._pages,
     this._patches,
     this._plaques,
+    this._ports,
     this._readingDetail,
     this._rootGlow,
   );
@@ -52,6 +53,7 @@ class IllustratedArtAsset {
   final Map<String, ui.Image> _pages;
   final List<Map<String, dynamic>> _patches;
   final List<Map<String, dynamic>> _plaques;
+  final List<Map<String, dynamic>> _ports;
   late final _plaqueOwners = {
     for (final plaque in _plaques)
       for (final key in ['framePatchId', 'paperPatchId', 'supportPatchId'])
@@ -142,6 +144,7 @@ class IllustratedArtAsset {
         pages,
         patches,
         (data['plaques'] as List).cast<Map<String, dynamic>>(),
+        (data['ports'] as List).cast<Map<String, dynamic>>(),
         selected,
         glow == null
             ? null
@@ -244,6 +247,7 @@ class IllustratedArtAsset {
     bool showDetail = true,
     FidelityReadingView view = FidelityReadingView.lowerPair,
     bool showRootGlow = false,
+    bool debugOverlay = false,
   }) {
     final (scale: projection, :origin) = _readingCamera(viewport, canvas, view);
     final sizes = <String, ({ui.Rect frame, ui.Rect paper, double fontSize})>{};
@@ -307,6 +311,7 @@ class IllustratedArtAsset {
       readingFont: 19 / projection,
       showDetail: showDetail,
       showRootGlow: showRootGlow,
+      debugOverlay: debugOverlay,
     );
     target.restore();
     return sizes;
@@ -317,11 +322,13 @@ class IllustratedArtAsset {
     bool includePlaques = true,
     Map<String, String> titles = const {},
     bool showRootGlow = false,
+    bool debugOverlay = false,
   }) => _draw(
     target,
     includePlaques: includePlaques,
     titles: titles,
     showRootGlow: showRootGlow,
+    debugOverlay: debugOverlay,
   );
 
   void _draw(
@@ -332,6 +339,7 @@ class IllustratedArtAsset {
     double? readingFont,
     bool showDetail = false,
     bool showRootGlow = false,
+    bool debugOverlay = false,
   }) {
     if (_disposed) throw StateError('候选图集已释放');
     if ((showRootGlow ? _rootGlow : null) case final glow?) {
@@ -534,6 +542,53 @@ class IllustratedArtAsset {
       target.restore();
     }
     if (drawingTree) target.restore();
+    if (includePlaques && debugOverlay) {
+      _drawDebugOverlay(target, byId, reading);
+    }
+  }
+
+  void _drawDebugOverlay(
+    ui.Canvas target,
+    Map<dynamic, Map<String, dynamic>> patches,
+    Map<String, _ReadingPlacement>? reading,
+  ) {
+    final line = ui.Paint()
+      ..color = const ui.Color(0xFFFFBE52)
+      ..strokeWidth = 2
+      ..style = ui.PaintingStyle.stroke;
+    final marker = ui.Paint()..color = const ui.Color(0xFF27E3BD);
+    for (final plaque in _plaques) {
+      final placement = reading?[plaque['id']];
+      if (reading != null && placement == null) continue;
+      final port = _ports.singleWhere(
+        (item) => item['id'] == plaque['supportPortId'],
+      );
+      final wood = patches[port['patchId']]!;
+      final mother = _boundPoints(
+        [port],
+        _points(wood['restXY'] as List),
+        (wood['indices'] as List).cast<int>(),
+      ).single;
+      ui.Offset project(ui.Offset point) => placement == null
+          ? point
+          : placement.pivot +
+                (point - placement.pivot) * placement.scale +
+                placement.shift;
+      final frame = project(_points(plaque['framePort'] as List).single);
+      final paper = patches[plaque['paperPatchId']];
+      if (paper != null) {
+        target.drawPath(
+          ui.Path()..addPolygon(
+            _points(paper['restXY'] as List).map(project).toList(),
+            true,
+          ),
+          line,
+        );
+      }
+      target.drawLine(mother, frame, line);
+      target.drawCircle(frame, 5, line);
+      target.drawCircle(mother, 3.5, marker);
+    }
   }
 
   List<ui.Offset> _boundPoints(

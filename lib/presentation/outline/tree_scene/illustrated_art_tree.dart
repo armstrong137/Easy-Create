@@ -14,6 +14,7 @@ class IllustratedArtTree extends StatelessWidget {
     this.backgroundColor = const Color(0xFFF5EAD0),
     this.compareTree = false,
     this.showRootGlow = false,
+    this.debugOverlay = false,
     this.referenceAsset,
   });
 
@@ -22,6 +23,7 @@ class IllustratedArtTree extends StatelessWidget {
   final Color backgroundColor;
   final bool compareTree;
   final bool showRootGlow;
+  final bool debugOverlay;
   final String? referenceAsset;
 
   @override
@@ -50,6 +52,7 @@ class IllustratedArtTree extends StatelessWidget {
             readingViewport: viewport,
             compareTree: compareTree,
             showRootGlow: showRootGlow,
+            debugOverlay: debugOverlay,
             referenceAsset: referenceAsset,
           ),
         );
@@ -67,6 +70,7 @@ class _StaticArtScene extends StatefulWidget {
     required this.readingViewport,
     required this.compareTree,
     required this.showRootGlow,
+    required this.debugOverlay,
     required this.referenceAsset,
   });
 
@@ -76,6 +80,7 @@ class _StaticArtScene extends StatefulWidget {
   final Size? readingViewport;
   final bool compareTree;
   final bool showRootGlow;
+  final bool debugOverlay;
   final String? referenceAsset;
 
   @override
@@ -155,6 +160,7 @@ class _StaticArtSceneState extends State<_StaticArtScene> {
                 readingView: widget.readingView,
                 compareTree: widget.compareTree,
                 showRootGlow: widget.showRootGlow,
+                debugOverlay: widget.debugOverlay,
                 reference: _reference,
               ),
               child: const SizedBox.expand(),
@@ -174,6 +180,7 @@ class _StaticArtPainter extends CustomPainter {
     required this.readingView,
     required this.compareTree,
     required this.showRootGlow,
+    required this.debugOverlay,
     this.reference,
   });
 
@@ -181,6 +188,7 @@ class _StaticArtPainter extends CustomPainter {
   final FidelityReadingView? readingView;
   final bool compareTree;
   final bool showRootGlow;
+  final bool debugOverlay;
   final ui.Image? reference;
 
   @override
@@ -191,7 +199,13 @@ class _StaticArtPainter extends CustomPainter {
       return;
     }
     if (view != null) {
-      asset.drawReading(canvas, size, view: view, showRootGlow: showRootGlow);
+      asset.drawReading(
+        canvas,
+        size,
+        view: view,
+        showRootGlow: showRootGlow,
+        debugOverlay: debugOverlay,
+      );
       return;
     }
     final fitted = applyBoxFit(BoxFit.contain, asset.canvas, size).destination;
@@ -202,6 +216,7 @@ class _StaticArtPainter extends CustomPainter {
     asset.draw(
       canvas,
       showRootGlow: showRootGlow,
+      debugOverlay: debugOverlay,
       titles: const {
         'chapter-a': '第一章',
         'chapter-b': '第二章',
@@ -218,5 +233,6 @@ class _StaticArtPainter extends CustomPainter {
       readingView != oldDelegate.readingView ||
       compareTree != oldDelegate.compareTree ||
       showRootGlow != oldDelegate.showRootGlow ||
+      debugOverlay != oldDelegate.debugOverlay ||
       reference != oldDelegate.reference;
 }

@@ -3945,7 +3945,14 @@
     ]
   },
   "hiddenExtension": {
-    "status": "左右主根与左中冠供体已登记，未准入",
+    "status": "左右主根、左中冠与右前冠供体已登记，未准入",
+    "frontRightShoulderDraft": {
+      "source": "raw/mature-right-front-crown-hidden-wood-v1.png",
+      "parent": "wood-shared",
+      "referenceRect": [872, 551, 200, 174],
+      "restOpacity": 0,
+      "status": "仅用于实际露木后核对上方延伸，中央转折仍有遮罩缺口"
+    },
     "crownShoulderDraft": {
       "source": "raw/mature-left-middle-crown-hidden-wood-v1.png",
       "parent": "wood-shared",

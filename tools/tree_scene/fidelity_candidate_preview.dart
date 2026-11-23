@@ -25,6 +25,9 @@ void main() {
           readingView: view,
           backgroundColor: background,
           compareTree: comparison != null,
+          debugOverlay:
+              Uri.base.queryParameters['debug'] == 'on' ||
+              const bool.fromEnvironment('TREE_FIDELITY_DEBUG_OVERLAY'),
           showRootGlow:
               Uri.base.queryParameters['glow'] == 'on' ||
               const bool.fromEnvironment('TREE_FIDELITY_ROOT_GLOW'),
