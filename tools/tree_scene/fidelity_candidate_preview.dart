@@ -9,6 +9,11 @@ void main() {
     'upper-section' => FidelityReadingView.upperSection,
     _ => null,
   };
+  final background = switch (Uri.base.queryParameters['background']) {
+    'black' => const Color(0xFF000000),
+    'white' => const Color(0xFFFFFFFF),
+    _ => const Color(0xFFF5EAD0),
+  };
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -16,6 +21,7 @@ void main() {
         body: IllustratedArtTree(
           manifest: 'tree_fidelity_candidate/tree_art.json',
           readingView: view,
+          backgroundColor: background,
         ),
       ),
     ),

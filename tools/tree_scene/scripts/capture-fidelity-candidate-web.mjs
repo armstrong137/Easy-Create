@@ -10,13 +10,17 @@ import { auditFidelityArt } from './audit-fidelity-art.mjs';
 const workspace = fileURLToPath(new URL('../../../', import.meta.url));
 const registered = process.argv.includes('--registered');
 const dpr = process.argv.includes('--dpr1') ? 1 : 3;
+const tone = process.argv.includes('--on-black') ? 'black'
+  : process.argv.includes('--on-white') ? 'white' : '';
+const backdrop = tone === 'black' ? [0, 0, 0] : tone === 'white' ? [255, 255, 255] : [245, 234, 208];
 const upper = process.argv.includes('--upper-chapter') ? 'upper-chapter'
   : process.argv.includes('--upper-section') ? 'upper-section' : '';
 const source = resolve(workspace, 'build/qa/fidelity-execution-baseline',
   registered ? 'static-art-candidate-registered' : 'static-art-candidate', 'tree_art.json');
 const site = resolve(workspace, 'build/tree-fidelity-candidate');
 const out = resolve(workspace, 'build/qa/fidelity-execution-baseline',
-  (registered ? 'candidate-web-registered' : 'candidate-web') + (dpr === 1 ? '-dpr1' : '') + (upper ? '-' + upper : ''));
+  (registered ? 'candidate-web-registered' : 'candidate-web') + (dpr === 1 ? '-dpr1' : '') +
+  (upper ? '-' + upper : '') + (tone ? '-' + tone : ''));
 const reading = upper || process.argv.includes('--reading');
 const bundle = 'tree_fidelity_candidate';
 const target = resolve(site, 'assets', bundle);
@@ -105,7 +109,10 @@ try {
       page.on('pageerror', error => errors.push(error.message));
       page.on('console', message => { if (message.type() === 'error' || message.text().includes('魔树候选资产加载失败')) errors.push(message.text()); });
       page.on('requestfailed', request => errors.push(request.failure()?.errorText + ' ' + request.url()));
-      await page.goto(reading ? url + '?view=' + (upper || 'reading') : url);
+      const query = new URLSearchParams();
+      if (reading) query.set('view', upper || 'reading');
+      if (tone) query.set('background', tone);
+      await page.goto(url + (query.size ? '?' + query : ''));
       const variant = reading ? (width * dpr > 1290 ? 'wide' : 'standard') : 'base';
       try {
         await page.waitForSelector('flutter-view, flt-glass-pane', { state: 'attached', timeout: 12000 });
@@ -120,14 +127,15 @@ try {
         solidColor = 0;
         for (let y = 0; y < image.height; y++) for (let x = 0; x < image.width; x++) {
           const i = (y * image.width + x) * 4;
-          if (image.data[i] > 175 || image.data[i + 1] > 170 || image.data[i + 2] > 135) continue;
+          if (tone === 'black' ? Math.max(image.data[i], image.data[i + 1], image.data[i + 2]) < 28
+            : image.data[i] > 175 || image.data[i + 1] > 170 || image.data[i + 2] > 135) continue;
           solidColor++;
           bounds = [Math.min(bounds[0], x), Math.min(bounds[1], y), Math.max(bounds[2], x), Math.max(bounds[3], y)];
         }
         const shape = [solidColor, ...bounds];
-        const hasParchment = [0, image.width - 1, (image.height - 1) * image.width, image.width * image.height - 1]
-          .some(pixel => image.data[pixel * 4] === 245 && image.data[pixel * 4 + 1] === 234 && image.data[pixel * 4 + 2] === 208);
-        const hasTreeBounds = upper ? hasParchment && bounds[2] - bounds[0] >= width * dpr * .36
+        const hasBackdrop = [0, image.width - 1, (image.height - 1) * image.width, image.width * image.height - 1]
+          .some(pixel => backdrop.every((value, c) => image.data[pixel * 4 + c] === value));
+        const hasTreeBounds = upper ? hasBackdrop && bounds[2] - bounds[0] >= width * dpr * .36
           && bounds[3] - bounds[1] >= width * dpr * .65
           : bounds[2] - bounds[0] >= width * dpr * .8
           && bounds[3] - bounds[1] >= width * dpr * (2.3 / 3)
@@ -147,7 +155,7 @@ try {
       }
       await writeFile(resolve(out, (reading ? '阅读-' : '全景-') + width + '.png'), screenshot);
       records.push({ viewport: [width, height], dpr, bounds, variant, served: Object.fromEntries(served), screenshotSha256: hash(screenshot) });
-      if (!upper && variant === 'wide' && width === 900) {
+      if (!tone && !upper && variant === 'wide' && width === 900) {
         const newHeight = 1600;
         const next = requiredAssets(width, newHeight, variant);
         served.clear();

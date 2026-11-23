@@ -8,10 +8,12 @@ class IllustratedArtTree extends StatelessWidget {
     super.key,
     required this.manifest,
     this.readingView,
+    this.backgroundColor = const Color(0xFFF5EAD0),
   });
 
   final String manifest;
   final FidelityReadingView? readingView;
+  final Color backgroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -22,12 +24,15 @@ class IllustratedArtTree extends StatelessWidget {
         if (!size.isFinite || size.isEmpty) return const SizedBox.shrink();
         final viewport = readingView == null ? null : size;
         final wide = viewport != null && viewport.width * dpr > 1290;
-        return _StaticArtScene(
-          key: ValueKey((manifest, readingView, viewport, wide)),
-          manifest: manifest,
-          readingView: readingView,
-          wide: wide,
-          readingViewport: viewport,
+        return ColoredBox(
+          color: backgroundColor,
+          child: _StaticArtScene(
+            key: ValueKey((manifest, readingView, viewport, wide)),
+            manifest: manifest,
+            readingView: readingView,
+            wide: wide,
+            readingViewport: viewport,
+          ),
         );
       },
     );
@@ -91,23 +96,20 @@ class _StaticArtSceneState extends State<_StaticArtScene> {
   @override
   Widget build(BuildContext context) {
     final asset = _asset;
-    return ColoredBox(
-      color: const Color(0xFFF5EAD0),
-      child: RepaintBoundary(
-        child: asset != null
-            ? CustomPaint(
-                painter: _StaticArtPainter(
-                  asset,
-                  readingView: widget.readingView,
-                ),
-                child: const SizedBox.expand(),
-              )
-            : Center(
-                child: _failed
-                    ? const Text('魔树候选资产加载失败')
-                    : const CircularProgressIndicator(),
+    return RepaintBoundary(
+      child: asset != null
+          ? CustomPaint(
+              painter: _StaticArtPainter(
+                asset,
+                readingView: widget.readingView,
               ),
-      ),
+              child: const SizedBox.expand(),
+            )
+          : Center(
+              child: _failed
+                  ? const Text('魔树候选资产加载失败')
+                  : const CircularProgressIndicator(),
+            ),
     );
   }
 }

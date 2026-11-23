@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-23 19:01:19　对应提交：e0a45dd 之后的工作区状态
+> 生成时间：2026-11-23 19:05:43　对应提交：18df650 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,8 +13,8 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     277
-  Nodes:     7,948
-  Edges:     27,327
+  Nodes:     7,951
+  Edges:     27,330
   DB Size:   34.18 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
@@ -22,7 +22,7 @@ Index Statistics:
 Nodes by Kind:
   method          1,897
   function        1,809
-  constant        1,400
+  constant        1,403
   import          1,076
   variable        894
   class           542
@@ -334,7 +334,7 @@ Project Structure (277 files):
 |       |   |-- build.mjs (javascript, 10 symbols)
 |       |   |-- canvaskit-path-compat.test.mjs (javascript, 10 symbols)
 |       |   |-- capture-authored-growth.mjs (javascript, 17 symbols)
-|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 61 symbols)
+|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 64 symbols)
 |       |   |-- capture-fidelity-probe.mjs (javascript, 63 symbols)
 |       |   |-- capture-rectification.mjs (javascript, 16 symbols)
 |       |   |-- capture-state.mjs (javascript, 14 symbols)
