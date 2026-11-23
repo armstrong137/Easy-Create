@@ -3946,6 +3946,14 @@
   },
   "hiddenExtension": {
     "status": "左右主根与前、中、后冠局部供体已登记，未准入",
+    "middleCrownFoliageDraft": {
+      "source": "raw/mature-middle-crown-hidden-foliage-v1.png",
+      "parent": "crown-middle-left-lower",
+      "referenceRect": [126, 523, 184, 180],
+      "reviewWindow": [126, 523, 310, 610],
+      "restOpacity": 0,
+      "status": "候选补充木肩上方暗叶，只在原实体露底时试接，原孔洞受保护"
+    },
     "rearRightShoulderDraft": {
       "source": "raw/mature-right-rear-crown-hidden-wood-v1.png",
       "parent": "wood-shared",
