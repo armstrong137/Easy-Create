@@ -373,3 +373,12 @@ Flutter 同一候选重新导出后，360、430、900 宽的下方阅读镜头�
 同镜头 Chrome DPR 3 对比直接 alpha 128，左下亮度残差 RMS 从 3.22 到 3.17，右亮脊从 3.21 到 3.13；残差峰值从 24.64 和 24.21 降到约 16。按超过最大同号邻居 3 个亮度等级定义孤立峰值，左下从 783 降到 257，右亮脊从 1319 降到 436。近景木纹比 alpha 64 更明显，基本保留直接加权增强的细节强度。两个区域仍有亮面偏软。量化与三图对照保存在 `flutter-scene/宽屏根纹-邻域约束-量化.json` 和 `flutter-scene/宽屏根纹-邻域约束-对照-*.png`。三档视口均完成实渲，手机宽度的截图哈希与基准一致。实验后恢复宽屏页并复拍确认原 900 宽哈希。
 
 已将该方法纳入离线宽屏候选导出。先用每个 2700 像素计算块的余量取邻域，再裁成纹理页。非零 alpha 为 128，覆盖清单、基础和标准细节纹理页哈希与修改前一致。注册包 Chrome DPR 3 的三张全景及 360、430 宽阅读截图与修改前逐像素一致。900 宽量化得到左下及右亮脊亮度残差 RMS 3.17、3.13，孤立峰值分别为 308、467。实渲与早先整幅栅格试验的全图最大通道差为 6，经过计算块横纵分界 ±2 像素内最大差为 4。可见的亮面清晰度和整套美术仍待验收。
+
+### 双区补绘归档与复跑
+
+将右亮脊和左下分片同时接入新版宽屏导出。Chrome 复跑三档 DPR 3 阅读镜头。900 宽与同版本无双区补绘的基准相比，有 177,565 个像素变化，全部落在两个目标区域及其两物理像素边缘余量内，最大通道差 16。部分树皮细纹更易辨识，亮面仍偏软。对照见 `flutter-scene/双区新版-900对照.png`。两个源 PNG、提示词、alpha 统计和配准均归档，独立候选可以从仓库根目录复跑：
+
+```powershell
+node tools/tree_scene/scripts/export-fidelity-static-candidate.mjs --registration assets/source/magic_tree/fidelity_v1/root-collar-qa-registration.json
+node tools/tree_scene/scripts/capture-fidelity-candidate-web.mjs --registered --reading
+```

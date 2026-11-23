@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 34,
+  "sourceVersionCount": 38,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -959,6 +959,62 @@
       "runtimeReady": false,
       "referencedImages": [
         "raw/mature-master-v2.png"
+      ]
+    },
+    {
+      "id": "mature-root-right-ridge-candidate-v1",
+      "path": "raw/mature-root-right-ridge-candidate-v1.png",
+      "sha256": "a97b57441fa77537c0dc9979f9854a90d93852bdde99a9ab2b431b9b5ab4ea79",
+      "bytes": 3988608,
+      "width": 1205,
+      "height": 1306,
+      "alpha": {
+        "zeroPixels": 0,
+        "alphaOnePixels": 0,
+        "solidAtLeast240Pixels": 1573730,
+        "total": 1573730,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1205,
+          1306
+        ]
+      },
+      "prompt": "raw/mature-root-right-ridge-candidate-v1.prompt.txt",
+      "promptSha256": "4ca04c47a4c3542bfec1ba8308b5ea8f82fe9cf9b101b1efee6721e8b38d4b16",
+      "status": "qa_candidate",
+      "role": "根颈阅读近景局部补绘，保留作独立宽屏验收候选",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-root-tile-v1.png"
+      ]
+    },
+    {
+      "id": "mature-root-lower-left-candidate-v1",
+      "path": "raw/mature-root-lower-left-candidate-v1.png",
+      "sha256": "9e02bbdc03f21ea5cf3dbc770121aa0abdc7a6178fc6a00f7d7ba01181e855c9",
+      "bytes": 4014908,
+      "width": 1415,
+      "height": 1112,
+      "alpha": {
+        "zeroPixels": 54225,
+        "alphaOnePixels": 2144,
+        "solidAtLeast240Pixels": 1511357,
+        "total": 1573480,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1415,
+          1112
+        ]
+      },
+      "prompt": "raw/mature-root-lower-left-candidate-v1.prompt.txt",
+      "promptSha256": "37eacf9ec899207ed947340d7146c8477e5d798a60c53e18ff0188aa75917be3",
+      "status": "qa_candidate",
+      "role": "根颈阅读近景局部补绘，保留作独立宽屏验收候选",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-root-tile-v1.png"
       ]
     }
   ],
