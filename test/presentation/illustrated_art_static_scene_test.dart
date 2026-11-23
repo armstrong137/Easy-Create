@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../tools/tree_scene/fidelity_static_asset.dart';
+import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

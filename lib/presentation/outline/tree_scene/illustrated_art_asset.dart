@@ -39,8 +39,8 @@ ui.Rect _detailRect(Map<String, dynamic> tile) {
 }
 
 /// 静态候选专用加载器，复用每页解码图像。
-class FidelityStaticAsset {
-  FidelityStaticAsset._(
+class IllustratedArtAsset {
+  IllustratedArtAsset._(
     this.canvas,
     this._pages,
     this._patches,
@@ -54,7 +54,7 @@ class FidelityStaticAsset {
   final List<Map<String, dynamic>> _readingDetail;
   bool _disposed = false;
 
-  static Future<FidelityStaticAsset> load(
+  static Future<IllustratedArtAsset> load(
     String manifest, {
     Future<ByteData> Function(String key)? read,
     bool loadReadingDetail = false,
@@ -128,7 +128,7 @@ class FidelityStaticAsset {
       if (patches.any((patch) => !pages.containsKey(patch['pageId']))) {
         throw const FormatException('网格引用了未知纹理页');
       }
-      return FidelityStaticAsset._(
+      return IllustratedArtAsset._(
         canvas,
         pages,
         patches,

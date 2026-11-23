@@ -6,7 +6,7 @@ import 'dart:ui' as ui;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
 
-import '../../tools/tree_scene/fidelity_static_asset.dart';
+import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -42,7 +42,7 @@ void main() {
     }
   }, skip: !run);
   test('上方两席在各自阅读镜头中满足纸窗与留白', () async {
-    final asset = await FidelityStaticAsset.load(
+    final asset = await IllustratedArtAsset.load(
       '$directory/tree_art.json',
       read: (path) async =>
           ByteData.sublistView(await File(path).readAsBytes()),
@@ -104,7 +104,7 @@ void main() {
     await loadReadingFont();
     for (final (width, height) in [(360, 800), (430, 932), (900, 1280)]) {
       final requests = <String>[];
-      final asset = await FidelityStaticAsset.load(
+      final asset = await IllustratedArtAsset.load(
         '$directory/tree_art.json',
         loadReadingDetail: true,
         wideReadingDetail: width == 900,
@@ -191,8 +191,8 @@ void main() {
   }, skip: !run);
   test('宽屏只读视口相交页且与全量解码逐像素一致', () async {
     const viewport = ui.Size(900, 1280);
-    Future<FidelityStaticAsset> open(ui.Size? clip) async {
-      final asset = await FidelityStaticAsset.load(
+    Future<IllustratedArtAsset> open(ui.Size? clip) async {
+      final asset = await IllustratedArtAsset.load(
         '$directory/tree_art.json',
         loadReadingDetail: true,
         wideReadingDetail: true,
@@ -208,7 +208,7 @@ void main() {
     final visible = await open(viewport);
     final full = await open(null);
     expect(visible.pageCount, lessThan(full.pageCount));
-    Future<Uint32List> pixels(FidelityStaticAsset asset) async {
+    Future<Uint32List> pixels(IllustratedArtAsset asset) async {
       final recorder = ui.PictureRecorder();
       asset.drawReading(ui.Canvas(recorder)..scale(3), viewport);
       final picture = recorder.endRecording();
@@ -232,7 +232,7 @@ void main() {
   test('导出的G1候选资产可直接解码、绘制和释放', () async {
     const directory =
         'build/qa/fidelity-execution-baseline/static-art-candidate';
-    final asset = await FidelityStaticAsset.load(
+    final asset = await IllustratedArtAsset.load(
       '$directory/tree_art.json',
       read: (path) async =>
           ByteData.sublistView(await File(path).readAsBytes()),
@@ -398,7 +398,7 @@ void main() {
     final pages = (data['pages'] as List).cast<Map>();
     pages[1]['width'] = (pages[1]['width'] as int) + 1;
     await expectLater(
-      FidelityStaticAsset.load(
+      IllustratedArtAsset.load(
         manifest,
         read: (path) async {
           if (path == manifest) {

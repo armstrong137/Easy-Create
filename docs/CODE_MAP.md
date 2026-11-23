@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-22 10:10:14　对应提交：34d6f34 之后的工作区状态
+> 生成时间：2026-11-23 19:01:19　对应提交：e0a45dd 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     276
-  Nodes:     7,942
-  Edges:     27,318
-  DB Size:   34.13 MB
+  Files:     277
+  Nodes:     7,948
+  Edges:     27,327
+  DB Size:   34.18 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  method          1,896
+  method          1,897
   function        1,809
   constant        1,400
-  import          1,073
+  import          1,076
   variable        894
-  class           541
-  file            268
+  class           542
+  file            269
   enum_member     32
   type_alias      19
   enum            8
   namespace       2
 
 Files by Language:
-  dart            124
+  dart            125
   javascript      96
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (276 files):
+Project Structure (277 files):
 
 |-- .agents
 |   `-- skills
@@ -175,6 +175,8 @@ Project Structure (276 files):
 |   |   |   `-- starfield.dart (dart, 31 symbols)
 |   |   |-- outline
 |   |   |   |-- tree_scene
+|   |   |   |   |-- illustrated_art_asset.dart (dart, 35 symbols)
+|   |   |   |   |-- illustrated_art_tree.dart (dart, 15 symbols)
 |   |   |   |   |-- illustrated_tree_camera_layout.dart (dart, 15 symbols)
 |   |   |   |   |-- illustrated_tree_growth.dart (dart, 7 symbols)
 |   |   |   |   |-- illustrated_tree_scene.dart (dart, 36 symbols)
@@ -396,9 +398,8 @@ Project Structure (276 files):
 |       |   |-- quality-manager.test.js (javascript, 4 symbols)
 |       |   |-- startup-diagnostics.test.js (javascript, 4 symbols)
 |       |   `-- tree-growth.test.js (javascript, 5 symbols)
-|       |-- fidelity_candidate_preview.dart (dart, 14 symbols)
+|       |-- fidelity_candidate_preview.dart (dart, 5 symbols)
 |       |-- fidelity_preview.dart (dart, 25 symbols)
-|       |-- fidelity_static_asset.dart (dart, 35 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
 |       |-- seeded_outline_preview.dart (dart, 13 symbols)
 |       `-- volume_mesh_preview.dart (dart, 38 symbols)
