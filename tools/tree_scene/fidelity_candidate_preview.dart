@@ -3,7 +3,8 @@ import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_tree.dart';
 
 void main() {
-  final view = switch (Uri.base.queryParameters['view']) {
+  final view = switch (Uri.base.queryParameters['view'] ??
+      const String.fromEnvironment('TREE_FIDELITY_VIEW')) {
     'reading' => FidelityReadingView.lowerPair,
     'upper-chapter' => FidelityReadingView.upperChapter,
     'upper-section' => FidelityReadingView.upperSection,

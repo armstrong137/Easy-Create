@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-23 19:05:43　对应提交：18df650 之后的工作区状态
+> 生成时间：2026-11-23 19:09:19　对应提交：f5c9715 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     277
-  Nodes:     7,951
-  Edges:     27,330
-  DB Size:   34.18 MB
+  Files:     279
+  Nodes:     7,967
+  Edges:     27,357
+  DB Size:   34.20 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,897
-  function        1,809
-  constant        1,403
-  import          1,076
+  function        1,810
+  constant        1,409
+  import          1,083
   variable        894
   class           542
-  file            269
+  file            271
   enum_member     32
   type_alias      19
   enum            8
@@ -34,7 +34,7 @@ Nodes by Kind:
 
 Files by Language:
   dart            125
-  javascript      96
+  javascript      98
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (277 files):
+Project Structure (279 files):
 
 |-- .agents
 |   `-- skills
@@ -334,7 +334,7 @@ Project Structure (277 files):
 |       |   |-- build.mjs (javascript, 10 symbols)
 |       |   |-- canvaskit-path-compat.test.mjs (javascript, 10 symbols)
 |       |   |-- capture-authored-growth.mjs (javascript, 17 symbols)
-|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 64 symbols)
+|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 59 symbols)
 |       |   |-- capture-fidelity-probe.mjs (javascript, 63 symbols)
 |       |   |-- capture-rectification.mjs (javascript, 16 symbols)
 |       |   |-- capture-state.mjs (javascript, 14 symbols)
@@ -368,6 +368,8 @@ Project Structure (277 files):
 |       |   |-- render-branch-study.mjs (javascript, 21 symbols)
 |       |   |-- render-reference-composition.mjs (javascript, 13 symbols)
 |       |   |-- root-section-surface.mjs (javascript, 3 symbols)
+|       |   |-- stage-fidelity-candidate.mjs (javascript, 7 symbols)
+|       |   |-- stage-fidelity-native-preview.mjs (javascript, 14 symbols)
 |       |   |-- summarize-tree-cpu.mjs (javascript, 19 symbols)
 |       |   |-- validate-gltf.mjs (javascript, 7 symbols)
 |       |   `-- verify-workbench.mjs (javascript, 8 symbols)

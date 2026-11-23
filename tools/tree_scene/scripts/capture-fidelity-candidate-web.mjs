@@ -1,11 +1,10 @@
-import { createHash } from 'node:crypto';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createServer } from 'node:http';
-import { dirname, extname, isAbsolute, relative, resolve } from 'node:path';
+import { extname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { PNG } from 'pngjs';
-import { auditFidelityArt } from './audit-fidelity-art.mjs';
+import { fidelityHash as hash, stageFidelityCandidate } from './stage-fidelity-candidate.mjs';
 
 const workspace = fileURLToPath(new URL('../../../', import.meta.url));
 const registered = process.argv.includes('--registered');
@@ -25,32 +24,22 @@ const reading = upper || process.argv.includes('--reading');
 const bundle = 'tree_fidelity_candidate';
 const target = resolve(site, 'assets', bundle);
 const master = resolve(workspace, 'assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png');
-auditFidelityArt(source, { masterPath: master });
 await readFile(resolve(site, 'main.dart.js'));
-await mkdir(target, { recursive: true });
 await mkdir(out, { recursive: true });
 
-const asset = JSON.parse(await readFile(source, 'utf8'));
+const { asset, manifestSha256 } = await stageFidelityCandidate(source, target, master);
 const detailIds = new Set((asset.readingDetail ?? []).map(tile => tile.id));
 const wideIds = new Set((asset.readingDetailWide ?? []).map(tile => tile.id));
 const tileRects = new Map([...(asset.readingDetail ?? []), ...(asset.readingDetailWide ?? [])]
   .map(tile => ['assets/' + bundle + '/' + tile.id + '.png', tile.rect]));
 const variants = new Map();
 const expected = new Map();
-const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 for (const page of asset.pages) {
-  if (!/^[a-z0-9-]+$/.test(page.id)) throw Error('资源页 ID 不适合打包');
-  const data = await readFile(resolve(dirname(source), page.path));
-  page.path = page.id + '.png';
-  await writeFile(resolve(target, page.path), data);
   const key = 'assets/' + bundle + '/' + page.path;
   expected.set(key, page.sha256);
   variants.set(key, wideIds.has(page.id) ? 'wide' : detailIds.has(page.id) ? 'standard' : 'base');
 }
-const manifest = JSON.stringify(asset);
-await writeFile(resolve(target, 'tree_art.json'), manifest);
-expected.set('assets/' + bundle + '/tree_art.json', hash(manifest));
-auditFidelityArt(resolve(target, 'tree_art.json'), { masterPath: master });
+expected.set('assets/' + bundle + '/tree_art.json', manifestSha256);
 
 const served = new Map();
 function requiredAssets(width, height, variant) {

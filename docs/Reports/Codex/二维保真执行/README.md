@@ -287,6 +287,22 @@ DPR 3 对应的全景差分为 904 / 1253 / 5401，也仅在上方章牌尾部�
 
 360、430、900 宽的全景和下方阅读镜头均在 Chrome DPR 3 完成三底对照。按每通道用黑底值加上黑白差乘羊皮色比例，反算羊皮底像素。实测六组最大通道误差均为 1，p99 均为 0。此项核对背景合成，素材本身的美术准入和真机仍待验收。
 
+### 独立移动端验收包
+
+先导出已登记的配准候选包。从仓库根运行以下命令生成独立的 Flutter 验收工程。生成器在忽略目录内复制与 Web 相同的静态组件、入口、候选资源和字体。
+
+```powershell
+node tools/tree_scene/scripts/stage-fidelity-native-preview.mjs
+Push-Location build/qa/fidelity-execution-baseline/native-fidelity-preview
+flutter create --no-pub --platforms=android,ios --project-name novel_app .
+flutter pub get --offline
+flutter build bundle --no-pub --target-platform android-arm64 --dart-define=TREE_FIDELITY_VIEW=reading
+Pop-Location
+node tools/tree_scene/scripts/stage-fidelity-native-preview.mjs --verify
+```
+
+已确认生成 Android 和 iOS 平台目录后原预览入口哈希一致。Android ARM64 的 Flutter 资源包构建已完成，输出包内 86 张纹理、1 份清单、1 个字体共 88 件文件哈希一致。移动端有工具链和设备时，在生成工程内执行 `flutter run -d <设备ID> --dart-define=TREE_FIDELITY_VIEW=reading`；也可省略镜头参数查看全景，或指定 `upper-chapter`、`upper-section`。本机没有 Android SDK、模拟器或已连接手机，iOS 构建需要 macOS 与 Xcode。APK/应用安装、GPU 实渲与实体设备验收均待执行。
+
 重新运行 `probe-fidelity-combined-tips.mjs` 的固定接点样件，前、中、后冠局部叶梢和外根趾分别扫过 49、33、33、25 帧。四个样件的接合窗内新增空洞和填平原孔洞峰值均为 0。零角度联合合成为原位逐像素一致。两种试验客观上覆盖不同的形变范围。后续要先按真实设计姿态定位会暴露的局部域再准备供体，不能据整片位移的负例决定全部空白都应填木。G1 整体美术与 G2 连续发育仍待验收。
 
 左右半幅源现已随四张窄带一起归档。以下命令从仓库直接复算配准报告，不依赖 Codex 生成目录：
