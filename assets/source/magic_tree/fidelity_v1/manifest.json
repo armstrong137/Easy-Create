@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 38,
+  "sourceVersionCount": 39,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -1015,6 +1015,34 @@
       "runtimeReady": false,
       "referencedImages": [
         "raw/mature-root-tile-v1.png"
+      ]
+    },
+    {
+      "id": "mature-left-middle-crown-hidden-wood-v1",
+      "path": "raw/mature-left-middle-crown-hidden-wood-v1.png",
+      "sha256": "7789e4e3e83af170fce9c50668d488a4e4ae373575749f8926b5d1a27d90b72c",
+      "bytes": 2552686,
+      "width": 1345,
+      "height": 1170,
+      "alpha": {
+        "zeroPixels": 198832,
+        "alphaOnePixels": 296282,
+        "solidAtLeast240Pixels": 923661,
+        "total": 1573650,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1345,
+          1170
+        ]
+      },
+      "prompt": "raw/mature-left-middle-crown-hidden-wood-v1.prompt.txt",
+      "promptSha256": "292772375e0ac085e12180bd6b57d1b157335db8c212df8190faa51405d02f40",
+      "status": "qa_candidate",
+      "role": "左中冠隐藏木体供体，仅用于局部揭露审查，原位权重为零",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v2.png"
       ]
     }
   ],

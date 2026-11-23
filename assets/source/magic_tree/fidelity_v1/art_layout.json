@@ -3920,7 +3920,15 @@
     ]
   },
   "hiddenExtension": {
-    "status": "左右主根暗木供体已登记，未准入",
+    "status": "左右主根与左中冠供体已登记，未准入",
+    "crownShoulderDraft": {
+      "source": "raw/mature-left-middle-crown-hidden-wood-v1.png",
+      "parent": "wood-shared",
+      "referenceRect": [152, 550, 200, 174],
+      "reviewPolygon": [[258,601],[272,607],[264,619],[252,623],[237,636],[221,644],[203,650],[185,654],[178,647],[188,639],[204,636],[217,630],[230,624],[243,613]],
+      "restOpacity": 0,
+      "status": "仅用于后续实际揭露区域试接，不提交至当前整树导出"
+    },
     "regions": [{"id":"root-right-shadow-donor","source":"raw/mature-right-root-hidden-wood-v1.png","referenceRect":[566,1024,128,128],"trialWindow":[628,1084,654,1118],"status":"待复核右主根揭露遮挡，禁止覆盖原有透明区域"},
       {"id":"root-left-shadow-donor","source":"raw/mature-left-root-hidden-wood-v1.png","referenceRect":[366,1018,128,128],"trialWindow":[428,1054,465,1106],"status":"左主根背侧揭露候选，禁止覆盖原有透明区域"}]
   }
