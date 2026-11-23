@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-23 20:20:43　对应提交：12d1c88 之后的工作区状态
+> 生成时间：2026-11-23 20:33:41　对应提交：b9e07b8 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,16 +13,16 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     279
-  Nodes:     7,980
-  Edges:     27,386
-  DB Size:   34.30 MB
+  Nodes:     7,982
+  Edges:     27,399
+  DB Size:   34.33 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,899
-  function        1,811
-  constant        1,416
+  function        1,812
+  constant        1,417
   import          1,085
   variable        895
   class           542
@@ -251,7 +251,7 @@ Project Structure (279 files):
 |   |-- presentation
 |   |   |-- home_loading_regression_test.dart (dart, 4 symbols)
 |   |   |-- home_page_test.dart (dart, 21 symbols)
-|   |   |-- illustrated_art_asset_test.dart (dart, 21 symbols)
+|   |   |-- illustrated_art_asset_test.dart (dart, 23 symbols)
 |   |   |-- illustrated_art_fidelity_test.dart (dart, 19 symbols)
 |   |   |-- illustrated_art_layer_rest_test.dart (dart, 13 symbols)
 |   |   |-- illustrated_art_plaque_aperture_test.dart (dart, 10 symbols)
@@ -334,7 +334,7 @@ Project Structure (279 files):
 |       |   |-- build.mjs (javascript, 10 symbols)
 |       |   |-- canvaskit-path-compat.test.mjs (javascript, 10 symbols)
 |       |   |-- capture-authored-growth.mjs (javascript, 17 symbols)
-|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 60 symbols)
+|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 61 symbols)
 |       |   |-- capture-fidelity-probe.mjs (javascript, 63 symbols)
 |       |   |-- capture-rectification.mjs (javascript, 16 symbols)
 |       |   |-- capture-state.mjs (javascript, 14 symbols)

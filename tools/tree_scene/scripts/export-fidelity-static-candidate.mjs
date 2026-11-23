@@ -201,7 +201,8 @@ const { tiles: readingDetail } = JSON.parse(readFileSync(new URL('reading-detail
 const { tiles: readingDetailWide } = JSON.parse(readFileSync(new URL('reading-detail-wide.json', file)));
 for (const tile of [...readingDetail, ...readingDetailWide]) addPage(tile.id, new URL(tile.id + '.png', file));
 const art = { schemaVersion: 1, canvas: main.canvas, masterSha256: main.masterSha256,
-  ages: [0, .18, .42, .7, 1], pages, patches, ports, plaques, readingDetail, readingDetailWide };
+  ages: [0, .18, .42, .7, 1], pages, patches, ports, plaques, readingDetail, readingDetailWide,
+  rootGlow: main.rootGlowDraft };
 mkdirSync(new URL('.', file), { recursive: true });
 const encoded = JSON.stringify(art) + '\n';
 writeFileSync(file, encoded);

@@ -8,6 +8,7 @@ import { fidelityHash as hash, stageFidelityCandidate } from './stage-fidelity-c
 
 const workspace = fileURLToPath(new URL('../../../', import.meta.url));
 const registered = process.argv.includes('--registered');
+const glow = process.argv.includes('--root-glow');
 const comparison = process.argv.includes('--compare-master') ? 'master'
   : process.argv.includes('--compare-layers') ? 'layers' : '';
 const dpr = process.argv.includes('--dpr1') ? 1 : 3;
@@ -21,7 +22,8 @@ const source = resolve(workspace, 'build/qa/fidelity-execution-baseline',
 const site = resolve(workspace, 'build/tree-fidelity-candidate');
 const out = resolve(workspace, 'build/qa/fidelity-execution-baseline',
   (registered ? 'candidate-web-registered' : 'candidate-web') + (dpr === 1 ? '-dpr1' : '') +
-  (upper ? '-' + upper : '') + (tone ? '-' + tone : '') + (comparison ? '-compare-' + comparison : ''));
+  (upper ? '-' + upper : '') + (tone ? '-' + tone : '') + (comparison ? '-compare-' + comparison : '') +
+  (glow ? '-root-glow' : ''));
 const reading = upper || process.argv.includes('--reading');
 const bundle = 'tree_fidelity_candidate';
 const target = resolve(site, 'assets', bundle);
@@ -107,6 +109,7 @@ try {
       if (reading) query.set('view', upper || 'reading');
       if (tone) query.set('background', tone);
       if (comparison) query.set('compare', comparison);
+      if (glow) query.set('glow', 'on');
       await page.goto(url + (query.size ? '?' + query : ''));
       const variant = reading && !comparison ? (width * dpr > 1290 ? 'wide' : 'standard') : 'base';
       try {

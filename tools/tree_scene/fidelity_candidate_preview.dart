@@ -25,6 +25,9 @@ void main() {
           readingView: view,
           backgroundColor: background,
           compareTree: comparison != null,
+          showRootGlow:
+              Uri.base.queryParameters['glow'] == 'on' ||
+              const bool.fromEnvironment('TREE_FIDELITY_ROOT_GLOW'),
           referenceAsset: comparison == 'master'
               ? 'assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png'
               : null,

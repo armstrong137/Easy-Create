@@ -46,6 +46,7 @@ class IllustratedArtAsset {
     this._patches,
     this._plaques,
     this._readingDetail,
+    this._rootGlow,
   );
   final ui.Size canvas;
   final Map<String, ui.Image> _pages;
@@ -57,6 +58,7 @@ class IllustratedArtAsset {
         if (plaque[key] != null) plaque[key]: plaque['id'],
   };
   final List<Map<String, dynamic>> _readingDetail;
+  final ({ui.Offset center, ui.Offset radii, ui.Color color})? _rootGlow;
   ui.Image? _restComposite;
   bool _disposed = false;
 
@@ -134,12 +136,26 @@ class IllustratedArtAsset {
       if (patches.any((patch) => !pages.containsKey(patch['pageId']))) {
         throw const FormatException('网格引用了未知纹理页');
       }
+      final glow = data['rootGlow'] as Map<String, dynamic>?;
       final asset = IllustratedArtAsset._(
         canvas,
         pages,
         patches,
         (data['plaques'] as List).cast<Map<String, dynamic>>(),
         selected,
+        glow == null
+            ? null
+            : (
+                center: _points(glow['center'] as List).single,
+                radii: _points(glow['radii'] as List).single,
+                color: ui.Color(
+                  0xFF000000 |
+                      int.parse(
+                        (glow['color'] as String).substring(1),
+                        radix: 16,
+                      ),
+                ).withValues(alpha: (glow['opacity'] as num).toDouble()),
+              ),
       );
       await asset._composeRest();
       return asset;
@@ -227,6 +243,7 @@ class IllustratedArtAsset {
     ui.Size viewport, {
     bool showDetail = true,
     FidelityReadingView view = FidelityReadingView.lowerPair,
+    bool showRootGlow = false,
   }) {
     final (scale: projection, :origin) = _readingCamera(viewport, canvas, view);
     final sizes = <String, ({ui.Rect frame, ui.Rect paper, double fontSize})>{};
@@ -289,6 +306,7 @@ class IllustratedArtAsset {
       reading: placements,
       readingFont: 19 / projection,
       showDetail: showDetail,
+      showRootGlow: showRootGlow,
     );
     target.restore();
     return sizes;
@@ -298,7 +316,13 @@ class IllustratedArtAsset {
     ui.Canvas target, {
     bool includePlaques = true,
     Map<String, String> titles = const {},
-  }) => _draw(target, includePlaques: includePlaques, titles: titles);
+    bool showRootGlow = false,
+  }) => _draw(
+    target,
+    includePlaques: includePlaques,
+    titles: titles,
+    showRootGlow: showRootGlow,
+  );
 
   void _draw(
     ui.Canvas target, {
@@ -307,8 +331,24 @@ class IllustratedArtAsset {
     Map<String, _ReadingPlacement>? reading,
     double? readingFont,
     bool showDetail = false,
+    bool showRootGlow = false,
   }) {
     if (_disposed) throw StateError('候选图集已释放');
+    if ((showRootGlow ? _rootGlow : null) case final glow?) {
+      target.save();
+      target.translate(glow.center.dx, glow.center.dy);
+      target.scale(glow.radii.dx, glow.radii.dy);
+      target.drawCircle(
+        ui.Offset.zero,
+        1,
+        ui.Paint()
+          ..shader = ui.Gradient.radial(ui.Offset.zero, 1, [
+            glow.color,
+            glow.color.withValues(alpha: 0),
+          ]),
+      );
+      target.restore();
+    }
     final plaques = {for (final item in _plaques) item['framePatchId']: item};
     final byId = {for (final patch in _patches) patch['id']: patch};
     var drawingTree = reading != null && _readingDetail.isNotEmpty;
@@ -581,7 +621,7 @@ class IllustratedArtAsset {
     ).every((match) => match);
   }
 
-  List<ui.Offset> _points(List coords) => [
+  static List<ui.Offset> _points(List coords) => [
     for (var i = 0; i < coords.length; i += 2)
       ui.Offset(
         (coords[i] as num).toDouble(),

@@ -12,6 +12,52 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const run = bool.fromEnvironment('TREE_FIDELITY_EXPORTED_CANDIDATE');
   const directory = 'build/qa/fidelity-execution-baseline/static-art-candidate';
+  test('根盘微光仅改变椭圆内可见背景', () async {
+    final asset = await IllustratedArtAsset.load(
+      '$directory/tree_art.json',
+      read: (path) async =>
+          ByteData.sublistView(await File(path).readAsBytes()),
+    );
+    addTearDown(asset.dispose);
+    Future<Uint8List> render({bool glow = false, bool backdrop = true}) async {
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      if (backdrop) {
+        canvas.drawColor(const ui.Color(0xFFF5EAD0), ui.BlendMode.src);
+      }
+      asset.draw(canvas, includePlaques: false, showRootGlow: glow);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(1254, 1254);
+      picture.dispose();
+      final bytes = (await image.toByteData(
+        format: ui.ImageByteFormat.rawRgba,
+      ))!;
+      image.dispose();
+      return bytes.buffer.asUint8List();
+    }
+
+    final off = await render();
+    final on = await render(glow: true);
+    final tree = await render(backdrop: false);
+    var changed = 0;
+    var protectedChanges = 0;
+    for (var i = 0; i < on.length; i += 4) {
+      if (off[i] == on[i] &&
+          off[i + 1] == on[i + 1] &&
+          off[i + 2] == on[i + 2] &&
+          off[i + 3] == on[i + 3]) {
+        continue;
+      }
+      changed++;
+      final x = i ~/ 4 % 1254;
+      final y = i ~/ 4 ~/ 1254;
+      if (x < 366 || x >= 886 || y < 1028 || y >= 1200 || tree[i + 3] == 255) {
+        protectedChanges++;
+      }
+    }
+    expect(changed, greaterThan(0));
+    expect(protectedChanges, 0);
+  }, skip: !run);
   test('上方章牌修剪方形尾端并保留母枝接点与纸窗', () async {
     final data =
         jsonDecode(await File('$directory/tree_art.json').readAsString())
