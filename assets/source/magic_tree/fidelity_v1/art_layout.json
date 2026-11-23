@@ -3945,7 +3945,14 @@
     ]
   },
   "hiddenExtension": {
-    "status": "左右主根、左中冠与右前冠供体已登记，未准入",
+    "status": "左右主根与前、中、后冠局部供体已登记，未准入",
+    "rearRightShoulderDraft": {
+      "source": "raw/mature-right-rear-crown-hidden-wood-v1.png",
+      "parent": "wood-shared",
+      "referenceRect": [697, 144, 200, 174],
+      "restOpacity": 0,
+      "status": "候选三个实体参照窗通过覆盖检查，局部显露掩码待验证"
+    },
     "frontRightShoulderDraft": {
       "source": "raw/mature-right-front-crown-hidden-wood-v1.png",
       "parent": "wood-shared",
