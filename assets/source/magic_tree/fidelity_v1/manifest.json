@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 44,
+  "sourceVersionCount": 45,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -1184,6 +1184,35 @@
       "runtimeReady": false,
       "referencedImages": [
         "raw/mature-master-v2.png"
+      ]
+    },
+    {
+      "id": "seedling-short-root-candidate-v1",
+      "path": "raw/seedling-short-root-candidate-v1.png",
+      "sha256": "fc430a289c9bb45e7b96706df34084adb5e19e267462b36520a59ca22d4ed810",
+      "bytes": 804040,
+      "width": 1086,
+      "height": 1448,
+      "alpha": {
+        "zeroPixels": 1252736,
+        "alphaOnePixels": 52451,
+        "solidAtLeast240Pixels": 175495,
+        "total": 1572528,
+        "boundsAtAlpha8": [
+          130,
+          94,
+          917,
+          1316
+        ]
+      },
+      "prompt": "raw/seedling-short-root-candidate-v1.prompt.txt",
+      "promptSha256": "6168b928586d425b86bc45289851d501ac556f60923b7ed6f09c9bfca96efd6b",
+      "status": "qa_candidate",
+      "role": "幼苗短根试接候选，仅使用根颈以下像素，保留上部源稿",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/seedling-source-v2.png",
+        "raw/seedling-grounded-roots-candidate-v1.png"
       ]
     }
   ],

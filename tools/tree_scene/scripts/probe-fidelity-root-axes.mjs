@@ -42,6 +42,7 @@ blendRoots(seed, rootSource, dx, dy);
 const sources = [seed, load(age.middle), load(age.mature)];
 let reviewSources = sources;
 let seedlingCandidate;
+let registeredShortRoot = false;
 if (candidatePath) {
   const bytes = readFileSync(candidatePath);
   const candidate = PNG.sync.read(bytes);
@@ -68,6 +69,7 @@ if (candidatePath) {
     joinMaskIoU: joinUnion ? joinIntersection / joinUnion : null,
   };
   if (rootOnly) {
+    registeredShortRoot = seedlingCandidate.sha256 === age.seedlingShortRootCandidate?.sha256;
     if (!sameCanvas || seedlingCandidate.joinMaskIoU < .95) throw Error('幼苗根颈未通过原位试接初检');
     const composite = new PNG({ width: seed.width, height: seed.height });
     seed.data.copy(composite.data);
@@ -77,7 +79,7 @@ if (candidatePath) {
       throw Error('幼苗试接改动了接合线以上的像素');
     }
     seedlingCandidate.upperChanged = 0;
-    writeFileSync(new URL('幼苗根区候选接合.png', output), PNG.sync.write(composite));
+    writeFileSync(new URL(registeredShortRoot ? '幼苗短根候选接合.png' : '幼苗根区候选接合.png', output), PNG.sync.write(composite));
     reviewSources = [composite, ...sources.slice(1)];
   } else {
     reviewSources = [candidate, ...sources.slice(1)];
@@ -100,7 +102,8 @@ async function renderAgeReview(browser) {
   const bounds = reviewSources.map(alphaBounds);
   const images = reviewSources.map(image => PNG.sync.write(image).toString('base64'));
   if (!candidatePath) writeFileSync(new URL('幼苗根颈接合原像素.png', output), Buffer.from(images[0], 'base64'));
-  const prefix = rootOnly ? '三年龄三底-幼苗根区候选' : candidatePath ? '三年龄三底-幼苗候选' : '三年龄三底';
+  const prefix = registeredShortRoot ? '三年龄三底-幼苗短根候选'
+    : rootOnly ? '三年龄三底-幼苗根区候选' : candidatePath ? '三年龄三底-幼苗候选' : '三年龄三底';
   const report = [];
   for (const deviceScaleFactor of [1, 3]) {
     const page = await browser.newPage({ viewport: { width: 1080, height: 1200 }, deviceScaleFactor });
@@ -160,7 +163,9 @@ async function renderAgeReview(browser) {
 }
 const registeredRoot = rootOnly && seedlingCandidate.sha256 === age.seedlingRootCandidate?.sha256;
 const referenceAxes = age.rootAxisReference.map((row, index) =>
-  index === 0 && registeredRoot ? { ...row, right: age.seedlingRootCandidate.rightAxis } : row);
+  index !== 0 ? row : registeredShortRoot
+    ? { ...row, left: age.seedlingShortRootCandidate.leftAxis, right: age.seedlingShortRootCandidate.rightAxis }
+    : registeredRoot ? { ...row, right: age.seedlingRootCandidate.rightAxis } : row);
 const audit = referenceAxes.map(({ label, left, right }, index) => {
   const { width, height, data } = (rootOnly ? reviewSources : sources)[index];
   return { label, axes: [left, right].map((points, side) => {
@@ -251,6 +256,7 @@ if (ageAuthored) {
   }
 }
 const outputName = ageAuthored ? '三年龄双主根手绘截面' : authored ? '成熟双主根手绘截面'
+  : registeredShortRoot ? '三年龄根轴横截面-幼苗短根候选'
   : rootOnly ? '三年龄根轴横截面-幼苗根区候选' : '三年龄根轴横截面';
 const browser = await chromium.launch({ channel: 'chrome' });
 try {

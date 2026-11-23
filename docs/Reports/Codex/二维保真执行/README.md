@@ -466,3 +466,9 @@ Chrome DPR 3 三档全景的四个母枝点和三档下方阅读的两个点均�
 新稿及裁区已登记在 `middleCrownFoliageDraft`，保持原位零权重，可见分层三档原位复跑保持零差分。截图和数据见 `中冠接边覆盖缺口-标注.png`、`中冠后方叶层-接边试接.png` 和 `visible-layers-middle-foliage/underpaint-report.json`。刚性位移仍在整枝间留下宽空白，接边覆盖结果只用于供体筛选。连续发育中实际露底及整套美术待验收。
 
 四张局部供体的诊断已可从仓库直接复跑。执行 `node tools/tree_scene/scripts/probe-fidelity-visible-layers.mjs --underpaint-local`，输出到 `build/qa/fidelity-execution-baseline/visible-layers-local/`，报告记录每张供体的哈希和母稿裁区。复跑的试接截图和接边数据与既有临时试验完全一致。默认原位和旧整树供体的命令复跑均保持历史结果。单独篡改中冠暗叶供体的内存副本时，探针在试接前按哈希拒绝。该命令仍验证静态刚性反例中的露底与孔洞，真实发育的遮挡路径待验收。
+
+### 幼苗短根候选
+
+对已验证的同画幅幼苗只重做底部根趾，登记源图 `seedling-short-root-candidate-v1`。用现有根颈过渡复跑，接合线以上逐字节一致，过渡带实体遮罩交并比 0.9525。原生 y≥1160 的根幅由 488 降至 362 像素，最下方实体边缘从 1346 到 1315。短根候选保留较粗的两条前根和细趾之间的可见负空间，整体接地更紧凑。
+
+旧根轴在短根源上伸出轮廓，现按已登记的源哈希选用两条新轴。左、右轴分别测 116 和 121 个点，最低 alpha 250、248，缺口均为零。旧接地候选的同命令回归通过。三年龄三底在 DPR 1 和 DPR 3 均输出，采用旧中龄基准。复跑命令为 `node tools/tree_scene/scripts/probe-fidelity-root-axes.mjs --age-review --root-only --seedling-candidate assets/source/magic_tree/fidelity_v1/raw/seedling-short-root-candidate-v1.png`，产物以 `三年龄三底-幼苗短根候选` 和 `三年龄根轴横截面-幼苗短根候选` 命名。该短根仍为静态形态备选，与中龄候选的实际发育和整套美术待验收。
