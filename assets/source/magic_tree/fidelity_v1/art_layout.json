@@ -3485,6 +3485,21 @@
       "rightBranchOuter": [923, 619],
       "status": "中龄结构备选，冠层密度、根趾与跨年龄对应待复核"
     },
+    "branchIdentityDraft": {
+      "status": "静态三年龄对照，枝条对应待美术复核",
+      "observedLowPairOrderFromRoot": {
+        "seedling-source-v2": ["left", "right"],
+        "middle-source-v1": ["right", "left"],
+        "middle-low-branches-candidate-v1": ["right", "left"],
+        "mature-master-v2": ["right", "left"]
+      },
+      "upperRightCandidate": [
+        {"source":"raw/seedling-source-v2.png","axis":[[578,654],[600,641],[630,634],[651,628],[685,617],[713,606],[745,576]]},
+        {"source":"raw/middle-low-branches-candidate-v1.png","axis":[[650,501],[685,480],[716,470],[748,467],[774,465]]},
+        {"source":"raw/mature-master-v2.png","axis":[[640,695],[659,665],[689,630],[726,592],[768,563],[815,530],[856,495]]}
+      ],
+      "lowerRightCandidate": "幼苗上方右枝继续保留，低位右枝在其下方另设母枝端口，待验证枝条出生和材质连续性"
+    },
     "mature": "raw/mature-master-v2.png"
   },
   "plaqueNativeJoinDraft": {"id":"section-a","mode":"现有母稿枝条直接承托","motherAnchor":[947,737],"frameOutline":"M0,0 H1138 V1382 H263 C222,1330 183,1315 141,1288 C110,1266 108,1224 72,1200 C52,1186 17,1192 0,1176 L0,1094 C45,1097 88,1110 119,1074 C146,1042 151,984 151,909 L151,660 L0,612 Z","status":"全景候选，枝框过渡待艺术准入"},
