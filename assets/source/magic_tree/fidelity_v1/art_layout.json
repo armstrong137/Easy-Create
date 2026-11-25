@@ -3510,7 +3510,13 @@
         {"source":"raw/middle-low-branches-candidate-v1.png","axis":[[650,501],[685,480],[716,470],[748,467],[774,465]]},
         {"source":"raw/mature-master-v2.png","axis":[[640,695],[659,665],[689,630],[726,592],[768,563],[815,530],[856,495]]}
       ],
-      "lowerRightCandidate": "幼苗上方右枝继续保留，低位右枝在其下方另设母枝端口，待验证枝条出生和材质连续性"
+      "lowerRightCandidate": "幼苗上方右枝继续保留，低位右枝在其下方另设母枝端口，待验证枝条出生和材质连续性",
+      "lowerRightAxisDraft": {
+        "status": "静态源像素轴线与母体接点已核对，枝条出生、二维遮挡与材质连续性待验证",
+        "seedlingPort": {"source":"raw/seedling-short-root-candidate-v1.png","point":[492,858],"radiusPx":4,"minAlpha":252},
+        "middle": {"source":"raw/middle-low-branches-candidate-v1.png","axis":[[548,864],[602,834],[657,773],[700,739],[770,734],[830,709],[866,666],[920,640],[943,610]],"axisMinAlpha":246},
+        "mature": {"source":"raw/mature-master-v2.png","axis":[[571,916],[655,806],[707,744],[770,701],[843,686],[911,684],[958,645]],"axisMinAlpha":253}
+      }
     },
     "mature": "raw/mature-master-v2.png"
   },
