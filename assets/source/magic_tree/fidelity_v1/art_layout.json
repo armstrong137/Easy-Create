@@ -3482,6 +3482,13 @@
       {"label":"成熟","source":"raw/mature-master-v2.png","axes":{"trunk":[[662.454545,973.927273],[629,927.090909],[595.545455,876.909091],[602.236364,843.454545],[595.545455,816.690909],[625.654545,779.890909],[639.036364,759.818182]],"left":[[639.036364,759.818182],[592.2,716.327273],[535.327273,702.945455],[468.418182,692.909091],[428.272727,672.836364]],"right":[[602.236364,843.454545],[625.654545,836.763636],[669.145455,799.963636],[719.327273,776.545455],[792.927273,739.745455],[849.8,716.327273],[906.672727,709.636364]]}}
     ],
     "middle": "raw/middle-source-v1.png",
+    "middleInnerCrownStaticCandidate": {
+      "source": "raw/middle-right-inner-crown-open-branch-candidate-v1.png",
+      "baseSource": "raw/middle-low-branches-candidate-v1.png",
+      "changedBounds": [617,547,808,741],
+      "changedPixels": 25429,
+      "status": "三底整树复核候选；前景木体与选区外保持原像素，跨龄分层与隐藏延伸待核对"
+    },
     "middleLowBranchesCandidate": {
       "source": "raw/middle-low-branches-candidate-v1.png",
       "coordinates": "原生图像像素，手工核对实体点",
