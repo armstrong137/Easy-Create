@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 45,
+  "sourceVersionCount": 47,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -1213,6 +1213,74 @@
       "referencedImages": [
         "raw/seedling-source-v2.png",
         "raw/seedling-grounded-roots-candidate-v1.png"
+      ]
+    },
+    {
+      "id": "mature-right-inner-crown-underpaint-v1",
+      "path": "raw/mature-right-inner-crown-underpaint-v1.png",
+      "sha256": "4383f62bebaf841494eeb87cd0ef4cedd840d9d47a0da2f1aba8eb81cb43148e",
+      "bytes": 2955899,
+      "width": 1374,
+      "height": 1145,
+      "alpha": {
+        "zeroPixels": 18169,
+        "alphaOnePixels": 15248,
+        "solidAtLeast240Pixels": 1460102,
+        "total": 1573230,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1374,
+          1145
+        ]
+      },
+      "prompt": "raw/mature-right-inner-crown-underpaint-v1.prompt.txt",
+      "promptSha256": "1153c2e7ff33b4aa7d9fe1529cd858edf4897dc90e1355af8fca0155301c9ad4",
+      "status": "qa_candidate",
+      "role": "成熟右内冠隐藏背层，局部位移覆盖通过，跨龄分区与近景待复核",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v2.png"
+      ],
+      "referenceRect": [
+        720,
+        500,
+        240,
+        200
+      ]
+    },
+    {
+      "id": "middle-right-inner-crown-underpaint-v2",
+      "path": "raw/middle-right-inner-crown-underpaint-v2.png",
+      "sha256": "841c7d079af54dda9029ee54b18cf7a67d3e4c42491f26924427922c64e3742e",
+      "bytes": 1906782,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 413361,
+        "alphaOnePixels": 130415,
+        "solidAtLeast240Pixels": 994745,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1254,
+          1254
+        ]
+      },
+      "prompt": "raw/middle-right-inner-crown-underpaint-v2.prompt.txt",
+      "promptSha256": "a280e5b9b8671b5567edd2dd704282b260eaa0a3a10757de41eb1c20bb3d8bc1",
+      "status": "qa_candidate",
+      "role": "中龄右内冠隐藏带叶背层，局部遮罩下不新增透空，旧分叉归属仍待复核",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/middle-low-branches-candidate-v1.png"
+      ],
+      "referenceRect": [
+        603,
+        605,
+        180,
+        180
       ]
     }
   ],
