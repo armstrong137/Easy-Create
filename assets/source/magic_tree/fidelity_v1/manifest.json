@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 50,
+  "sourceVersionCount": 51,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -1383,6 +1383,35 @@
         1077,
         88,
         88
+      ]
+    },
+    {
+      "id": "mature-master-reference-material-candidate-v3",
+      "path": "raw/mature-master-reference-material-candidate-v3.png",
+      "sha256": "0f2db28d7ba9368fd370d4d37751dd2091a2fba804be9480125ab12b6197dd8b",
+      "bytes": 2508386,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 730614,
+        "alphaOnePixels": 29132,
+        "solidAtLeast240Pixels": 721486,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          67,
+          62,
+          1191,
+          1183
+        ]
+      },
+      "prompt": "raw/mature-master-reference-material-candidate-v3.prompt.txt",
+      "promptSha256": "42d3a1e45a01e127100d4a436067cf1d597cba6dbefbbcd2d4a4bb5d9cd8c00e",
+      "status": "qa_candidate",
+      "role": "按批准参考重制的整树灰褐材质候选。仅在原母稿透明轮廓约束下做根部试接。",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v2.png",
+        "../references/树形正视图.png"
       ]
     }
   ],

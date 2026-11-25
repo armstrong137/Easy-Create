@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-25 22:29:55　对应提交：1abfee8 之后的工作区状态
+> 生成时间：2026-11-25 22:54:02　对应提交：33be6f2 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     283
-  Nodes:     8,070
-  Edges:     27,577
+  Files:     284
+  Nodes:     8,131
+  Edges:     27,660
   DB Size:   34.71 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,900
-  function        1,826
-  constant        1,454
-  import          1,107
-  variable        905
+  function        1,827
+  constant        1,497
+  import          1,112
+  variable        916
   class           542
-  file            275
+  file            276
   enum_member     32
   type_alias      19
   enum            8
@@ -34,7 +34,7 @@ Nodes by Kind:
 
 Files by Language:
   dart            128
-  javascript      99
+  javascript      100
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (283 files):
+Project Structure (284 files):
 
 |-- .agents
 |   `-- skills
@@ -334,7 +334,7 @@ Project Structure (283 files):
 |       |   |-- build.mjs (javascript, 10 symbols)
 |       |   |-- canvaskit-path-compat.test.mjs (javascript, 10 symbols)
 |       |   |-- capture-authored-growth.mjs (javascript, 17 symbols)
-|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 65 symbols)
+|       |   |-- capture-fidelity-candidate-web.mjs (javascript, 67 symbols)
 |       |   |-- capture-fidelity-probe.mjs (javascript, 63 symbols)
 |       |   |-- capture-rectification.mjs (javascript, 16 symbols)
 |       |   |-- capture-state.mjs (javascript, 14 symbols)
@@ -347,6 +347,7 @@ Project Structure (283 files):
 |       |   |-- compare-fidelity-png.test.mjs (javascript, 15 symbols)
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
 |       |   |-- export-fidelity-bright-root-candidate.mjs (javascript, 43 symbols)
+|       |   |-- export-fidelity-root-material-candidate.mjs (javascript, 59 symbols)
 |       |   |-- export-fidelity-static-candidate.mjs (javascript, 89 symbols)
 |       |   |-- extract-reference-wood-sections.mjs (javascript, 11 symbols)
 |       |   |-- inspect-illustrated-atlas.mjs (javascript, 31 symbols)
