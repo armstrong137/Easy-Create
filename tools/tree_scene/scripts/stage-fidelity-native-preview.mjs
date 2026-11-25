@@ -5,12 +5,13 @@ import { fidelityHash, stageFidelityCandidate } from './stage-fidelity-candidate
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const output = resolve(root, 'build/qa/fidelity-execution-baseline');
-const project = resolve(output, 'native-fidelity-preview');
+const brightRoots = process.argv.includes('--bright-roots');
+const project = resolve(output, brightRoots ? 'native-fidelity-preview-dual-bright-root' : 'native-fidelity-preview');
 const bundleName = 'tree_fidelity_candidate';
 const fontName = 'LXGWWenKaiLite-Medium.ttf';
 const fontSource = resolve(root, 'assets/fonts', fontName);
 const { asset, manifestSha256 } = await stageFidelityCandidate(
-  resolve(output, 'static-art-candidate-registered/tree_art.json'),
+  resolve(output, brightRoots ? 'static-art-candidate-dual-bright-root/tree_art.json' : 'static-art-candidate-registered/tree_art.json'),
   resolve(project, bundleName),
   resolve(root, 'assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png'),
 );
