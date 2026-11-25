@@ -3515,7 +3515,12 @@
         "status": "静态源像素轴线与母体接点已核对，枝条出生、二维遮挡与材质连续性待验证",
         "seedlingPort": {"source":"raw/seedling-short-root-candidate-v1.png","point":[492,858],"radiusPx":4,"minAlpha":252},
         "middle": {"source":"raw/middle-low-branches-candidate-v1.png","axis":[[548,864],[602,834],[657,773],[700,739],[770,734],[830,709],[866,666],[920,640],[943,610]],"axisMinAlpha":246},
-        "mature": {"source":"raw/mature-master-v2.png","axis":[[571,916],[655,806],[707,744],[770,701],[843,686],[911,684],[958,645]],"axisMinAlpha":253}
+        "mature": {"source":"raw/mature-master-v2.png","axis":[[571,916],[655,806],[707,744],[770,701],[843,686],[911,684],[958,645]],"axisMinAlpha":253},
+        "middleInnerCrownOcclusionDraft": {
+          "source": "raw/middle-low-branches-candidate-v1.png",
+          "foregroundUpperEdge": [[603,776],[629,763],[656,743],[680,731],[704,719],[724,713],[745,708],[763,706],[783,706]],
+          "status": "原生像素可见木缘；垂直向下两像素的150个中段样点均为实体，完整隐藏边界和发育待验证"
+        }
       }
     },
     "mature": "raw/mature-master-v2.png"
