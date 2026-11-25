@@ -115,7 +115,18 @@ class _FidelityPreviewState extends State<FidelityPreview> {
   @override
   void initState() {
     super.initState();
-    _query = Uri.base.queryParameters;
+    _query = {
+      'source': const String.fromEnvironment('TREE_FIDELITY_SOURCE'),
+      'mode': const String.fromEnvironment('TREE_FIDELITY_MODE'),
+      'background': const String.fromEnvironment('TREE_FIDELITY_BACKGROUND'),
+      'filter': const String.fromEnvironment('TREE_FIDELITY_FILTER'),
+      'view': const String.fromEnvironment(
+        'TREE_FIDELITY_VIEW',
+        defaultValue: 'overview',
+      ),
+      'capture': const String.fromEnvironment('TREE_FIDELITY_CAPTURE'),
+      ...Uri.base.queryParameters,
+    };
     _mode = FidelityMode.values.firstWhere(
       (m) => m.name == _query['mode'],
       orElse: () => FidelityMode.canvas,
