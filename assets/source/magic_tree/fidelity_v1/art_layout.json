@@ -3985,6 +3985,7 @@
     ]
   },
   "hiddenExtension": {
+    "rigidShiftBoundaryAudit": {"status":"刚性位移反例所得母稿缺口。仅定位补绘参照；实际露底与孔洞以连续姿态复核。分组框右下界不含。","areas":[{"id":"crown-rear-top-right","shift":[18,-18],"uncovered":1,"sourceAlphaAtLeast224":0,"largestGroups":[]},{"id":"crown-middle-left-lower","shift":[-20,10],"uncovered":24,"sourceAlphaAtLeast224":22,"largestGroups":[{"points":4,"bounds":[225,611,226,615]},{"points":2,"bounds":[231,620,233,621]},{"points":2,"bounds":[236,662,238,663]}]},{"id":"crown-front-right-lower","shift":[26,-12],"uncovered":41,"sourceAlphaAtLeast224":38,"largestGroups":[{"points":11,"bounds":[1077,682,1088,683]},{"points":6,"bounds":[1088,683,1094,684]},{"points":5,"bounds":[1072,681,1077,682]}]}]},
     "status": "左右主根与前、中、后冠局部供体已登记，未准入",
     "middleCrownFoliageDraft": {
       "source": "raw/mature-middle-crown-hidden-foliage-v1.png",
