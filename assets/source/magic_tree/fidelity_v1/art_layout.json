@@ -4003,6 +4003,7 @@
       "status": "候选三个实体参照窗通过覆盖检查，局部显露掩码待验证"
     },
     "frontRightOuterUnderpaintDraft": {"source":"raw/mature-right-front-crown-outer-underpaint-v1.png","parent":"wood-shared","referenceRect":[980,598,180,144],"reviewWindow":[1060,670,1113,699],"restOpacity":0,"diagnostic":{"covered":227,"total":227,"boundaryColorMean":13.93},"status":"局部刚性露底试接候选，待连续姿态和三底复核","continuousDiagnostic":{"frames":49,"maxShift":[26,-12],"backgrounds":["深灰","白色","羊皮纸"],"finalLossWithoutDonor":463,"finalLossWithDonor":5,"changedOriginalOpeningPixelsByDonor":0,"wideWindowRejected":[1049,664,1121,708],"status":"局部非刚性位移诊断；矩形裁区端部仍可见切线，扩大窗口引入重复亮叶，暂不准入。"}},
+    "frontRightOuterDarkCarrierDraft": {"source":"raw/mature-right-front-crown-outer-dark-carrier-v1.png","parent":"wood-shared","referenceRect":[980,598,180,144],"reviewWindow":[1049,664,1121,708],"restOpacity":0,"diagnostic":{"frames":49,"featherPx":5,"finalLowAlpha":5,"oldFinalLowAlpha":5,"finalBrightDonor":0,"oldFinalBrightDonor":70},"status":"右前冠专用暗叶背板，局部三底试接候选，待整套构图审查"},
     "frontRightShoulderDraft": {
       "source": "raw/mature-right-front-crown-hidden-wood-v1.png",
       "parent": "wood-shared",
