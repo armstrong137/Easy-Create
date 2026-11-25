@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 54,
+  "sourceVersionCount": 55,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -1530,6 +1530,34 @@
         "raw/middle-low-branches-candidate-v1.png",
         "raw/middle-right-inner-crown-branch-group-donor-v1.png",
         "raw/middle-right-inner-crown-shadow-leaf-donor-v1.png"
+      ]
+    },
+    {
+      "id": "mature-right-front-crown-outer-underpaint-v1",
+      "path": "raw/mature-right-front-crown-outer-underpaint-v1.png",
+      "sha256": "5869bec426c6bb1d75bacac8eef356109e4ec62c88fe8afafc761eb4f795d92b",
+      "bytes": 2724605,
+      "width": 1402,
+      "height": 1122,
+      "alpha": {
+        "zeroPixels": 111088,
+        "alphaOnePixels": 13729,
+        "solidAtLeast240Pixels": 1407833,
+        "total": 1573044,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1402,
+          1122
+        ]
+      },
+      "prompt": "raw/mature-right-front-crown-outer-underpaint-v1.prompt.txt",
+      "promptSha256": "a494af67975c0b437a34cd1ca5ca7b1cc48b4be3cbec521846a00fedb9cf1abd",
+      "status": "qa_candidate",
+      "role": "仅用于成熟右前冠外侧实际露底的局部背层候选",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v2.png"
       ]
     }
   ],

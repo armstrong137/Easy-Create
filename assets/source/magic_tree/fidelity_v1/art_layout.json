@@ -4002,6 +4002,7 @@
       "restOpacity": 0,
       "status": "候选三个实体参照窗通过覆盖检查，局部显露掩码待验证"
     },
+    "frontRightOuterUnderpaintDraft": {"source":"raw/mature-right-front-crown-outer-underpaint-v1.png","parent":"wood-shared","referenceRect":[980,598,180,144],"reviewWindow":[1060,670,1113,699],"restOpacity":0,"diagnostic":{"covered":227,"total":227,"boundaryColorMean":13.93},"status":"局部刚性露底试接候选，待连续姿态和三底复核"},
     "frontRightShoulderDraft": {
       "source": "raw/mature-right-front-crown-hidden-wood-v1.png",
       "parent": "wood-shared",
