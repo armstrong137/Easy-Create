@@ -713,6 +713,12 @@
     },
     {
       "id": "plaque-junction-reference-v1",
+      "alpha": {
+        "zeroPixels": 0,
+        "alphaOnePixels": 0,
+        "solidAtLeast240Pixels": 1572981,
+        "total": 1572981
+      },
       "path": "raw/plaque-junction-reference-v1.png",
       "sha256": "8e3e305ce4bd6f11391f431bdd6cd926ff4a7d78517b825350f1a56814e67c97",
       "bytes": 2753385,
@@ -727,6 +733,12 @@
     },
     {
       "id": "chapter-junction-reference-v1",
+      "alpha": {
+        "zeroPixels": 0,
+        "alphaOnePixels": 0,
+        "solidAtLeast240Pixels": 1573155,
+        "total": 1573155
+      },
       "path": "raw/chapter-junction-reference-v1.png",
       "sha256": "2fcb055ed706015fc562d8d90e536630941c144746482507bcf9c47ca70a17f3",
       "bytes": 2628981,
@@ -741,6 +753,12 @@
     },
     {
       "id": "section-junction-reference-v1",
+      "alpha": {
+        "zeroPixels": 0,
+        "alphaOnePixels": 0,
+        "solidAtLeast240Pixels": 1572525,
+        "total": 1572525
+      },
       "path": "raw/section-junction-reference-v1.png",
       "sha256": "d9f6898bd465e4fcaade6496ac2c9719d575229882c5b3c4dc825d65dff92764",
       "bytes": 2511350,
@@ -930,7 +948,10 @@
       "height": 1254,
       "alpha": {
         "opaque": 1572516,
-        "zeroPixels": 0
+        "zeroPixels": 0,
+        "alphaOnePixels": 0,
+        "solidAtLeast240Pixels": 1572516,
+        "total": 1572516
       },
       "prompt": "raw/mature-right-root-hidden-wood-v1.prompt.txt",
       "promptSha256": "902790f728835e860b546a8f51ea94bf65f436b8ff080d469113beefccfb4253",
@@ -950,7 +971,10 @@
       "height": 1254,
       "alpha": {
         "opaque": 1572516,
-        "zeroPixels": 0
+        "zeroPixels": 0,
+        "alphaOnePixels": 0,
+        "solidAtLeast240Pixels": 1572516,
+        "total": 1572516
       },
       "prompt": "raw/mature-left-root-hidden-wood-v1.prompt.txt",
       "promptSha256": "9ac720ecbf4295842035fa6b6a29a1dd6c2bcf7fa95226d365cb2b59c76aeb41",
