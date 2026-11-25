@@ -6,12 +6,15 @@ import { fidelityHash, stageFidelityCandidate } from './stage-fidelity-candidate
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const output = resolve(root, 'build/qa/fidelity-execution-baseline');
 const brightRoots = process.argv.includes('--bright-roots');
-const project = resolve(output, brightRoots ? 'native-fidelity-preview-dual-bright-root' : 'native-fidelity-preview');
+const rootMaterial = process.argv.includes('--root-material');
+if (rootMaterial && brightRoots) throw Error('根部材质与双亮面候选须分别打包');
+const variant = rootMaterial ? '-master-material-hole-linear' : brightRoots ? '-dual-bright-root' : '';
+const project = resolve(output, 'native-fidelity-preview' + variant);
 const bundleName = 'tree_fidelity_candidate';
 const fontName = 'LXGWWenKaiLite-Medium.ttf';
 const fontSource = resolve(root, 'assets/fonts', fontName);
 const { asset, manifestSha256 } = await stageFidelityCandidate(
-  resolve(output, brightRoots ? 'static-art-candidate-dual-bright-root/tree_art.json' : 'static-art-candidate-registered/tree_art.json'),
+  resolve(output, 'static-art-candidate' + (variant || '-registered'), 'tree_art.json'),
   resolve(project, bundleName),
   resolve(root, 'assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png'),
 );
