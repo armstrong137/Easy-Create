@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 49,
+  "sourceVersionCount": 50,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -1347,6 +1347,40 @@
       "referenceRect": [
         699,
         998,
+        88,
+        88
+      ]
+    },
+    {
+      "id": "mature-root-left-scale-edge-candidate-v2",
+      "path": "raw/mature-root-left-scale-edge-candidate-v2.png",
+      "sha256": "152e7466530e4144d5dedfcb0e5b265ee0646c41e836d725811e33b0c56c35a4",
+      "bytes": 3004143,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 51811,
+        "alphaOnePixels": 4497,
+        "solidAtLeast240Pixels": 1507175,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1254,
+          1254
+        ]
+      },
+      "prompt": "raw/mature-root-left-scale-edge-candidate-v2.prompt.txt",
+      "promptSha256": "76a5ba2e255bb402d20db544d26fccd09684ca2a95d53112c014dbc31d707fc7",
+      "status": "qa_candidate",
+      "role": "宽屏左下鳞片边缘高像素供体。配准与局部实渲已筛查，近景清晰度仍未准入。",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v2.png"
+      ],
+      "referenceRect": [
+        568,
+        1077,
         88,
         88
       ]
