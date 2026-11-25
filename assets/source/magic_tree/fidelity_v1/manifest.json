@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 56,
+  "sourceVersionCount": 57,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -1586,6 +1586,34 @@
       "runtimeReady": false,
       "referencedImages": [
         "raw/mature-master-v2.png"
+      ]
+    },
+    {
+      "id": "middle-trunk-rootneck-high-detail-v1",
+      "path": "raw/middle-trunk-rootneck-high-detail-v1.png",
+      "sha256": "6dd8afeeabb32ad5be1d08597ea0f63139e3be4c87d87ec29ceb3e7b73f58eb5",
+      "bytes": 3064641,
+      "width": 1122,
+      "height": 1402,
+      "alpha": {
+        "zeroPixels": 565491,
+        "alphaOnePixels": 29862,
+        "solidAtLeast240Pixels": 899322,
+        "total": 1573044,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1122,
+          1402
+        ]
+      },
+      "prompt": "raw/middle-trunk-rootneck-high-detail-v1.prompt.txt",
+      "promptSha256": "0c65878ad4d025ad6366a6c2ca3c1d28090a3cba91d84cc2f72c19ac490b6a16",
+      "status": "qa_candidate",
+      "role": "中龄主干与根颈高清纹理候选，保留源稿几何，待局部配准和实渲",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/middle-right-inner-crown-open-branch-candidate-v1.png"
       ]
     }
   ],
