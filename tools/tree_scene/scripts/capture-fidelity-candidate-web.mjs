@@ -8,6 +8,8 @@ import { fidelityHash as hash, stageFidelityCandidate } from './stage-fidelity-c
 
 const workspace = fileURLToPath(new URL('../../../', import.meta.url));
 const registered = process.argv.includes('--registered');
+const brightRoots = process.argv.includes('--bright-roots');
+if (brightRoots && !registered) throw Error('亮面候选需要 --registered');
 const glow = process.argv.includes('--root-glow');
 const debugOverlay = process.argv.includes('--debug-overlay');
 const comparison = process.argv.includes('--compare-master') ? 'master'
@@ -20,10 +22,10 @@ const backdrop = tone === 'black' ? [0, 0, 0] : tone === 'white' ? [255, 255, 25
 const upper = process.argv.includes('--upper-chapter') ? 'upper-chapter'
   : process.argv.includes('--upper-section') ? 'upper-section' : '';
 const source = resolve(workspace, 'build/qa/fidelity-execution-baseline',
-  registered ? 'static-art-candidate-registered' : 'static-art-candidate', 'tree_art.json');
+  brightRoots ? 'static-art-candidate-dual-bright-root' : registered ? 'static-art-candidate-registered' : 'static-art-candidate', 'tree_art.json');
 const site = resolve(workspace, 'build/tree-fidelity-candidate');
 const out = resolve(workspace, 'build/qa/fidelity-execution-baseline',
-  (registered ? 'candidate-web-registered' : 'candidate-web') + (dpr === 1 ? '-dpr1' : '') +
+  (brightRoots ? 'candidate-web-dual-bright-root' : registered ? 'candidate-web-registered' : 'candidate-web') + (dpr === 1 ? '-dpr1' : '') +
   (upper ? '-' + upper : '') + (tone ? '-' + tone : '') + (comparison ? '-compare-' + comparison : '') +
   (glow ? '-root-glow' : '') + (debugOverlay ? '-debug' : '') + (nativeSize ? '-native-size' : ''));
 const reading = upper || process.argv.includes('--reading');

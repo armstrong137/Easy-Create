@@ -1750,3 +1750,5 @@
 - G1 三龄素材：同镜头验证短根幼苗、低位主枝中龄候选与成熟母稿，新增 432 个中龄实体根轴样点；低密度幼苗接地和整套造型待进一步核验。
 
 - 魔树右内冠低枝遮挡已新增可复跑的 Flutter 局部验证入口。直接从静态候选的共享木页提取，原位零差分，3 倍密度三角细分最大通道差为 1。整套三龄与真机仍待验收，详见二维保真执行记录。
+
+- 右亮脊与左下亮面的低强度补绘已归档为宽屏阅读候选。先按原配准报告导出注册包，再执行 `node tools/tree_scene/scripts/export-fidelity-bright-root-candidate.mjs` 和 `node tools/tree_scene/scripts/capture-fidelity-candidate-web.mjs --registered --bright-roots --reading`。三档截图重建与试件一致，手机两档及四页 alpha 无差异，G1 视觉和安卓／iPhone 真机仍待验收。

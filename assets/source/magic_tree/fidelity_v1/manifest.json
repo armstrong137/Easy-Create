@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 47,
+  "sourceVersionCount": 49,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -1281,6 +1281,74 @@
         605,
         180,
         180
+      ]
+    },
+    {
+      "id": "mature-root-left-bright-detail-candidate-v1",
+      "path": "raw/mature-root-left-bright-detail-candidate-v1.png",
+      "sha256": "c7213eeffabab8f834324ead1fb7b2cb0ec02f7c3a4e015d4b29ee75ab0ca0d9",
+      "bytes": 2960166,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 55479,
+        "alphaOnePixels": 10454,
+        "solidAtLeast240Pixels": 1476152,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1254,
+          1254
+        ]
+      },
+      "prompt": "raw/mature-root-left-bright-detail-candidate-v1.prompt.txt",
+      "promptSha256": "f6663e3f1b6abe698196692d801cb3ce58f75d85f26b0d4f10f720074b1c057a",
+      "status": "qa_candidate",
+      "role": "宽屏阅读亮面微细木纹候选，只供局部高频试接",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v2.png"
+      ],
+      "referenceRect": [
+        568,
+        1077,
+        88,
+        88
+      ]
+    },
+    {
+      "id": "mature-root-right-bright-detail-candidate-v1",
+      "path": "raw/mature-root-right-bright-detail-candidate-v1.png",
+      "sha256": "709c7ecebfe1a13d38ac1ad331432c412258480174c7a602db8d4ffaae8113e9",
+      "bytes": 2220232,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 362834,
+        "alphaOnePixels": 25036,
+        "solidAtLeast240Pixels": 1156253,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1254,
+          1254
+        ]
+      },
+      "prompt": "raw/mature-root-right-bright-detail-candidate-v1.prompt.txt",
+      "promptSha256": "53f0238e6566915d54b50feaf38680c58c18d747c48f119c068d6e203ac760a9",
+      "status": "qa_candidate",
+      "role": "宽屏阅读亮面微细木纹候选，只供局部高频试接",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-master-v2.png"
+      ],
+      "referenceRect": [
+        699,
+        998,
+        88,
+        88
       ]
     }
   ],
