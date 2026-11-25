@@ -3421,6 +3421,7 @@
   },
   "motionDetailSourceDraft": [{"id":"root-right-outer-toe","source":"raw/mature-right-outer-toe-detail-v1.png","rect":[996,1014,176,176],"minimumNative900Dpr3":[758,758],"status":"只供木质内部配准试验，沿用母稿透明轮廓，随动待验"}],
   "ageReferenceDraft": {
+    "flutterSharedGroundReview": {"status":"Flutter 静态同地线绘制代理，不含正式手机相机或枝牌。短根幼苗在430宽羊皮底可辨认，晚态冠量跃升仍需中龄冠层形态确认；宽屏中龄原像素预算不足。","widths":[360,430,900],"dprs":[1,3],"backgroundCount":3,"renderCount":18,"wideDpr3HeightBudget":[{"age":"短根幼苗","source":1222,"projected":1163},{"age":"低枝中龄","source":1209,"projected":1875},{"age":"暗叶留白中龄","source":1209,"projected":1875}]},
     "status": "三年龄形态依据，幼苗根颈接合待艺术复核",
     "seedlingRootCandidate": {
       "source": "raw/seedling-grounded-roots-candidate-v1.png",
