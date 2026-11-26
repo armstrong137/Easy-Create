@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-25 22:56:37　对应提交：9f30431 之后的工作区状态
+> 生成时间：2026-11-26 23:02:06　对应提交：9b4ea9a 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     284
-  Nodes:     8,133
-  Edges:     27,663
-  DB Size:   34.71 MB
+  Files:     285
+  Nodes:     8,143
+  Edges:     27,698
+  DB Size:   34.77 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,900
-  function        1,827
+  function        1,830
   constant        1,499
-  import          1,112
+  import          1,118
   variable        916
   class           542
-  file            276
+  file            277
   enum_member     32
   type_alias      19
   enum            8
   namespace       2
 
 Files by Language:
-  dart            128
+  dart            129
   javascript      100
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (284 files):
+Project Structure (285 files):
 
 |-- .agents
 |   `-- skills
@@ -405,6 +405,7 @@ Project Structure (284 files):
 |       |-- fidelity_candidate_preview.dart (dart, 5 symbols)
 |       |-- fidelity_isolated_windows_test.dart (dart, 9 symbols)
 |       |-- fidelity_mesh_occlusion_test.dart (dart, 17 symbols)
+|       |-- fidelity_native_reading_detail_test.dart (dart, 12 symbols)
 |       |-- fidelity_preview.dart (dart, 25 symbols)
 |       |-- fidelity_transparent_candidate_test.dart (dart, 7 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
