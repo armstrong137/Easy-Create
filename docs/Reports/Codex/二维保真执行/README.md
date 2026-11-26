@@ -674,3 +674,7 @@ Flutter 局部五帧进一步验证了共同 alpha 的木纹混合。两张源�
 ### 中龄后冠 Web 黑白底对照
 
 在同一 Web 独立候选里，仅切换后冠附加页，保持树体、牌面、镜头和字体一致。三宽、左右两镜、黑白两底及两种加载状态共 24 张。黑白底反算 alpha，6 组最大差均为 1 个等级。投影后冠裁区外也最多相差 1 个 RGB 通道等级；明显的颜色差均位于裁区内。加载态六组验证为对应单侧后冠请求，关闭态两页均无请求。数据见 `build/qa/fidelity-execution-baseline/中龄静态组件Web-黑白底差分量化.json`。属于 Chrome 静态候选证据，仍需整体艺术验收和 Android/iPhone 实测。
+
+### 三龄静态预览入口
+
+`fidelity_candidate_preview.dart` 通过 `age=0`、`age=0.42`、`age=1` 加载三个静态候选清单，未指定年龄时仍使用成熟包。幼苗保留无枝牌全景，中龄与成熟使用原有阅读控件。先导出根部材质成熟候选及中龄后冠高清页，再构建独立 Web 入口至 `build/tree-fidelity-age-preview`，运行 `node tools/tree_scene/scripts/stage-fidelity-age-previews.mjs` 写入幼苗和中龄目录。成熟包继续使用原有 `stageFidelityCandidate`，目标目录为该构建的 `assets/tree_fidelity_candidate`。430×932 DPR 3 三龄全景及上节入口共六张，验证三个资源目录分别加载，幼苗上节参数与幼苗全景截图哈希一致。中龄上节只请求右高清页，成熟截图与已有同候选同镜头哈希一致。详见 `build/qa/fidelity-execution-baseline/G1统一三龄Web-实渲报告.json`。阶段图仅用于 G1 静态审查，G2 的逐帧连续发育仍待验收。
