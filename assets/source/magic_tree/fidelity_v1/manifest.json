@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 62,
+  "sourceVersionCount": 63,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -1754,6 +1754,35 @@
       "promptSha256": "422bb93017b11a38f0d407d83f1b8b711e9682121189a6debadd778a008eaf48",
       "status": "qa_candidate",
       "role": "中龄左右肩后冠自然叶缘试接候选",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/middle-bridge-right-canopy-composite-candidate-v1.png",
+        "raw/middle-shoulder-rear-canopy-source-v1.png"
+      ]
+    },
+    {
+      "id": "middle-shoulder-rear-canopy-composite-candidate-v2",
+      "path": "raw/middle-shoulder-rear-canopy-composite-candidate-v2.png",
+      "sha256": "4b579810ffb1434a2010e0a47caeac46afe4402ed5a3429bb3688fb0a443d62c",
+      "bytes": 1840786,
+      "width": 1199,
+      "height": 1312,
+      "alpha": {
+        "zeroPixels": 836810,
+        "alphaOnePixels": 92120,
+        "solidAtLeast240Pixels": 397560,
+        "total": 1573088,
+        "boundsAtAlpha8": [
+          53,
+          36,
+          1150,
+          1245
+        ]
+      },
+      "prompt": "raw/middle-shoulder-rear-canopy-composite-candidate-v2.prompt.txt",
+      "promptSha256": "50f5b59ce7cbf2e2eb28949db209eb83edbca0bfb2e088cec163d54f6c7c3294",
+      "status": "qa_candidate",
+      "role": "中龄左右肩后冠面积采样试接候选",
       "runtimeReady": false,
       "referencedImages": [
         "raw/middle-bridge-right-canopy-composite-candidate-v1.png",
