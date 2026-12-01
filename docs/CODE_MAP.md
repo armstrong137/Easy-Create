@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-01 06:28:58　对应提交：1e3716f 之后的工作区状态
+> 生成时间：2026-12-01 06:31:28　对应提交：0b7de7a 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     289
-  Nodes:     8,202
-  Edges:     27,824
-  DB Size:   35.04 MB
+  Files:     290
+  Nodes:     8,229
+  Edges:     27,863
+  DB Size:   35.09 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,900
-  function        1,840
-  constant        1,533
-  import          1,129
-  variable        916
+  function        1,841
+  constant        1,548
+  import          1,134
+  variable        921
   class           542
-  file            281
+  file            282
   enum_member     32
   type_alias      19
   enum            8
@@ -34,7 +34,7 @@ Nodes by Kind:
 
 Files by Language:
   dart            131
-  javascript      102
+  javascript      103
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (289 files):
+Project Structure (290 files):
 
 |-- .agents
 |   `-- skills
@@ -373,6 +373,7 @@ Project Structure (289 files):
 |       |   |-- root-section-surface.mjs (javascript, 3 symbols)
 |       |   |-- stage-fidelity-age-previews.mjs (javascript, 29 symbols)
 |       |   |-- stage-fidelity-candidate.mjs (javascript, 7 symbols)
+|       |   |-- stage-fidelity-ground-contact.mjs (javascript, 27 symbols)
 |       |   |-- stage-fidelity-native-preview.mjs (javascript, 21 symbols)
 |       |   |-- summarize-tree-cpu.mjs (javascript, 19 symbols)
 |       |   |-- validate-gltf.mjs (javascript, 7 symbols)
