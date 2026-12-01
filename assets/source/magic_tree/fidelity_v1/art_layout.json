@@ -3596,7 +3596,7 @@
       {
         "id": "middle-left-lower-tip",
         "anchor": [232, 665],
-        "polygon": [[244,647],[255,660],[242,681],[232,713],[204,732],[173,718],[174,680],[202,660],[218,653]],
+        "polygon": [[244,647],[255,660],[242,681],[232,713],[204,732],[180,718],[180,678],[202,660],[218,653]],
         "reviewCrop": [70,555,248,208],
         "fixedJointMotionDraft": {"fixedRadius": 25, "fullAngleRadius": 67, "reviewAngles": [-5,0,5]},
         "hiddenExtensionRequest": {"region": [222,653,245,676]}
