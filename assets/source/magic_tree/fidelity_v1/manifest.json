@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 66,
+  "sourceVersionCount": 67,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -1870,6 +1870,34 @@
       "promptSha256": "82c84f9d6b558f68e19c745504e7d1da8ffb3c8120ac97b6eadcd72ed13ae4ca",
       "status": "candidate_source",
       "role": "中龄根颈高清木纹供体，需按原遮罩约束，不可整体覆盖母稿",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/middle-shoulder-rear-canopy-composite-candidate-v2.png"
+      ]
+    },
+    {
+      "id": "middle-right-low-branch-hidden-trunk-v1",
+      "path": "raw/middle-right-low-branch-hidden-trunk-v1.png",
+      "sha256": "bc2e74084f11b67fc2eb6b3dca38e7c9075cc0896139abb12aa65a51ef1bb4fb",
+      "bytes": 1855500,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 726972,
+        "alphaOnePixels": 9885,
+        "solidAtLeast240Pixels": 824409,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          203,
+          0,
+          983,
+          1254
+        ]
+      },
+      "prompt": "raw/middle-right-low-branch-hidden-trunk-v1.prompt.txt",
+      "promptSha256": "0ae28cf67d8f8c3bdff73f2912bb868c0e893b70888506d54b5bc3c89e071997",
+      "status": "candidate_source",
+      "role": "中龄低右枝后方母干隐藏供体，保留原位可见像素",
       "runtimeReady": false,
       "referencedImages": [
         "raw/middle-shoulder-rear-canopy-composite-candidate-v2.png"
