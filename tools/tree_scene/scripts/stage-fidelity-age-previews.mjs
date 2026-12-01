@@ -4,7 +4,10 @@ import { fidelityHash } from './stage-fidelity-candidate.mjs';
 
 const qa = resolve('build/qa/fidelity-execution-baseline');
 const source = resolve('assets/source/magic_tree/fidelity_v1');
-const destination = resolve(process.argv[2] ?? 'build/tree-fidelity-age-preview/assets');
+const args = process.argv.slice(2);
+const fourPlaques = args.includes('--four-plaques');
+const destination = resolve(args.find(arg => arg !== '--four-plaques')
+  ?? 'build/tree-fidelity-age-preview/assets');
 const registry = JSON.parse(readFileSync(resolve(source, 'manifest.json'), 'utf8'));
 const middle = JSON.parse(readFileSync(resolve(qa, 'middle-rear-canopy-detail/detail.json'), 'utf8'));
 const matureDir = resolve(qa, 'static-art-candidate-master-material-hole-linear');
@@ -32,39 +35,52 @@ function buildAge(age, entry, visibleHeight, details = [], anchors = []) {
   copy({ ...entry, id: 'age-base' }, resolve(source, entry.path));
   const corners = ([l,t,r,b]) => [l,t,r,t,r,b,l,b];
   const patches = [{
-    id: 'age-tree', pageId: 'age-base', order: 0,
+    id: 'age-tree', pageId: 'age-base', order: 0, parentPortId: null,
     restXY: corners([left, top, right, bottom]).map(project),
     uvXY: corners([left, top, right, bottom]), indices: [0,1,2,0,2,3],
   }];
   const plaques = [];
+  const ports = [];
   for (const [id, anchor] of anchors) {
     const plaque = mature.plaques.find(item => item.id === id);
-    const shift = anchor.map((value, axis) => value - plaque.framePort[axis]);
-    for (const patchId of [plaque.paperPatchId, plaque.framePatchId]) {
+    const support = mature.patches.find(item => item.id === plaque.supportPatchId);
+    const mother = support?.supportAxis.slice(0, 2) ?? plaque.framePort;
+    const shift = anchor.map((value, axis) => value - mother[axis]);
+    const move = (value, axis) => project(value + shift[axis % 2], axis);
+    const x = (anchor[0] - left) / (right - left);
+    const y = (anchor[1] - top) / (bottom - top);
+    const maturePort = mature.ports.find(port => port.id === plaque.supportPortId);
+    ports.push({
+      id: plaque.supportPortId, patchId: 'age-tree', widthPx: maturePort.widthPx * scale,
+      triangle: x >= y ? 0 : 1,
+      barycentric: x >= y ? [1 - x, x - y, y] : [1 - y, x, y - x],
+    });
+    for (const patchId of [plaque.supportPatchId, plaque.paperPatchId, plaque.framePatchId].filter(Boolean)) {
       const patch = mature.patches.find(item => item.id === patchId);
       const page = mature.pages.find(item => item.id === patch.pageId);
       copy(page, resolve(matureDir, page.path));
       patches.push({
         ...patch,
         order: patches.length,
-        restXY: patch.restXY.map((value, axis) => project(value + shift[axis % 2], axis)),
+        restXY: patch.restXY.map(move),
+        ...(patch.supportAxis ? { supportAxis: patch.supportAxis.map(move) } : {}),
         ...(patch.frameClip ? {
           frameClip: {
             ...patch.frameClip,
-            origin: patch.frameClip.origin.map((value, axis) => project(value + shift[axis], axis)),
+            origin: patch.frameClip.origin.map(move),
             scale: patch.frameClip.scale * scale,
           },
         } : {}),
       });
     }
-    plaques.push({ ...plaque, framePort: anchor.map(project) });
+    plaques.push({ ...plaque, framePort: plaque.framePort.map(move) });
   }
   for (const page of details) copy(page, resolve(qa, 'middle-rear-canopy-detail', page.path));
   const manifest = {
     schemaVersion: 1, canvas: mature.canvas, masterSha256: entry.sha256,
-    pages, patches, plaques, ports: [],
-    readingDetail: details.map(({id, rect: [x, y, width, height]}) => ({
-      id, rect: [project(x, 0), project(y, 1), width * scale, height * scale],
+    ages: mature.ages, pages, patches, plaques, ports,
+    readingDetail: details.map(({id, covered, rect: [x, y, width, height]}) => ({
+      id, covered, rect: [project(x, 0), project(y, 1), width * scale, height * scale],
     })),
   };
   writeFileSync(resolve(dir, 'tree_art.json'), JSON.stringify(manifest, null, 2) + '\n');
@@ -74,4 +90,6 @@ function buildAge(age, entry, visibleHeight, details = [], anchors = []) {
 const seed = registry.sources.find(entry => entry.id === 'seedling-short-root-candidate-v1');
 buildAge('seedling', seed, 810);
 const entry = registry.sources.find(record => record.path === middle.source[1].path);
-buildAge('middle', entry, 940, middle.pages, [['chapter-a', [402, 626]], ['section-a', [920, 640]]]);
+const anchors = [['chapter-a', [402, 626]], ['section-a', [920, 640]]];
+if (fourPlaques) anchors.push(['chapter-b', [524, 868]], ['section-b', [602, 850]]);
+buildAge('middle', entry, 940, middle.pages, anchors);

@@ -96,10 +96,11 @@ export function auditFidelityArt(input, { masterPath } = {}) {
   for (const tile of detail.values()) {
     const page = pages.get(tile.id);
     const [x, y, width, height] = tile.rect ?? [];
+    const sampleCount = tile.changed ?? tile.covered;
     requireValid(page && tile.rect?.length === 4 && tile.rect.every(Number.isFinite) &&
       x >= 0 && y >= 0 && width > 0 && height > 0 &&
       x + width <= asset.canvas[0] && y + height <= asset.canvas[1] &&
-      Number.isInteger(tile.changed) && tile.changed > 0 && tile.changed <= page.width * page.height,
+      Number.isInteger(sampleCount) && sampleCount > 0 && sampleCount <= page.width * page.height,
     tile.id + ' 阅读高清页范围无效');
   }
   const ports = byId(asset.ports, '端口');
