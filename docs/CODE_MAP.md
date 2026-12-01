@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-01 11:37:02　对应提交：a8da9f4 之后的工作区状态
+> 生成时间：2026-12-01 11:38:17　对应提交：b4e5658 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     292
-  Nodes:     8,330
-  Edges:     28,076
-  DB Size:   35.46 MB
+  Files:     293
+  Nodes:     8,371
+  Edges:     28,132
+  DB Size:   35.54 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,900
-  function        1,849
-  constant        1,613
-  import          1,143
-  variable        938
+  function        1,850
+  constant        1,634
+  import          1,147
+  variable        952
   class           542
-  file            284
+  file            285
   enum_member     32
   type_alias      19
   enum            8
@@ -34,7 +34,7 @@ Nodes by Kind:
 
 Files by Language:
   dart            131
-  javascript      105
+  javascript      106
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (292 files):
+Project Structure (293 files):
 
 |-- .agents
 |   `-- skills
@@ -359,6 +359,7 @@ Project Structure (292 files):
 |       |   |-- probe-depth-collar.mjs (javascript, 19 symbols)
 |       |   |-- probe-fidelity-combined-tips.mjs (javascript, 31 symbols)
 |       |   |-- probe-fidelity-drooping-tip.mjs (javascript, 20 symbols)
+|       |   |-- probe-fidelity-middle-low-branch.mjs (javascript, 41 symbols)
 |       |   |-- probe-fidelity-moving-root-detail.mjs (javascript, 19 symbols)
 |       |   |-- probe-fidelity-plaque-mesh.mjs (javascript, 6 symbols)
 |       |   |-- probe-fidelity-reading-pages.mjs (javascript, 28 symbols)
