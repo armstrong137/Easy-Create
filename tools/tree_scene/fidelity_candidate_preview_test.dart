@@ -6,6 +6,21 @@ import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_tree.d
 import 'fidelity_candidate_preview.dart';
 
 void main() {
+  testWidgets('独立复验画布避开系统安全区', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(padding: EdgeInsets.fromLTRB(24, 59, 24, 34)),
+          child: FidelityCandidatePreview(),
+        ),
+      ),
+    );
+    expect(
+      tester.getRect(find.byType(IllustratedArtTree)),
+      const Rect.fromLTRB(24, 59, 776, 566),
+    );
+  });
+
   testWidgets('独立复验可切换树龄和镜头并收起菜单', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(home: FidelityCandidatePreview(controls: true)),

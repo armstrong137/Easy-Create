@@ -149,13 +149,16 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
           : null,
     );
     return Scaffold(
-      body: widget.controls
-          ? GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onLongPress: _selectShot,
-              child: tree,
-            )
-          : tree,
+      backgroundColor: _background,
+      body: SafeArea(
+        child: widget.controls
+            ? GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onLongPress: _selectShot,
+                child: tree,
+              )
+            : tree,
+      ),
     );
   }
 }
