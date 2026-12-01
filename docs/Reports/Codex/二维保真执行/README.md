@@ -754,3 +754,9 @@ Chrome 三宽 DPR3，成熟全景／下方阅读、有影／无影、黑底／�
 执行 `node tools/tree_scene/scripts/stage-fidelity-native-preview.mjs --review-set` 生成独立工程。幼苗为同地线版，中龄带独立框和端部遮挡，成熟带接地阴影，三份清单的 SHA-256 与各自 Web 实渲候选完全一致。此组合用于复核当前候选，原三龄、成熟单独工程及 App 默认入口维持原行为。Android ARM64 Flutter 资源包已复建；`--review-set --verify` 100 项通过，重建后的原 `--root-material --three-ages --verify` 97 项通过。
 
 `build/qa/fidelity-execution-baseline/魔树三龄完整静态候选-双端复验.zip` 含 Android/iOS 工程、设备采集 README、三套资源和字体。ZIP 中 100 项实际资源与编译包逐项哈希一致，归档 SHA-256 `2e230aa3188d7ee73dd9852bf5526a09c0cf4c0a6d60b85fc94ececa3a156a36`。手机可用时运行 `flutter run -d <设备ID> --dart-define=TREE_FIDELITY_AGE=middle --dart-define=TREE_FIDELITY_VIEW=reading`，按包内 README 补齐三龄全景和两龄三阅读镜头。当次设备列表只有 Windows、Chrome、Edge，未构建可安装包，也未获取 Android/iPhone 原图。
+
+### 冠根隐藏延伸范围复核
+
+依次运行 `node tools/tree_scene/scripts/probe-fidelity-combined-tips.mjs`、`node tools/tree_scene/scripts/audit-fidelity-combined-openings.mjs`。从三冠梢一外根的组合端点重新核算，原位全 RGBA 与母稿一致。对原 alpha≥128、当帧 alpha<8 的像素，从四边做四连通洪泛，区分外缘变化与封闭透空内的变化。右前冠两端分别有 277／274 个在外缘、1／2 个在封闭区；左中冠与外根本次封闭区均为 0，右后冠两端为 1／0。封闭区指标是像素数，可以来自原孔边界变化，不能等同于新增孔数。标记 PNG 中黄为通至外部，红为封闭区。源坐标和面积记在 `G1成熟冠根-透空归属.json`，布局登记已与输出核对。
+
+`node tools/tree_scene/scripts/probe-fidelity-root-strips.mjs --elastic` 复跑左右主根的 33 帧，三个主要孔始终分别连通且与外部隔离，露底和填孔计数均为 0。原刚性位移曾同时露出 1087 像素，不能把刚性破坏全当成缺失素材。这两项是当前母稿和局部压力试件的诊断，整体中龄对应关系、连续全树和真机尚未验证。后续补绘只应对确认为内部接缝的范围，外缘让真实枝叶或根趾运动决定。
