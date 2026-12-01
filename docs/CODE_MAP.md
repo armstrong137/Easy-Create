@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-01 11:31:24　对应提交：3a4d105 之后的工作区状态
+> 生成时间：2026-12-01 11:33:17　对应提交：af4f5ad 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     291
-  Nodes:     8,316
-  Edges:     28,056
-  DB Size:   35.42 MB
+  Files:     292
+  Nodes:     8,330
+  Edges:     28,076
+  DB Size:   35.46 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,900
   function        1,849
-  constant        1,605
-  import          1,138
+  constant        1,613
+  import          1,143
   variable        938
   class           542
-  file            283
+  file            284
   enum_member     32
   type_alias      19
   enum            8
@@ -34,7 +34,7 @@ Nodes by Kind:
 
 Files by Language:
   dart            131
-  javascript      104
+  javascript      105
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (291 files):
+Project Structure (292 files):
 
 |-- .agents
 |   `-- skills
@@ -319,6 +319,7 @@ Project Structure (291 files):
 |       |   |-- audit-cage-intervals.test.mjs (javascript, 7 symbols)
 |       |   |-- audit-core-deformation.mjs (javascript, 39 symbols)
 |       |   |-- audit-development-tree.mjs (javascript, 56 symbols)
+|       |   |-- audit-fidelity-age-landmarks.mjs (javascript, 14 symbols)
 |       |   |-- audit-fidelity-art.mjs (javascript, 14 symbols)
 |       |   |-- audit-fidelity-art.test.mjs (javascript, 17 symbols)
 |       |   |-- audit-fidelity-combined-openings.mjs (javascript, 23 symbols)

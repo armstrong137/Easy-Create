@@ -3615,6 +3615,18 @@
         "shift": [8,-4]}
     ]
   },
+  "staticAgeLandmarks": {
+    "status": "当前三龄素材的可见木体观察点，用于检查跨龄解剖对应；不是发育姿态",
+    "labels": ["根颈", "左肩分叉", "左外分叉", "右上枝基", "左主根前段", "右主根前段"],
+    "ages": [
+      {"id": "seedling", "source": "raw/seedling-short-root-candidate-v1.png",
+        "points": [[528,1192],[523,764],[281,595],[578,654],[470,1292],[595,1293]]},
+      {"id": "middle", "source": "raw/middle-shoulder-rear-canopy-composite-candidate-v2.png",
+        "points": [[528,1010],[524,732],[280,632],[650,501],[348,1120],[574,1205]]},
+      {"id": "mature", "source": "raw/mature-master-v2.png",
+        "points": [[627,976],[593,735],[296,608],[640,695],[396,1127],[631,1154]]}
+    ]
+  },
   "visibleSource": {
     "sourcePath": "raw/mature-master-v2.png",
     "coordinates": "母稿原始像素坐标，原点左上，右下为正",
