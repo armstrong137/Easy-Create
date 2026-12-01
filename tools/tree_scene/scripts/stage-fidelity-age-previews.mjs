@@ -11,6 +11,7 @@ const fourPlaques = args.includes('--four-plaques');
 const localSupports = args.includes('--middle-wood-supports');
 const recessTips = args.includes('--middle-recessed-frames');
 const cleanFrames = recessTips || args.includes('--middle-clean-frames');
+const middleLayers = args.includes('--middle-visible-layers');
 const destination = resolve(args.find(arg => !arg.startsWith('--'))
   ?? 'build/tree-fidelity-age-preview/assets');
 const registry = JSON.parse(readFileSync(resolve(source, 'manifest.json'), 'utf8'));
@@ -128,6 +129,20 @@ function buildAge(age, entry, visibleHeight, details = [], anchors = []) {
     pages.push({ id: record.id, path, width: record.width, height: record.height, sha256: record.sha256 });
   }
   copy({ ...entry, id: 'age-base' }, resolve(source, entry.path));
+  let sourceLayers;
+  if (age === 'middle' && middleLayers) {
+    const layersDir = resolve(qa, 'visible-layers-middle');
+    const report = JSON.parse(readFileSync(resolve(layersDir, 'report.json'), 'utf8'));
+    if (report.masterSha256 !== entry.sha256 || report.rgbaChanged !== 0) {
+      throw Error('中龄分层与当前母稿不一致');
+    }
+    sourceLayers = ['rear', 'shared', 'middle', 'front'].map(role => {
+      const layer = report.regions.find(region => region.layer === role);
+      copy({ id: layer.id, width: report.width, height: report.height, sha256: layer.assetSha256 },
+        resolve(layersDir, layer.id + '.png'));
+      return layer.id;
+    });
+  }
   const corners = ([l,t,r,b]) => [l,t,r,t,r,b,l,b];
   const patches = [{
     id: 'age-tree', pageId: 'age-base', order: 0, parentPortId: null,
@@ -211,6 +226,7 @@ function buildAge(age, entry, visibleHeight, details = [], anchors = []) {
   const manifest = {
     schemaVersion: 1, canvas: mature.canvas, masterSha256: entry.sha256,
     ages: mature.ages, pages, patches, plaques, ports,
+    ...(sourceLayers ? {sourceLayers: {pageId: 'age-base', layers: sourceLayers}} : {}),
     readingDetail: details.map(({id, covered, rect: [x, y, width, height]}) => ({
       id, covered, rect: [project(x, 0), project(y, 1), width * scale, height * scale],
     })),

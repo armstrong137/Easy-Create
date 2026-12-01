@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-01 06:41:16　对应提交：e37e591 之后的工作区状态
+> 生成时间：2026-12-01 06:44:22　对应提交：04328b6 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,17 +13,17 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     291
-  Nodes:     8,266
-  Edges:     27,931
-  DB Size:   35.14 MB
+  Nodes:     8,270
+  Edges:     27,959
+  DB Size:   35.27 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,900
-  function        1,844
-  constant        1,574
-  import          1,137
+  function        1,846
+  constant        1,575
+  import          1,138
   variable        925
   class           542
   file            283
@@ -372,7 +372,7 @@ Project Structure (291 files):
 |       |   |-- render-branch-study.mjs (javascript, 21 symbols)
 |       |   |-- render-reference-composition.mjs (javascript, 13 symbols)
 |       |   |-- root-section-surface.mjs (javascript, 3 symbols)
-|       |   |-- stage-fidelity-age-previews.mjs (javascript, 29 symbols)
+|       |   |-- stage-fidelity-age-previews.mjs (javascript, 30 symbols)
 |       |   |-- stage-fidelity-candidate.mjs (javascript, 7 symbols)
 |       |   |-- stage-fidelity-ground-contact.mjs (javascript, 27 symbols)
 |       |   |-- stage-fidelity-native-preview.mjs (javascript, 30 symbols)
@@ -411,7 +411,7 @@ Project Structure (291 files):
 |       |-- fidelity_candidate_query_web.dart (dart, 2 symbols)
 |       |-- fidelity_isolated_windows_test.dart (dart, 9 symbols)
 |       |-- fidelity_mesh_occlusion_test.dart (dart, 17 symbols)
-|       |-- fidelity_native_reading_detail_test.dart (dart, 12 symbols)
+|       |-- fidelity_native_reading_detail_test.dart (dart, 17 symbols)
 |       |-- fidelity_preview.dart (dart, 25 symbols)
 |       |-- fidelity_transparent_candidate_test.dart (dart, 7 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)

@@ -113,9 +113,13 @@ class IllustratedArtAsset {
               .toList()
         : const <Map<String, dynamic>>[];
     final selectedIds = selected.map((tile) => tile['id']).toSet();
+    final sourceLayers = data['sourceLayers'] as Map<String, dynamic>?;
+    final layeredId = sourceLayers?['pageId'] as String?;
+    final pageRecords = (data['pages'] as List).cast<Map<String, dynamic>>();
     try {
-      for (final item in (data['pages'] as List).cast<Map<String, dynamic>>()) {
+      for (final item in pageRecords) {
         final id = item['id'] as String;
+        if (id == layeredId) continue;
         if (detailIds.contains(id) && !selectedIds.contains(id)) continue;
         if (pages.containsKey(id)) throw FormatException('纹理页重复 $id');
         final page = await loadBytes(uri.resolve(item['path'] as String).path);
@@ -131,6 +135,36 @@ class IllustratedArtAsset {
           pages[id] = image;
         } finally {
           codec.dispose();
+        }
+      }
+      if (sourceLayers != null && layeredId != null) {
+        final layerIds = (sourceLayers['layers'] as List).cast<String>();
+        final record = pageRecords.singleWhere(
+          (page) => page['id'] == layeredId,
+        );
+        final width = record['width'] as int;
+        final height = record['height'] as int;
+        if (layerIds.isEmpty ||
+            layerIds.toSet().length != layerIds.length ||
+            layerIds.any(
+              (id) => pages[id]?.width != width || pages[id]?.height != height,
+            )) {
+          throw const FormatException('原生合层的纹理页不存在或尺寸不匹配');
+        }
+        final recorder = ui.PictureRecorder();
+        final canvas = ui.Canvas(recorder);
+        final paint = ui.Paint()..filterQuality = ui.FilterQuality.none;
+        for (final id in layerIds) {
+          canvas.drawImage(pages[id]!, ui.Offset.zero, paint);
+        }
+        final picture = recorder.endRecording();
+        try {
+          pages[layeredId] = await picture.toImage(width, height);
+        } finally {
+          picture.dispose();
+        }
+        for (final id in layerIds) {
+          pages.remove(id)!.dispose();
         }
       }
       final patches = (data['patches'] as List).cast<Map<String, dynamic>>()

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,6 +11,54 @@ import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.
 // 先导出双亮面候选，再运行 export-fidelity-root-material-candidate.mjs。
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('中龄原生四层合成与单图的透明全景和阅读一致', () async {
+    const root = 'build/qa/fidelity-execution-baseline';
+    Future<ByteData> read(String path) async =>
+        ByteData.sublistView(await File(path).readAsBytes());
+    const viewport = ui.Size(430, 932);
+    for (final reading in [false, true]) {
+      Future<Uint8List> render(String folder, {required bool split}) async {
+        final asset = await IllustratedArtAsset.load(
+          '$root/$folder/tree_fidelity_middle/tree_art.json',
+          read: (path) {
+            expect(split && path.endsWith('/age-base.png'), isFalse);
+            return read(path);
+          },
+          loadReadingDetail: reading,
+          readingViewport: viewport,
+        );
+        final recorder = ui.PictureRecorder();
+        final canvas = ui.Canvas(recorder)..scale(3);
+        if (reading) {
+          asset.drawReading(canvas, viewport);
+        } else {
+          canvas
+            ..translate(0, (viewport.height - viewport.width) / 2)
+            ..scale(viewport.width / asset.canvas.width);
+          asset.draw(canvas);
+        }
+        final picture = recorder.endRecording();
+        try {
+          final image = await picture.toImage(1290, 2796);
+          try {
+            return (await image.toByteData(
+              format: ui.ImageByteFormat.rawRgba,
+            ))!.buffer.asUint8List();
+          } finally {
+            image.dispose();
+          }
+        } finally {
+          picture.dispose();
+          asset.dispose();
+        }
+      }
+
+      final plain = await render('middle-flat-fixture', split: false);
+      final split = await render('middle-layered-fixture', split: true);
+      expect(listEquals(split, plain), isTrue);
+    }
+  });
+
   test('阅读高清页保留树体透明度和不规则纸窗', () async {
     const root = 'build/qa/fidelity-execution-baseline';
     const manifest =

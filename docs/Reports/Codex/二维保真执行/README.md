@@ -766,3 +766,9 @@ Chrome 三宽 DPR3，成熟全景／下方阅读、有影／无影、黑底／�
 执行 `node tools/tree_scene/scripts/probe-fidelity-visible-layers.mjs --middle`。使用当前中龄原生 1199×1312 母稿，根颈、干和粗分叉留在共享木体，从上后冠、左中冠和右前冠提取原图可见像素。四片互斥，原位按原像素 RGBA 全部重构一致。Canvas 在先按原像素合层后，以相同正规化采样路径比较 1199、430、1290 宽三档也零差。直接缩放 PNG 和先经画布正规化的浏览器路径有差异，未把它混入以上结论。
 
 整块平移作为反例，上后冠、左中冠、右前冠各有 597、274、182 个与静止域邻接的露底像素。并排图可见长缝沿交界划过叶簇与木肩，现有分区只用于静态拆合审查，不能作为整块运动的发育分区。复跑成熟默认分区的部件哈希、三档零差和旧位移统计均一致。中龄页及对照位于 `build/qa/fidelity-execution-baseline/visible-layers-middle/`。不改变现有 Flutter 候选和 G1 状态。
+
+### 中龄原生四层 Flutter 静态实渲
+
+先用 `probe-fidelity-visible-layers.mjs --middle` 导出可见四域，再用 `stage-fidelity-age-previews.mjs <输出目录> --middle-recessed-frames --middle-visible-layers` 导出独立四牌试件。Flutter 按后冠、共享木体、中冠、前冠在中龄原生 1199×1312 网格合成。一次合成后释放四张图的解码句柄，再用原有相机和相同 UV 绘制。整图保留作对照，分层入口不读取整图。Web 三宽四镜的 12 张和此前单图的哈希逐张一致；请求日志验证每镜加载四分层而未请求 age-base.png。截图哈希与请求数见 `G1中龄Flutter四层.json`。
+
+Windows 回归准备：将上述导出目录设为 `build/qa/fidelity-execution-baseline/middle-layered-fixture`，同命令去掉 `--middle-visible-layers` 再导出 `middle-flat-fixture`。执行 `flutter test --no-pub tools/tree_scene/fidelity_native_reading_detail_test.dart`，实际通过 2 项。430 宽 DPR3 透明全景和下方阅读的 RGBA 全相同，既有 10 项静态候选测试也通过。当前四层源页各自仍为全幅，只测了画面及释放路径；峰值内存、动态遮挡及双端实机尚未验证。可选分层不更改旧复验包或正式入口，G1 还需整体验收。
