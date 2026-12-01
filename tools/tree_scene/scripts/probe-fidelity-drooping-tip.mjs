@@ -5,11 +5,13 @@ import { chromium } from 'playwright';
 const sourceDir = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
 const layout = JSON.parse(readFileSync(new URL('art_layout.json', sourceDir)));
 const candidateId = process.argv[2] ?? 'crown-front-right-drooping-tip';
-const candidate = layout.visibleSource.reviewCandidates.find(region => region.id === candidateId);
+const visible = [layout.visibleSource, layout.middleVisibleSource]
+  .find(item => item.reviewCandidates.some(region => region.id === candidateId));
+const candidate = visible?.reviewCandidates.find(region => region.id === candidateId);
 if (!candidate) throw Error('未登记的细梢 ' + candidateId);
 const crop = candidate.reviewCrop ?? [955, 728, 165, 120];
 const outputPrefix = candidate.reviewCrop ? candidate.id + '-' : '';
-const source = 'data:image/png;base64,' + readFileSync(new URL(layout.masterPath, sourceDir)).toString('base64');
+const source = 'data:image/png;base64,' + readFileSync(new URL(visible.sourcePath, sourceDir)).toString('base64');
 const output = new URL('../../../build/qa/fidelity-execution-baseline/', import.meta.url);
 mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome' });

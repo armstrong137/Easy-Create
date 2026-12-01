@@ -3592,6 +3592,16 @@
   "middleVisibleSource": {
     "sourcePath": "raw/middle-shoulder-rear-canopy-composite-candidate-v2.png",
     "description": "中龄母稿可见分区。根颈、主干与粗分叉留在同一共享木体。以原像素分离局部冠簇，交界仍需审查。",
+    "reviewCandidates": [
+      {
+        "id": "middle-left-lower-tip",
+        "anchor": [276, 631],
+        "polygon": [[282,615],[291,641],[250,661],[229,691],[198,740],[144,741],[91,718],[88,660],[121,620],[166,611],[205,618],[246,620]],
+        "reviewCrop": [70,555,248,208],
+        "fixedJointMotionDraft": {"fixedRadius": 52, "fullAngleRadius": 124, "reviewAngles": [-5,0,5]},
+        "hiddenExtensionRequest": {"region": [249,609,287,649]}
+      }
+    ],
     "regions": [
       {"id": "wood-shared", "layer": "shared", "parent": null, "coverage": "remainder"},
       {"id": "middle-rear-upper-crown", "layer": "rear", "parent": "wood-shared",
