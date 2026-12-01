@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-01 11:42:33　对应提交：bbd4ef3 之后的工作区状态
+> 生成时间：2026-12-01 11:46:00　对应提交：4d268dc 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     293
-  Nodes:     8,383
-  Edges:     28,152
-  DB Size:   35.55 MB
+  Files:     294
+  Nodes:     8,395
+  Edges:     28,176
+  DB Size:   35.60 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  method          1,900
-  function        1,852
+  method          1,903
+  function        1,853
   constant        1,642
-  import          1,147
+  import          1,152
   variable        954
-  class           542
-  file            285
+  class           544
+  file            286
   enum_member     32
   type_alias      19
   enum            8
   namespace       2
 
 Files by Language:
-  dart            131
+  dart            132
   javascript      106
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (293 files):
+Project Structure (294 files):
 
 |-- .agents
 |   `-- skills
@@ -408,7 +408,8 @@ Project Structure (293 files):
 |       |   |-- quality-manager.test.js (javascript, 4 symbols)
 |       |   |-- startup-diagnostics.test.js (javascript, 4 symbols)
 |       |   `-- tree-growth.test.js (javascript, 5 symbols)
-|       |-- fidelity_candidate_preview.dart (dart, 6 symbols)
+|       |-- fidelity_candidate_preview_test.dart (dart, 7 symbols)
+|       |-- fidelity_candidate_preview.dart (dart, 11 symbols)
 |       |-- fidelity_candidate_query_native.dart (dart, 2 symbols)
 |       |-- fidelity_candidate_query_web.dart (dart, 2 symbols)
 |       |-- fidelity_isolated_windows_test.dart (dart, 9 symbols)

@@ -13,11 +13,6 @@ void main() {
     '0.42' || 'middle' => 'middle',
     _ => 'mature',
   };
-  final manifest = switch (age) {
-    'seedling' => 'tree_fidelity_seedling/tree_art.json',
-    'middle' => 'tree_fidelity_middle/tree_art.json',
-    _ => 'tree_fidelity_candidate/tree_art.json',
-  };
   final view = switch (query['view'] ??
       const String.fromEnvironment('TREE_FIDELITY_VIEW')) {
     'reading' => FidelityReadingView.lowerPair,
@@ -30,27 +25,137 @@ void main() {
     'white' => const Color(0xFFFFFFFF),
     _ => const Color(0xFFF5EAD0),
   };
-  final comparison = query['compare'];
   runApp(
     MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: IllustratedArtTree(
-          manifest: manifest,
-          readingView: age == 'seedling' ? null : view,
-          backgroundColor: background,
-          compareTree: comparison != null,
-          debugOverlay:
-              query['debug'] == 'on' ||
-              const bool.fromEnvironment('TREE_FIDELITY_DEBUG_OVERLAY'),
-          showRootGlow:
-              query['glow'] == 'on' ||
-              const bool.fromEnvironment('TREE_FIDELITY_ROOT_GLOW'),
-          referenceAsset: comparison == 'master' && age == 'mature'
-              ? 'assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png'
-              : null,
-        ),
+      home: FidelityCandidatePreview(
+        age: age,
+        view: view,
+        background: background,
+        comparison: query['compare'],
+        controls:
+            query['controls'] == 'on' ||
+            const bool.fromEnvironment('TREE_FIDELITY_REVIEW_CONTROLS'),
+        debugOverlay:
+            query['debug'] == 'on' ||
+            const bool.fromEnvironment('TREE_FIDELITY_DEBUG_OVERLAY'),
+        showRootGlow:
+            query['glow'] == 'on' ||
+            const bool.fromEnvironment('TREE_FIDELITY_ROOT_GLOW'),
       ),
     ),
   );
+}
+
+class FidelityCandidatePreview extends StatefulWidget {
+  const FidelityCandidatePreview({
+    this.age = 'mature',
+    this.view,
+    this.background = const Color(0xFFF5EAD0),
+    this.comparison,
+    this.controls = false,
+    this.debugOverlay = false,
+    this.showRootGlow = false,
+    super.key,
+  });
+
+  final String age;
+  final FidelityReadingView? view;
+  final Color background;
+  final String? comparison;
+  final bool controls;
+  final bool debugOverlay;
+  final bool showRootGlow;
+
+  @override
+  State<FidelityCandidatePreview> createState() =>
+      _FidelityCandidatePreviewState();
+}
+
+class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
+  late String _age = widget.age;
+  late FidelityReadingView? _view = widget.view;
+  late Color _background = widget.background;
+
+  Future<void> _selectShot() async {
+    final shot =
+        await showDialog<
+          ({String age, FidelityReadingView? view, Color background})
+        >(
+          context: context,
+          builder: (context) => SimpleDialog(
+            title: const Text('魔树复验镜头'),
+            children: [
+              for (final (age, name) in [
+                ('seedling', '幼苗'),
+                ('middle', '中龄'),
+                ('mature', '成熟'),
+              ])
+                for (final (view, label) in [
+                  (null, '全景'),
+                  if (age != 'seedling') ...[
+                    (FidelityReadingView.lowerPair, '下方双牌'),
+                    (FidelityReadingView.upperChapter, '上方章牌'),
+                    (FidelityReadingView.upperSection, '上方节牌'),
+                  ],
+                ])
+                  SimpleDialogOption(
+                    onPressed: () => Navigator.pop(context, (
+                      age: age,
+                      view: view,
+                      background: _background,
+                    )),
+                    child: Text('$name · $label'),
+                  ),
+              for (final (label, color) in [
+                ('羊皮纸底', const Color(0xFFF5EAD0)),
+                ('黑底', Colors.black),
+                ('白底', Colors.white),
+              ])
+                SimpleDialogOption(
+                  onPressed: () => Navigator.pop(context, (
+                    age: _age,
+                    view: _view,
+                    background: color,
+                  )),
+                  child: Text(label),
+                ),
+            ],
+          ),
+        );
+    if (!mounted || shot == null) return;
+    setState(() {
+      _age = shot.age;
+      _view = shot.view;
+      _background = shot.background;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tree = IllustratedArtTree(
+      manifest: switch (_age) {
+        'seedling' => 'tree_fidelity_seedling/tree_art.json',
+        'middle' => 'tree_fidelity_middle/tree_art.json',
+        _ => 'tree_fidelity_candidate/tree_art.json',
+      },
+      readingView: _age == 'seedling' ? null : _view,
+      backgroundColor: _background,
+      compareTree: widget.comparison != null,
+      debugOverlay: widget.debugOverlay,
+      showRootGlow: widget.showRootGlow,
+      referenceAsset: widget.comparison == 'master' && _age == 'mature'
+          ? 'assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png'
+          : null,
+    );
+    return Scaffold(
+      body: widget.controls
+          ? GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onLongPress: _selectShot,
+              child: tree,
+            )
+          : tree,
+    );
+  }
 }
