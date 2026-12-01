@@ -9,7 +9,8 @@ const source = resolve('assets/source/magic_tree/fidelity_v1');
 const args = process.argv.slice(2);
 const fourPlaques = args.includes('--four-plaques');
 const localSupports = args.includes('--middle-wood-supports');
-const cleanFrames = args.includes('--middle-clean-frames');
+const recessTips = args.includes('--middle-recessed-frames');
+const cleanFrames = recessTips || args.includes('--middle-clean-frames');
 const destination = resolve(args.find(arg => !arg.startsWith('--'))
   ?? 'build/tree-fidelity-age-preview/assets');
 const registry = JSON.parse(readFileSync(resolve(source, 'manifest.json'), 'utf8'));
@@ -24,6 +25,20 @@ const middleFrameOutlines = {
   'chapter-b': 'M0,0 H1086 V940 C1034,963 989,997 961,1043 C936,1087 937,1118 952,1146 C967,1170 963,1190 945,1205 C922,1231 891,1247 867,1280 L800,1448 H0 Z',
   'section-b': mature.patches.find(patch => patch.id === 'section-a').frameClip.outline,
 };
+
+function recessedTip(bytes, chapter) {
+  const image = PNG.sync.read(bytes);
+  // 框轮廓和纸窗远离这个范围，只让伸入母枝的圆端露出底下同坐标树皮。
+  const [left, top, right, bottom] = chapter ? [990, 974, 1086, 1109] : [0, 1010, 94, 1145];
+  for (let y = top; y < bottom; y++) {
+    for (let x = left; x < right; x++) {
+      const t = Math.min(1, (chapter ? x - left : right - 1 - x) / 70);
+      const index = (y * image.width + x) * 4 + 3;
+      image.data[index] = Math.round(image.data[index] * (1 - t * t * (3 - 2 * t)));
+    }
+  }
+  return PNG.sync.write(image);
+}
 
 function cleanFrameGeometry(record, file, scenePort, sourcePort, windowBounds) {
   const {width, height, data} = PNG.sync.read(readFileSync(file));
@@ -140,7 +155,17 @@ function buildAge(age, entry, visibleHeight, details = [], anchors = []) {
       const chapter = part === 'chapter';
       const frameRecord = registry.sources.find(item => item.id === 'middle-' + part + '-clean-frame-source-v1');
       const file = resolve(source, frameRecord.path);
-      copy(frameRecord, file);
+      if (recessTips) {
+        const original = readFileSync(file);
+        if (fidelityHash(original) !== frameRecord.sha256) throw Error('资源哈希不符：' + file);
+        const bytes = recessedTip(original, chapter);
+        const path = frameRecord.id + '-recessed.png';
+        writeFileSync(resolve(dir, path), bytes);
+        pages.push({id: frameRecord.id, path, width: frameRecord.width, height: frameRecord.height,
+          sha256: fidelityHash(bytes)});
+      } else {
+        copy(frameRecord, file);
+      }
       const scenePort = anchor.map(project);
       const mesh = cleanFrameGeometry(frameRecord, file, scenePort,
         chapter ? [1028, 1027] : [53, 1068],
