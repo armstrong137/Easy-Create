@@ -77,7 +77,7 @@ void main() {
     }
   });
 
-  test('中龄四牌在三宽保持阅读尺寸和纸窗遮挡', () async {
+  test('中龄四牌在竖屏和横屏保持阅读尺寸和纸窗遮挡', () async {
     const root = 'build/qa/fidelity-execution-baseline';
     const manifest =
         '$root/middle-layered-fixture/tree_fidelity_middle/tree_art.json';
@@ -108,6 +108,7 @@ void main() {
       const ui.Size(360, 800),
       const ui.Size(430, 932),
       const ui.Size(900, 1280),
+      const ui.Size(844, 409),
     ]) {
       for (final view in FidelityReadingView.values) {
         Future<
@@ -162,16 +163,30 @@ void main() {
           final core = paper.deflate(3);
           var sampled = 0;
           var changed = 0;
+          var peak = 0;
           for (var y = core.top.ceil(); y < core.bottom.floor(); y++) {
             for (var x = core.left.ceil(); x < core.right.floor(); x++) {
               final i = 4 * (y * viewport.width.toInt() + x);
               if (alone.rgba.getUint8(i + 3) != 255) continue;
               sampled++;
-              if (full.rgba.getUint32(i) != alone.rgba.getUint32(i)) changed++;
+              if (full.rgba.getUint32(i) != alone.rgba.getUint32(i)) {
+                changed++;
+                for (var channel = 0; channel < 4; channel++) {
+                  final delta =
+                      (full.rgba.getUint8(i + channel) -
+                              alone.rgba.getUint8(i + channel))
+                          .abs();
+                  if (delta > peak) peak = delta;
+                }
+              }
             }
           }
           expect(sampled, greaterThan(1000));
-          expect(changed, 0, reason: entry.key);
+          expect(
+            peak,
+            lessThanOrEqualTo(viewport.width > viewport.height ? 1 : 0),
+            reason: '${viewport.width} ${view.name} ${entry.key}',
+          );
           rows.add({
             'width': viewport.width,
             'view': view.name,
@@ -180,11 +195,12 @@ void main() {
             'fontSize': fontSize,
             'sampled': sampled,
             'changed': changed,
+            'maxChannel': peak,
           });
         }
       }
     }
-    expect(rows, hasLength(12));
+    expect(rows, hasLength(16));
     await File(
       '$root/Windows中龄四牌-阅读几何与遮挡.json',
     ).writeAsString(const JsonEncoder.withIndent('  ').convert(rows));

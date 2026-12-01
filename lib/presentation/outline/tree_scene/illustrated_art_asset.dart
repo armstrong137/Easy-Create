@@ -10,10 +10,28 @@ typedef _ReadingPlacement = ({ui.Offset pivot, double scale, ui.Offset shift});
 
 enum FidelityReadingView { lowerPair, upperChapter, upperSection }
 
+Map<String, String> _readingTitles(FidelityReadingView view) => switch (view) {
+  FidelityReadingView.lowerPair => const {
+    'chapter-b': '第二章',
+    'section-b': '第二节',
+  },
+  FidelityReadingView.upperChapter => const {'chapter-a': '第一章'},
+  FidelityReadingView.upperSection => const {'section-a': '第一节'},
+};
+
+ui.Rect _patchBounds(Map<String, dynamic> patch) =>
+    (ui.Path()..addPolygon(
+          IllustratedArtAsset._points(patch['restXY'] as List),
+          true,
+        ))
+        .getBounds();
+
 ({double scale, ui.Offset origin}) _readingCamera(
   ui.Size viewport,
   ui.Size canvas,
   FidelityReadingView view,
+  List<Map<String, dynamic>> patches,
+  List<Map<String, dynamic>> plaques,
 ) {
   final scale = 2 * viewport.width / canvas.width;
   final center = switch (view) {
@@ -21,12 +39,40 @@ enum FidelityReadingView { lowerPair, upperChapter, upperSection }
     FidelityReadingView.upperChapter => const ui.Offset(220, 565),
     FidelityReadingView.upperSection => const ui.Offset(1030, 670),
   };
-  return (
-    scale: scale,
-    origin:
-        ui.Offset(viewport.width / 2, viewport.height * .58) - center * scale,
-  );
+  var origin =
+      ui.Offset(viewport.width / 2, viewport.height * .58) - center * scale;
+  if (viewport.width > viewport.height) {
+    final titles = _readingTitles(view);
+    double? top, bottom;
+    for (final plaque in plaques.where(
+      (item) => titles.containsKey(item['id']),
+    )) {
+      final patch = patches.singleWhere(
+        (item) => item['id'] == plaque['framePatchId'],
+      );
+      final frame = _patchBounds(patch);
+      final pivotY = (plaque['framePort'] as List)[1] as num;
+      final ratio = _readingFrameWidth(viewport) / (frame.width * scale);
+      final y0 = (pivotY + (frame.top - pivotY) * ratio) * scale;
+      final y1 = y0 + frame.height * ratio * scale;
+      top = top == null ? y0 : math.min(top, y0);
+      bottom = bottom == null ? y1 : math.max(bottom, y1);
+    }
+    if (top != null && bottom != null) {
+      final minimum = 64 - top;
+      final maximum = viewport.height - 64 - bottom;
+      // 平移整台相机，保留阅读倍率与枝牌的实体挂点。
+      final y = minimum <= maximum
+          ? origin.dy.clamp(minimum, maximum).toDouble()
+          : (minimum + maximum) / 2;
+      origin = ui.Offset(origin.dx, y);
+    }
+  }
+  return (scale: scale, origin: origin);
 }
+
+double _readingFrameWidth(ui.Size viewport) =>
+    math.min(viewport.width * .42, 180);
 
 ui.Rect _detailRect(Map<String, dynamic> tile) {
   final [x, y, width, height] = (tile['rect'] as List).cast<num>();
@@ -97,9 +143,18 @@ class IllustratedArtAsset {
     final detailIds = [...standard, ...wide].map((tile) => tile['id']).toSet();
     final extent = (data['canvas'] as List).cast<num>();
     final canvas = ui.Size(extent[0].toDouble(), extent[1].toDouble());
+    final patches = (data['patches'] as List).cast<Map<String, dynamic>>()
+      ..sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
+    final plaques = (data['plaques'] as List).cast<Map<String, dynamic>>();
     ui.Rect? visible;
     if (readingViewport != null && !readingViewport.isEmpty) {
-      final camera = _readingCamera(readingViewport, canvas, readingView);
+      final camera = _readingCamera(
+        readingViewport,
+        canvas,
+        readingView,
+        patches,
+        plaques,
+      );
       visible =
           ((-camera.origin / camera.scale) & (readingViewport / camera.scale))
               .inflate(1);
@@ -187,8 +242,6 @@ class IllustratedArtAsset {
           pages.remove(id)!.dispose();
         }
       }
-      final patches = (data['patches'] as List).cast<Map<String, dynamic>>()
-        ..sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
       if (patches.any((patch) => !pages.containsKey(patch['pageId']))) {
         throw const FormatException('网格引用了未知纹理页');
       }
@@ -197,7 +250,7 @@ class IllustratedArtAsset {
         canvas,
         pages,
         patches,
-        (data['plaques'] as List).cast<Map<String, dynamic>>(),
+        plaques,
         (data['ports'] as List).cast<Map<String, dynamic>>(),
         selected,
         glow == null
@@ -266,7 +319,7 @@ class IllustratedArtAsset {
             ),
             origin: ui.Offset.zero,
           )
-        : _readingCamera(viewport, canvas, view);
+        : _readingCamera(viewport, canvas, view, _patches, _plaques);
     final origin = view == null
         ? (ui.Offset(viewport.width, viewport.height) -
                   ui.Offset(canvas.width, canvas.height) * camera.scale) /
@@ -303,31 +356,28 @@ class IllustratedArtAsset {
     bool showRootGlow = false,
     bool debugOverlay = false,
   }) {
-    final (scale: projection, :origin) = _readingCamera(viewport, canvas, view);
+    final (scale: projection, :origin) = _readingCamera(
+      viewport,
+      canvas,
+      view,
+      _patches,
+      _plaques,
+    );
     final sizes = <String, ({ui.Rect frame, ui.Rect paper, double fontSize})>{};
     final placements = <String, _ReadingPlacement>{};
-    final titles = switch (view) {
-      FidelityReadingView.lowerPair => const {
-        'chapter-b': '第二章',
-        'section-b': '第二节',
-      },
-      FidelityReadingView.upperChapter => const {'chapter-a': '第一章'},
-      FidelityReadingView.upperSection => const {'section-a': '第一节'},
-    };
+    final titles = _readingTitles(view);
     for (final plaque in _plaques) {
       final id = plaque['id'] as String;
       if (!titles.containsKey(id)) continue;
       ui.Rect bounds(String key) {
         final patch = _patches.singleWhere((item) => item['id'] == plaque[key]);
-        return (ui.Path()..addPolygon(_points(patch['restXY'] as List), true))
-            .getBounds();
+        return _patchBounds(patch);
       }
 
       final pivot = _points(plaque['framePort'] as List).single;
       final frame = bounds('framePatchId');
       final paper = bounds('paperPatchId');
-      final scale =
-          math.min(viewport.width * .42, 180) / (frame.width * projection);
+      final scale = _readingFrameWidth(viewport) / (frame.width * projection);
       ui.Rect project(ui.Rect rect) {
         final offset = pivot + (rect.topLeft - pivot) * scale;
         return (origin + offset * projection) &
