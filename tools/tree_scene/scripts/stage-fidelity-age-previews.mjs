@@ -6,7 +6,8 @@ const qa = resolve('build/qa/fidelity-execution-baseline');
 const source = resolve('assets/source/magic_tree/fidelity_v1');
 const args = process.argv.slice(2);
 const fourPlaques = args.includes('--four-plaques');
-const destination = resolve(args.find(arg => arg !== '--four-plaques')
+const localSupports = args.includes('--middle-wood-supports');
+const destination = resolve(args.find(arg => !arg.startsWith('--'))
   ?? 'build/tree-fidelity-age-preview/assets');
 const registry = JSON.parse(readFileSync(resolve(source, 'manifest.json'), 'utf8'));
 const middle = JSON.parse(readFileSync(resolve(qa, 'middle-rear-canopy-detail/detail.json'), 'utf8'));
@@ -16,6 +17,34 @@ const mature = JSON.parse(readFileSync(resolve(matureDir, 'tree_art.json'), 'utf
 const [canvasWidth] = mature.canvas;
 const master = registry.sources.find(record => record.sha256 === mature.masterSha256);
 const ground = master.alpha.boundsAtAlpha8[3];
+const middleFrameOutlines = {
+  'chapter-b': 'M0,0 H1086 V940 C1034,963 989,997 961,1043 C936,1087 937,1118 952,1146 C967,1170 963,1190 945,1205 C922,1231 891,1247 867,1280 L800,1448 H0 Z',
+  'section-b': mature.patches.find(patch => patch.id === 'section-a').frameClip.outline,
+};
+
+function middleWoodSupport(patch, root, tip, scale) {
+  const side = Math.sign(tip[0] - root[0]);
+  const length = Math.hypot(tip[0] - root[0], tip[1] - root[1]);
+  const sections = [
+    [-.22, 1], [0, 8], [.24, 12], [.55, 10], [.83, 7], [1.15, 5],
+  ];
+  const restXY = [];
+  const uvXY = [];
+  const indices = [];
+  for (const [index, [t, radius]] of sections.entries()) {
+    const center = root.map((start, axis) => start + (tip[axis] - start) * t);
+    center[1] += Math.sin(Math.PI * t) * 5 * scale;
+    restXY.push(center[0], center[1] - radius * scale, center[0], center[1] + radius * scale);
+    const u = side < 0 ? 537 : 603;
+    const v = (side < 0 ? 914 : 876) - t * length / scale;
+    uvXY.push(u - radius * side / 2, v, u + radius * side / 2, v);
+    if (index > 0) {
+      const a = (index - 1) * 2;
+      indices.push(a, a + 2, a + 3, a, a + 3, a + 1);
+    }
+  }
+  return { ...patch, pageId: 'age-base', restXY, uvXY, indices };
+}
 
 function buildAge(age, entry, visibleHeight, details = [], anchors = []) {
   const dir = resolve(destination, 'tree_fidelity_' + age);
@@ -57,6 +86,11 @@ function buildAge(age, entry, visibleHeight, details = [], anchors = []) {
     });
     for (const patchId of [plaque.supportPatchId, plaque.paperPatchId, plaque.framePatchId].filter(Boolean)) {
       const patch = mature.patches.find(item => item.id === patchId);
+      if (patch === support && localSupports) {
+        const mesh = middleWoodSupport(patch, anchor.map(project), plaque.framePort.map(move), scale);
+        patches.push({ ...mesh, order: patches.length, supportAxis: patch.supportAxis.map(move) });
+        continue;
+      }
       const page = mature.pages.find(item => item.id === patch.pageId);
       copy(page, resolve(matureDir, page.path));
       patches.push({
@@ -67,6 +101,7 @@ function buildAge(age, entry, visibleHeight, details = [], anchors = []) {
         ...(patch.frameClip ? {
           frameClip: {
             ...patch.frameClip,
+            outline: (localSupports && middleFrameOutlines[patchId]) || patch.frameClip.outline,
             origin: patch.frameClip.origin.map(move),
             scale: patch.frameClip.scale * scale,
           },
@@ -91,5 +126,5 @@ const seed = registry.sources.find(entry => entry.id === 'seedling-short-root-ca
 buildAge('seedling', seed, 810);
 const entry = registry.sources.find(record => record.path === middle.source[1].path);
 const anchors = [['chapter-a', [402, 626]], ['section-a', [920, 640]]];
-if (fourPlaques) anchors.push(['chapter-b', [524, 868]], ['section-b', [602, 850]]);
+if (fourPlaques || localSupports) anchors.push(['chapter-b', [524, 868]], ['section-b', [602, 850]]);
 buildAge('middle', entry, 940, middle.pages, anchors);
