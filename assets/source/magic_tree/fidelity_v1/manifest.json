@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 63,
+  "sourceVersionCount": 65,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -1787,6 +1787,64 @@
       "referencedImages": [
         "raw/middle-bridge-right-canopy-composite-candidate-v1.png",
         "raw/middle-shoulder-rear-canopy-source-v1.png"
+      ]
+    },
+    {
+      "id": "middle-chapter-clean-frame-source-v1",
+      "path": "raw/middle-chapter-clean-frame-source-v1.png",
+      "sha256": "a0ae30d61138076e74b950b102c6ee5ebab3407929a78dc3db9fba8830450d11",
+      "bytes": 1393356,
+      "width": 1086,
+      "height": 1448,
+      "alpha": {
+        "zeroPixels": 1083827,
+        "alphaOnePixels": 21172,
+        "solidAtLeast240Pixels": 438209,
+        "total": 1572528,
+        "boundsAtAlpha8": [
+          21,
+          17,
+          1065,
+          1429
+        ]
+      },
+      "prompt": "raw/middle-chapter-clean-frame-source-v1.prompt.txt",
+      "promptSha256": "00ab9a41d777ff452b554571abfee8c64e5135fc69a432ad9cd905ecf8a43b58",
+      "status": "candidate_source",
+      "role": "中龄枝牌独立环框与短托枝候选，待纸窗网格及实渲接合",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/middle-shoulder-rear-canopy-composite-candidate-v2.png",
+        "raw/chapter-frame-detail-v1.png"
+      ]
+    },
+    {
+      "id": "middle-section-clean-frame-source-v1",
+      "path": "raw/middle-section-clean-frame-source-v1.png",
+      "sha256": "945b67d6e41d3a6e53b12eca162202d6948f8e3f8ea5ecba9e8e804e2fb6b2a2",
+      "bytes": 1305481,
+      "width": 1086,
+      "height": 1448,
+      "alpha": {
+        "zeroPixels": 1120690,
+        "alphaOnePixels": 19389,
+        "solidAtLeast240Pixels": 408818,
+        "total": 1572528,
+        "boundsAtAlpha8": [
+          20,
+          38,
+          1069,
+          1414
+        ]
+      },
+      "prompt": "raw/middle-section-clean-frame-source-v1.prompt.txt",
+      "promptSha256": "6d745be722bb2df852f39a6cadb72e59b6b3ce3afda19bea2ab01e888e90fe40",
+      "status": "candidate_source",
+      "role": "中龄枝牌独立环框与短托枝候选，待纸窗网格及实渲接合",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/middle-shoulder-rear-canopy-composite-candidate-v2.png",
+        "raw/section-frame-detail-v1.png"
       ]
     }
   ],
