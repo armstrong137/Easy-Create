@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-01 09:01:18　对应提交：4a099e0 之后的工作区状态
+> 生成时间：2026-12-01 11:18:09　对应提交：bb781a5 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,18 +13,18 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     291
-  Nodes:     8,274
-  Edges:     27,986
-  DB Size:   35.32 MB
+  Nodes:     8,308
+  Edges:     28,035
+  DB Size:   35.38 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,900
   function        1,849
-  constant        1,576
+  constant        1,598
   import          1,138
-  variable        925
+  variable        937
   class           542
   file            283
   enum_member     32
@@ -348,7 +348,7 @@ Project Structure (291 files):
 |       |   |-- compare-fidelity-png.test.mjs (javascript, 15 symbols)
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
 |       |   |-- export-fidelity-bright-root-candidate.mjs (javascript, 43 symbols)
-|       |   |-- export-fidelity-middle-rear-canopy-detail.mjs (javascript, 21 symbols)
+|       |   |-- export-fidelity-middle-rear-canopy-detail.mjs (javascript, 54 symbols)
 |       |   |-- export-fidelity-root-material-candidate.mjs (javascript, 59 symbols)
 |       |   |-- export-fidelity-static-candidate.mjs (javascript, 89 symbols)
 |       |   |-- extract-reference-wood-sections.mjs (javascript, 11 symbols)
@@ -372,7 +372,7 @@ Project Structure (291 files):
 |       |   |-- render-branch-study.mjs (javascript, 21 symbols)
 |       |   |-- render-reference-composition.mjs (javascript, 13 symbols)
 |       |   |-- root-section-surface.mjs (javascript, 3 symbols)
-|       |   |-- stage-fidelity-age-previews.mjs (javascript, 30 symbols)
+|       |   |-- stage-fidelity-age-previews.mjs (javascript, 31 symbols)
 |       |   |-- stage-fidelity-candidate.mjs (javascript, 7 symbols)
 |       |   |-- stage-fidelity-ground-contact.mjs (javascript, 27 symbols)
 |       |   |-- stage-fidelity-native-preview.mjs (javascript, 30 symbols)

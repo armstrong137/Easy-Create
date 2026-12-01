@@ -4,7 +4,9 @@ import { PNG } from 'pngjs';
 import { fidelityHash } from './stage-fidelity-candidate.mjs';
 
 const root = resolve('assets/source/magic_tree/fidelity_v1');
-const output = resolve('build/qa/fidelity-execution-baseline/middle-rear-canopy-detail');
+const withRoot = process.argv.includes('--root-collar');
+const output = resolve('build/qa/fidelity-execution-baseline',
+  withRoot ? 'middle-rear-canopy-root-detail' : 'middle-rear-canopy-detail');
 const manifest = JSON.parse(readFileSync(resolve(root, 'manifest.json'), 'utf8'));
 const layout = JSON.parse(readFileSync(resolve(root, 'art_layout.json'), 'utf8'));
 const draft = layout.ageReferenceDraft.middleShoulderRearCanopyAreaSampleDraft;
@@ -83,10 +85,58 @@ const pages = draft.areas.map(({ id, src, dst }) => {
   return { id, path: id + '.png', rect: dst, width, height, covered, sha256: fidelityHash(bytes), bytes };
 });
 
+const rootDonor = withRoot ? readSource('raw/middle-root-collar-detail-source-v1.png') : null;
+if (rootDonor) {
+  const [left, top, dw, dh] = readRect([420, 980, 288, 240], composite.image);
+  const native = rootDonor.image;
+  const {width, height} = native;
+  const page = new PNG({width, height});
+  let covered = 0;
+  for (let y = 3; y < height - 3; y++) for (let x = 3; x < width - 3; x++) {
+    const sx = left + (x + .5) * dw / width - .5;
+    const sy = top + (y + .5) * dh / height - .5;
+    const bx = Math.floor(sx), by = Math.floor(sy);
+    const fx = sx - bx, fy = sy - by;
+    const colors = [0, 0, 0];
+    let safe = true;
+    for (let j = 0; j <= 1; j++) for (let i = 0; i <= 1; i++) {
+      const source = offset(composite.image, bx + i, by + j);
+      safe &&= baked[source + 3] >= 248;
+      const weight = (i ? fx : 1-fx) * (j ? fy : 1-fy);
+      for (let c = 0; c < 3; c++) colors[c] += baked[source + c] * weight;
+    }
+    const d = offset(native, x, y);
+    if (!safe || native.data[d + 3] < 240) continue;
+    const mean = [0, 0, 0];
+    let samples = 0;
+    for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) {
+      const n = offset(native, x + i, y + j);
+      if (native.data[n + 3] < 240) continue;
+      for (let c = 0; c < 3; c++) mean[c] += native.data[n + c];
+      samples++;
+    }
+    if (samples !== 49) continue;
+    const mismatch = colors.reduce((sum, value, c) => sum + Math.abs(value - mean[c] / samples), 0) / 3;
+    const edge = Math.min(x, y, width - 1 - x, height - 1 - y);
+    const strength = Math.min(1, edge / 80) * Math.max(0, 1 - mismatch / 32);
+    if (!strength) continue;
+    for (let c = 0; c < 3; c++) {
+      const grain = Math.max(-10, Math.min(10, (native.data[d + c] - mean[c] / samples) * .65));
+      page.data[d+c] = Math.max(0, Math.min(255, Math.round(colors[c] + grain)));
+    }
+    page.data[d+3] = Math.round(strength * 255);
+    covered += page.data[d+3] > 0;
+  }
+  if (!covered) throw Error('根颈高清页无可用实体纹理');
+  const bytes = PNG.sync.write(page);
+  pages.push({id: 'root-collar', path: 'root-collar.png', rect: [left, top, dw, dh],
+    width, height, covered, sha256: fidelityHash(bytes), bytes});
+}
+
 mkdirSync(output, { recursive: true });
 for (const page of pages) writeFileSync(resolve(output, page.path), page.bytes);
 const report = {
-  source: [base, composite, donor].map(({ path, sha256 }) => ({ path, sha256 })),
+  source: [base, composite, donor, ...(rootDonor ? [rootDonor] : [])].map(({ path, sha256 }) => ({ path, sha256 })),
   blend: 'srcATop',
   pages: pages.map(({ bytes, ...record }) => record),
 };

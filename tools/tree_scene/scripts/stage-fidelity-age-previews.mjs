@@ -12,10 +12,12 @@ const localSupports = args.includes('--middle-wood-supports');
 const recessTips = args.includes('--middle-recessed-frames');
 const cleanFrames = recessTips || args.includes('--middle-clean-frames');
 const middleLayers = args.includes('--middle-visible-layers');
+const middleDetailDir = resolve(qa, args.includes('--middle-root-detail')
+  ? 'middle-rear-canopy-root-detail' : 'middle-rear-canopy-detail');
 const destination = resolve(args.find(arg => !arg.startsWith('--'))
   ?? 'build/tree-fidelity-age-preview/assets');
 const registry = JSON.parse(readFileSync(resolve(source, 'manifest.json'), 'utf8'));
-const middle = JSON.parse(readFileSync(resolve(qa, 'middle-rear-canopy-detail/detail.json'), 'utf8'));
+const middle = JSON.parse(readFileSync(resolve(middleDetailDir, 'detail.json'), 'utf8'));
 const matureDir = resolve(qa, 'static-art-candidate-master-material-hole-linear');
 const mature = JSON.parse(readFileSync(resolve(matureDir, 'tree_art.json'), 'utf8'));
 
@@ -239,7 +241,7 @@ function buildAge(age, entry, visibleHeight, details = [], anchors = []) {
     }
     plaques.push({ ...plaque, framePort: plaque.framePort.map(move) });
   }
-  for (const page of details) copy(page, resolve(qa, 'middle-rear-canopy-detail', page.path));
+  for (const page of details) copy(page, resolve(middleDetailDir, page.path));
   const manifest = {
     schemaVersion: 1, canvas: mature.canvas, masterSha256: entry.sha256,
     ages: mature.ages, pages, patches, plaques, ports,
