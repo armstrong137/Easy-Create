@@ -684,3 +684,25 @@ Flutter 局部五帧进一步验证了共同 alpha 的木纹混合。两张源�
 先导出根部材质成熟候选和中龄后冠高清页，再执行 `node tools/tree_scene/scripts/stage-fidelity-native-preview.mjs --root-material --three-ages`。进入输出的 `native-fidelity-preview-master-material-hole-linear-three-ages`。如需生成平台工程，运行 `flutter create --no-pub --platforms=android,ios --project-name novel_app .`，之后执行 `flutter pub get --offline`。本机已构建 Android ARM64 Flutter 资源包，`--root-material --three-ages --verify` 共核对 97 项资源哈希。携带两端工程的压缩包位于 `build/qa/fidelity-execution-baseline/魔树三龄静态候选-双端复验.zip`，SHA-256 为 `54cba7d472836e578a7633ebd2fa2fa130a366fb31ac11dce3ce8160f071f13d`。
 
 手机连接后从复验工程运行 `flutter run -d <设备ID> --dart-define=TREE_FIDELITY_AGE=middle --dart-define=TREE_FIDELITY_VIEW=upper-section`。另以 `seedling`、`mature` 采全景，并按原验收手册核对其余镜头。Web 查询参数由独立条件入口读取，本次重建后六张三龄截图与原验证哈希相同。Android 资源包构建与哈希通过，Android APK、iOS 安装及实体截图仍待相应设备和工具链复验。
+
+### 三龄同入口构图审查
+
+以 Web release 的同一个产品绘制组件，在 Chrome 按 360×800、430×932、900×1280，DPR 3，采集 27 张实渲。每组按幼苗全景、中龄全景／下方阅读／上章／上节、成熟全景／下方阅读／上章／上节排列。证据位于 `build/qa/fidelity-execution-baseline/` 的 `G1三龄构图矩阵-总览.png` 和 `G1三龄构图矩阵-画面测量.json`，含每图 SHA-256、资源请求数和画面像素边界。构建入口 `main.dart.js` SHA-256 为 `b6082a8a1c095ecce3d9250e63bcd5d091c2d5ed179d66a61f141227f105dc4a`。
+
+| 视口 | 幼苗可见高度 | 中龄可见高度 | 成熟可见高度 |
+| --- | ---: | ---: | ---: |
+| 360×800 | 19.29% | 45.33% | 39.67% |
+| 430×932 | 19.85% | 46.49% | 40.67% |
+| 900×1280 | 30.29% | 70.83% | 61.95% |
+
+以羊皮纸 RGB (245,234,208) 为基线，单行至少三个像素的任意通道偏差超过 12 才计入。人工查看联系图，三宽均复现中龄在全景比成熟高、中龄根底偏下、两档手机宽度幼苗周围留白过多。430 宽中龄可见根底比成熟低 67 个物理像素。导出器把 540 源坐标高的幼苗放进 1254 方形场景，而全景按宽度等比适配，解释了手机纵向占比差。中龄采用源图原位矩形并保留源稿地线。下方阅读镜头没有中龄纸面，与中龄清单只登记 chapter-a 和 section-a 一致。成熟四牌和中龄左右单牌在各宽度可见。
+
+下一步先在源坐标内对齐三龄根底并明确沿年龄变化的实体高度，用固定相机重拍，再单独核对空书产品镜头。中龄双牌镜头只作为缺项证据，章、节承托仍以实际实体挂点复核。G1 和 A2 保持待验收。
+
+### 三龄静态候选同地线
+
+复用成熟母稿 1254×1254 场景，以原始 alpha≥8 木体包络底边 y=1178 为地线。幼苗和中龄测试高度分别为 810、940 场景像素，按长宽比缩放。中龄树体、实体挂点、框纸、裁口和左右高清裁区使用同一变换，源 PNG 不变。测试高度供静态审查和后续关键姿态设计使用。
+
+重新采集原三宽 27 张 Chrome DPR 3 实渲。三宽全景中幼苗、中龄、成熟的根底分别在物理 y=1674、1964、3105，每一宽度组三龄实测相同。360 宽三龄占高 29.04%、33.71%、39.67%，430 宽为 29.79%、34.55%、40.67%，900 宽为 45.42%、52.63%、61.95%。成熟四镜三宽共 12 张截图与旧 SHA-256 完全一致。目视检查中龄左右单牌仍在挂枝上，宽屏阅读留白依旧较多，第二组框纸仍缺。见 `build/qa/fidelity-execution-baseline/G1三龄同地线-总览.png` 和 `G1三龄同地线-画面测量.json`。
+
+现有候选测试实际执行 10 项通过。Android ARM64 Flutter 资源包复建，97 项资源哈希通过。新 ZIP `魔树三龄同地线-双端复验.zip` 中 96 项树资源与资源包逐项吻合，ZIP SHA-256 为 `d9e12ae3c0486d2ae6fb6b3f89cce2e7623e2dc20a6e38b6fa561392419bcdf4`。Android/iPhone 仍未装机。正式空书相机、G1 整体美术准入和连续成长仍待验收。

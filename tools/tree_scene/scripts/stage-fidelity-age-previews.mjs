@@ -10,10 +10,17 @@ const middle = JSON.parse(readFileSync(resolve(qa, 'middle-rear-canopy-detail/de
 const matureDir = resolve(qa, 'static-art-candidate-master-material-hole-linear');
 const mature = JSON.parse(readFileSync(resolve(matureDir, 'tree_art.json'), 'utf8'));
 
-function buildAge(age, sourcePath, scene, details = [], anchors = []) {
+const [canvasWidth] = mature.canvas;
+const master = registry.sources.find(record => record.sha256 === mature.masterSha256);
+const ground = master.alpha.boundsAtAlpha8[3];
+
+function buildAge(age, entry, visibleHeight, details = [], anchors = []) {
   const dir = resolve(destination, 'tree_fidelity_' + age);
   mkdirSync(dir, { recursive: true });
-  const entry = registry.sources.find(record => record.path === sourcePath);
+  const [left, top, right, bottom] = entry.alpha.boundsAtAlpha8;
+  const scale = visibleHeight / (bottom - top);
+  const origin = [canvasWidth / 2 - (left + right) * scale / 2, ground - bottom * scale];
+  const project = (value, axis) => value * scale + origin[axis % 2];
   const pages = [];
   function copy(record, original) {
     if (pages.some(page => page.id === record.id)) return;
@@ -22,11 +29,12 @@ function buildAge(age, sourcePath, scene, details = [], anchors = []) {
     copyFileSync(original, resolve(dir, path));
     pages.push({ id: record.id, path, width: record.width, height: record.height, sha256: record.sha256 });
   }
-  copy({ ...entry, id: 'age-base' }, resolve(source, sourcePath));
+  copy({ ...entry, id: 'age-base' }, resolve(source, entry.path));
   const corners = ([l,t,r,b]) => [l,t,r,t,r,b,l,b];
   const patches = [{
     id: 'age-tree', pageId: 'age-base', order: 0,
-    restXY: corners(scene.rect), uvXY: corners(scene.uv), indices: [0,1,2,0,2,3],
+    restXY: corners([left, top, right, bottom]).map(project),
+    uvXY: corners([left, top, right, bottom]), indices: [0,1,2,0,2,3],
   }];
   const plaques = [];
   for (const [id, anchor] of anchors) {
@@ -39,36 +47,31 @@ function buildAge(age, sourcePath, scene, details = [], anchors = []) {
       patches.push({
         ...patch,
         order: patches.length,
-        restXY: patch.restXY.map((value, axis) => value + shift[axis % 2]),
+        restXY: patch.restXY.map((value, axis) => project(value + shift[axis % 2], axis)),
         ...(patch.frameClip ? {
           frameClip: {
             ...patch.frameClip,
-            origin: patch.frameClip.origin.map((value, axis) => value + shift[axis]),
+            origin: patch.frameClip.origin.map((value, axis) => project(value + shift[axis], axis)),
+            scale: patch.frameClip.scale * scale,
           },
         } : {}),
       });
     }
-    plaques.push({ ...plaque, framePort: anchor });
+    plaques.push({ ...plaque, framePort: anchor.map(project) });
   }
   for (const page of details) copy(page, resolve(qa, 'middle-rear-canopy-detail', page.path));
   const manifest = {
-    schemaVersion: 1, canvas: scene.canvas, masterSha256: entry.sha256,
+    schemaVersion: 1, canvas: mature.canvas, masterSha256: entry.sha256,
     pages, patches, plaques, ports: [],
-    readingDetail: details.map(({id, rect}) => ({id, rect})),
+    readingDetail: details.map(({id, rect: [x, y, width, height]}) => ({
+      id, rect: [project(x, 0), project(y, 1), width * scale, height * scale],
+    })),
   };
   writeFileSync(resolve(dir, 'tree_art.json'), JSON.stringify(manifest, null, 2) + '\n');
   console.log(age + '：' + pages.length + ' 张纹理页');
 }
 
 const seed = registry.sources.find(entry => entry.id === 'seedling-short-root-candidate-v1');
-const [left, top, right, bottom] = seed.alpha.boundsAtAlpha8;
-const seedWidth = (right - left) * 540 / (bottom - top);
-buildAge('seedling', seed.path, {
-  canvas: [1254, 1254], uv: [left, top, right, bottom],
-  rect: [627 - seedWidth / 2, 640, 627 + seedWidth / 2, 1180],
-});
+buildAge('seedling', seed, 810);
 const entry = registry.sources.find(record => record.path === middle.source[1].path);
-const middleRect = [0, 0, entry.width, entry.height];
-buildAge('middle', entry.path, {
-  canvas: [entry.width, entry.height], uv: middleRect, rect: middleRect,
-}, middle.pages, [['chapter-a', [402, 626]], ['section-a', [920, 640]]]);
+buildAge('middle', entry, 940, middle.pages, [['chapter-a', [402, 626]], ['section-a', [920, 640]]]);
