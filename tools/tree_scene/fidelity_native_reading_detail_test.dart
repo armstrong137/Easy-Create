@@ -77,6 +77,119 @@ void main() {
     }
   });
 
+  test('中龄四牌在三宽保持阅读尺寸和纸窗遮挡', () async {
+    const root = 'build/qa/fidelity-execution-baseline';
+    const manifest =
+        '$root/middle-layered-fixture/tree_fidelity_middle/tree_art.json';
+    Future<ByteData> read(String path) async =>
+        ByteData.sublistView(await File(path).readAsBytes());
+    final data =
+        jsonDecode(await File(manifest).readAsString()) as Map<String, dynamic>;
+    final isolated = {...data}
+      ..remove('sourceLayers')
+      ..['patches'] = (data['patches'] as List)
+          .where((patch) => patch['id'] != 'age-tree')
+          .toList();
+    final whole = await IllustratedArtAsset.load(
+      manifest,
+      read: read,
+      loadReadingDetail: true,
+    );
+    addTearDown(whole.dispose);
+    final plates = await IllustratedArtAsset.load(
+      manifest,
+      read: (key) async => key == manifest
+          ? ByteData.sublistView(utf8.encode(jsonEncode(isolated)))
+          : read(key),
+    );
+    addTearDown(plates.dispose);
+    final rows = <Map<String, Object>>[];
+    for (final viewport in [
+      const ui.Size(360, 800),
+      const ui.Size(430, 932),
+      const ui.Size(900, 1280),
+    ]) {
+      for (final view in FidelityReadingView.values) {
+        Future<
+          ({
+            ByteData rgba,
+            Map<String, ({ui.Rect frame, ui.Rect paper, double fontSize})>
+            seats,
+          })
+        >
+        draw(IllustratedArtAsset asset) async {
+          final record = ui.PictureRecorder();
+          final seats = asset.drawReading(
+            ui.Canvas(record),
+            viewport,
+            view: view,
+          );
+          final picture = record.endRecording();
+          try {
+            final image = await picture.toImage(
+              viewport.width.toInt(),
+              viewport.height.toInt(),
+            );
+            try {
+              return (
+                rgba: (await image.toByteData(
+                  format: ui.ImageByteFormat.rawRgba,
+                ))!,
+                seats: seats,
+              );
+            } finally {
+              image.dispose();
+            }
+          } finally {
+            picture.dispose();
+          }
+        }
+
+        final full = await draw(whole);
+        final alone = await draw(plates);
+        expect(
+          full.seats.length,
+          view == FidelityReadingView.lowerPair ? 2 : 1,
+        );
+        for (final entry in full.seats.entries) {
+          final (:frame, :paper, :fontSize) = entry.value;
+          expect(paper.height, greaterThanOrEqualTo(120));
+          expect(fontSize, greaterThanOrEqualTo(18));
+          expect(frame.top, greaterThanOrEqualTo(64));
+          expect(frame.bottom, lessThanOrEqualTo(viewport.height - 64));
+          expect(frame.left, greaterThanOrEqualTo(0));
+          expect(frame.right, lessThanOrEqualTo(viewport.width));
+          final core = paper.deflate(3);
+          var sampled = 0;
+          var changed = 0;
+          for (var y = core.top.ceil(); y < core.bottom.floor(); y++) {
+            for (var x = core.left.ceil(); x < core.right.floor(); x++) {
+              final i = 4 * (y * viewport.width.toInt() + x);
+              if (alone.rgba.getUint8(i + 3) != 255) continue;
+              sampled++;
+              if (full.rgba.getUint32(i) != alone.rgba.getUint32(i)) changed++;
+            }
+          }
+          expect(sampled, greaterThan(1000));
+          expect(changed, 0, reason: entry.key);
+          rows.add({
+            'width': viewport.width,
+            'view': view.name,
+            'plaque': entry.key,
+            'paperHeight': paper.height,
+            'fontSize': fontSize,
+            'sampled': sampled,
+            'changed': changed,
+          });
+        }
+      }
+    }
+    expect(rows, hasLength(12));
+    await File(
+      '$root/Windows中龄四牌-阅读几何与遮挡.json',
+    ).writeAsString(const JsonEncoder.withIndent('  ').convert(rows));
+  });
+
   test('阅读高清页保留树体透明度和不规则纸窗', () async {
     const root = 'build/qa/fidelity-execution-baseline';
     const manifest =
