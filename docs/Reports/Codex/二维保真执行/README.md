@@ -820,3 +820,7 @@ Windows 本轮运行 Android ARM64 Flutter 资源包构建时，应用控制策�
 在同一分层高清工程目录执行 `flutter build bundle --no-pub --target-platform android-arm64 --dart-define=TREE_FIDELITY_AGE=middle --dart-define=TREE_FIDELITY_VIEW=reading` 退出码 0。生成 `kernel_blob.bin`、`AssetManifest.bin`、`ink_sparkle.frag`、`stretch_effect.frag`。随后 `--review-set --verify` 核对 105 个打包资源。上次记录的应用控制错误本次未复现，没有修改系统控制策略。
 
 带更新 README 的 `魔树三龄分层高清候选-构建复验.zip` 中 105 项资源与实际编译目录逐项吻合，SHA-256 为 `94cca2d5f24a64ed811af7c07e59f4e470bcb2ae00c786dbed39cabfc1395cc3`。本机 Doctor 仍报告缺 Android SDK，连接列表无移动设备，实际 APK 安装、iPhone 签名和双端实拍仍待具备条件的设备验证。
+
+### 中龄独立框色调试件
+
+中龄源木框实体的平均红蓝差为约 81，邻近中龄树皮约 56.69。`--middle-neutral-frames` 在两张端部遮挡派生纹理上将色差相对亮度收至 0.72 倍，平均红蓝差降至 58.48 和 58.20。逐像素检查两页 alpha 完全一致，实体亮度最大差小于 0.5 个通道等级。仅两页哈希有变，纸窗、承托端口、网格及原始 PNG 保留。三宽、全景与下方阅读共六张实渲，三宽左右纸窗中央对照均零差。430 宽目视金橙色边缘减弱，仍保留原亮纹，左托枝与后方树皮的接缝仍可辨。试件为可选，基准入口已恢复。证据见 `G1中龄木框色调-近景对照.png` 和 `G1中龄木框色调-像素审计.json`。九项资产审计通过，真机和 G1 整体美术仍待验收。

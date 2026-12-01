@@ -9,7 +9,8 @@ const source = resolve('assets/source/magic_tree/fidelity_v1');
 const args = process.argv.slice(2);
 const fourPlaques = args.includes('--four-plaques');
 const localSupports = args.includes('--middle-wood-supports');
-const recessTips = args.includes('--middle-recessed-frames');
+const neutralFrames = args.includes('--middle-neutral-frames');
+const recessTips = neutralFrames || args.includes('--middle-recessed-frames');
 const cleanFrames = recessTips || args.includes('--middle-clean-frames');
 const middleLayers = args.includes('--middle-visible-layers');
 const middleDetailDir = resolve(qa, args.includes('--middle-root-detail')
@@ -38,6 +39,16 @@ function recessedTip(bytes, chapter) {
       const t = Math.min(1, (chapter ? x - left : right - 1 - x) / 70);
       const index = (y * image.width + x) * 4 + 3;
       image.data[index] = Math.round(image.data[index] * (1 - t * t * (3 - 2 * t)));
+    }
+  }
+  if (neutralFrames) {
+    // 以中龄树皮的色差约束暖色，保持源纹理亮度和高光位置。
+    for (let i = 0; i < image.data.length; i += 4) {
+      if (!image.data[i + 3]) continue;
+      const luminance = .2126 * image.data[i] + .7152 * image.data[i + 1] + .0722 * image.data[i + 2];
+      for (let c = 0; c < 3; c++) {
+        image.data[i + c] = Math.round(luminance + .72 * (image.data[i + c] - luminance));
+      }
     }
   }
   return PNG.sync.write(image);
@@ -193,7 +204,7 @@ function buildAge(age, entry, visibleHeight, details = [], anchors = []) {
         const original = readFileSync(file);
         if (fidelityHash(original) !== frameRecord.sha256) throw Error('资源哈希不符：' + file);
         const bytes = recessedTip(original, chapter);
-        const path = frameRecord.id + '-recessed.png';
+        const path = frameRecord.id + (neutralFrames ? '-neutral.png' : '-recessed.png');
         writeFileSync(resolve(dir, path), bytes);
         pages.push({id: frameRecord.id, path, width: frameRecord.width, height: frameRecord.height,
           sha256: fidelityHash(bytes)});
