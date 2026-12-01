@@ -808,3 +808,9 @@ Chrome 三宽 DPR3 共六张。全景未请求根颈页，三图与原候选哈�
 ### 中龄根颈高清页黑白底复验
 
 在同一 Chrome Flutter Web release 构建中，只替换是否含 root-collar 页的清单，其余后冠页、四层源图、木框、字体与相机保持一致。三宽下方阅读、有／无根颈页、黑／白底共 12 张。截图及请求见 `G1中龄根颈黑白底.json`。黑白底反算的最大 alpha 差按 360、430、900 宽分别为 0、1、0，根颈投影外 RGB 全部零差。裁区中 122376 个近透明样点（底色传递至少 250/255，包含根孔与周围留白）均零 alpha 差。详见 `G1中龄根颈黑白底-透明审计.json`。九项资产审计回归通过。该结果支持根部高清页技术保真，整体根颈仍偏软，双端实机待测。
+
+### 分层高清版双端复验工程
+
+`node tools/tree_scene/scripts/stage-fidelity-native-preview.mjs --review-set` 现在重新导出中龄可见分区和根颈高清页，并在独立 `native-fidelity-preview-master-material-hole-linear-review-set-layered` 目录打包。三龄清单中，中龄与根颈黑白底 Web 试件一致，幼苗和成熟与上版双端工程一致。工程归档 `魔树三龄分层高清候选-双端复验.zip` 内 105 项资源逐项通过工作目录哈希校验，包含双端平台入口和采集 README。归档 SHA-256 为 `1772fc646e43b14f8cd69011c34ab09be286d608a127d5d21ed15e499a2b2b93`。
+
+Windows 本轮运行 Android ARM64 Flutter 资源包构建时，应用控制策略拦截 `impellerc.exe`，构建未完成。105 项为归档核对，未作为编译成功证据。设备仍只列 Windows、Chrome 和 Edge；Android/iPhone 待编译安装与实拍。G1、A2 状态不变。
