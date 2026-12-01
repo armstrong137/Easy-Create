@@ -814,3 +814,9 @@ Chrome 三宽 DPR3 共六张。全景未请求根颈页，三图与原候选哈�
 `node tools/tree_scene/scripts/stage-fidelity-native-preview.mjs --review-set` 现在重新导出中龄可见分区和根颈高清页，并在独立 `native-fidelity-preview-master-material-hole-linear-review-set-layered` 目录打包。三龄清单中，中龄与根颈黑白底 Web 试件一致，幼苗和成熟与上版双端工程一致。工程归档 `魔树三龄分层高清候选-双端复验.zip` 内 105 项资源逐项通过工作目录哈希校验，包含双端平台入口和采集 README。归档 SHA-256 为 `1772fc646e43b14f8cd69011c34ab09be286d608a127d5d21ed15e499a2b2b93`。
 
 Windows 本轮运行 Android ARM64 Flutter 资源包构建时，应用控制策略拦截 `impellerc.exe`，构建未完成。105 项为归档核对，未作为编译成功证据。设备仍只列 Windows、Chrome 和 Edge；Android/iPhone 待编译安装与实拍。G1、A2 状态不变。
+
+### 分层高清版 Android ARM64 资源构建重跑
+
+在同一分层高清工程目录执行 `flutter build bundle --no-pub --target-platform android-arm64 --dart-define=TREE_FIDELITY_AGE=middle --dart-define=TREE_FIDELITY_VIEW=reading` 退出码 0。生成 `kernel_blob.bin`、`AssetManifest.bin`、`ink_sparkle.frag`、`stretch_effect.frag`。随后 `--review-set --verify` 核对 105 个打包资源。上次记录的应用控制错误本次未复现，没有修改系统控制策略。
+
+带更新 README 的 `魔树三龄分层高清候选-构建复验.zip` 中 105 项资源与实际编译目录逐项吻合，SHA-256 为 `94cca2d5f24a64ed811af7c07e59f4e470bcb2ae00c786dbed39cabfc1395cc3`。本机 Doctor 仍报告缺 Android SDK，连接列表无移动设备，实际 APK 安装、iPhone 签名和双端实拍仍待具备条件的设备验证。
