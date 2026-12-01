@@ -678,3 +678,9 @@ Flutter 局部五帧进一步验证了共同 alpha 的木纹混合。两张源�
 ### 三龄静态预览入口
 
 `fidelity_candidate_preview.dart` 通过 `age=0`、`age=0.42`、`age=1` 加载三个静态候选清单，未指定年龄时仍使用成熟包。幼苗保留无枝牌全景，中龄与成熟使用原有阅读控件。先导出根部材质成熟候选及中龄后冠高清页，再构建独立 Web 入口至 `build/tree-fidelity-age-preview`，运行 `node tools/tree_scene/scripts/stage-fidelity-age-previews.mjs` 写入幼苗和中龄目录。成熟包继续使用原有 `stageFidelityCandidate`，目标目录为该构建的 `assets/tree_fidelity_candidate`。430×932 DPR 3 三龄全景及上节入口共六张，验证三个资源目录分别加载，幼苗上节参数与幼苗全景截图哈希一致。中龄上节只请求右高清页，成熟截图与已有同候选同镜头哈希一致。详见 `build/qa/fidelity-execution-baseline/G1统一三龄Web-实渲报告.json`。阶段图仅用于 G1 静态审查，G2 的逐帧连续发育仍待验收。
+
+### 三龄移动复验工程
+
+先导出根部材质成熟候选和中龄后冠高清页，再执行 `node tools/tree_scene/scripts/stage-fidelity-native-preview.mjs --root-material --three-ages`。进入输出的 `native-fidelity-preview-master-material-hole-linear-three-ages`。如需生成平台工程，运行 `flutter create --no-pub --platforms=android,ios --project-name novel_app .`，之后执行 `flutter pub get --offline`。本机已构建 Android ARM64 Flutter 资源包，`--root-material --three-ages --verify` 共核对 97 项资源哈希。携带两端工程的压缩包位于 `build/qa/fidelity-execution-baseline/魔树三龄静态候选-双端复验.zip`，SHA-256 为 `54cba7d472836e578a7633ebd2fa2fa130a366fb31ac11dce3ce8160f071f13d`。
+
+手机连接后从复验工程运行 `flutter run -d <设备ID> --dart-define=TREE_FIDELITY_AGE=middle --dart-define=TREE_FIDELITY_VIEW=upper-section`。另以 `seedling`、`mature` 采全景，并按原验收手册核对其余镜头。Web 查询参数由独立条件入口读取，本次重建后六张三龄截图与原验证哈希相同。Android 资源包构建与哈希通过，Android APK、iOS 安装及实体截图仍待相应设备和工具链复验。

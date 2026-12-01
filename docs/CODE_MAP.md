@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-11-27 00:06:17　对应提交：c394475 之后的工作区状态
+> 生成时间：2026-12-01 06:06:09　对应提交：8f36012 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     287
-  Nodes:     8,181
-  Edges:     27,764
-  DB Size:   34.88 MB
+  Files:     289
+  Nodes:     8,190
+  Edges:     27,777
+  DB Size:   34.91 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,900
-  function        1,835
-  constant        1,523
-  import          1,125
+  function        1,837
+  constant        1,526
+  import          1,127
   variable        916
   class           542
-  file            279
+  file            281
   enum_member     32
   type_alias      19
   enum            8
   namespace       2
 
 Files by Language:
-  dart            129
+  dart            131
   javascript      102
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (287 files):
+Project Structure (289 files):
 
 |-- .agents
 |   `-- skills
@@ -373,7 +373,7 @@ Project Structure (287 files):
 |       |   |-- root-section-surface.mjs (javascript, 3 symbols)
 |       |   |-- stage-fidelity-age-previews.mjs (javascript, 17 symbols)
 |       |   |-- stage-fidelity-candidate.mjs (javascript, 7 symbols)
-|       |   |-- stage-fidelity-native-preview.mjs (javascript, 17 symbols)
+|       |   |-- stage-fidelity-native-preview.mjs (javascript, 21 symbols)
 |       |   |-- summarize-tree-cpu.mjs (javascript, 19 symbols)
 |       |   |-- validate-gltf.mjs (javascript, 7 symbols)
 |       |   `-- verify-workbench.mjs (javascript, 8 symbols)
@@ -404,7 +404,9 @@ Project Structure (287 files):
 |       |   |-- quality-manager.test.js (javascript, 4 symbols)
 |       |   |-- startup-diagnostics.test.js (javascript, 4 symbols)
 |       |   `-- tree-growth.test.js (javascript, 5 symbols)
-|       |-- fidelity_candidate_preview.dart (dart, 5 symbols)
+|       |-- fidelity_candidate_preview.dart (dart, 6 symbols)
+|       |-- fidelity_candidate_query_native.dart (dart, 2 symbols)
+|       |-- fidelity_candidate_query_web.dart (dart, 2 symbols)
 |       |-- fidelity_isolated_windows_test.dart (dart, 9 symbols)
 |       |-- fidelity_mesh_occlusion_test.dart (dart, 17 symbols)
 |       |-- fidelity_native_reading_detail_test.dart (dart, 12 symbols)
