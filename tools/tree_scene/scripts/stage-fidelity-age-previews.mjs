@@ -1,5 +1,7 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { PNG } from 'pngjs';
+import { ShapeUtils, Vector2 } from 'three';
 import { fidelityHash } from './stage-fidelity-candidate.mjs';
 
 const qa = resolve('build/qa/fidelity-execution-baseline');
@@ -7,6 +9,7 @@ const source = resolve('assets/source/magic_tree/fidelity_v1');
 const args = process.argv.slice(2);
 const fourPlaques = args.includes('--four-plaques');
 const localSupports = args.includes('--middle-wood-supports');
+const cleanFrames = args.includes('--middle-clean-frames');
 const destination = resolve(args.find(arg => !arg.startsWith('--'))
   ?? 'build/tree-fidelity-age-preview/assets');
 const registry = JSON.parse(readFileSync(resolve(source, 'manifest.json'), 'utf8'));
@@ -21,6 +24,54 @@ const middleFrameOutlines = {
   'chapter-b': 'M0,0 H1086 V940 C1034,963 989,997 961,1043 C936,1087 937,1118 952,1146 C967,1170 963,1190 945,1205 C922,1231 891,1247 867,1280 L800,1448 H0 Z',
   'section-b': mature.patches.find(patch => patch.id === 'section-a').frameClip.outline,
 };
+
+function cleanFrameGeometry(record, file, scenePort, sourcePort, windowBounds) {
+  const {width, height, data} = PNG.sync.read(readFileSync(file));
+  const [left, top, right, bottom] = windowBounds;
+  const cx = Math.floor((left + right) / 2);
+  const cy = Math.floor((top + bottom) / 2);
+  const colors = (x, y) => data[(y * width + x) * 4 + 3];
+  const outer = [[0, 0], [width, 0], [width, height], [0, height]];
+  const rows = Array.from({length: 65}, (_, i) => Math.round(top + 8 + i * (bottom - top - 16) / 64));
+  rows.push(cy);
+  rows.sort((a, b) => a - b);
+  const leftSide = [], rightSide = [];
+  for (const y of new Set(rows)) {
+    let l = cx, r = cx;
+    while (l > 0 && colors(l, y) < 8) l--;
+    while (r < width - 1 && colors(r, y) < 8) r++;
+    if (l === 0 || r === width - 1 || r - l < 4) throw Error(record.id + ' 纸窗行未被实体木框包围');
+    leftSide.push([l + 2, y]);
+    rightSide.push([r - 2, y]);
+  }
+  const hole = [...leftSide, ...rightSide.reverse()];
+  const framePoints = [...outer, ...hole];
+  const vectors = points => points.map(([x, y]) => new Vector2(x, y));
+  const nonzero = (points, [a, b, c]) => {
+    const [[x, y], [u, v], [s, t]] = [points[a], points[b], points[c]];
+    return (u - x) * (t - y) !== (v - y) * (s - x);
+  };
+  const triangles = ShapeUtils.triangulateShape(vectors(outer), [vectors(hole)])
+    .filter(triangle => nonzero(framePoints, triangle));
+  const bindings = [leftSide.find(point => point[1] === cy), hole[0],
+    rightSide.find(point => point[1] === cy), leftSide.at(-1)].map(point => {
+    const vertex = outer.length + hole.indexOf(point);
+    const triangle = triangles.findIndex(indices => indices.includes(vertex));
+    return {triangle, barycentric: triangles[triangle].map(index => Number(index === vertex))};
+  });
+  const scale = .142;
+  const place = point => point.map((value, axis) => scenePort[axis] + (value - sourcePort[axis]) * scale);
+  // 纸沿深入框内，透明边在框下叠合，纸窗中央没有木纹三角。
+  const paper = hole.map(([x, y]) => [cx + (x - cx) * 1.045, cy + (y - cy) * 1.045]);
+  return {
+    bindings,
+    frame: {restXY: framePoints.flatMap(place),
+      uvXY: framePoints.flat(), indices: triangles.flat()},
+    paper: {restXY: paper.flatMap(place), uvXY: paper.flatMap(([x,y]) => [x / width, y / height]),
+      indices: ShapeUtils.triangulateShape(vectors(hole), [])
+        .filter(triangle => nonzero(hole, triangle)).flat()},
+  };
+}
 
 function middleWoodSupport(patch, root, tip, scale) {
   const side = Math.sign(tip[0] - root[0]);
@@ -84,6 +135,27 @@ function buildAge(age, entry, visibleHeight, details = [], anchors = []) {
       triangle: x >= y ? 0 : 1,
       barycentric: x >= y ? [1 - x, x - y, y] : [1 - y, x, y - x],
     });
+    if (cleanFrames && support) {
+      const part = id.split('-')[0];
+      const chapter = part === 'chapter';
+      const frameRecord = registry.sources.find(item => item.id === 'middle-' + part + '-clean-frame-source-v1');
+      const file = resolve(source, frameRecord.path);
+      copy(frameRecord, file);
+      const scenePort = anchor.map(project);
+      const mesh = cleanFrameGeometry(frameRecord, file, scenePort,
+        chapter ? [1028, 1027] : [53, 1068],
+        chapter ? [129, 195, 845, 1268] : [219, 207, 944, 1264]);
+      const paper = mature.patches.find(item => item.id === plaque.paperPatchId);
+      const paperPage = mature.pages.find(item => item.id === paper.pageId);
+      copy(paperPage, resolve(matureDir, paperPage.path));
+      patches.push({...paper, ...mesh.paper, order: patches.length,
+        uvXY: mesh.paper.uvXY.map((value, axis) => value * (axis % 2 ? paperPage.height : paperPage.width))});
+      patches.push({id, ...mesh.frame, order: patches.length, pageId: frameRecord.id,
+        parentPortId: plaque.supportPortId});
+      plaques.push({...plaque, supportPatchId: null, framePort: scenePort,
+        paperBindings: mesh.bindings, textBindings: mesh.bindings});
+      continue;
+    }
     for (const patchId of [plaque.supportPatchId, plaque.paperPatchId, plaque.framePatchId].filter(Boolean)) {
       const patch = mature.patches.find(item => item.id === patchId);
       if (patch === support && localSupports) {
@@ -126,5 +198,5 @@ const seed = registry.sources.find(entry => entry.id === 'seedling-short-root-ca
 buildAge('seedling', seed, 810);
 const entry = registry.sources.find(record => record.path === middle.source[1].path);
 const anchors = [['chapter-a', [402, 626]], ['section-a', [920, 640]]];
-if (fourPlaques || localSupports) anchors.push(['chapter-b', [524, 868]], ['section-b', [602, 850]]);
+if (fourPlaques || localSupports || cleanFrames) anchors.push(['chapter-b', [524, 868]], ['section-b', [602, 850]]);
 buildAge('middle', entry, 940, middle.pages, anchors);
