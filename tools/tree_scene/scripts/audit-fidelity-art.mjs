@@ -134,7 +134,7 @@ export function auditFidelityArt(input, { masterPath } = {}) {
   for (const port of ports.values()) {
     const patch = patches.get(port.patchId);
     requireValid(patch && Number.isFinite(port.widthPx) && port.widthPx > 0, port.id + ' 端口归属或宽度无效');
-    bindingPoint(patch, port, port.id);
+    port.point = bindingPoint(patch, port, port.id);
   }
   const plaques = byId(asset.plaques, '枝牌');
   for (const plaque of plaques.values()) {
@@ -155,10 +155,18 @@ export function auditFidelityArt(input, { masterPath } = {}) {
       requireValid(paper && paper.order < patch.order
         && paper.parentPortId === plaque.supportPortId
         && patch.parentPortId === plaque.supportPortId, plaque.id + ' 纸面层或共同端口无效');
+      const mother = ports.get(plaque.supportPortId).point;
+      const at = (a, b) => Array.isArray(a) && a.length === 2
+        && a.every((value, axis) => Number.isFinite(value) && Math.abs(value - b[axis]) <= 1e-6);
       if (plaque.supportPatchId != null) {
         const support = patches.get(plaque.supportPatchId);
         requireValid(support && support.order < paper.order && support.outsidePaperPatchId === paper.id
           && support.parentPortId === plaque.supportPortId, plaque.id + ' 承托裁切或层序无效');
+        requireValid(support.supportAxis?.length === 4
+          && at(support.supportAxis.slice(0, 2), mother)
+          && at(plaque.framePort, support.supportAxis.slice(2)), plaque.id + ' 枝牌实体接点不符');
+      } else {
+        requireValid(at(plaque.framePort, mother), plaque.id + ' 枝牌实体接点不符');
       }
     }
   }

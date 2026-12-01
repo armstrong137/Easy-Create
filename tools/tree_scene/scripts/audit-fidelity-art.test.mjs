@@ -66,6 +66,19 @@ test('UV 越出图集被拒绝', () => assert.throws(() => check(asset => {
 test('不存在的父端口被拒绝', () => assert.throws(() => check(asset => {
   asset.patches[0].parentPortId = 'missing';
 }), /父端口/));
+test('框和纸共同绑到错误的实体母端口时被拒绝', () => assert.throws(() => check(asset => {
+  const [patch] = asset.patches;
+  const [plaque] = asset.plaques;
+  const triangle = patch.indices.slice(0, 3);
+  const from = triangle[0] * 2;
+  asset.ports.push({ id: 'other-joint', patchId: patch.id, triangle: 0,
+    barycentric: [0, 1, 0], widthPx: 54 });
+  asset.patches.push({ ...patch, id: 'paper', order: -1, parentPortId: 'other-joint' });
+  patch.parentPortId = 'other-joint';
+  plaque.paperPatchId = 'paper';
+  plaque.supportPortId = 'other-joint';
+  plaque.framePort = patch.restXY.slice(from, from + 2);
+}), /枝牌实体接点/));
 test('重复层序被拒绝', () => assert.throws(() => check(asset => {
   asset.patches.push({ ...asset.patches[0], id: 'duplicate-order' });
 }), /层序/));
