@@ -8,7 +8,7 @@ const root = resolve('assets/source/magic_tree/fidelity_v1');
 const output = resolve('build/qa/fidelity-execution-baseline');
 const registry = JSON.parse(readFileSync(resolve(root, 'manifest.json'), 'utf8'));
 const layout = JSON.parse(readFileSync(resolve(root, 'art_layout.json'), 'utf8'));
-const { ages, labels } = layout.staticAgeLandmarks;
+const { ages, labels, rightLowerBranch } = layout.staticAgeLandmarks;
 const specimens = ages.map(({ id, source, points }) => {
   const entry = registry.sources.find(record => record.path === source);
   const bytes = readFileSync(resolve(root, source));
@@ -16,6 +16,21 @@ const specimens = ages.map(({ id, source, points }) => {
     throw Error(id + ' 观察点源图未登记或哈希不符');
   }
   const image = PNG.sync.read(bytes);
+  const axis = rightLowerBranch.axes[id] ?? [];
+  let axisAlphaMin = 255;
+  let axisSamples = 0;
+  for (let i = 1; i < axis.length; i++) {
+    const [ax, ay] = axis[i - 1], [bx, by] = axis[i];
+    const steps = Math.ceil(2 * Math.hypot(bx - ax, by - ay));
+    for (let j = 0; j <= steps; j++) {
+      const x = Math.round(ax + (bx - ax) * j / steps);
+      const y = Math.round(ay + (by - ay) * j / steps);
+      if (x < 0 || y < 0 || x >= image.width || y >= image.height) throw Error(id + ' 低右枝轴越界');
+      axisAlphaMin = Math.min(axisAlphaMin, image.data[(y * image.width + x) * 4 + 3]);
+      axisSamples++;
+    }
+  }
+  if (axisAlphaMin < 224) throw Error(id + ' 低右枝轴经透明区域');
   const measured = points.map(([x, y], i) => {
     if (![x, y].every(Number.isInteger) || x < 1 || y < 1 ||
         x + 1 >= image.width || y + 1 >= image.height) throw Error(id + ' 观察点越界');
@@ -26,7 +41,8 @@ const specimens = ages.map(({ id, source, points }) => {
     if (alphaMin < 224) throw Error(id + ' ' + labels[i] + ' 脱离实体像素');
     return { label: labels[i], point: [x, y], alphaMin };
   });
-  return { id, sha256: entry.sha256, source, bounds: entry.alpha.boundsAtAlpha8, measured,
+  return { id, sha256: entry.sha256, source, bounds: entry.alpha.boundsAtAlpha8, measured, axis,
+    axisSamples, axisAlphaMin: axisSamples ? axisAlphaMin : null,
     uri: 'data:image/png;base64,' + bytes.toString('base64') };
 });
 
@@ -51,6 +67,13 @@ try {
       const x = 400 * index + (400 - (r - l) * scale) / 2;
       const y = 681 - (b - t) * scale;
       draw.drawImage(image, l,t,r-l,b-t,x,y,(r-l)*scale,(b-t)*scale);
+      if (item.axis.length) {
+        draw.strokeStyle = '#f4d363';
+        draw.lineWidth = 2;
+        draw.beginPath();
+        for (const [xx, yy] of item.axis) draw.lineTo(x + (xx-l)*scale, y + (yy-t)*scale);
+        draw.stroke();
+      }
       draw.fillStyle = '#342c1f';
       draw.font = '20px Microsoft YaHei';
       draw.fillText(['幼苗','中龄','成熟'][index], index * 400 + 18, 31);
@@ -67,7 +90,7 @@ try {
     }
     draw.font = '17px Microsoft YaHei';
     draw.fillStyle = '#342c1f';
-    draw.fillText(labels.map((label, i) => (i + 1) + ' ' + label).join('   ·   '), 24, 715);
+    draw.fillText(labels.map((label, i) => (i + 1) + ' ' + label).join('   ·   ') + '   ·   黄线 低右枝可见段', 24, 715);
   }, { specimens, labels });
   await page.locator('canvas').screenshot({path: resolve(output, 'G1三龄实体观察点.png')});
 } finally {
