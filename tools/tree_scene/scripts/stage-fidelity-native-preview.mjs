@@ -13,7 +13,7 @@ const threeAges = reviewSet || process.argv.includes('--three-ages');
 if (rootMaterial && brightRoots) throw Error('根部材质与双亮面候选须分别打包');
 if (threeAges && !rootMaterial) throw Error('三龄预览需要根部材质候选');
 const variant = rootMaterial ? '-master-material-hole-linear' : brightRoots ? '-dual-bright-root' : '';
-const suffix = reviewSet ? '-review-set-layered' : threeAges ? '-three-ages' : '';
+const suffix = reviewSet ? '-review-set-material' : threeAges ? '-three-ages' : '';
 const project = resolve(output, 'native-fidelity-preview' + variant + suffix);
 const bundleName = 'tree_fidelity_candidate';
 const fontName = 'LXGWWenKaiLite-Medium.ttf';
@@ -27,7 +27,9 @@ function runStage(script, ...args) {
   });
 }
 if (reviewSet) {
-  runStage('stage-fidelity-ground-contact.mjs', sourceManifest, masterPath, target);
+  runStage('export-fidelity-root-material-candidate.mjs', '--root-grooves');
+  const grooves = resolve(output, 'static-art-candidate' + variant + '-grooves', 'tree_art.json');
+  runStage('stage-fidelity-ground-contact.mjs', grooves, masterPath, target);
   runStage('probe-fidelity-visible-layers.mjs', '--middle');
   runStage('export-fidelity-middle-rear-canopy-detail.mjs', '--root-collar');
 } else {
@@ -44,7 +46,7 @@ for (const file of ['fidelity_candidate_query_native.dart', 'fidelity_candidate_
 const ageBundles = threeAges ? ['tree_fidelity_seedling', 'tree_fidelity_middle'] : [];
 if (threeAges) {
   runStage('stage-fidelity-age-previews.mjs', project, ...(reviewSet
-    ? ['--middle-recessed-frames', '--middle-visible-layers', '--middle-root-detail']
+    ? ['--middle-neutral-frames', '--middle-visible-layers', '--middle-root-detail']
     : []));
 }
 const scenePath = 'lib/presentation/outline/tree_scene';
