@@ -7,7 +7,9 @@ import { fidelityHash as hash } from './stage-fidelity-candidate.mjs';
 const build = resolve('build/qa/fidelity-execution-baseline');
 const root = resolve('assets/source/magic_tree/fidelity_v1');
 const source = resolve(build, 'static-art-candidate-dual-bright-root');
-const output = resolve(build, 'static-art-candidate-master-material-hole-linear');
+const rootGrooves = process.argv.includes('--root-grooves');
+const output = resolve(build, 'static-art-candidate-master-material-hole-linear'
+  + (rootGrooves ? '-grooves' : ''));
 const masterPath = resolve(root, 'raw/mature-master-v2.png');
 const master = PNG.sync.read(readFileSync(masterPath));
 const manifest = JSON.parse(readFileSync(resolve(root, 'manifest.json'), 'utf8'));
@@ -34,6 +36,7 @@ function smooth(value) {
 }
 
 const offsets = [];
+const grooves = [[490, 1092, 68, 37], [561, 1050, 37, 65], [698, 1063, 63, 53]];
 for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
   const distance = Math.hypot(dx, dy);
   if (distance <= 3) offsets.push({ shift: (dy * master.width + dx) * 4, distance });
@@ -50,6 +53,17 @@ for (let y = 3; y < master.height - 3; y++) for (let x = 3; x < master.width - 3
   const mix = smooth((gap - .5) / 3) * smooth((y - 890) / 75) * .92;
   for (let c = 0; c < 3; c++) {
     channels[(i / 4) * 3 + c] = Math.round((donor.data[i + c] - master.data[i + c]) * mix);
+  }
+  if (rootGrooves) {
+    const local = Math.max(...grooves.map(([cx, cy, rx, ry]) =>
+      smooth(1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2)));
+    if (!local) continue;
+    const luma = [.2126, .7152, .0722].reduce((sum, weight, c) =>
+      sum + weight * (master.data[i + c] + channels[(i / 4) * 3 + c]), 0);
+    // 加深根沟中间调，深黑、原根孔与亮脊保持。
+    const tone = smooth((luma - 24) / 20) * (1 - smooth((luma - 64) / 46));
+    const darkening = Math.round(18 * local * tone * smooth((gap - .5) / 3));
+    for (let c = 0; c < 3; c++) channels[(i / 4) * 3 + c] -= darkening;
   }
 }
 
