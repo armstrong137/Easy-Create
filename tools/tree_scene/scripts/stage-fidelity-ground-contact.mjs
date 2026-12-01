@@ -4,7 +4,8 @@ import {PNG} from 'pngjs';
 import {auditFidelityArt} from './audit-fidelity-art.mjs';
 import {fidelityHash, stageFidelityCandidate} from './stage-fidelity-candidate.mjs';
 
-const [input, masterPath, output] = process.argv.slice(2);
+const [input, masterPath, output, ...options] = process.argv.slice(2);
+const concentrated = options.includes('--concentrated');
 if (!input || !masterPath || !output) throw Error('请提供候选清单、母稿和独立输出目录');
 
 const master = PNG.sync.read(await readFile(masterPath));
@@ -38,7 +39,13 @@ for (let y = 0; y < height; y++) {
       contact = Math.max(contact, .36 * falloff(xx - rootX - 7, yy - rootY - 4, 31, 15));
     }
     const i = (y * width + x) * 4;
-    shadow.data.set([71, 54, 38, Math.round((1 - (1 - diffuse) * (1 - contact)) * 255)], i);
+    const baseAlpha = Math.round((1 - (1 - diffuse) * (1 - contact)) * 255);
+    // 只加深根盘下方的贴地暗面，避开已登记的根孔。
+    const ground = concentrated && yy > 1152
+      ? .23 * falloff(xx - 625, yy - 1179, 409, 28)
+      : 0;
+    const alpha = Math.round(baseAlpha + (255 - baseAlpha) * ground);
+    shadow.data.set([71, 54, 38, alpha], i);
   }
 }
 
