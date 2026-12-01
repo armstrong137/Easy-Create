@@ -748,3 +748,9 @@ Chrome 360×800、430×932、900×1280 三宽 DPR3 各采全景和三个阅读�
 ### 接地阴影黑白底复验
 
 Chrome 三宽 DPR3，成熟全景／下方阅读、有影／无影、黑底／白底，共 24 张。使用同一 Web 构建和相机，浏览器只替换清单及单张阴影页。按黑白底通道差反算底色传递量，六组在接地阴影的投影矩形外都无差异。RGB 三通道均不透底的像素，在三个全景中的最大通道差为 0，三个阅读近景分别为 1、1、2；宽屏读图不满足初设的最多 1 个等级。原图 alpha≤8 的 10 个主要封闭根孔分别取内部采样点，阅读镜头可见其中 6 个。六组最小底色传递由无影近透明降至有影 227/255，抽样范围内未遮实。白底最大暗化 98 个等级，黑底肉眼可见棕色晕，仅作为诊断底的表现记录。见 `G1根趾黑白底-透光审计.json`、`G1根趾黑白底-阅读对照.png` 和截图哈希 `G1根趾黑白底.json`。四镜实际羊皮底与三维参考的落地感仍须整体审查，默认仍为无影版。
+
+### 当前三龄完整静态候选双端复验
+
+执行 `node tools/tree_scene/scripts/stage-fidelity-native-preview.mjs --review-set` 生成独立工程。幼苗为同地线版，中龄带独立框和端部遮挡，成熟带接地阴影，三份清单的 SHA-256 与各自 Web 实渲候选完全一致。此组合用于复核当前候选，原三龄、成熟单独工程及 App 默认入口维持原行为。Android ARM64 Flutter 资源包已复建；`--review-set --verify` 100 项通过，重建后的原 `--root-material --three-ages --verify` 97 项通过。
+
+`build/qa/fidelity-execution-baseline/魔树三龄完整静态候选-双端复验.zip` 含 Android/iOS 工程、设备采集 README、三套资源和字体。ZIP 中 100 项实际资源与编译包逐项哈希一致，归档 SHA-256 `2e230aa3188d7ee73dd9852bf5526a09c0cf4c0a6d60b85fc94ececa3a156a36`。手机可用时运行 `flutter run -d <设备ID> --dart-define=TREE_FIDELITY_AGE=middle --dart-define=TREE_FIDELITY_VIEW=reading`，按包内 README 补齐三龄全景和两龄三阅读镜头。当次设备列表只有 Windows、Chrome、Edge，未构建可安装包，也未获取 Android/iPhone 原图。

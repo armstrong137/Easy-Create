@@ -7,20 +7,33 @@ import { fidelityHash, stageFidelityCandidate } from './stage-fidelity-candidate
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const output = resolve(root, 'build/qa/fidelity-execution-baseline');
 const brightRoots = process.argv.includes('--bright-roots');
-const rootMaterial = process.argv.includes('--root-material');
-const threeAges = process.argv.includes('--three-ages');
+const reviewSet = process.argv.includes('--review-set');
+const rootMaterial = reviewSet || process.argv.includes('--root-material');
+const threeAges = reviewSet || process.argv.includes('--three-ages');
 if (rootMaterial && brightRoots) throw Error('根部材质与双亮面候选须分别打包');
 if (threeAges && !rootMaterial) throw Error('三龄预览需要根部材质候选');
 const variant = rootMaterial ? '-master-material-hole-linear' : brightRoots ? '-dual-bright-root' : '';
-const project = resolve(output, 'native-fidelity-preview' + variant + (threeAges ? '-three-ages' : ''));
+const suffix = reviewSet ? '-review-set' : threeAges ? '-three-ages' : '';
+const project = resolve(output, 'native-fidelity-preview' + variant + suffix);
 const bundleName = 'tree_fidelity_candidate';
 const fontName = 'LXGWWenKaiLite-Medium.ttf';
 const fontSource = resolve(root, 'assets/fonts', fontName);
-const { asset, manifestSha256 } = await stageFidelityCandidate(
-  resolve(output, 'static-art-candidate' + (variant || '-registered'), 'tree_art.json'),
-  resolve(project, bundleName),
-  resolve(root, 'assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png'),
-);
+const sourceManifest = resolve(output, 'static-art-candidate' + (variant || '-registered'), 'tree_art.json');
+const masterPath = resolve(root, 'assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png');
+const target = resolve(project, bundleName);
+function runStage(script, ...args) {
+  execFileSync(process.execPath, [resolve(root, 'tools/tree_scene/scripts', script), ...args], {
+    cwd: root, stdio: 'inherit',
+  });
+}
+if (reviewSet) {
+  runStage('stage-fidelity-ground-contact.mjs', sourceManifest, masterPath, target);
+} else {
+  await stageFidelityCandidate(sourceManifest, target, masterPath);
+}
+const manifest = await readFile(resolve(target, 'tree_art.json'));
+const asset = JSON.parse(manifest);
+const manifestSha256 = fidelityHash(manifest);
 await mkdir(resolve(project, 'lib'), { recursive: true });
 await copyFile(resolve(root, 'tools/tree_scene/fidelity_candidate_preview.dart'), resolve(project, 'lib/main.dart'));
 for (const file of ['fidelity_candidate_query_native.dart', 'fidelity_candidate_query_web.dart']) {
@@ -28,10 +41,7 @@ for (const file of ['fidelity_candidate_query_native.dart', 'fidelity_candidate_
 }
 const ageBundles = threeAges ? ['tree_fidelity_seedling', 'tree_fidelity_middle'] : [];
 if (threeAges) {
-  execFileSync(process.execPath, [resolve(root, 'tools/tree_scene/scripts/stage-fidelity-age-previews.mjs'), project], {
-    cwd: root,
-    stdio: 'inherit',
-  });
+  runStage('stage-fidelity-age-previews.mjs', project, ...(reviewSet ? ['--middle-recessed-frames'] : []));
 }
 const scenePath = 'lib/presentation/outline/tree_scene';
 await mkdir(resolve(project, scenePath), { recursive: true });
