@@ -144,18 +144,38 @@ class IllustratedArtAsset {
         );
         final width = record['width'] as int;
         final height = record['height'] as int;
-        if (layerIds.isEmpty ||
-            layerIds.toSet().length != layerIds.length ||
-            layerIds.any(
-              (id) => pages[id]?.width != width || pages[id]?.height != height,
-            )) {
-          throw const FormatException('原生合层的纹理页不存在或尺寸不匹配');
+        final offsets = sourceLayers['offsets'] as Map<String, dynamic>?;
+        final placements = <String, ui.Offset>{};
+        if (layerIds.isEmpty || layerIds.toSet().length != layerIds.length) {
+          throw const FormatException('原生合层的纹理页为空或重复');
+        }
+        for (final id in layerIds) {
+          final image = pages[id];
+          final origin = offsets == null ? const [0, 0] : offsets[id];
+          if (image == null ||
+              origin is! List ||
+              origin.length != 2 ||
+              origin[0] is! int ||
+              origin[1] is! int) {
+            throw const FormatException('原生合层缺少纹理页或整数原点');
+          }
+          final x = origin[0] as int;
+          final y = origin[1] as int;
+          if (x < 0 ||
+              y < 0 ||
+              x + image.width > width ||
+              y + image.height > height ||
+              (offsets == null &&
+                  (image.width != width || image.height != height))) {
+            throw const FormatException('原生合层的纹理页超出画布或尺寸不匹配');
+          }
+          placements[id] = ui.Offset(x.toDouble(), y.toDouble());
         }
         final recorder = ui.PictureRecorder();
         final canvas = ui.Canvas(recorder);
         final paint = ui.Paint()..filterQuality = ui.FilterQuality.none;
         for (final id in layerIds) {
-          canvas.drawImage(pages[id]!, ui.Offset.zero, paint);
+          canvas.drawImage(pages[id]!, placements[id]!, paint);
         }
         final picture = recorder.endRecording();
         try {

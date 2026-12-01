@@ -130,6 +130,7 @@ function buildAge(age, entry, visibleHeight, details = [], anchors = []) {
   }
   copy({ ...entry, id: 'age-base' }, resolve(source, entry.path));
   let sourceLayers;
+  const sourceOffsets = {};
   if (age === 'middle' && middleLayers) {
     const layersDir = resolve(qa, 'visible-layers-middle');
     const report = JSON.parse(readFileSync(resolve(layersDir, 'report.json'), 'utf8'));
@@ -138,8 +139,24 @@ function buildAge(age, entry, visibleHeight, details = [], anchors = []) {
     }
     sourceLayers = ['rear', 'shared', 'middle', 'front'].map(role => {
       const layer = report.regions.find(region => region.layer === role);
-      copy({ id: layer.id, width: report.width, height: report.height, sha256: layer.assetSha256 },
-        resolve(layersDir, layer.id + '.png'));
+      const path = layer.id + '.png';
+      const original = readFileSync(resolve(layersDir, path));
+      if (fidelityHash(original) !== layer.assetSha256) throw Error('中龄分区哈希不符：' + path);
+      const image = PNG.sync.read(original);
+      let left = image.width, top = image.height, right = 0, bottom = 0;
+      for (let y = 0; y < image.height; y++) for (let x = 0; x < image.width; x++) {
+        if (!image.data.readUInt32LE((y * image.width + x) * 4)) continue;
+        left = Math.min(left, x);
+        top = Math.min(top, y);
+        right = Math.max(right, x + 1);
+        bottom = Math.max(bottom, y + 1);
+      }
+      const cropped = new PNG({ width: right - left, height: bottom - top });
+      PNG.bitblt(image, cropped, left, top, cropped.width, cropped.height, 0, 0);
+      const bytes = PNG.sync.write(cropped);
+      writeFileSync(resolve(dir, path), bytes);
+      pages.push({ id: layer.id, path, width: cropped.width, height: cropped.height, sha256: fidelityHash(bytes) });
+      sourceOffsets[layer.id] = [left, top];
       return layer.id;
     });
   }
@@ -226,7 +243,7 @@ function buildAge(age, entry, visibleHeight, details = [], anchors = []) {
   const manifest = {
     schemaVersion: 1, canvas: mature.canvas, masterSha256: entry.sha256,
     ages: mature.ages, pages, patches, plaques, ports,
-    ...(sourceLayers ? {sourceLayers: {pageId: 'age-base', layers: sourceLayers}} : {}),
+    ...(sourceLayers ? {sourceLayers: {pageId: 'age-base', layers: sourceLayers, offsets: sourceOffsets}} : {}),
     readingDetail: details.map(({id, covered, rect: [x, y, width, height]}) => ({
       id, covered, rect: [project(x, 0), project(y, 1), width * scale, height * scale],
     })),

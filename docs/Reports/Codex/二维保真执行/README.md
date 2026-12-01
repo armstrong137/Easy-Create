@@ -772,3 +772,9 @@ Chrome 三宽 DPR3，成熟全景／下方阅读、有影／无影、黑底／�
 先用 `probe-fidelity-visible-layers.mjs --middle` 导出可见四域，再用 `stage-fidelity-age-previews.mjs <输出目录> --middle-recessed-frames --middle-visible-layers` 导出独立四牌试件。Flutter 按后冠、共享木体、中冠、前冠在中龄原生 1199×1312 网格合成。一次合成后释放四张图的解码句柄，再用原有相机和相同 UV 绘制。整图保留作对照，分层入口不读取整图。Web 三宽四镜的 12 张和此前单图的哈希逐张一致；请求日志验证每镜加载四分层而未请求 age-base.png。截图哈希与请求数见 `G1中龄Flutter四层.json`。
 
 Windows 回归准备：将上述导出目录设为 `build/qa/fidelity-execution-baseline/middle-layered-fixture`，同命令去掉 `--middle-visible-layers` 再导出 `middle-flat-fixture`。执行 `flutter test --no-pub tools/tree_scene/fidelity_native_reading_detail_test.dart`，实际通过 2 项。430 宽 DPR3 透明全景和下方阅读的 RGBA 全相同，既有 10 项静态候选测试也通过。当前四层源页各自仍为全幅，只测了画面及释放路径；峰值内存、动态遮挡及双端实机尚未验证。可选分层不更改旧复验包或正式入口，G1 还需整体验收。
+
+### 中龄原生四层裁空
+
+沿用可选 `--middle-visible-layers`，裁掉四张源页四周完全为零的 RGBA，记录整数左上原点后按原生画布回放。逐层反填验证 RGBA 与原全幅页完全一致。四张源页的账面解码 RGBA 从 25,169,408 字节降到 7,585,624 字节，减少 69.86%。这是按实际解码像素计算的源页成本，尚无加载峰值和 GPU 占用实测。详见 `G1中龄四层裁空-像素与资源预算.json`。
+
+用相同 Flutter 入口重拍 Chrome 360、430、900 宽四镜共 12 张，与四张全幅页版逐图哈希一致。每镜纹理请求数保留，仍未读取整图。Windows 两项原生回归和正式候选 10 项资产测试通过，Dart 分析无问题。候选包沿用原相机和原有加载路径，未转为正式默认。截图报告为 `G1中龄Flutter裁空.json`。G1 整体美术和双端真机尚未通过。

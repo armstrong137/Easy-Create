@@ -13,6 +13,24 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test('中龄原生四层合成与单图的透明全景和阅读一致', () async {
     const root = 'build/qa/fidelity-execution-baseline';
+    final layout =
+        jsonDecode(
+              await File(
+                '$root/middle-layered-fixture/tree_fidelity_middle/tree_art.json',
+              ).readAsString(),
+            )
+            as Map<String, dynamic>;
+    final pages = (layout['pages'] as List).cast<Map<String, dynamic>>();
+    final source = layout['sourceLayers'] as Map<String, dynamic>;
+    int pixels(Map<String, dynamic> page) =>
+        (page['width'] as int) * (page['height'] as int);
+    final layerIds = source['layers'] as List;
+    final base = pages.singleWhere((page) => page['id'] == source['pageId']);
+    final layerPixels = pages
+        .where((page) => layerIds.contains(page['id']))
+        .map(pixels)
+        .reduce((a, b) => a + b);
+    expect(layerPixels, lessThan(layerIds.length * pixels(base)));
     Future<ByteData> read(String path) async =>
         ByteData.sublistView(await File(path).readAsBytes());
     const viewport = ui.Size(430, 932);
