@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-01 06:39:25　对应提交：d083645 之后的工作区状态
+> 生成时间：2026-12-01 06:41:16　对应提交：e37e591 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,16 +13,16 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     291
-  Nodes:     8,261
-  Edges:     27,923
-  DB Size:   35.13 MB
+  Nodes:     8,266
+  Edges:     27,931
+  DB Size:   35.14 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,900
   function        1,844
-  constant        1,569
+  constant        1,574
   import          1,137
   variable        925
   class           542
@@ -364,7 +364,7 @@ Project Structure (291 files):
 |       |   |-- probe-fidelity-root-axes.mjs (javascript, 50 symbols)
 |       |   |-- probe-fidelity-root-strips.mjs (javascript, 35 symbols)
 |       |   |-- probe-fidelity-static-detail.mjs (javascript, 64 symbols)
-|       |   |-- probe-fidelity-visible-layers.mjs (javascript, 43 symbols)
+|       |   |-- probe-fidelity-visible-layers.mjs (javascript, 48 symbols)
 |       |   |-- probe-root-collar-asset.mjs (javascript, 21 symbols)
 |       |   |-- probe-root-sections.mjs (javascript, 7 symbols)
 |       |   |-- probe-transported-bark.mjs (javascript, 33 symbols)

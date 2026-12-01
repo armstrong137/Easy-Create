@@ -3589,6 +3589,22 @@
     ]
   },
   "rootGlowDraft": {"status":"430宽DPR3浏览器素材试验","drawBehind":"wood-shared","center":[626,1114],"radii":[260,86],"color":"#ffc575","opacity":0.16,"falloff":"linear-radial"},
+  "middleVisibleSource": {
+    "sourcePath": "raw/middle-shoulder-rear-canopy-composite-candidate-v2.png",
+    "description": "中龄母稿可见分区。根颈、主干与粗分叉留在同一共享木体。以原像素分离局部冠簇，交界仍需审查。",
+    "regions": [
+      {"id": "wood-shared", "layer": "shared", "parent": null, "coverage": "remainder"},
+      {"id": "middle-rear-upper-crown", "layer": "rear", "parent": "wood-shared",
+        "polygon": [[390,0],[958,0],[958,237],[842,262],[793,253],[747,229],[709,207],[645,222],[587,246],[503,287],[418,296],[390,282]],
+        "shift": [6,-7]},
+      {"id": "middle-left-lateral-crown", "layer": "middle", "parent": "wood-shared",
+        "polygon": [[0,366],[188,366],[238,386],[256,427],[245,469],[218,514],[225,559],[224,594],[198,617],[186,674],[149,728],[0,728]],
+        "shift": [-8,4]},
+      {"id": "middle-right-front-crown", "layer": "front", "parent": "wood-shared",
+        "polygon": [[921,448],[1199,448],[1199,755],[1015,755],[981,719],[965,679],[925,650],[913,626],[930,595],[955,566],[952,531],[930,500]],
+        "shift": [8,-4]}
+    ]
+  },
   "visibleSource": {
     "sourcePath": "raw/mature-master-v2.png",
     "coordinates": "母稿原始像素坐标，原点左上，右下为正",

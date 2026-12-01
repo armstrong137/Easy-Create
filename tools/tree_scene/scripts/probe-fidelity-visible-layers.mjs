@@ -6,15 +6,22 @@ import { fileURLToPath } from 'node:url';
 
 const root = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
 const localUnderpaint = process.argv.includes('--underpaint-local');
-const output = new URL(`../../../build/qa/fidelity-execution-baseline/visible-layers${localUnderpaint ? '-local' : ''}/`, import.meta.url);
+const middle = process.argv.includes('--middle');
+const output = new URL(`../../../build/qa/fidelity-execution-baseline/visible-layers${middle ? '-middle' : localUnderpaint ? '-local' : ''}/`, import.meta.url);
 const layout = JSON.parse(readFileSync(new URL('art_layout.json', root)));
-const bytes = readFileSync(new URL(layout.masterPath, root));
+const visible = middle ? layout.middleVisibleSource : layout.visibleSource;
+const entry = middle ? JSON.parse(readFileSync(new URL('manifest.json', root))).sources
+  .find(record => record.path === visible.sourcePath) : null;
+const masterSha256 = entry?.sha256 ?? layout.masterSha256;
+const bytes = readFileSync(new URL(visible.sourcePath, root));
 const checkUnderpaint = localUnderpaint || process.argv.includes('--underpaint');
+if (middle && checkUnderpaint) throw Error('成熟隐藏供体不可套用中龄画布');
 const sha256 = data => createHash('sha256').update(data).digest('hex');
-if (sha256(bytes) !== layout.masterSha256) throw Error('母稿哈希不符');
+if (sha256(bytes) !== masterSha256) throw Error('母稿哈希不符');
 const master = PNG.sync.read(bytes);
 const { width, height } = master;
-if (width !== layout.canvas[0] || height !== layout.canvas[1]) throw Error('母稿尺寸不符');
+const canvas = entry ? [entry.width, entry.height] : layout.canvas;
+if (width !== canvas[0] || height !== canvas[1]) throw Error('母稿尺寸不符');
 
 function readDonor(entry) {
   const source = readFileSync(new URL(entry.path, root));
@@ -64,7 +71,7 @@ function localDonorAtlas(sources) {
   return { atlas: PNG.sync.write(atlas), sourceRecords };
 }
 
-const [shared, ...parts] = layout.visibleSource.regions;
+const [shared, ...parts] = visible.regions;
 if (shared.coverage !== 'remainder') throw Error('共享域须接收剩余像素');
 const layers = [shared, ...parts].map(region => ({
   ...region, owned: 0, visible: 0, png: new PNG({ width, height }),
@@ -169,12 +176,13 @@ try {
     normalizedSource.drawImage(source, 0, 0);
     const merged = surface(width, height);
     for (const part of parts) merged.drawImage(part, 0, 0);
-    const browserChecks = [1254, 430, 1290].map(size => {
+    const browserChecks = [width, 430, 1290].map(size => {
       const pixels = image => {
-        const ctx = surface(size, size);
+        const projectedHeight = Math.round(size * height / width);
+        const ctx = surface(size, projectedHeight);
         ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(image, 0, 0, size, size);
-        return new Uint32Array(ctx.getImageData(0, 0, size, size).data.buffer);
+        ctx.drawImage(image, 0, 0, size, projectedHeight);
+        return new Uint32Array(ctx.getImageData(0, 0, size, projectedHeight).data.buffer);
       };
       const actual = pixels(merged.canvas);
       const expected = pixels(normalizedSource.canvas);
@@ -275,7 +283,7 @@ try {
     document.body.append(sheet.canvas);
     return { browserChecks, movedChecks };
   }, { width, height, ids: drawOrder, checkUnderpaint, candidates: parts.map(({ id, polygon }, i) => ({
-    id, polygon, shift: [[18, -18], [-20, 10], [26, -12]][i],
+    id, polygon, shift: parts[i].shift ?? [[18, -18], [-20, 10], [26, -12]][i],
   })) }));
   await page.locator('canvas').screenshot({ path: fileURLToPath(new URL(
     checkUnderpaint ? 'underpaint-review.png' : 'moved-review.png', output,
@@ -284,7 +292,7 @@ try {
   await browser.close();
 }
 if (browserChecks.some(check => check.changed)) throw Error(JSON.stringify(browserChecks));
-const report = { masterSha256: layout.masterSha256, width, height, rgbaChanged: 0, regions, browserChecks, movedChecks,
+const report = { masterSha256, width, height, rgbaChanged: 0, regions, browserChecks, movedChecks,
   ...(donorSources ? { donorSources } : {}) };
 writeFileSync(new URL(checkUnderpaint ? 'underpaint-report.json' : 'report.json', output), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify(report));

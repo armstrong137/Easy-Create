@@ -760,3 +760,9 @@ Chrome 三宽 DPR3，成熟全景／下方阅读、有影／无影、黑底／�
 依次运行 `node tools/tree_scene/scripts/probe-fidelity-combined-tips.mjs`、`node tools/tree_scene/scripts/audit-fidelity-combined-openings.mjs`。从三冠梢一外根的组合端点重新核算，原位全 RGBA 与母稿一致。对原 alpha≥128、当帧 alpha<8 的像素，从四边做四连通洪泛，区分外缘变化与封闭透空内的变化。右前冠两端分别有 277／274 个在外缘、1／2 个在封闭区；左中冠与外根本次封闭区均为 0，右后冠两端为 1／0。封闭区指标是像素数，可以来自原孔边界变化，不能等同于新增孔数。标记 PNG 中黄为通至外部，红为封闭区。源坐标和面积记在 `G1成熟冠根-透空归属.json`，布局登记已与输出核对。
 
 `node tools/tree_scene/scripts/probe-fidelity-root-strips.mjs --elastic` 复跑左右主根的 33 帧，三个主要孔始终分别连通且与外部隔离，露底和填孔计数均为 0。原刚性位移曾同时露出 1087 像素，不能把刚性破坏全当成缺失素材。这两项是当前母稿和局部压力试件的诊断，整体中龄对应关系、连续全树和真机尚未验证。后续补绘只应对确认为内部接缝的范围，外缘让真实枝叶或根趾运动决定。
+
+### 中龄可见分区试件
+
+执行 `node tools/tree_scene/scripts/probe-fidelity-visible-layers.mjs --middle`。使用当前中龄原生 1199×1312 母稿，根颈、干和粗分叉留在共享木体，从上后冠、左中冠和右前冠提取原图可见像素。四片互斥，原位按原像素 RGBA 全部重构一致。Canvas 在先按原像素合层后，以相同正规化采样路径比较 1199、430、1290 宽三档也零差。直接缩放 PNG 和先经画布正规化的浏览器路径有差异，未把它混入以上结论。
+
+整块平移作为反例，上后冠、左中冠、右前冠各有 597、274、182 个与静止域邻接的露底像素。并排图可见长缝沿交界划过叶簇与木肩，现有分区只用于静态拆合审查，不能作为整块运动的发育分区。复跑成熟默认分区的部件哈希、三档零差和旧位移统计均一致。中龄页及对照位于 `build/qa/fidelity-execution-baseline/visible-layers-middle/`。不改变现有 Flutter 候选和 G1 状态。
