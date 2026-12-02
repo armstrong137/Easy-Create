@@ -11,6 +11,76 @@ import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_tree.d
 import 'fidelity_candidate_preview.dart';
 
 void main() {
+  test('清单提供内收端口时，窄屏阅读保持两席和纸窗尺寸', () async {
+    final recorder = ui.PictureRecorder();
+    ui.Canvas(recorder).drawColor(Colors.brown, BlendMode.src);
+    final picture = recorder.endRecording();
+    final pixel = await picture.toImage(1, 1);
+    final texture = (await pixel.toByteData(format: ui.ImageByteFormat.png))!;
+    pixel.dispose();
+    picture.dispose();
+
+    Map<String, Object> patch(String id, int x, int y, int w, int h) => {
+      'id': id,
+      'pageId': 'pixel',
+      'order': 0,
+      'restXY': [x, y, x + w, y, x + w, y + h, x, y + h],
+      'uvXY': [0, 0, 1, 0, 1, 1, 0, 1],
+      'indices': [0, 1, 2, 0, 2, 3],
+    };
+    Map<String, Object> plaque(String id, String side, int x, int inward) => {
+      'id': id,
+      'side': side,
+      'framePatchId': id,
+      'paperPatchId': '$id-paper',
+      'framePort': [x, 600],
+      'readingPort': [inward, 600],
+      'readingBounds': [side == 'left' ? x - 90 : x, 490, 90, 140],
+      'readingRingWidth': 90,
+      'textBindings': [
+        for (final weights in [
+          [1, 0, 0],
+          [0, 1, 0],
+          [0, 0, 1],
+        ])
+          {'triangle': 0, 'barycentric': weights},
+      ],
+    };
+    final candidate = {
+      'schemaVersion': 1,
+      'canvas': [1088, 1445],
+      'pages': [
+        {'id': 'pixel', 'path': 'pixel.png', 'width': 1, 'height': 1},
+      ],
+      'patches': [
+        patch('chapter-b-paper', 216, 500, 72, 100),
+        patch('chapter-b', 210, 490, 90, 140),
+        patch('section-b-paper', 806, 500, 72, 100),
+        patch('section-b', 800, 490, 90, 140),
+      ],
+      'plaques': [
+        plaque('chapter-b', 'left', 300, 500),
+        plaque('section-b', 'right', 800, 560),
+      ],
+      'ports': [],
+    };
+    final data = ByteData.sublistView(utf8.encode(jsonEncode(candidate)));
+    final asset = await IllustratedArtAsset.load(
+      'tree_art.json',
+      read: (key) async => key.endsWith('.json') ? data : texture,
+    );
+    addTearDown(asset.dispose);
+    final frame = ui.PictureRecorder();
+    final seats = asset.drawReading(ui.Canvas(frame), const Size(360, 800));
+    frame.endRecording().dispose();
+    expect(seats.keys, unorderedEquals(['chapter-b', 'section-b']));
+    for (final seat in seats.values) {
+      expect(seat.frame.left, greaterThanOrEqualTo(6));
+      expect(seat.frame.right, lessThanOrEqualTo(354));
+      expect(seat.paper.height, greaterThanOrEqualTo(120));
+    }
+  });
+
   testWidgets('独立复验画布避开系统安全区', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(

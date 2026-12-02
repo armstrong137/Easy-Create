@@ -26,6 +26,100 @@ ui.Rect _patchBounds(Map<String, dynamic> patch) =>
         ))
         .getBounds();
 
+({
+  double scale,
+  ui.Offset origin,
+  Map<String, _ReadingPlacement> placements,
+  Map<String, ui.Rect> frameBounds,
+})?
+_manifestReading(
+  ui.Size viewport,
+  ui.Size canvas,
+  FidelityReadingView view,
+  List<Map<String, dynamic>> patches,
+  List<Map<String, dynamic>> plaques,
+) {
+  final titles = _readingTitles(view);
+  final visible = plaques.where((plaque) => titles.containsKey(plaque['id']));
+  if (visible.isEmpty ||
+      visible.any(
+        (plaque) =>
+            plaque['readingPort'] == null ||
+            plaque['readingBounds'] == null ||
+            plaque['readingRingWidth'] == null,
+      )) {
+    return null;
+  }
+  final base = math.min(
+    viewport.width / canvas.width,
+    viewport.height / canvas.height,
+  );
+  final bounds = <String, ui.Rect>{};
+  final anchors = <String, ui.Offset>{};
+  final pivots = <String, ui.Offset>{};
+  final scales = <String, double>{};
+  for (final plaque in visible) {
+    final id = plaque['id'] as String;
+    final [x, y, w, h] = (plaque['readingBounds'] as List).cast<num>();
+    bounds[id] = ui.Rect.fromLTWH(
+      x.toDouble(),
+      y.toDouble(),
+      w.toDouble(),
+      h.toDouble(),
+    );
+    anchors[id] = IllustratedArtAsset._points(
+      plaque['readingPort'] as List,
+    ).single;
+    pivots[id] = IllustratedArtAsset._points(
+      plaque['framePort'] as List,
+    ).single;
+    final ringWidth = (plaque['readingRingWidth'] as num).toDouble();
+    final paper = patches.singleWhere(
+      (item) => item['id'] == plaque['paperPatchId'],
+    );
+    scales[id] = plaque['side'] == 'left'
+        ? _readingFrameWidth(viewport) / ringWidth
+        : 122 / _patchBounds(paper).height;
+  }
+  ui.Rect envelope(double projection) => bounds.entries
+      .map((entry) {
+        final id = entry.key;
+        final frame = entry.value;
+        final topLeft =
+            anchors[id]! * projection +
+            (frame.topLeft - pivots[id]!) * scales[id]!;
+        return topLeft & (frame.size * scales[id]!);
+      })
+      .reduce((a, b) => a.expandToInclude(b));
+  var projection = base * 2;
+  var frame = envelope(projection);
+  // 由大到小检查整树倍率，牌面始终锚定同一母枝。
+  for (
+    var step = 99;
+    step >= 0 &&
+        (frame.width > viewport.width - 12 ||
+            frame.height > viewport.height - 128);
+    step--
+  ) {
+    projection = base * (1 + step / 100);
+    frame = envelope(projection);
+  }
+  final origin = viewport.center(ui.Offset.zero) - frame.center;
+  return (
+    scale: projection,
+    origin: origin,
+    placements: {
+      for (final id in bounds.keys)
+        id: (
+          pivot: pivots[id]!,
+          scale: scales[id]! / projection,
+          shift: anchors[id]! - pivots[id]!,
+        ),
+    },
+    frameBounds: bounds,
+  );
+}
+
 ({double scale, ui.Offset origin}) _readingCamera(
   ui.Size viewport,
   ui.Size canvas,
@@ -34,6 +128,8 @@ ui.Rect _patchBounds(Map<String, dynamic> patch) =>
   List<Map<String, dynamic>> plaques,
 ) {
   final scale = 2 * viewport.width / canvas.width;
+  final manifest = _manifestReading(viewport, canvas, view, patches, plaques);
+  if (manifest != null) return (scale: manifest.scale, origin: manifest.origin);
   final center = switch (view) {
     FidelityReadingView.lowerPair => const ui.Offset(587, 912),
     FidelityReadingView.upperChapter => const ui.Offset(220, 565),
@@ -410,13 +506,16 @@ class IllustratedArtAsset {
     bool showRootGlow = false,
     bool debugOverlay = false,
   }) {
-    final (scale: projection, :origin) = _readingCamera(
+    final manifest = _manifestReading(
       viewport,
       canvas,
       view,
       _patches,
       _plaques,
     );
+    final (scale: projection, :origin) = manifest != null
+        ? (scale: manifest.scale, origin: manifest.origin)
+        : _readingCamera(viewport, canvas, view, _patches, _plaques);
     final sizes = <String, ({ui.Rect frame, ui.Rect paper, double fontSize})>{};
     final placements = <String, _ReadingPlacement>{};
     final titles = _readingTitles(view);
@@ -429,9 +528,12 @@ class IllustratedArtAsset {
       }
 
       final pivot = _points(plaque['framePort'] as List).single;
-      final frame = bounds('framePatchId');
+      final frame = manifest?.frameBounds[id] ?? bounds('framePatchId');
       final paper = bounds('paperPatchId');
-      final scale = _readingFrameWidth(viewport) / (frame.width * projection);
+      final candidate = manifest?.placements[id];
+      final scale =
+          candidate?.scale ??
+          _readingFrameWidth(viewport) / (frame.width * projection);
       ui.Rect project(ui.Rect rect) {
         final offset = pivot + (rect.topLeft - pivot) * scale;
         return (origin + offset * projection) &
@@ -440,8 +542,8 @@ class IllustratedArtAsset {
 
       final projected = project(frame);
       // 直接接入原枝的上方框只能围绕实体挂点缩放。
-      final screenShift = plaque['supportPatchId'] == null
-          ? ui.Offset.zero
+      final screenShift = candidate != null || plaque['supportPatchId'] == null
+          ? (candidate?.shift ?? ui.Offset.zero) * projection
           : ui.Offset(
               projected.left.clamp(10, viewport.width - 10 - projected.width) -
                   projected.left,

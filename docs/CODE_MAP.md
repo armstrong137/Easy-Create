@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-02 06:41:24　对应提交：e199ee3 之后的工作区状态
+> 生成时间：2026-12-02 20:30:22　对应提交：56d54c5 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,15 +13,15 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     294
-  Nodes:     8,412
-  Edges:     28,232
-  DB Size:   35.72 MB
+  Nodes:     8,416
+  Edges:     28,270
+  DB Size:   35.80 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,907
-  function        1,857
+  function        1,861
   constant        1,647
   import          1,156
   variable        954
@@ -175,7 +175,7 @@ Project Structure (294 files):
 |   |   |   `-- starfield.dart (dart, 31 symbols)
 |   |   |-- outline
 |   |   |   |-- tree_scene
-|   |   |   |   |-- illustrated_art_asset.dart (dart, 45 symbols)
+|   |   |   |   |-- illustrated_art_asset.dart (dart, 48 symbols)
 |   |   |   |   |-- illustrated_art_tree.dart (dart, 18 symbols)
 |   |   |   |   |-- illustrated_tree_camera_layout.dart (dart, 15 symbols)
 |   |   |   |   |-- illustrated_tree_growth.dart (dart, 7 symbols)
@@ -408,7 +408,7 @@ Project Structure (294 files):
 |       |   |-- quality-manager.test.js (javascript, 4 symbols)
 |       |   |-- startup-diagnostics.test.js (javascript, 4 symbols)
 |       |   `-- tree-growth.test.js (javascript, 5 symbols)
-|       |-- fidelity_candidate_preview_test.dart (dart, 11 symbols)
+|       |-- fidelity_candidate_preview_test.dart (dart, 15 symbols)
 |       |-- fidelity_candidate_preview.dart (dart, 11 symbols)
 |       |-- fidelity_candidate_query_native.dart (dart, 2 symbols)
 |       |-- fidelity_candidate_query_web.dart (dart, 2 symbols)
