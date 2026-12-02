@@ -112,6 +112,7 @@ class _StaticArtSceneState extends State<_StaticArtScene> {
         wideReadingDetail: widget.wide,
         readingViewport: widget.readingViewport,
         readingView: widget.readingView ?? FidelityReadingView.lowerPair,
+        reuse: _asset,
       );
       final referenceAsset = widget.referenceAsset;
       if (referenceAsset != null) {

@@ -87,6 +87,8 @@ ui.Rect _detailRect(Map<String, dynamic> tile) {
 /// 静态候选专用加载器，复用每页解码图像。
 class IllustratedArtAsset {
   IllustratedArtAsset._(
+    this._manifestKey,
+    this._manifestText,
     this.canvas,
     this._pages,
     this._patches,
@@ -96,6 +98,8 @@ class IllustratedArtAsset {
     this._rootGlow,
   );
   final ui.Size canvas;
+  final String _manifestKey;
+  final String _manifestText;
   final Map<String, ui.Image> _pages;
   final List<Map<String, dynamic>> _patches;
   final List<Map<String, dynamic>> _plaques;
@@ -117,19 +121,14 @@ class IllustratedArtAsset {
     bool wideReadingDetail = false,
     ui.Size? readingViewport,
     FidelityReadingView readingView = FidelityReadingView.lowerPair,
+    IllustratedArtAsset? reuse,
   }) async {
     final loadBytes = read ?? rootBundle.load;
     final bytes = await loadBytes(manifest);
-    final data =
-        jsonDecode(
-              utf8.decode(
-                bytes.buffer.asUint8List(
-                  bytes.offsetInBytes,
-                  bytes.lengthInBytes,
-                ),
-              ),
-            )
-            as Map<String, dynamic>;
+    final manifestText = utf8.decode(
+      bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+    );
+    final data = jsonDecode(manifestText) as Map<String, dynamic>;
     if (data['schemaVersion'] != 1) {
       throw const FormatException('未知的候选资产版本');
     }
@@ -171,12 +170,41 @@ class IllustratedArtAsset {
     final sourceLayers = data['sourceLayers'] as Map<String, dynamic>?;
     final layeredId = sourceLayers?['pageId'] as String?;
     final pageRecords = (data['pages'] as List).cast<Map<String, dynamic>>();
+    final previous =
+        reuse != null &&
+            !reuse._disposed &&
+            reuse._manifestKey == manifest &&
+            reuse._manifestText == manifestText
+        ? reuse
+        : null;
+    final composite = previous?._restComposite?.clone();
+    final retained = {if (composite != null) ...previous!._plaqueOwners.keys};
+    final retainedPages = patches
+        .where((patch) => retained.contains(patch['id']))
+        .map((patch) => patch['pageId'])
+        .toSet();
+    final shared = <String, ui.Image>{};
     try {
+      // 在首次等待解码前取得独立句柄，旧画布可以随时退出。
+      for (final id in {...retainedPages, ...selectedIds}) {
+        if (previous?._pages[id] case final ui.Image image) {
+          shared[id] = image.clone();
+        }
+      }
       for (final item in pageRecords) {
         final id = item['id'] as String;
         if (id == layeredId) continue;
         if (detailIds.contains(id) && !selectedIds.contains(id)) continue;
+        if (composite != null &&
+            !retainedPages.contains(id) &&
+            !selectedIds.contains(id)) {
+          continue;
+        }
         if (pages.containsKey(id)) throw FormatException('纹理页重复 $id');
+        if (shared.remove(id) case final ui.Image image) {
+          pages[id] = image;
+          continue;
+        }
         final page = await loadBytes(uri.resolve(item['path'] as String).path);
         final codec = await ui.instantiateImageCodec(
           page.buffer.asUint8List(page.offsetInBytes, page.lengthInBytes),
@@ -192,7 +220,7 @@ class IllustratedArtAsset {
           codec.dispose();
         }
       }
-      if (sourceLayers != null && layeredId != null) {
+      if (composite == null && sourceLayers != null && layeredId != null) {
         final layerIds = (sourceLayers['layers'] as List).cast<String>();
         final record = pageRecords.singleWhere(
           (page) => page['id'] == layeredId,
@@ -242,11 +270,17 @@ class IllustratedArtAsset {
           pages.remove(id)!.dispose();
         }
       }
-      if (patches.any((patch) => !pages.containsKey(patch['pageId']))) {
+      if (patches.any(
+        (patch) =>
+            (composite == null || retained.contains(patch['id'])) &&
+            !pages.containsKey(patch['pageId']),
+      )) {
         throw const FormatException('网格引用了未知纹理页');
       }
       final glow = data['rootGlow'] as Map<String, dynamic>?;
       final asset = IllustratedArtAsset._(
+        manifest,
+        manifestText,
         canvas,
         pages,
         patches,
@@ -267,13 +301,22 @@ class IllustratedArtAsset {
                 ).withValues(alpha: (glow['opacity'] as num).toDouble()),
               ),
       );
-      await asset._composeRest();
+      if (composite == null) {
+        await asset._composeRest();
+      } else {
+        asset._restComposite = composite;
+      }
       return asset;
     } catch (_) {
+      composite?.dispose();
       for (final image in pages.values) {
         image.dispose();
       }
       rethrow;
+    } finally {
+      for (final image in shared.values) {
+        image.dispose();
+      }
     }
   }
 

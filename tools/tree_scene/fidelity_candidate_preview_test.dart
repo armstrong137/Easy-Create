@@ -68,7 +68,11 @@ void main() {
 {
   "schemaVersion": 1,
   "canvas": [1254, 1254],
-  "pages": [{"id": "wood", "path": "wood.png", "width": 1, "height": 1}],
+  "pages": [
+    {"id": "wood", "path": "wood.png", "width": 1, "height": 1},
+    {"id": "detail", "path": "detail.png", "width": 1, "height": 1}
+  ],
+  "readingDetailWide": [{"id": "detail", "rect": [587,912,1,1]}],
   "patches": [{
     "id": "wood", "pageId": "wood", "order": 0,
     "restXY": [620,900,621,900,621,901,620,901],
@@ -81,12 +85,20 @@ void main() {
     );
     final resizedTexture = Completer<ByteData?>();
     var textureRequests = 0;
+    var detailRequests = 0;
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMessageHandler('flutter/assets', (message) async {
       final path = const StringCodec().decodeMessage(message);
       if (path == 'resize-fixture/tree_art.json') return manifest;
-      if (path != 'resize-fixture/wood.png') return null;
-      return ++textureRequests == 1 ? texture : resizedTexture.future;
+      if (path == 'resize-fixture/wood.png') {
+        textureRequests++;
+        return texture;
+      }
+      if (path == 'resize-fixture/detail.png') {
+        detailRequests++;
+        return resizedTexture.future;
+      }
+      return null;
     });
     addTearDown(() {
       if (!resizedTexture.isCompleted) resizedTexture.complete(texture);
@@ -100,7 +112,9 @@ void main() {
       ),
     );
     await tester.binding.setSurfaceSize(const Size(430, 932));
+    tester.view.devicePixelRatio = 3;
     addTearDown(() => tester.binding.setSurfaceSize(null));
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.runAsync(() async {
       await tester.pumpWidget(
         const MaterialApp(
@@ -123,7 +137,8 @@ void main() {
 
     await tester.binding.setSurfaceSize(const Size(932, 430));
     await tester.pump();
-    expect(textureRequests, 2);
+    expect(textureRequests, 1);
+    expect(detailRequests, 1);
     expect(paint, findsOneWidget);
     expect(
       tester.widget<CustomPaint>(paint).painter!.shouldRepaint(original),
