@@ -1,4 +1,9 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_tree.dart';
@@ -42,5 +47,106 @@ void main() {
     final seedling = tester.widget<IllustratedArtTree>(scene);
     expect(seedling.manifest, 'tree_fidelity_seedling/tree_art.json');
     expect(seedling.readingView, isNull);
+  });
+
+  testWidgets('转屏等待解码时保留上一份树体画笔', (tester) async {
+    final texture = await tester.runAsync(() async {
+      final recorder = ui.PictureRecorder();
+      ui.Canvas(recorder).drawColor(Colors.brown, ui.BlendMode.src);
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(1, 1);
+      picture.dispose();
+      try {
+        return (await image.toByteData(format: ui.ImageByteFormat.png))!;
+      } finally {
+        image.dispose();
+      }
+    });
+    final manifest = ByteData.sublistView(
+      Uint8List.fromList(
+        utf8.encode('''
+{
+  "schemaVersion": 1,
+  "canvas": [1254, 1254],
+  "pages": [{"id": "wood", "path": "wood.png", "width": 1, "height": 1}],
+  "patches": [{
+    "id": "wood", "pageId": "wood", "order": 0,
+    "restXY": [620,900,621,900,621,901,620,901],
+    "uvXY": [0,0,1,0,1,1,0,1], "indices": [0,1,2,0,2,3]
+  }],
+  "ports": [], "plaques": []
+}
+'''),
+      ),
+    );
+    final resizedTexture = Completer<ByteData?>();
+    var textureRequests = 0;
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMessageHandler('flutter/assets', (message) async {
+      final path = const StringCodec().decodeMessage(message);
+      if (path == 'resize-fixture/tree_art.json') return manifest;
+      if (path != 'resize-fixture/wood.png') return null;
+      return ++textureRequests == 1 ? texture : resizedTexture.future;
+    });
+    addTearDown(() {
+      if (!resizedTexture.isCompleted) resizedTexture.complete(texture);
+      messenger.setMockMessageHandler('flutter/assets', null);
+    });
+    final scene = find.byType(IllustratedArtTree);
+    final paint = find.descendant(
+      of: scene,
+      matching: find.byWidgetPredicate(
+        (widget) => widget is CustomPaint && widget.child is SizedBox,
+      ),
+    );
+    await tester.binding.setSurfaceSize(const Size(430, 932));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: IllustratedArtTree(
+            manifest: 'resize-fixture/tree_art.json',
+            readingView: FidelityReadingView.lowerPair,
+          ),
+        ),
+      );
+      for (
+        var attempt = 0;
+        attempt < 30 && paint.evaluate().isEmpty;
+        attempt++
+      ) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        await tester.pump();
+      }
+    });
+    final original = tester.widget<CustomPaint>(paint).painter!;
+
+    await tester.binding.setSurfaceSize(const Size(932, 430));
+    await tester.pump();
+    expect(textureRequests, 2);
+    expect(paint, findsOneWidget);
+    expect(
+      tester.widget<CustomPaint>(paint).painter!.shouldRepaint(original),
+      isFalse,
+    );
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    resizedTexture.complete(texture);
+
+    await tester.runAsync(() async {
+      for (var attempt = 0; attempt < 30; attempt++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        await tester.pump();
+        if (tester
+            .widget<CustomPaint>(paint)
+            .painter!
+            .shouldRepaint(original)) {
+          return;
+        }
+      }
+    });
+    expect(
+      tester.widget<CustomPaint>(paint).painter!.shouldRepaint(original),
+      isTrue,
+    );
   });
 }
