@@ -101,16 +101,27 @@ class _FidelityPreviewState extends State<FidelityPreview> {
     'TREE_FIDELITY_BUILD',
     defaultValue: '未标记构建',
   );
+  static const captureControls = bool.fromEnvironment(
+    'TREE_FIDELITY_CAPTURE_CONTROLS',
+  );
   late final Map<String, String> _query;
   late FidelityMode _mode;
-  late final String _source;
-  late final Color _background;
-  late final FilterQuality _filter;
-  late final String _view;
+  late String _source;
+  late String _backgroundName;
+  late FilterQuality _filter;
+  late String _view;
+  late bool _cleanCapture;
   late final Offset _uvOffset;
   ui.Image? _image;
   int? _byteLength;
   Object? _error;
+  int _loadGeneration = 0;
+
+  Color get _background => switch (_backgroundName) {
+    'black' => Colors.black,
+    'white' => Colors.white,
+    _ => const Color(0xFFFAF5EB),
+  };
 
   @override
   void initState() {
@@ -134,20 +145,18 @@ class _FidelityPreviewState extends State<FidelityPreview> {
     _source = fidelitySources.containsKey(_query['source'])
         ? _query['source']!
         : 'reference';
-    _background = switch (_query['background']) {
-      'black' => Colors.black,
-      'white' => Colors.white,
-      _ => const Color(0xFFFAF5EB),
-    };
+    _backgroundName = _query['background'] ?? 'parchment';
     _filter = _query['filter'] == 'high'
         ? FilterQuality.high
         : FilterQuality.medium;
     _view = _query['view'] ?? 'overview';
+    _cleanCapture = _query['capture'] == '1';
     _uvOffset = Offset(double.tryParse(_query['uvOffset'] ?? '') ?? 0, 0);
     _load();
   }
 
   Future<void> _load() async {
+    final generation = ++_loadGeneration;
     try {
       final bytes = await rootBundle.load(fidelitySources[_source]!);
       final codec = await ui.instantiateImageCodec(
@@ -159,7 +168,7 @@ class _FidelityPreviewState extends State<FidelityPreview> {
       } finally {
         codec.dispose();
       }
-      if (!mounted) {
+      if (!mounted || generation != _loadGeneration) {
         image.dispose();
         return;
       }
@@ -168,9 +177,40 @@ class _FidelityPreviewState extends State<FidelityPreview> {
         _byteLength = bytes.lengthInBytes;
       });
     } catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _error = error);
+      }
     }
   }
+
+  void _selectSource(String source) {
+    if (source == _source) return;
+    final previous = _image;
+    setState(() {
+      _source = source;
+      _image = null;
+      _byteLength = null;
+      _error = null;
+    });
+    if (previous != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+    }
+    _load();
+  }
+
+  Widget _choice(
+    String label,
+    Map<String, String> options,
+    ValueChanged<String> onSelected,
+  ) => PopupMenuButton<String>(
+    tooltip: label,
+    onSelected: onSelected,
+    itemBuilder: (_) => [
+      for (final entry in options.entries)
+        PopupMenuItem(value: entry.key, child: Text(entry.value)),
+    ],
+    child: Padding(padding: const EdgeInsets.all(8), child: Text(label)),
+  );
 
   @override
   void dispose() {
@@ -182,39 +222,81 @@ class _FidelityPreviewState extends State<FidelityPreview> {
   Widget build(BuildContext context) {
     final image = _image;
     final dpr = MediaQuery.devicePixelRatioOf(context);
-    return Scaffold(
+    final screen = Scaffold(
       backgroundColor: _background,
       body: SafeArea(
         child: Column(
           children: [
-            if (_query['capture'] != '1')
+            if (!_cleanCapture)
               Padding(
                 padding: const EdgeInsets.all(8),
-                child: Column(
-                  children: [
-                    Text(
-                      '二维保真探针 · $buildId',
-                      key: const ValueKey('fidelity-build'),
-                    ),
-                    Text(
-                      '$_source · ${image == null ? "加载中" : "${image.width}×${image.height}"} · $_byteLength字节 · DPR $dpr · ${_filter.name} · $_view',
-                    ),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final mode in FidelityMode.values)
-                          TextButton(
-                            onPressed: () => setState(() => _mode = mode),
-                            child: Text(mode.name),
-                          ),
-                      ],
-                    ),
-                    Text(
-                      _mode == FidelityMode.currentFilter
-                          ? '当前生产树皮滤镜对照（非整树几何）'
-                          : '同源 ${_mode.name} · UV偏移 ${_uvOffset.dx}像素',
-                    ),
-                  ],
+                child: ColoredBox(
+                  color: captureControls
+                      ? const Color(0xFFFAF5EB)
+                      : Colors.transparent,
+                  child: Column(
+                    children: [
+                      Text(
+                        '二维保真探针 · $buildId',
+                        key: const ValueKey('fidelity-build'),
+                      ),
+                      Text(
+                        '$_source · ${image == null ? "加载中" : "${image.width}×${image.height}"} · $_byteLength字节 · DPR $dpr · ${_filter.name} · $_view',
+                      ),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final mode in FidelityMode.values)
+                            TextButton(
+                              onPressed: () => setState(() => _mode = mode),
+                              child: Text(mode.name),
+                            ),
+                        ],
+                      ),
+                      if (captureControls)
+                        Wrap(
+                          children: [
+                            _choice('源图', const {
+                              'reference': '批准参考',
+                              'transparent': '透明母稿',
+                              'seedling': '幼苗源图',
+                            }, _selectSource),
+                            _choice(
+                              '底色',
+                              const {
+                                'black': '黑底',
+                                'white': '白底',
+                                'parchment': '羊皮纸底',
+                              },
+                              (value) =>
+                                  setState(() => _backgroundName = value),
+                            ),
+                            _choice('倍率', const {
+                              'one': '原始像素',
+                              'overview': '全景',
+                              'near': '阅读近景',
+                            }, (value) => setState(() => _view = value)),
+                            _choice(
+                              '采样',
+                              const {'medium': 'medium', 'high': 'high'},
+                              (value) => setState(() {
+                                _filter = FilterQuality.values.byName(value);
+                              }),
+                            ),
+                            TextButton(
+                              onPressed: () =>
+                                  setState(() => _cleanCapture = true),
+                              child: const Text('隐藏控件'),
+                            ),
+                          ],
+                        ),
+                      Text(
+                        _mode == FidelityMode.currentFilter
+                            ? '当前生产树皮滤镜对照（非整树几何）'
+                            : '同源 ${_mode.name} · UV偏移 ${_uvOffset.dx}像素',
+                      ),
+                    ],
+                  ),
                 ),
               ),
             Expanded(
@@ -276,5 +358,12 @@ class _FidelityPreviewState extends State<FidelityPreview> {
         ),
       ),
     );
+    return captureControls
+        ? GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onLongPress: () => setState(() => _cleanCapture = !_cleanCapture),
+            child: screen,
+          )
+        : screen;
   }
 }

@@ -13,6 +13,50 @@ import '../../tools/tree_scene/fidelity_preview.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  testWidgets(
+    'G0 采集参数可在同一入口切换',
+    (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: FidelityPreview()));
+      await tester.tap(find.text('源图'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text('透明母稿'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text('倍率'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text('阅读近景'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text('采样'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text('high'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.textContaining('transparent ·'), findsOneWidget);
+      expect(find.textContaining('high · near'), findsOneWidget);
+      await tester.tap(find.text('底色'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text('黑底'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(
+        tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
+        Colors.black,
+      );
+      await tester.tap(find.text('隐藏控件'));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('fidelity-build')), findsNothing);
+      await tester.longPress(find.byType(FidelityPreview));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('fidelity-build')), findsOneWidget);
+    },
+    skip: !const bool.fromEnvironment('TREE_FIDELITY_CAPTURE_CONTROLS'),
+  );
+
   Future<ui.Image> fixture() async {
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder);
