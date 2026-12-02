@@ -38,14 +38,7 @@ class IllustratedArtTree extends StatelessWidget {
         return ColoredBox(
           color: backgroundColor,
           child: _StaticArtScene(
-            key: ValueKey((
-              manifest,
-              readingView,
-              viewport,
-              wide,
-              compareTree,
-              referenceAsset,
-            )),
+            key: ValueKey((manifest, readingView, compareTree, referenceAsset)),
             manifest: manifest,
             readingView: readingView,
             wide: wide,
@@ -91,6 +84,7 @@ class _StaticArtSceneState extends State<_StaticArtScene> {
   IllustratedArtAsset? _asset;
   ui.Image? _reference;
   bool _failed = false;
+  int _loadGeneration = 0;
 
   @override
   void initState() {
@@ -98,7 +92,17 @@ class _StaticArtSceneState extends State<_StaticArtScene> {
     _open();
   }
 
+  @override
+  void didUpdateWidget(covariant _StaticArtScene oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.readingViewport != widget.readingViewport ||
+        oldWidget.wide != widget.wide) {
+      _open();
+    }
+  }
+
   Future<void> _open() async {
+    final generation = ++_loadGeneration;
     IllustratedArtAsset? asset;
     ui.Image? reference;
     try {
@@ -125,20 +129,32 @@ class _StaticArtSceneState extends State<_StaticArtScene> {
           codec.dispose();
         }
       }
-      if (!mounted) {
+      if (!mounted || generation != _loadGeneration) {
         asset.dispose();
         reference?.dispose();
         return;
       }
+      final previousAsset = _asset;
+      final previousReference = _reference;
       setState(() {
         _asset = asset;
         _reference = reference;
+        _failed = false;
       });
+      if (previousAsset != null) {
+        // 等上一帧的画笔让出纹理，再释放旧资源。
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          previousAsset.dispose();
+          previousReference?.dispose();
+        });
+      }
     } catch (error) {
       asset?.dispose();
       reference?.dispose();
       debugPrint('魔树候选资产加载失败：$error');
-      if (mounted) setState(() => _failed = true);
+      if (mounted && generation == _loadGeneration && _asset == null) {
+        setState(() => _failed = true);
+      }
     }
   }
 
