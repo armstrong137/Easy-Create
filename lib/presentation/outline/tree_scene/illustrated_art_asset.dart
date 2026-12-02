@@ -122,9 +122,17 @@ class IllustratedArtAsset {
     ui.Size? readingViewport,
     FidelityReadingView readingView = FidelityReadingView.lowerPair,
     IllustratedArtAsset? reuse,
+    bool Function()? keepLoading,
   }) async {
+    void checkCurrent() {
+      if (keepLoading?.call() == false) {
+        throw StateError('魔树视口已更新');
+      }
+    }
+
     final loadBytes = read ?? rootBundle.load;
     final bytes = await loadBytes(manifest);
+    checkCurrent();
     final manifestText = utf8.decode(
       bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
     );
@@ -192,6 +200,7 @@ class IllustratedArtAsset {
         }
       }
       for (final item in pageRecords) {
+        checkCurrent();
         final id = item['id'] as String;
         if (id == layeredId) continue;
         if (detailIds.contains(id) && !selectedIds.contains(id)) continue;
@@ -206,6 +215,7 @@ class IllustratedArtAsset {
           continue;
         }
         final page = await loadBytes(uri.resolve(item['path'] as String).path);
+        checkCurrent();
         final codec = await ui.instantiateImageCodec(
           page.buffer.asUint8List(page.offsetInBytes, page.lengthInBytes),
         );
@@ -220,6 +230,7 @@ class IllustratedArtAsset {
           codec.dispose();
         }
       }
+      checkCurrent();
       if (composite == null && sourceLayers != null && layeredId != null) {
         final layerIds = (sourceLayers['layers'] as List).cast<String>();
         final record = pageRecords.singleWhere(

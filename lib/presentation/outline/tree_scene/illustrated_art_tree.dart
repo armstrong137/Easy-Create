@@ -113,6 +113,7 @@ class _StaticArtSceneState extends State<_StaticArtScene> {
         readingViewport: widget.readingViewport,
         readingView: widget.readingView ?? FidelityReadingView.lowerPair,
         reuse: _asset,
+        keepLoading: () => mounted && generation == _loadGeneration,
       );
       final referenceAsset = widget.referenceAsset;
       if (referenceAsset != null) {
@@ -152,8 +153,9 @@ class _StaticArtSceneState extends State<_StaticArtScene> {
     } catch (error) {
       asset?.dispose();
       reference?.dispose();
+      if (!mounted || generation != _loadGeneration) return;
       debugPrint('魔树候选资产加载失败：$error');
-      if (mounted && generation == _loadGeneration && _asset == null) {
+      if (_asset == null) {
         setState(() => _failed = true);
       }
     }
