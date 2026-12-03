@@ -8,6 +8,8 @@
 
 2026-12-03 归档的新三龄静态候选用 `raw/mature-reference-cutout-v1.png` 和 `raw/middle-reference-bridge-v1.png`，幼苗沿用现有短根合成候选。新左右框为 `raw/chapter-compact-support-v1.png` 和 `raw/section-compact-support-v1.png`，实绘须按各自空窗裁切及铺纸。根颈补绘源稿 `raw/mature-root-neck-detail-v1.png` 对应成熟母稿 (435,1025) 起的 210 × 210 区域。右前冠叶簇及木体供体仍有移层断缝，作为诊断保留。生成所用裁片与坐标网格放在 `review-inputs/`，对应关系见清单。上述文件均标为候选，手机整体造型和画质尚待验收。
 
+从仓库根目录运行 `node tools/tree_scene/scripts/export-fidelity-reference-candidate.mjs`，以已登记的 PNG 重新导出成熟与中龄的整页静态场景。输出为 `build/qa/fidelity-reference-candidate/` 下的两个清单及纹理。脚本核对输入 SHA-256，并用仓库审计检查实际环网格、纸窗和端口。该入口是静态几何基线，分层、高清派生页与移动端打包流程另行验证。
+
 | 类别 | 优先版本 | 用途 |
 |---|---|---|
 | 成熟统一母稿 | `raw/mature-master-v2.png` | 粗曲干、宽冠、根系前后层次及统一光向的完整设计候选 |

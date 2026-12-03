@@ -1,0 +1,152 @@
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { PNG } from 'pngjs';
+import { ShapeUtils, Vector2 } from 'three';
+
+import { auditFidelityArt } from './audit-fidelity-art.mjs';
+
+const source = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
+const output = resolve(process.argv[2] ??
+  fileURLToPath(new URL('../../../build/qa/fidelity-reference-candidate/', import.meta.url)));
+const rect = (w, h) => [[0, 0], [w, 0], [w, h], [0, h]];
+const quad = [0, 1, 2, 0, 2, 3];
+const vectors = points => points.map(([x, y]) => new Vector2(x, y));
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+const { sources } = JSON.parse(readFileSync(new URL('manifest.json', source)));
+function input(id) {
+  const record = sources.find(item => item.id === id);
+  if (!record) throw Error('未登记的候选源稿 ' + id);
+  const bytes = readFileSync(new URL(record.path, source));
+  if (digest(bytes) !== record.sha256) throw Error('候选源稿哈希不符 ' + id);
+  return bytes;
+}
+
+function frameGeometry(bytes, [seedX, seedY]) {
+  const {width, height, data} = PNG.sync.read(bytes);
+  const alpha = i => data[4 * i + 3];
+  const start = seedY * width + seedX;
+  if (alpha(start) >= 8) throw Error('开孔种子落在木框上');
+  const queue = new Int32Array(width * height);
+  const seen = new Uint8Array(width * height);
+  const rows = new Map();
+  queue[0] = start;
+  seen[start] = 1;
+  for (let head = 0, tail = 1; head < tail; head++) {
+    const i = queue[head], x = i % width, y = Math.floor(i / width);
+    if (x === 0 || x === width - 1 || y === 0 || y === height - 1) {
+      throw Error('内窗连到纹理外部');
+    }
+    const [left, right] = rows.get(y) ?? [x, x + 1];
+    rows.set(y, [Math.min(left, x), Math.max(right, x + 1)]);
+    for (const j of [i - 1, i + 1, i - width, i + width]) {
+      if (seen[j] || alpha(j) >= 8) continue;
+      seen[j] = 1;
+      queue[tail++] = j;
+    }
+  }
+  const left = [], right = [];
+  for (const [y, [a, b]] of [...rows].sort((x, y) => x[0] - y[0])) {
+    left.push([a, y], [a, y + 1]);
+    right.unshift([b, y + 1], [b, y]);
+  }
+  const loop = [...left, ...right];
+  const hole = loop.filter(([x, y], i) => {
+    const [u, v] = loop[(i + 1) % loop.length];
+    return x !== u || y !== v;
+  });
+  const ring = [...rect(width, height), ...hole];
+  const ringIndices = ShapeUtils.triangulateShape(vectors(ring.slice(0, 4)), [vectors(hole)]).flat();
+  const paperIndices = ShapeUtils.triangulateShape(vectors(hole), []).flat();
+  const holeXs = hole.map(p => p[0]), holeYs = hole.map(p => p[1]);
+  const l = Math.min(...holeXs), r = Math.max(...holeXs) - 1;
+  const t = Math.min(...holeYs), b = Math.max(...holeYs) - 1;
+  const bounds = [width, height, 0, 0];
+  let ringLeft = width, ringRight = 0;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    if (alpha(y * width + x) < 128) continue;
+    bounds[0] = Math.min(bounds[0], x);
+    bounds[1] = Math.min(bounds[1], y);
+    bounds[2] = Math.max(bounds[2], x + 1);
+    bounds[3] = Math.max(bounds[3], y + 1);
+    if (y >= Math.round(t + (b - t) * .25) && y < t + (b - t) * .65) {
+      ringLeft = Math.min(ringLeft, x);
+      ringRight = Math.max(ringRight, x + 1);
+    }
+  }
+  const goals = [[(l + r) / 2, t], [r, (t + b) / 2], [(l + r) / 2, b], [l, (t + b) / 2]];
+  const bindings = goals.map(([x, y]) => {
+    let best = Infinity, index = -1;
+    for (const [i, [a, b]] of hole.entries()) {
+      const distance = Math.hypot(a - x, b - y);
+      const hit = ringIndices.indexOf(i + 4);
+      if (hit >= 0 && distance < best) {
+        best = distance;
+        index = hit;
+      }
+    }
+    if (index < 0) throw Error('找不到实绘纸窗绑定');
+    const barycentric = [0, 0, 0];
+    barycentric[index % 3] = 1;
+    return {triangle: Math.floor(index / 3), barycentric};
+  });
+  return {width, height, bounds, ringWidth: ringRight - ringLeft, hole, ring, ringIndices, paperIndices, bindings};
+}
+
+const frames = [
+  {side: 'left', bytes: input('chapter-compact-support-v1'), seed: [504, 687], join: [1022, 1040]},
+  {side: 'right', bytes: input('section-compact-support-v1'), seed: [698, 673], join: [153, 1016]},
+].map(frame => ({...frame, ...frameGeometry(frame.bytes, frame.seed)}));
+const candidates = [
+  {age: 'mature', sourceId: 'mature-reference-cutout-v1',
+    anchors: [[398, 555], [373, 901], [719, 534], [649, 846]], inward: [[430, 886], [575, 847]]},
+  {age: 'middle', sourceId: 'middle-reference-bridge-v1',
+    anchors: [[490, 421], [353, 745], [552, 376], [624, 654]], inward: [[437, 796], [551, 717]]},
+];
+const paperBytes = input('parchment-source-v1');
+
+for (const {age, sourceId, anchors, inward} of candidates) {
+  const dir = resolve(output, age);
+  mkdirSync(dir, {recursive: true});
+  const pages = [], patches = [], ports = [], plaques = [];
+  function page(id, bytes) {
+    const {width, height} = PNG.sync.read(bytes);
+    const file = id + '.png';
+    writeFileSync(resolve(dir, file), bytes);
+    const record = {id, path: file, width, height, sha256: digest(bytes)};
+    pages.push(record);
+    return record;
+  }
+  function patch(id, pageId, rest, uv, indices, parentPortId = null) {
+    patches.push({id, pageId, parentPortId, order: patches.length,
+      restXY: rest.flat(), uvXY: uv.flat(), indices,
+      youngPageId: null, materialAges: null, birthAge: 0, matureAge: 1});
+  }
+  const body = page('master', input(sourceId)), sheet = page('paper', paperBytes);
+  const box = rect(body.width, body.height);
+  patch('master', 'master', box, box, quad);
+  for (const frame of frames) page(frame.side, frame.bytes);
+
+  for (const [i, id] of ['chapter-a', 'chapter-b', 'section-a', 'section-b'].entries()) {
+    const frame = frames[i < 2 ? 0 : 1], [x, y] = anchors[i], [jx, jy] = frame.join;
+    const port = id + '-mother-port', u = x / body.width, v = y / body.height;
+    ports.push({id: port, patchId: 'master', widthPx: 13, triangle: u >= v ? 0 : 1,
+      barycentric: u >= v ? [1 - u, u - v, v] : [1 - v, u, v - u]});
+    const transform = ([a, b]) => [x + (a - jx) * .2, y + (b - jy) * .2];
+    const [left, top, right, bottom] = frame.bounds;
+    const [l, t] = transform([left, top]), [r, b] = transform([right, bottom]);
+    const paperId = id + '-paper';
+    const paperUv = frame.hole.map(([a, b]) => [a / frame.width * sheet.width, b / frame.height * sheet.height]);
+    patch(paperId, 'paper', frame.hole.map(transform), paperUv, frame.paperIndices, port);
+    patch(id, frame.side, frame.ring.map(transform), frame.ring, frame.ringIndices, port);
+    plaques.push({id, side: frame.side, framePatchId: id, paperPatchId: paperId, supportPortId: port,
+      framePort: [x, y], readingPort: i === 1 ? inward[0] : i === 3 ? inward[1] : [x, y],
+      readingBounds: [l, t, r - l, b - t], readingRingWidth: frame.ringWidth * .2,
+      textBindings: frame.bindings, paperBindings: frame.bindings});
+  }
+  const manifest = resolve(dir, 'tree_art.json');
+  writeFileSync(manifest, JSON.stringify({schemaVersion: 1, canvas: [body.width, body.height],
+    masterSha256: body.sha256, ages: [0, .18, .42, .7, 1], pages, patches, ports, plaques}));
+  console.log(age, auditFidelityArt(manifest));
+}
