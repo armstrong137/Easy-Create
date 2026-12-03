@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 80,
+  "sourceVersionCount": 81,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -2266,6 +2266,34 @@
       "runtimeReady": false,
       "referencedImages": [
         "review-inputs/mature-left-shoulder-reading-reference.png"
+      ]
+    },
+    {
+      "id": "mature-right-shoulder-reading-donor-v1",
+      "path": "raw/mature-right-shoulder-reading-donor-v1.png",
+      "sha256": "7f4b4047d198c8cc2bc9cacef169d54c1b185dc7067e236ff3d01a8d386efa0d",
+      "bytes": 3312192,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 147996,
+        "alphaOnePixels": 31289,
+        "solidAtLeast240Pixels": 1280543,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1253,
+          1253
+        ]
+      },
+      "prompt": "raw/mature-right-shoulder-reading-donor-v1.prompt.txt",
+      "promptSha256": "6528306cc2c95cf6c353f44489695a3dad395822d0f34ce63b72788847c1202c",
+      "status": "qa_candidate",
+      "role": "成熟树右上节牌附近枝肩与叶脉高清供体，独立实绘候选",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/mature-right-shoulder-reading-reference.png"
       ]
     }
   ],
