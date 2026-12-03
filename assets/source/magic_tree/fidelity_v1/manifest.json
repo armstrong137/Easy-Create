@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 76,
+  "sourceVersionCount": 77,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -2154,6 +2154,34 @@
       "runtimeReady": false,
       "referencedImages": [
         "raw/mature-reference-cutout-v1.png"
+      ]
+    },
+    {
+      "id": "mature-low-right-bough-donor-v1",
+      "path": "raw/mature-low-right-bough-donor-v1.png",
+      "sha256": "52f114af199c3f960cadf52395d7132300cf7ca64de2304a8b0aa0a41ffb7600",
+      "bytes": 1114586,
+      "width": 1822,
+      "height": 863,
+      "alpha": {
+        "zeroPixels": 1160852,
+        "alphaOnePixels": 32157,
+        "solidAtLeast240Pixels": 355518,
+        "total": 1572386,
+        "boundsAtAlpha8": [
+          9,
+          10,
+          1809,
+          850
+        ]
+      },
+      "prompt": "raw/mature-low-right-bough-donor-v1.prompt.txt",
+      "promptSha256": "af47cb3ada51e03361878692ee058a8fda79d9ae62ca4d6a4df035d49e242f9b",
+      "status": "qa_candidate",
+      "role": "成熟低右枝藏于主干及前冠的木质供体。双点对齐后下侧细枝与原轴仍偏离，只作候选",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/mature-low-right-bough-reference.png"
       ]
     }
   ],
