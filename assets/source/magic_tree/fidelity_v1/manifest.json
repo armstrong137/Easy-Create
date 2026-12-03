@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 74,
+  "sourceVersionCount": 75,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -2095,6 +2095,34 @@
       "promptSha256": "57d96b0a4011775652ff45128eb60964a854522bfca8cdaef01af7f6011cacd1",
       "status": "qa_candidate",
       "role": "右前冠后方叶簇补绘供体，仍需解决裁切和高亮差，诊断备选",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/mature-right-front-crop.png"
+      ]
+    },
+    {
+      "id": "mature-right-hidden-leaves-v2",
+      "path": "raw/mature-right-hidden-leaves-v2.png",
+      "sha256": "273edb71ac47a52208eb6a0a930d665d3be5ba3395b9dc8ab6767f180aaea909",
+      "bytes": 2629867,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 408082,
+        "alphaOnePixels": 27609,
+        "solidAtLeast240Pixels": 1058421,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1237,
+          1253
+        ]
+      },
+      "prompt": "raw/mature-right-hidden-leaves-v2.prompt.txt",
+      "promptSha256": "db2c838111fb00d819077bb1179fa81a242939f14b8d32d79658e96ba42ef741",
+      "status": "qa_candidate",
+      "role": "右前冠露出域补绘候选，浏览器和 Flutter 局部姿态复绘通过覆盖检查，尚未整树准入",
       "runtimeReady": false,
       "referencedImages": [
         "review-inputs/mature-right-front-crop.png"

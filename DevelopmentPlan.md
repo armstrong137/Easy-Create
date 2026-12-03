@@ -59,6 +59,16 @@
 
 - ✅ 上章托枝渐隐完成四视口、三底、四镜共 48 对 DPR 3 实绘。全景每张改 46–346 个像素，上章阅读改 377–549 个，24 对下方双牌和上节阅读逐像素相同，阅读纸窗高度仍至少 120。报告位于 build/qa/fidelity-reference-layered/branch-join-fade-matrix.json。仓库分层导出新增 --upper-join-fade 复现此试件，新页哈希与实绘试件一致；13 项导出及资产审计通过。双端仍未实装复核，未替换使用者入口。
 
+- ✅ 756829b 上章承托渐隐与共用地线、成熟根尖阴影合并至 build/qa/fidelity-execution-baseline/mobile-component-review-upper-join。APK v2 签名及 19 项运行资源、双端源码归档 95 项均通过核验。直接用两版移动工程的素材复拍 48 对，差分统计与原试件完全相同。APK SHA-256 为 3f65586c914ef2945a6429ee1794e844983bddb5939256b58d4df90f936528df，源码 ZIP 为 2356a5c98039749e7afca33a633915db7e834169f50e9d82ef33dac4b583b075。实体未运行。
+
+- 🔄 右前冠隐藏供体零位姿态复查定位了旧试件误判：旧脚本在零角度直接跳过供体绘制，统计零差不能证明常驻下层安全。保持木质与叶簇供体常驻后，原位变更 17721 像素。限制到活动冠簇 alpha=255 的位置虽恢复原位零差，但木质供体覆盖降为 0，8 度露底由 290 升至 1451。按角度整体渐显也在 2 度改动 8605 个像素，不能将其直接准入为隐藏层。三组浏览器重复试验记录位于 mature-reference-framing/ 的 right-front-persistent-underpaint-report.json、right-front-opaque-underpaint-report.json 和 right-front-underpaint-transition-report.json。下一步需按局部移动边界裁剪露出域并重审接缝，静态候选未改。
+
+- 🔄 右前冠补绘试用原位与移动冠簇的逐像素 alpha 降幅作裁剪。浏览器 -8 至 +8 度共 11 个姿态，原位 RGBA 零差，没有填上原位和当前姿态均为纯底色的像素。按全画布纯底色口径，+8 度露底 1731→569，-8 度 1659→1576，反向供体缺口仍大。端点缺口双色图 right-front-reveal-missing-mask.png 和逐姿态报告 right-front-reveal-alpha-report.json 位于 mature-reference-framing。只作为隐藏补绘定位试件，未接入运行时发育。
+
+- 🔄 新增 ImageGen 右前冠下层叶簇供体，保存在 mature-reference-framing/right-front-hidden-leaves-v2.png，SHA-256 273edb71ac47a52208eb6a0a930d665d3be5ba3395b9dc8ab6767f180aaea909。旧 alpha≥248 门槛先将反向露底限制在 1303 点。以实际活动域覆盖损失作为最终限制，允许供体经过原冠簇半透明边，共扫 11 个姿态。原位零差、未填原透明处，双端纯底露出降至 0／4，旧供体同掩膜为 118／121。右前冠 8 度对照可见大段裂带消失，但纯底计数未衡量半透明接缝，仍需分辨黑白底透过量与 Flutter 实渲。证据为同目录 right-front-reveal-v2-edge.png 与同前缀 report JSON。
+
+- ✅ 新供体完成浏览器黑白底反算及 Flutter 原生三姿态复绘。原位 alpha≥200、移开后 alpha<128 的位置，-8 度由 2349 降至 2，+8 度由 2391 降至 2，两端没有填上原有透明区，原位逐像素相同。Flutter 使用浏览器生成的三张露出掩膜，验证的是本地原生合成，未验证正式动态生成遮罩的性能或整树连续发育。新供体及提示词加入 fidelity_v1 源清单并标为未准入候选。证据为 mature-reference-framing/right-front-reveal-v2-alpha-audit-report.json 与 right-front-reveal-flutter-alpha.json。
+
 ### 2026-12-02 二维保真执行：转屏保留树体
 
 - ✅ 综合候选转屏采样复现空白帧。已保留上一份可绘制树体并按加载代次切换，桌面三次转屏无抽样空白，四张稳定图哈希与原联审一致。
