@@ -91,3 +91,24 @@ test('上章承托渐隐只替换上章纹理页', (t) => {
   assert.deepEqual(manifest.patches.filter(patch => patch.pageId === altered.id).map(patch => patch.id), ['chapter-a']);
   assert.equal(manifest.patches.find(patch => patch.id === 'chapter-b').pageId, 'left');
 });
+
+test('阅读木纹选项复现成熟及中龄高清页', (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'tree-reading-detail-export-'));
+  t.after(() => rmSync(out, {recursive: true, force: true}));
+  execFileSync(process.execPath, [
+    fileURLToPath(new URL('export-fidelity-reference-candidate.mjs', import.meta.url)),
+    out, '--layered', '--ground-contact', '--upper-join-fade', '--trunk-detail',
+  ]);
+  const variants = [
+    ['mature', 12, [450, 570, 200, 220], '9fb4a782d2d42423eae07ee18f258554d0c7384dc933c175c1b7f16404e1eb4c'],
+    ['middle', 5, [440, 550, 170, 200], 'be972436f794fb26b8eab65ab582741a137d436b4f9cc532e1cb5039802327a7'],
+  ];
+  for (const [age, pages, rect, hash] of variants) {
+    const file = join(out, age, 'tree_art.json');
+    assert.equal(auditFidelityArt(file).pages, pages);
+    const data = JSON.parse(readFileSync(file));
+    const tile = data.readingDetail.find(item => item.id === 'reading-trunk-detail');
+    assert.deepEqual(tile.rect, rect);
+    assert.equal(data.pages.find(page => page.id === tile.id).sha256, hash);
+  }
+});

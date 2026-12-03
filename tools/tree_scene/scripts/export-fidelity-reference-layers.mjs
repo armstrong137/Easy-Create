@@ -128,3 +128,47 @@ export function matureGroundContact({width, data}) {
   }
   return {top, bytes: PNG.sync.write(shadow)};
 }
+
+// 只把两份源图共有实体上的原生细纹加入阅读页。
+export function readingTrunkDetail(base, donor, rect, minimumSize, page) {
+  const [x0, y0, sourceWidth, sourceHeight] = rect;
+  const {width, height} = donor;
+  if (width < minimumSize[0] || height < minimumSize[1]) {
+    throw Error('主干高清供体原生尺寸低于阅读预算');
+  }
+  const tile = new PNG({width, height});
+  const luma = k => donor.data[k] * .2126 + donor.data[k + 1] * .7152 + donor.data[k + 2] * .0722;
+  const baseSample = (x, y, ch) => sample(base,
+    x0 + (x + .5) * sourceWidth / width - .5,
+    y0 + (y + .5) * sourceHeight / height - .5, ch);
+  let covered = 0;
+  for (let y = 10; y < height - 10; y++) {
+    for (let x = 10; x < width - 10; x++) {
+      if (baseSample(x, y, 3) < 248) continue;
+      const edge = Math.min(x * sourceWidth / width, y * sourceHeight / height,
+        (width - 1 - x) * sourceWidth / width, (height - 1 - y) * sourceHeight / height);
+      const q = Math.max(0, Math.min(1, (edge - 2) / 16));
+      if (q === 0) continue;
+      const i = (y * width + x) * 4;
+      let low = 0;
+      let valid = true;
+      for (const dy of [-9, 0, 9]) {
+        for (const dx of [-9, 0, 9]) {
+          const k = ((y + dy) * width + x + dx) * 4;
+          if (donor.data[k + 3] < 248 || baseSample(x + dx, y + dy, 3) < 248) valid = false;
+          low += luma(k);
+        }
+      }
+      if (!valid) continue;
+      const residual = Math.max(-16, Math.min(16, luma(i) - low / 9));
+      for (let ch = 0; ch < 3; ch++) {
+        tile.data[i + ch] = Math.round(Math.min(255, Math.max(0, baseSample(x, y, ch) + residual)));
+      }
+      tile.data[i + 3] = Math.round(255 * q * q * (3 - 2 * q));
+      covered += tile.data[i + 3] > 0;
+    }
+  }
+  const id = 'reading-trunk-detail';
+  page(id, PNG.sync.write(tile));
+  return {id, rect, covered};
+}
