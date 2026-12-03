@@ -218,7 +218,12 @@ for (const {age, sourceId, anchors, inward} of candidates) {
     optionalPages.readingDetail = [matureRootDetail(
       image, PNG.sync.read(input('mature-root-neck-detail-v1')), page,
     )];
-    optionalPages.sourceLayers = splitMatureReference(image, [...anchors, ...inward], page);
+    const {matureReferenceVisibleLayers: layout} = JSON.parse(readFileSync(new URL('art_layout.json', source)));
+    if (layout.sourceId !== sourceId || layout.masterSha256 !== body.sha256 ||
+        layout.canvas[0] !== body.width || layout.canvas[1] !== body.height) {
+      throw Error('成熟分层坐标与当前母稿不一致');
+    }
+    optionalPages.sourceLayers = splitMatureReference(image, [...anchors, ...inward], layout, page);
     if (groundContact) {
       const {top, bottom, bytes} = matureGroundContact(image);
       if (rootFraming) optionalPages.readingGroundY = Math.max(bottom, optionalPages.readingGroundY);

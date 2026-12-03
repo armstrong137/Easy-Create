@@ -1,12 +1,5 @@
 import { PNG } from 'pngjs';
 
-// 这是静态联审确认的母稿坐标。右前冠分区保留正在承托枝牌的固定枝肩。
-const polygons = [
-  [[208,103],[461,55],[610,105],[687,196],[697,279],[645,340],[585,347],[566,313],[530,299],[492,310],[457,349],[366,391],[257,396],[204,285]],
-  [[38,539],[196,542],[224,578],[300,574],[381,605],[416,639],[396,678],[313,689],[257,670],[216,674],[189,702],[114,728],[43,705],[16,666]],
-  [[774,541],[953,537],[1054,624],[1041,830],[941,870],[832,834],[818,810],[875,780],[939,779],[964,747],[888,715],[838,726],[802,752],[759,754],[732,713],[755,656]],
-];
-const fixedBough = [[704,774],[732,750],[756,748],[776,738],[799,729],[819,709],[843,702],[866,693],[896,683],[927,681],[954,697],[958,714],[935,721],[902,722],[873,734],[851,744],[819,762],[793,775],[769,804],[736,820],[713,818]];
 const layerIds = ['rear-crown', 'left-middle-crown', 'right-front-crown', 'shared-wood-and-foliage'];
 
 function inside(polygon, x, y) {
@@ -18,8 +11,10 @@ function inside(polygon, x, y) {
   return hit;
 }
 
-export function splitMatureReference(image, anchors, page) {
+export function splitMatureReference(image, anchors, layout, page) {
   const {width, height, data} = image;
+  const polygons = layerIds.slice(0, 3).map(id => layout.visibleSource[id]);
+  const fixedBough = layout.fixedRightShoulder;
   const owner = new Uint8Array(width * height);
   const bounds = layerIds.map(() => [width, height, 0, 0]);
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
@@ -52,7 +47,7 @@ export function splitMatureReference(image, anchors, page) {
     page(id, PNG.sync.write(region));
     offsets[id] = [l,t];
   }
-  return {pageId: 'master', layers: [layerIds[0], layerIds[3], layerIds[1], layerIds[2]], offsets};
+  return {pageId: 'master', layers: layout.layerOrder, offsets};
 }
 
 function sample(image, x, y, channel) {
