@@ -6,9 +6,11 @@ import { PNG } from 'pngjs';
 import { ShapeUtils, Vector2 } from 'three';
 
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
+import { matureRootDetail, splitMatureReference } from './export-fidelity-reference-layers.mjs';
 
 const source = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
-const output = resolve(process.argv[2] ??
+const layered = process.argv.includes('--layered');
+const output = resolve(process.argv.slice(2).find(arg => arg !== '--layered') ??
   fileURLToPath(new URL('../../../build/qa/fidelity-reference-candidate/', import.meta.url)));
 const rect = (w, h) => [[0, 0], [w, 0], [w, h], [0, h]];
 const quad = [0, 1, 2, 0, 2, 3];
@@ -123,7 +125,8 @@ for (const {age, sourceId, anchors, inward} of candidates) {
       restXY: rest.flat(), uvXY: uv.flat(), indices,
       youngPageId: null, materialAges: null, birthAge: 0, matureAge: 1});
   }
-  const body = page('master', input(sourceId)), sheet = page('paper', paperBytes);
+  const master = input(sourceId);
+  const body = page('master', master), sheet = page('paper', paperBytes);
   const box = rect(body.width, body.height);
   patch('master', 'master', box, box, quad);
   for (const frame of frames) page(frame.side, frame.bytes);
@@ -146,7 +149,15 @@ for (const {age, sourceId, anchors, inward} of candidates) {
       textBindings: frame.bindings, paperBindings: frame.bindings});
   }
   const manifest = resolve(dir, 'tree_art.json');
+  const optionalPages = {};
+  if (layered && age === 'mature') {
+    const image = PNG.sync.read(master);
+    optionalPages.readingDetail = [matureRootDetail(
+      image, PNG.sync.read(input('mature-root-neck-detail-v1')), page,
+    )];
+    optionalPages.sourceLayers = splitMatureReference(image, [...anchors, ...inward], page);
+  }
   writeFileSync(manifest, JSON.stringify({schemaVersion: 1, canvas: [body.width, body.height],
-    masterSha256: body.sha256, ages: [0, .18, .42, .7, 1], pages, patches, ports, plaques}));
+    masterSha256: body.sha256, ages: [0, .18, .42, .7, 1], pages, patches, ports, plaques, ...optionalPages}));
   console.log(age, auditFidelityArt(manifest));
 }

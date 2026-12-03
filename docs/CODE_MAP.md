@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-03 06:34:42　对应提交：1a63bf5 之后的工作区状态
+> 生成时间：2026-12-03 06:37:18　对应提交：64c5086 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     296
-  Nodes:     8,462
-  Edges:     28,359
-  DB Size:   35.93 MB
+  Files:     297
+  Nodes:     8,476
+  Edges:     28,407
+  DB Size:   36.00 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,907
-  function        1,869
-  constant        1,668
-  import          1,171
+  function        1,873
+  constant        1,675
+  import          1,173
   variable        954
   class           544
-  file            288
+  file            289
   enum_member     32
   type_alias      19
   enum            8
@@ -34,7 +34,7 @@ Nodes by Kind:
 
 Files by Language:
   dart            132
-  javascript      108
+  javascript      109
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (296 files):
+Project Structure (297 files):
 
 |-- .agents
 |   `-- skills
@@ -350,8 +350,9 @@ Project Structure (296 files):
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
 |       |   |-- export-fidelity-bright-root-candidate.mjs (javascript, 43 symbols)
 |       |   |-- export-fidelity-middle-rear-canopy-detail.mjs (javascript, 54 symbols)
-|       |   |-- export-fidelity-reference-candidate.mjs (javascript, 37 symbols)
+|       |   |-- export-fidelity-reference-candidate.mjs (javascript, 42 symbols)
 |       |   |-- export-fidelity-reference-candidate.test.mjs (javascript, 9 symbols)
+|       |   |-- export-fidelity-reference-layers.mjs (javascript, 9 symbols)
 |       |   |-- export-fidelity-root-material-candidate.mjs (javascript, 66 symbols)
 |       |   |-- export-fidelity-static-candidate.mjs (javascript, 89 symbols)
 |       |   |-- extract-reference-wood-sections.mjs (javascript, 11 symbols)

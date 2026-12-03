@@ -25,3 +25,28 @@ test('从仓库源稿重建两龄静态枝牌与实体端口', (t) => {
     assert.equal(manifest.canvas[0], 1088);
   }
 });
+
+test('分层选项复现移动复验包的成熟纹理', (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'tree-layered-export-'));
+  t.after(() => rmSync(out, {recursive: true, force: true}));
+  execFileSync(process.execPath, [
+    fileURLToPath(new URL('export-fidelity-reference-candidate.mjs', import.meta.url)),
+    out, '--layered',
+  ]);
+  const file = join(out, 'mature', 'tree_art.json');
+  assert.deepEqual(auditFidelityArt(file), {pages: 9, patches: 9, ports: 4, plaques: 4});
+  const manifest = JSON.parse(readFileSync(file));
+  assert.deepEqual(manifest.sourceLayers.layers,
+    ['rear-crown', 'shared-wood-and-foliage', 'left-middle-crown', 'right-front-crown']);
+  assert.deepEqual(manifest.readingDetail[0].rect, [435, 1025, 210, 210]);
+  const expected = {
+    'root-neck-detail': 'ff2ac784a8d9906204580946f8a9f167b5eca4dd4aa74543f0f0caf6593236d9',
+    'rear-crown': 'dda482d753fc1fa255282c7802c11dfef4fc28314850e273b7df172a5c36d61d',
+    'shared-wood-and-foliage': '57a39ec62fe2c5920e3ed9bf1b98b9fbe6b1f1d41276d889330a314bb5ac7349',
+    'left-middle-crown': 'ed63381fac8cc07fa40f867ac7c8db933b048104fecf5c8cfa129374d1e9b615',
+    'right-front-crown': '74d35ae6198d74cc52acefd9a15da72a490bc3b074013978d8cf24ac3bbf86bc',
+  };
+  for (const [id, hash] of Object.entries(expected)) {
+    assert.equal(manifest.pages.find(page => page.id === id).sha256, hash);
+  }
+});
