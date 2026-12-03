@@ -130,7 +130,7 @@ export function matureGroundContact({width, data}) {
 }
 
 // 只把两份源图共有实体上的原生细纹加入阅读页。
-export function readingTrunkDetail(base, donor, rect, minimumSize, page) {
+export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'reading-trunk-detail') {
   const [x0, y0, sourceWidth, sourceHeight] = rect;
   const {width, height} = donor;
   if (width < minimumSize[0] || height < minimumSize[1]) {
@@ -168,7 +168,6 @@ export function readingTrunkDetail(base, donor, rect, minimumSize, page) {
       covered += tile.data[i + 3] > 0;
     }
   }
-  const id = 'reading-trunk-detail';
   page(id, PNG.sync.write(tile));
   return {id, rect, covered};
 }
