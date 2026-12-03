@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 67,
+  "sourceVersionCount": 74,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -1901,6 +1901,203 @@
       "runtimeReady": false,
       "referencedImages": [
         "raw/middle-shoulder-rear-canopy-composite-candidate-v2.png"
+      ]
+    },
+    {
+      "id": "mature-reference-cutout-v1",
+      "path": "raw/mature-reference-cutout-v1.png",
+      "sha256": "0c6dc9190b432bb350eed0718a3b4abc167039b13bc825b7aee3226dfd92267b",
+      "bytes": 1987054,
+      "width": 1088,
+      "height": 1446,
+      "alpha": {
+        "zeroPixels": 890889,
+        "alphaOnePixels": 22227,
+        "solidAtLeast240Pixels": 545606,
+        "total": 1573248,
+        "boundsAtAlpha8": [
+          43,
+          89,
+          1024,
+          1325
+        ]
+      },
+      "prompt": "raw/mature-reference-cutout-v1.prompt.txt",
+      "promptSha256": "61abea6e99c03e1d540c3f9867ede9e06b3313875c1b2a65b6c40b04c8ffad9c",
+      "status": "qa_candidate",
+      "role": "源自批准正视图的成熟透明候选，已经静态配准，实体手机待验",
+      "runtimeReady": false,
+      "referencedImages": [
+        "../references/树形正视图.png"
+      ]
+    },
+    {
+      "id": "middle-reference-bridge-v1",
+      "path": "raw/middle-reference-bridge-v1.png",
+      "sha256": "03e1dba5ef62e4ed9add5a352d4d414601c12fbc9f918836a4cba01d14754ee1",
+      "bytes": 950012,
+      "width": 1088,
+      "height": 1445,
+      "alpha": {
+        "zeroPixels": 1221302,
+        "alphaOnePixels": 61387,
+        "solidAtLeast240Pixels": 216096,
+        "total": 1572160,
+        "boundsAtAlpha8": [
+          152,
+          136,
+          940,
+          1336
+        ]
+      },
+      "prompt": "raw/middle-reference-bridge-v1.prompt.txt",
+      "promptSha256": "4d94a5b126085126dc387e8ab4b0c2bd22e955d477601853a66ad878b7dd3385",
+      "status": "qa_candidate",
+      "role": "与新成熟母稿对应的独立中龄源稿，已做两龄静态联审",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-reference-cutout-v1.png"
+      ]
+    },
+    {
+      "id": "section-compact-support-v1",
+      "path": "raw/section-compact-support-v1.png",
+      "sha256": "c7e9457f1af21b4afa181853842b16f0bbf2d996672994817a378795fa6b7b44",
+      "bytes": 1043638,
+      "width": 1145,
+      "height": 1374,
+      "alpha": {
+        "zeroPixels": 1159700,
+        "alphaOnePixels": 61395,
+        "solidAtLeast240Pixels": 305504,
+        "total": 1573230,
+        "boundsAtAlpha8": [
+          30,
+          76,
+          1044,
+          1262
+        ]
+      },
+      "prompt": "raw/section-compact-support-v1.prompt.txt",
+      "promptSha256": "b1cb5eefe1ed8121c78b1e1584b355f522945e9d3997b133741e39ff8cd08cab",
+      "status": "qa_candidate",
+      "role": "带左向短实心木枝的右节框，窗内需环网格",
+      "runtimeReady": false,
+      "referencedImages": [
+        "../references/章节目枝直接承托效果图.png",
+        "review-inputs/middle-wood-grid.png"
+      ]
+    },
+    {
+      "id": "chapter-compact-support-v1",
+      "path": "raw/chapter-compact-support-v1.png",
+      "sha256": "1131c1f2ff0bc6cb71021e1a2e918fec385ce82af2492f8021426eb24bd278db",
+      "bytes": 1164986,
+      "width": 1145,
+      "height": 1374,
+      "alpha": {
+        "zeroPixels": 1160110,
+        "alphaOnePixels": 21878,
+        "solidAtLeast240Pixels": 359100,
+        "total": 1573230,
+        "boundsAtAlpha8": [
+          61,
+          36,
+          1083,
+          1337
+        ]
+      },
+      "prompt": "raw/chapter-compact-support-v1.prompt.txt",
+      "promptSha256": "bba5e9cc5ba7b4c9f382b399dbf56f9ed05d5e46d80b1578c90cff1ebc802d27",
+      "status": "qa_candidate",
+      "role": "带右向短实心木枝的左章框，窗内需环网格",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/section-compact-support-v1.png"
+      ]
+    },
+    {
+      "id": "mature-root-neck-detail-v1",
+      "path": "raw/mature-root-neck-detail-v1.png",
+      "sha256": "bb5b0090f44cf4421111e98d653ef5524dfb8616f6690269b4d2d7a59b36d2ba",
+      "bytes": 3619229,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 22505,
+        "alphaOnePixels": 1804,
+        "solidAtLeast240Pixels": 1543772,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1253,
+          1253
+        ]
+      },
+      "prompt": "raw/mature-root-neck-detail-v1.prompt.txt",
+      "promptSha256": "384140d4ebc72cc6773dfcd5446ece538412031d7bb5406c00c1021856b1791f",
+      "status": "qa_candidate",
+      "role": "成熟根颈近景细纹供体，母稿源区 435,1025,210,210",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/mature-root-neck-crop.png"
+      ]
+    },
+    {
+      "id": "mature-right-hidden-wood-v1",
+      "path": "raw/mature-right-hidden-wood-v1.png",
+      "sha256": "df3f8b55af3d8a860d94c14012d3d5c5b73920ebb4c44dcee70610fc54c0204a",
+      "bytes": 455981,
+      "width": 1280,
+      "height": 1229,
+      "alpha": {
+        "zeroPixels": 1424071,
+        "alphaOnePixels": 6480,
+        "solidAtLeast240Pixels": 133870,
+        "total": 1573120,
+        "boundsAtAlpha8": [
+          0,
+          575,
+          1038,
+          1215
+        ]
+      },
+      "prompt": "raw/mature-right-hidden-wood-v1.prompt.txt",
+      "promptSha256": "4c01ff2a27dcd0c873135492ce7da29e86ffd5d353732051941429e5b78b83d7",
+      "status": "qa_candidate",
+      "role": "右前冠后方粗枝补绘供体，遮挡移除后仍见断缝，诊断备选",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/mature-right-front-crop.png"
+      ]
+    },
+    {
+      "id": "mature-right-hidden-leaves-v1",
+      "path": "raw/mature-right-hidden-leaves-v1.png",
+      "sha256": "fa6a15009fcadcfcbb043a47c77ad0109636d27ec2591ee8a09f1891a95c2e90",
+      "bytes": 2005909,
+      "width": 1280,
+      "height": 1229,
+      "alpha": {
+        "zeroPixels": 589320,
+        "alphaOnePixels": 34950,
+        "solidAtLeast240Pixels": 818748,
+        "total": 1573120,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1241,
+          1228
+        ]
+      },
+      "prompt": "raw/mature-right-hidden-leaves-v1.prompt.txt",
+      "promptSha256": "57d96b0a4011775652ff45128eb60964a854522bfca8cdaef01af7f6011cacd1",
+      "status": "qa_candidate",
+      "role": "右前冠后方叶簇补绘供体，仍需解决裁切和高亮差，诊断备选",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/mature-right-front-crop.png"
       ]
     }
   ],

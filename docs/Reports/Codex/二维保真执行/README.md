@@ -1188,3 +1188,47 @@ Android ARM64 包位于 `build/qa/fidelity-execution-baseline/android-g0-capture
 - 同组件原有阅读相机直接套新清单，24 个牌位中有 15 个越出画布或上下安全区，纸窗最低约 112.77 逻辑像素。需要接入已经在独立画布验证的内收挂点、按框尺寸和纸窗范围取景，再复跑读取真实组件结构的近景。原位全景及读窗诊断位于同目录 `component-rest-review-strip.png`、`component-rest-review.json`，试件导出与复跑见 `stage-component-rest.cjs`、`component-rest-review_test.dart`，九图哈希见 `component-rest-hashes.json`。正式大纲入口仍未切换。
 
 - 绘制组件在候选清单提供阅读端口、实体框范围和框宽时，按同一配置信息计算近景与纹理筛选。章框沿用宽度预算，节窗按 122 逻辑像素排版。三视口中龄和成熟实际绘制 18 个近景，24 个牌位全部在画布和约定安全区内，纸窗均不少于 120。复现口径与上一轮相同，源清单仅增加上述字段。旧清单沿用原阅读数据。此接入目前只解决静态镜头，双席切换中的沿木质路线仍在独立试件，未经正式大纲或两端设备检验。近景见同目录 `component-reading-*.png`。
+
+- 补采 844 × 409、932 × 430 的真实组件桌面横屏。DPR 3 两龄在两个视口各采三个阅读模式，共实绘 12 图，16 个牌位均在固定画布安全范围，纸窗≥120。复跑与报告为同目录 `component-landscape-review_test.dart` 与 `component-landscape-review.json`。
+- 本地 `build/qa/fidelity-execution-baseline/mobile-component-review-5aba8de/` 包含新三龄、左右环框和静态阅读机制的独立 Android ARM64 APK 与双端源码归档。APK 签名 v2，最低 Android API 24。与清单及工程核对三龄 13 项资源，SHA-256 为 `e859e3cbecfc98644729b861da8cc77a7f85b558a07f654a869d247b6a2ec712`。ZIP 共 89 项文件逐条核对，SHA-256 为 `1dbc38c2d0d43854fa2cb224adbf867abc5df58294a3c03b4826913954463b26`。ADB 未发现实体设备，iPhone 源码工程需 macOS/Xcode 签名。此为新资产静态候选，高清贴片、连续发育及正式大纲接入仍待完成。
+
+- 在独立成熟清单按既有阅读纹理机制接入根颈细纹。1254 × 1254 原生纹理对应母稿 (435,1025) 起的 210 × 210 区域，PNG SHA-256 为 `ff2ac784a8d9906204580946f8a9f167b5eca4dd4aa74543f0f0caf6593236d9`。Windows Flutter 用实际组件对照有无此页。430、900 宽下方双席分别有 134100、914822 个 RGB 像素变化，alpha 最大差为 0。430 宽上章与该页相交并加载，alpha 最大差为 1，900 宽上章不加载且全图无变化。放大取样下 RGB 最大差 31，仍待目视复核补绘与母稿过渡。独立清单、复跑和前后原图见同目录 `component-root-detail/`、`stage-component-root-detail.cjs`、`component-root-detail_test.dart`、`component-root-detail-audit.json` 和 `component-root-*.png`。先前两端复验包尚未纳入该页。
+
+- 430 宽的原像素同位并排检查可见根脊内的新增纹路，未观察到明显的矩形接缝。差分包络起始 0–7 物理像素环最大通道差的均值为 1.11，内侧 64 像素起为 9.95。900 宽分别为 0.64 和 9.81，但差分包络到达截图最底行，不能验证下沿完整过渡。见同目录 `component-root-seam-comparison.png` 和 `component-root-seam-review.json`。
+
+- 在同宽 900 × 1500 的补充诊断视口获取未裁边的下方双席，DPR 3。差分包络距截图底部 320 物理像素。外圈 0–7 物理像素的最大通道差为 3，均值 0.41，alpha 零差。该高视口只用于观察完整补绘边缘，900 × 1280 的截图仍保持原验收记录。报告为同目录 `component-root-tall-seam-review.json`。
+- 已将根颈阅读页纳入本地 `build/qa/fidelity-execution-baseline/mobile-component-review-root-detail/`。Android ARM64 APK 通过 v2 签名和 14 项资源哈希核对。双端源码 ZIP 共 90 项逐条校验，SHA-256 为 `8d6c8874a7b5a285989d83f75d93b818fcc5ec0f2930912d8b91a4d875fb33b0`。Android 尚未发现实体设备，iPhone 未装机。
+
+- 成熟母稿以三块人工源坐标多边形区分后上方、左侧和右前方的可见冠层，剩余木质和枝叶保留在共享页。四页独占原始像素，导出保持原始 RGBA 和整数偏移。Windows Flutter 实际组件合成四页并应用同一牌面与根颈阅读纹理，430、900 宽各采全景和下方双席，另采 430 宽上章，五组 DPR 3 均与单页母稿实绘逐像素完全相同。加载记录确认四个分区均被解码，且分区路径没有读取整张母稿。遮挡下延伸未补，分区边界尚未验证发育时移动。证据为同目录 `component-layered-mature/`、`component-layered-mature-audit.json`、`component-layered-mature-render-audit.json` 与 `component-layered-mature_test.dart`。
+
+- 用内置 ImageGen 基于成熟右前冠同位裁片制作隐藏粗枝供体。Chrome Canvas 以矩形 (660,472,380,365) 试配，只保留静止时处于原右前冠高覆盖范围内的供体像素，保留 4995 个，裁去 8046 个。零位移时关闭供体，静止像素保持一致。上移 12／36 源像素时供体分别影响 4585／4748 个可见像素，能接出中间木纹，但仍可见明显横向断缝和边缘锯形。该负例表明现有粗分区会把固定木体和细枝一起移走，静态合成通过的图不能直接变形。后续应把固定木质与活动冠簇按可见交界拆开，再验证隐藏木体接合。见同目录 `right-front-hidden-wood.png`、对应提示词、`right-front-hidden-displacement.png`、`right-front-hidden-small-displacement.png` 和对应报告。未替换送审版本。
+
+- 沿可见枝肩标注固定木体，将 5346 个像素从活动页改归共享页。Flutter 实际组件的五个静态视图仍逐像素一致。Chrome 同位上移 36 像素后粗枝保持在原位，但 300 × 220 诊断区新增纯底色像素由旧试件 8405 增至 9637。恢复完整供体范围并移到固定木体背后也未减少露底。问题落在叶簇活动边界与缺失的下层叶片，继续扩大粗枝供体无法解决。记录为同目录 `component-layered-mature-wood-fixed-render-audit.json`、`right-front-fixed-displacement.png`、`right-front-fixed-report.json` 和 `right-front-under-fixed-report.json`。当前仅保留独立试件。
+
+- 以内置 ImageGen 补绘右前冠下层叶簇，将供体限在静止时被原冠覆盖的位置，置于固定木体和活动冠后方。Chrome 同一 300 × 220 区域上移 36 源像素时，新增纯底色由 9637 降至 6042，上移 12 时仍有 1782。静止帧关闭供体，原图零差。近景中仍有多边裁切轮廓，部分后层高光也偏亮，供体仅作试件。证据为 `right-front-hidden-leaves.png`、提示词、`right-front-under-leaves-displacement.png` 及对应 JSON。需要沿独立枝叶轮廓缩小活动域后重新试配。
+
+- 缩小到单组枝叶，活动页可见像素由 45476 减为 12160，固定枝肩与外侧叶簇保留。保持同一背景供体、遮挡范围及采样区，上移 36 源像素时新增纯底色由 6042 降至 1047。另作绕源坐标 (851,685) 转动 8 度的试件，新增纯底色为 290，此数值对应较小的不同动作。轮廓仍可见切叶与高亮断点，暂不进入正式发育。实际 Flutter 组件按新分区静态合层，五个相同镜头与母稿逐像素一致。证据位于同目录 `right-front-small-cluster-displacement.png`、`right-front-small-cluster-pivot.png`、对应 JSON 和 `component-layered-mature-small-cluster-render-audit.json`。
+
+- 为区分轮廓切割问题与取样问题，在 Flutter 原生画布对母稿右前冠的 220 × 138 局部使用固定 UV 网格，矩形边界固定，内部位移向边界衰减。五档位移中，零位移与原图 RGBA 完全相同，矩形外各档均零差。端点位移约 13.83 源像素，三角形最小有符号面积比为 0.709，原 alpha≥128 后变成 0 的像素最多 2 个。近景中未出现硬切口，但部分叶片被压挤，且位移并非同范围旋转的等量对照。该试件用于素材区边界压力检查，不作为连续发育实现或 G2 证据。见 `leaf-boundary-pressure_test.dart`、`leaf-boundary-pressure-audit.json`、`leaf-boundary-pressure-review.png`。
+
+- 实际 `IllustratedArtAsset` 分别实绘中龄和成熟的四个纸窗轮廓、隔离的四个环框，以及真纹理整矩形反例。430 × 932 与 900 × 1280、DPR 3 共四组，用纸窗满 alpha 区向内再避开 2 个物理像素选点，累计 930356 个窗内样点。环框始终为 alpha 0，整矩形反例有 11420 个残留，最高 alpha 4。此验证覆盖全景绘制的窗内隔离，保留框缘搭接、黑白羊皮背景观感和实机的独立门槛。复跑及窗口逐组数值见 `component-ring-aperture_test.dart` 和 `component-ring-aperture-audit.json`。
+
+- 同场景以原纸网格生成实际窗缘取样，比较有树及移除树体的羊皮底实绘。四组原有满 alpha 内窗及其内侧两物理像素均零差。原窗外两像素带中，18371 个位置受后方树体影响超过 1 级，该带含木纹半透明边缘和正常的画面间隙，不能将所有变化认定为纸面漏缝。纸网格整体放大 0.5% 的独立试件把外带差异点减到 12636，却在内带引入 7 个高差异点，最大 229。该办法不纳入候选；后续若处理边缘，应以局部木框实体覆盖约束搭接。证据位于同目录 `component-ring-edge-audit.json`、`component-ring-edge-pad-audit.json` 及两份同名前缀 Flutter 测试。
+
+- 分离实绘木框 alpha，把纸窗外两物理像素范围按木框覆盖分档。两龄两视口三底共 12 组，窗内两像素带均为零差，完全不透明木框位置均无超过一级的色差。黑、白、羊皮底窗外超过 32 级的色差分别有 2739、5223、5089 处，其中分别有 2709、4411、4397 处的木框覆盖低于 alpha 192。局部修补若选择这些区域，会触及薄木纹或正常空隙，不能按整圈处理。报告和复跑见同目录 `component-ring-wood-coverage-three-mattes.json` 和对应 Flutter 测试。
+
+- 补齐新中龄和成熟静态候选的真实母稿哈希、四个母枝网格端口、纸面与木框共同端口及根颈高清纹理覆盖量。八个全景挂点都在原母稿高 alpha 实体上，每个点周围 13 × 13 内至少 140 个源像素达到 alpha 248。仓库 `audit-fidelity-art.mjs` 对两龄清单各确认 9 个网格、4 个端口、4 个枝牌。分别篡改源哈希、UV、父端口、纸窗绑定、层序及三角朝向，两龄各六个反例均被拒绝，仓库审计回归九项通过。清单为同目录 `component-static-audited/`，可追溯报告为 `component-static-admission-audit.json`。这次审计使用静态整页母稿，分区下的隐藏延伸、手机整体美术和实机依然待验。
+
+- 将已审计的成熟端口清单与固定枝肩的四层原位纹理合并。四个全景端口及其四个阅读位置都落在共享固定层的高 alpha 实体像素。四层按偏移还原 682359 个非透明源像素，无重叠或遗漏；右前页偏移一像素的反例被拒绝。正式静态审计通过。实际 Windows Flutter 加载器从四层合成，未请求整张母稿，1:1、三档全景及四个阅读镜头共八组与单页母稿逐像素一致。母稿文件只留在诊断目录供通用审计读取。报告为同目录 `component-static-layer-port-audit.json`、`component-static-layer-port-render-audit.json`。正式入口、手机画质与发育仍未验收。
+
+- 最新静态移动复验工程位于本地 `build/qa/fidelity-execution-baseline/mobile-component-review-layered/`，纳入成熟四个可见层、根颈阅读页和两龄已审计端口。源码 ZIP 共 93 项，SHA-256 为 `59708fb24701385bcdf2466e9beb800ee17dff05e84ce02ab98ae882e8d7cc3a`。Android ARM64 APK 验证了 v2 签名、17 项运行资源和成熟整图未打包，SHA-256 为 `a3271d68ffdfb9fb6819c2d2d68028c0d293924e63476325ec2efa05896c5f21`。直接读取复验工程中无成熟整图的素材，Windows Flutter 八镜与独立整图基线逐像素一致。桌面复跑报告为原证据目录的 `component-mobile-layer-package-render-audit.json`。ADB 未发现实体设备，仍待 Android 和 iPhone 截图、转屏与性能记录。
+
+- 用复验工程原始资产和入口另编 Flutter Web。Chrome DPR 3 同构建分层与单页母稿共六镜逐像素零差，分层未加载成熟整图，实际请求页按 SHA-256 核对。再与 Windows 实际绘制组件进行相同背景与尺寸对照，两个全景和 900 宽上章的近似前景最大通道差 p99 为 1，下方双席三宽为 16–17，超过 8 级的像素集中在根颈补绘所在的下方区域。跨后端近景差异尚需关闭补绘做单变量复验。见同目录 `layered-web-parity.json`、`layered-web-native-comparison.json` 和实绘 PNG。该 Web 构建只用于本地证据，Android 与 iPhone 实体验收仍待进行。
+
+- 单变量复查发现首轮 Windows 脚本调用加载器时未启用阅读纹理，Chrome 则实际加载根颈页。原 16–17 属于输入配置不一致。令两端都关闭根颈页，360／430／900 宽双席 p99 为 2／1／1。再令两端都开启并确认 Chrome 响应实际 SHA、Windows 实际请求根颈页，p99 为 2／2／1。两轮超过 32 级的像素数各宽不变，仍有局部跨后端差异，未把 p99 作为全图相同的依据。复跑见同目录 `layered-web-root-toggle-parity.json`、`layered-web-native-no-root-comparison.json`、`layered-web-native-with-root-comparison.json`。未修改复验引擎或移动包。
+
+- 保持根颈补绘、牌面和镜头相同，诊断清单仅取消标题绑定。三档原图超过 32 级的色差分别有 6255、6230、6258 个像素。用同后端去字前后的真实差分生成文字区域掩码，原高差异中分别有 6227、6216、6248 个落在文字掩码内。两端都去字后仍有 28、14、10 个外部高差异，峰值分别为 205、219、186，需另做坐标归因。证据为同目录 `layered-web-native-text-attribution.json`、`layered-web-text-toggle-parity.json`。候选包保留实际文楷标题。
+
+- 将去字后的 52 个高色差点按原位纸窗轮廓与组件读窗变换重新定位。全部在枝牌框包络内，32 个距纸窗轮廓不超过 2 个物理像素。两后端保持同一几何与镜头，仅替换为同尺寸全透明纸纹，52 个原点中仍有 26 个超过 32 级，但三档峰值从 205／219／186 降至 70／70／89。该对照显示纸层参与峰值，余差不能全归给纸。未以桌面极值为由修改候选资产。见同目录 `layered-web-native-edge-attribution.json` 和 `layered-web-native-edge-paper-isolation.json`。
+
+- 对最新分层复验包的 Flutter Web 构建做 Chrome DPR 3 尺寸回环。在下方双席依次 430 × 932 → 932 × 430 → 900 × 1280 → 430 × 932，各阶段素材请求 9／1／1／1 项，切换期间每步采七帧。在上章镜头 900 × 1280 → 430 × 932 → 900 × 1280，窄屏新增根颈页并将其响应延迟 700ms，请求 8／2／1 项。两组共 35 个过渡采样无树体空白，回到原尺寸的稳定 PNG 哈希与起点完全一致。七张稳定原图与证据见同目录 `layered-rotate-*.png`、`layered-web-rotation-audit.json`。此为桌面模拟尺寸，未代替实体转屏或设备内存数据。
