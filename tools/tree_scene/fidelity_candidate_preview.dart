@@ -145,7 +145,11 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
       debugOverlay: widget.debugOverlay,
       showRootGlow: widget.showRootGlow,
       referenceAsset: widget.comparison == 'master' && _age == 'mature'
-          ? 'assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png'
+          ? const String.fromEnvironment(
+              'TREE_FIDELITY_REFERENCE_ASSET',
+              defaultValue:
+                  'assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png',
+            )
           : null,
     );
     return Scaffold(

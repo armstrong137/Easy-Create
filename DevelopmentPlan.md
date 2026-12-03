@@ -153,6 +153,10 @@
 
 - ✅ 最新中龄四个静态可见层的坐标归入 art_layout.json，由 --middle-layers 可选重建。14 项 Node 检查和六对 Flutter 阅读复绘通过，与整图像素零差；幼苗及成熟所有输出逐字节相同。仍属静态候选，实体叶缘和跨龄动态遮挡待验证，移动包尚未重建。
 
+- ✅ 7486aa1 中龄四层移动包位于 build/qa/fidelity-execution-baseline/mobile-component-review-middle-layers。APK v2 签名、28 项运行资源、双端源码档 104 项均通过哈希核验，包中没有两龄重复母稿。直接以暂存包复绘六对中龄阅读，原位合层和整图 RGBA 零差。APK SHA-256 为 f9a8d49188b28585c84ca08aa790a644212720c651c4ee516b3865ca05aea612，源码 ZIP 为 c2722bf52b3e73eaeef8fb53f139b630baa5fa5f601f1f6787dbd3027f8bc521。实体设备未运行。
+
+- ✅ 最新成熟参考的独立 Web 复验入口可由 TREE_FIDELITY_REFERENCE_ASSET 指定与分层清单哈希相同的母稿。旧默认素材尺寸是 1254 方形，与最新 1088×1446 清单不匹配。独立 Web 对照实际请求母稿 SHA 与清单相同，Chrome DPR 3 的 430 全景、430 阅读、900 阅读三个镜头在关闭额外接地影后 RGBA 零差，保留接地影时分别有约 4.3万／8.0万／42.1万差异像素。报告在 latest-reference-comparison-web/comparison-audit.json；移动包未增加两龄整图，实体未运行。
+
 ### 2026-12-02 二维保真执行：转屏保留树体
 
 - ✅ 综合候选转屏采样复现空白帧。已保留上一份可绘制树体并按加载代次切换，桌面三次转屏无抽样空白，四张稳定图哈希与原联审一致。
