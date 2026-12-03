@@ -141,7 +141,7 @@ export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'r
   const baseSample = (x, y, ch) => sample(base,
     x0 + (x + .5) * sourceWidth / width - .5,
     y0 + (y + .5) * sourceHeight / height - .5, ch);
-  let covered = 0;
+  let covered = 0, left = width, top = height, right = 0, bottom = 0;
   for (let y = 10; y < height - 10; y++) {
     for (let x = 10; x < width - 10; x++) {
       if (baseSample(x, y, 3) < 248) continue;
@@ -165,9 +165,18 @@ export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'r
         tile.data[i + ch] = Math.round(Math.min(255, Math.max(0, baseSample(x, y, ch) + residual)));
       }
       tile.data[i + 3] = Math.round(255 * q * q * (3 - 2 * q));
-      covered += tile.data[i + 3] > 0;
+      if (tile.data[i + 3] === 0) continue;
+      covered++;
+      left = Math.min(left, x);
+      top = Math.min(top, y);
+      right = Math.max(right, x + 1);
+      bottom = Math.max(bottom, y + 1);
     }
   }
   page(id, PNG.sync.write(tile));
-  return {id, rect, covered};
+  const contentRect = [
+    x0 + left * sourceWidth / width, y0 + top * sourceHeight / height,
+    (right - left) * sourceWidth / width, (bottom - top) * sourceHeight / height,
+  ];
+  return {id, rect, covered, contentRect};
 }

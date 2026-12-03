@@ -170,8 +170,14 @@ _manifestReading(
 double _readingFrameWidth(ui.Size viewport) =>
     math.min(viewport.width * .42, 180);
 
-ui.Rect _detailRect(Map<String, dynamic> tile) {
-  final [x, y, width, height] = (tile['rect'] as List).cast<num>();
+ui.Rect _detailRect(Map<String, dynamic> tile, {bool content = false}) {
+  final [
+    x,
+    y,
+    width,
+    height,
+  ] = ((content ? tile['contentRect'] ?? tile['rect'] : tile['rect']) as List)
+      .cast<num>();
   return ui.Rect.fromLTWH(
     x.toDouble(),
     y.toDouble(),
@@ -291,7 +297,8 @@ class IllustratedArtAsset {
         ? detail
               .where(
                 (tile) =>
-                    visible == null || _detailRect(tile).overlaps(visible),
+                    visible == null ||
+                    _detailRect(tile, content: true).overlaps(visible),
               )
               .toList()
         : const <Map<String, dynamic>>[];

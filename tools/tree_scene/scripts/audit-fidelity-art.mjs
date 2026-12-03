@@ -102,6 +102,23 @@ export function auditFidelityArt(input, { masterPath } = {}) {
       x + width <= asset.canvas[0] && y + height <= asset.canvas[1] &&
       Number.isInteger(sampleCount) && sampleCount > 0 && sampleCount <= page.width * page.height,
     tile.id + ' 阅读高清页范围无效');
+    if (tile.contentRect != null) {
+      let left = page.width, top = page.height, right = 0, bottom = 0;
+      for (let row = 0; row < page.height; row++) {
+        for (let column = 0; column < page.width; column++) {
+          if (!page.image.data[(row * page.width + column) * 4 + 3]) continue;
+          left = Math.min(left, column);
+          top = Math.min(top, row);
+          right = Math.max(right, column + 1);
+          bottom = Math.max(bottom, row + 1);
+        }
+      }
+      const expected = [x + left * width / page.width, y + top * height / page.height,
+        (right - left) * width / page.width, (bottom - top) * height / page.height];
+      requireValid(right > left && bottom > top && tile.contentRect.length === 4 &&
+        expected.every((value, index) => Math.abs(value - tile.contentRect[index]) < 1e-8),
+      tile.id + ' 高清页内容范围与实际透明边界不符');
+    }
   }
   const ports = byId(asset.ports, '端口');
   const orders = new Set();

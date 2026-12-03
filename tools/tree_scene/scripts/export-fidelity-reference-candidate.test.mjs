@@ -113,6 +113,7 @@ test('阅读木纹选项复现成熟及中龄高清页', (t) => {
     const shoulder = data.readingDetail.find(item => item.id === 'left-shoulder-detail');
     if (age === 'mature') {
       assert.deepEqual(shoulder.rect, [260, 390, 220, 220]);
+      assert.equal(shoulder.contentRect.length, 4);
       assert.equal(data.pages.find(page => page.id === shoulder.id).sha256,
         '63b3aff3b4845a622f130557aa76732eb4914815a4a833953b177dbe586e980a');
     } else {
