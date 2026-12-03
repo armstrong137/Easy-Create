@@ -4086,5 +4086,162 @@
     },
     "regions": [{"id":"root-right-shadow-donor","source":"raw/mature-right-root-hidden-wood-v1.png","referenceRect":[566,1024,128,128],"trialWindow":[628,1084,654,1118],"status":"待复核右主根揭露遮挡，禁止覆盖原有透明区域"},
       {"id":"root-left-shadow-donor","source":"raw/mature-left-root-hidden-wood-v1.png","referenceRect":[366,1018,128,128],"trialWindow":[428,1054,465,1106],"status":"左主根背侧揭露候选，禁止覆盖原有透明区域"}]
+  },
+  "currentRightBranchStudy": {
+    "status": "拟议解剖对应及中龄低右枝静态试件，尚未准入",
+    "axes": [
+      {
+        "age": "middle",
+        "branch": "right-shoulder",
+        "sourceId": "middle-reference-bridge-v1",
+        "points": [
+          [
+            500,
+            753
+          ],
+          [
+            518,
+            725
+          ],
+          [
+            526,
+            707
+          ],
+          [
+            542,
+            664
+          ],
+          [
+            568,
+            643
+          ],
+          [
+            614,
+            644
+          ],
+          [
+            657,
+            612
+          ],
+          [
+            698,
+            592
+          ],
+          [
+            742,
+            574
+          ]
+        ],
+        "samples": 337,
+        "minAlpha": 241
+      },
+      {
+        "age": "mature",
+        "branch": "right-lower",
+        "sourceId": "mature-reference-cutout-v1",
+        "points": [
+          [
+            542,
+            911
+          ],
+          [
+            576,
+            862
+          ],
+          [
+            627,
+            818
+          ],
+          [
+            682,
+            788
+          ],
+          [
+            731,
+            757
+          ],
+          [
+            783,
+            737
+          ],
+          [
+            799,
+            735
+          ],
+          [
+            814,
+            720
+          ],
+          [
+            829,
+            705
+          ],
+          [
+            839,
+            696
+          ],
+          [
+            893,
+            688
+          ]
+        ],
+        "samples": 445,
+        "minAlpha": 252
+      },
+      {
+        "age": "mature",
+        "branch": "right-upper",
+        "sourceId": "mature-reference-cutout-v1",
+        "points": [
+          [
+            551,
+            706
+          ],
+          [
+            573,
+            652
+          ],
+          [
+            613,
+            623
+          ],
+          [
+            653,
+            608
+          ],
+          [
+            689,
+            572
+          ]
+        ],
+        "samples": 207,
+        "minAlpha": 252
+      }
+    ],
+    "hypotheses": [
+      {
+        "middle": "right-shoulder",
+        "mature": "right-upper",
+        "status": "高度及构图较接近，母枝接合仍待跨龄审查"
+      },
+      {
+        "middle": "young-low-right-bough-v1",
+        "mature": "right-lower",
+        "status": "独立补画的早期候选，未以原中龄旧上枝替代"
+      }
+    ],
+    "earlyLowerBough": {
+      "sourceId": "young-low-right-bough-v1",
+      "scale": 0.13,
+      "sourceAnchor": [
+        150,
+        780
+      ],
+      "middleAnchor": [
+        504,
+        840
+      ],
+      "behind": "middle-reference-bridge-v1"
+    }
   }
 }
