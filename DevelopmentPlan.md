@@ -123,6 +123,10 @@
 
 - ✅ 右枝肩源稿已接入可选导出 --right-shoulder-detail，包含非透明范围，和左枝肩、两龄主干及成熟根颈可同时导出。从仓库产出的右枝肩 PNG 哈希与试件一致，14 项 Node 测试及六对 Flutter 实绘复跑通过，差分统计与试件一致。新组合尚未实装。
 
+- ✅ 6dc645d 双枝肩高清移动验收包位于 build/qa/fidelity-execution-baseline/mobile-component-review-both-shoulders。APK v2 签名、23 项运行资源和双端源码档 99 项均通过校验。同源 Flutter 加载器确认成熟 900 宽上章只加载左肩，上节只加载右肩，全景不加载高清页。APK SHA-256 为 43e2f8112d8a3b23490c9bd1168446ed0a8b5d198b917bec80ed26fa9085a286，源码 ZIP 为 dc964122b98720c4ea69fcae2cef5f71417dd182c16cbe3096d3f9174b2c1859。Android/iPhone 未装机。
+
+- 🔄 最新组合的 900 宽三个阅读镜头中，成熟高清覆盖约 19–31%，中龄约 7–8%。按 430/900 宽各三镜的可见未增强实体，选出中龄上冠 [360,210,220,220] 和左侧 [220,590,220,220]。已生成并归档首块 1254×1254 上冠供体，实体交并比 95.59%。六对 Flutter 实绘纸窗中央 307956 点零差，全图最大 alpha 差 0。证据在 mature-reference-framing/both-shoulders-sampling-audit.json、middle-reading-next-detail-regions.json 和 middle-upper-crown-render-audit.json。左侧及实机待验，候选尚未入移动包。
+
 ### 2026-12-02 二维保真执行：转屏保留树体
 
 - ✅ 综合候选转屏采样复现空白帧。已保留上一份可绘制树体并按加载代次切换，桌面三次转屏无抽样空白，四张稳定图哈希与原联审一致。

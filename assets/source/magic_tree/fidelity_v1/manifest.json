@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 81,
+  "sourceVersionCount": 82,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -2294,6 +2294,34 @@
       "runtimeReady": false,
       "referencedImages": [
         "review-inputs/mature-right-shoulder-reading-reference.png"
+      ]
+    },
+    {
+      "id": "middle-upper-crown-reading-donor-v1",
+      "path": "raw/middle-upper-crown-reading-donor-v1.png",
+      "sha256": "a8e1b5750d5e76ea3150b5d7db68980523a01575d04218a39298ca80e68fc4c4",
+      "bytes": 3228754,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 213550,
+        "alphaOnePixels": 27584,
+        "solidAtLeast240Pixels": 1277261,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1253,
+          1253
+        ]
+      },
+      "prompt": "raw/middle-upper-crown-reading-donor-v1.prompt.txt",
+      "promptSha256": "aef6f7c73655ff37d22e647add436b2a6deb17fc7512eddec4048a5e6fc61baa",
+      "status": "qa_candidate",
+      "role": "中龄上冠叶脉与枝条高清供体，独立实绘候选",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/middle-upper-crown-reading-reference.png"
       ]
     }
   ],
