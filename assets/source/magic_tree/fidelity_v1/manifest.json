@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 77,
+  "sourceVersionCount": 79,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -2182,6 +2182,62 @@
       "runtimeReady": false,
       "referencedImages": [
         "review-inputs/mature-low-right-bough-reference.png"
+      ]
+    },
+    {
+      "id": "mature-reading-trunk-donor-v1",
+      "path": "raw/mature-reading-trunk-donor-v1.png",
+      "sha256": "2bd52615ce28760fed484fe79431ed4a160fae54554e11e3923717b929e3afb6",
+      "bytes": 4071837,
+      "width": 1196,
+      "height": 1315,
+      "alpha": {
+        "zeroPixels": 50625,
+        "alphaOnePixels": 16104,
+        "solidAtLeast240Pixels": 1455297,
+        "total": 1572740,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1195,
+          1314
+        ]
+      },
+      "prompt": "raw/mature-reading-trunk-donor-v1.prompt.txt",
+      "promptSha256": "c11abdea580af85b33d380c486f943d155553beff735f9a6f4adb44a23a1444d",
+      "status": "qa_candidate",
+      "role": "成熟主干阅读高清供体，细纹实绘，尚未准入",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/mature-reading-trunk-reference.png"
+      ]
+    },
+    {
+      "id": "middle-reading-trunk-donor-v1",
+      "path": "raw/middle-reading-trunk-donor-v1.png",
+      "sha256": "611bd39ead066964790d7d90c89bcba6de68faaef2ffdb2b9f5081b66c48c853",
+      "bytes": 2402915,
+      "width": 1156,
+      "height": 1360,
+      "alpha": {
+        "zeroPixels": 710721,
+        "alphaOnePixels": 26913,
+        "solidAtLeast240Pixels": 800960,
+        "total": 1572160,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1155,
+          1359
+        ]
+      },
+      "prompt": "raw/middle-reading-trunk-donor-v1.prompt.txt",
+      "promptSha256": "17343f7a062aa610321ebd538db7c34e070830e1e81fff22ac24216ff82e72ce",
+      "status": "qa_candidate",
+      "role": "中龄分叉阅读高清供体，细纹实绘，尚未准入",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/middle-reading-trunk-reference.png"
       ]
     }
   ],
