@@ -45,6 +45,10 @@ test('分层选项复现移动复验包的成熟纹理', (t) => {
   assert.deepEqual(manifest.sourceLayers.layers,
     ['rear-crown', 'shared-wood-and-foliage', 'left-middle-crown', 'right-front-crown']);
   assert.deepEqual(manifest.readingDetail[0].rect, [435, 1025, 210, 210]);
+  for (const [age, ground] of [['seedling', 1178], ['middle', 1336], ['mature', 1325]]) {
+    const ageManifest = JSON.parse(readFileSync(join(out, age, 'tree_art.json')));
+    assert.deepEqual(ageManifest.overviewGround, [ground, 1088, 1446, 1325]);
+  }
   const expected = {
     'root-neck-detail': 'ff2ac784a8d9906204580946f8a9f167b5eca4dd4aa74543f0f0caf6593236d9',
     'rear-crown': 'dda482d753fc1fa255282c7802c11dfef4fc28314850e273b7df172a5c36d61d',

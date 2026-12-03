@@ -192,6 +192,7 @@ class IllustratedArtAsset {
     this._ports,
     this._readingDetail,
     this._rootGlow,
+    this._overviewGround,
   );
   final ui.Size canvas;
   final String _manifestKey;
@@ -207,7 +208,23 @@ class IllustratedArtAsset {
   };
   final List<Map<String, dynamic>> _readingDetail;
   final ({ui.Offset center, ui.Offset radii, ui.Color color})? _rootGlow;
+  final List<num>? _overviewGround;
   ui.Image? _restComposite;
+
+  /// 将源稿地线对齐到成熟参考在当前画布中的等比投影。
+  double overviewTop(ui.Size viewport, double scale) {
+    final ground = _overviewGround;
+    if (ground == null) return (viewport.height - canvas.height * scale) / 2;
+    final [sourceY, width, height, referenceY] = ground;
+    final referenceScale = math.min(
+      viewport.width / width,
+      viewport.height / height,
+    );
+    return (viewport.height - height * referenceScale) / 2 +
+        referenceY * referenceScale -
+        sourceY * scale;
+  }
+
   bool _disposed = false;
 
   static Future<IllustratedArtAsset> load(
@@ -246,6 +263,14 @@ class IllustratedArtAsset {
     final detailIds = [...standard, ...wide].map((tile) => tile['id']).toSet();
     final extent = (data['canvas'] as List).cast<num>();
     final canvas = ui.Size(extent[0].toDouble(), extent[1].toDouble());
+    final overviewGround = (data['overviewGround'] as List?)?.cast<num>();
+    if (overviewGround != null &&
+        (overviewGround.length != 4 ||
+            overviewGround.any((value) => !value.isFinite || value <= 0) ||
+            overviewGround[0] > canvas.height ||
+            overviewGround[3] > overviewGround[2])) {
+      throw const FormatException('全景地线超出源稿画布');
+    }
     final patches = (data['patches'] as List).cast<Map<String, dynamic>>()
       ..sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
     final plaques = (data['plaques'] as List).cast<Map<String, dynamic>>();
@@ -407,6 +432,7 @@ class IllustratedArtAsset {
                       ),
                 ).withValues(alpha: (glow['opacity'] as num).toDouble()),
               ),
+        overviewGround,
       );
       if (composite == null) {
         await asset._composeRest();

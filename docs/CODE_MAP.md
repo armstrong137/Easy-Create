@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-03 12:55:26　对应提交：40bda07 之后的工作区状态
+> 生成时间：2026-12-03 13:00:40　对应提交：b36cd73 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,17 +13,17 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     299
-  Nodes:     8,504
-  Edges:     28,467
-  DB Size:   36.12 MB
+  Nodes:     8,509
+  Edges:     28,480
+  DB Size:   36.17 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  method          1,907
+  method          1,908
   function        1,877
-  constant        1,685
-  import          1,185
+  constant        1,688
+  import          1,186
   variable        954
   class           544
   file            291
@@ -175,7 +175,7 @@ Project Structure (299 files):
 |   |   |   `-- starfield.dart (dart, 31 symbols)
 |   |   |-- outline
 |   |   |   |-- tree_scene
-|   |   |   |   |-- illustrated_art_asset.dart (dart, 48 symbols)
+|   |   |   |   |-- illustrated_art_asset.dart (dart, 49 symbols)
 |   |   |   |   |-- illustrated_art_tree.dart (dart, 18 symbols)
 |   |   |   |   |-- illustrated_tree_camera_layout.dart (dart, 15 symbols)
 |   |   |   |   |-- illustrated_tree_growth.dart (dart, 7 symbols)
@@ -350,7 +350,7 @@ Project Structure (299 files):
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
 |       |   |-- export-fidelity-bright-root-candidate.mjs (javascript, 43 symbols)
 |       |   |-- export-fidelity-middle-rear-canopy-detail.mjs (javascript, 54 symbols)
-|       |   |-- export-fidelity-reference-candidate.mjs (javascript, 52 symbols)
+|       |   |-- export-fidelity-reference-candidate.mjs (javascript, 55 symbols)
 |       |   |-- export-fidelity-reference-candidate.test.mjs (javascript, 9 symbols)
 |       |   |-- export-fidelity-reference-layers.mjs (javascript, 9 symbols)
 |       |   |-- export-fidelity-root-material-candidate.mjs (javascript, 66 symbols)
@@ -420,7 +420,7 @@ Project Structure (299 files):
 |       |-- fidelity_native_reading_detail_test.dart (dart, 23 symbols)
 |       |-- fidelity_preview.dart (dart, 29 symbols)
 |       |-- fidelity_reference_detail_test.dart (dart, 11 symbols)
-|       |-- fidelity_reference_rest_test.dart (dart, 9 symbols)
+|       |-- fidelity_reference_rest_test.dart (dart, 10 symbols)
 |       |-- fidelity_transparent_candidate_test.dart (dart, 7 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
 |       |-- seeded_outline_preview.dart (dart, 13 symbols)

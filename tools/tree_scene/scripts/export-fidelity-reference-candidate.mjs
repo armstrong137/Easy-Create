@@ -106,6 +106,8 @@ const candidates = [
   {age: 'middle', sourceId: 'middle-reference-bridge-v1',
     anchors: [[490, 421], [353, 745], [552, 376], [624, 654]], inward: [[437, 796], [551, 717]]},
 ];
+const matureSource = sources.find(item => item.id === candidates[0].sourceId);
+const referenceGround = [matureSource.width, matureSource.height, matureSource.alpha.boundsAtAlpha8[3]];
 const paperBytes = input('parchment-source-v1');
 const ages = [0, .18, .42, .7, 1];
 
@@ -128,6 +130,7 @@ const ages = [0, .18, .42, .7, 1];
     pages: [{id: 'age-base', path: 'age-base.png', width: seed.width, height: seed.height, sha256: seed.sha256}],
     patches: [{id: 'age-tree', pageId: 'age-base', order: 0, parentPortId: null, restXY, uvXY, indices: quad}],
     plaques: [], ports: [], readingDetail: [],
+    ...(layered ? {overviewGround: [1178, ...referenceGround]} : {}),
   }));
   console.log('seedling', auditFidelityArt(manifest));
 }
@@ -174,6 +177,10 @@ for (const {age, sourceId, anchors, inward} of candidates) {
   }
   const manifest = resolve(dir, 'tree_art.json');
   const optionalPages = {};
+  if (layered) {
+    const sourceGround = sources.find(item => item.id === sourceId).alpha.boundsAtAlpha8[3];
+    optionalPages.overviewGround = [sourceGround, ...referenceGround];
+  }
   if (layered && age === 'mature') {
     const image = PNG.sync.read(master);
     optionalPages.readingDetail = [matureRootDetail(

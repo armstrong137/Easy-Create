@@ -230,8 +230,9 @@ class _StaticArtPainter extends CustomPainter {
     final fitted = applyBoxFit(BoxFit.contain, asset.canvas, size).destination;
     final bounds = Alignment.center.inscribe(fitted, Offset.zero & size);
     canvas.save();
-    canvas.translate(bounds.left, bounds.top);
-    canvas.scale(fitted.width / asset.canvas.width);
+    final scale = fitted.width / asset.canvas.width;
+    canvas.translate(bounds.left, asset.overviewTop(size, scale));
+    canvas.scale(scale);
     asset.draw(
       canvas,
       showRootGlow: showRootGlow,

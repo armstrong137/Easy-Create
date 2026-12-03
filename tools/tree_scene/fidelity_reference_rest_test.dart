@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +7,40 @@ import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('三龄清单在竖屏和横屏共用投影地线', () async {
+    for (final (age, ground) in [
+      ('seedling', 1178),
+      ('middle', 1336),
+      ('mature', 1325),
+    ]) {
+      final asset = await IllustratedArtAsset.load(
+        'build/qa/fidelity-reference-layered/$age/tree_art.json',
+        read: (key) async =>
+            ByteData.sublistView(await File(key).readAsBytes()),
+      );
+      try {
+        for (final viewport in [
+          const ui.Size(430, 932),
+          const ui.Size(932, 430),
+        ]) {
+          final scale = math.min(
+            viewport.width / asset.canvas.width,
+            viewport.height / asset.canvas.height,
+          );
+          final referenceScale = math.min(
+            viewport.width / 1088,
+            viewport.height / 1446,
+          );
+          expect(
+            asset.overviewTop(viewport, scale) + ground * scale,
+            closeTo(viewport.height / 2 + (1325 - 723) * referenceScale, 1e-8),
+          );
+        }
+      } finally {
+        asset.dispose();
+      }
+    }
+  });
   test('成熟分层在原尺寸及两档手机取景与母稿对照', () async {
     const dir = 'build/qa/fidelity-reference-layered/mature';
     final art = await IllustratedArtAsset.load(
