@@ -1232,3 +1232,10 @@ Android ARM64 包位于 `build/qa/fidelity-execution-baseline/android-g0-capture
 - 将去字后的 52 个高色差点按原位纸窗轮廓与组件读窗变换重新定位。全部在枝牌框包络内，32 个距纸窗轮廓不超过 2 个物理像素。两后端保持同一几何与镜头，仅替换为同尺寸全透明纸纹，52 个原点中仍有 26 个超过 32 级，但三档峰值从 205／219／186 降至 70／70／89。该对照显示纸层参与峰值，余差不能全归给纸。未以桌面极值为由修改候选资产。见同目录 `layered-web-native-edge-attribution.json` 和 `layered-web-native-edge-paper-isolation.json`。
 
 - 对最新分层复验包的 Flutter Web 构建做 Chrome DPR 3 尺寸回环。在下方双席依次 430 × 932 → 932 × 430 → 900 × 1280 → 430 × 932，各阶段素材请求 9／1／1／1 项，切换期间每步采七帧。在上章镜头 900 × 1280 → 430 × 932 → 900 × 1280，窄屏新增根颈页并将其响应延迟 700ms，请求 8／2／1 项。两组共 35 个过渡采样无树体空白，回到原尺寸的稳定 PNG 哈希与起点完全一致。七张稳定原图与证据见同目录 `layered-rotate-*.png`、`layered-web-rotation-audit.json`。此为桌面模拟尺寸，未代替实体转屏或设备内存数据。
+
+### 2026-12-04 三龄分层移动复拍交接
+
+- 当前复拍目录为 build/qa/fidelity-execution-baseline/mobile-component-review-middle-layers。G1-component-review.apk 已重新核对 v2 签名及 28 项运行资源，包名 com.easycreate.fidelity_g1candidate，ARM64、最低 API 24。源构建 7486aa1，APK SHA-256 见同目录 verification.json。源码包 G1-middle-layers-source.zip 的 SHA-256 为 c2722bf52b3e73eaeef8fb53f139b630baa5fa5f601f1f6787dbd3027f8bc521。
+- Android 连接实体机并授权调试后，先执行 adb devices -l 确认显示 device，再从复拍目录执行 adb install -r G1-component-review.apk。iPhone 在 macOS 解压同目录源码包，使用 Xcode 为 Runner 选择开发签名与实体设备后运行归档自带入口。
+- 两端均采幼苗全景、中龄和成熟全景、两龄各四席阅读，以及竖屏转横屏再还原。保留原尺寸截图和转屏录屏，记录设备型号、系统、DPR 和包 SHA。逐镜核对冠层边缘、树皮细节、根间空隙、木框承托和纸窗遮挡。保留失败画面及对应镜头，返回任务 2 或 3 定位后复拍。
+- 中龄 Web 母稿对照可在 latest-reference-comparison-web 下查阅。该对照隐藏枝牌和阅读补绘，只验证同源树体合成。实体复拍须打开正常预览并核对这些内容。本机 ADB 未发现设备，未取得 iPhone 实体结果。G1 尚未通过，依执行计划不进入 G2。
