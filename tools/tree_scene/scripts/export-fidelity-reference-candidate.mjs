@@ -6,7 +6,7 @@ import { PNG } from 'pngjs';
 import { ShapeUtils, Vector2 } from 'three';
 
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
-import { matureGroundContact, matureRootDetail, readingTrunkDetail, splitMatureReference } from './export-fidelity-reference-layers.mjs';
+import { matureGroundContact, matureRootDetail, readingTrunkDetail, splitReferenceLayers } from './export-fidelity-reference-layers.mjs';
 
 const source = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
 const layered = process.argv.includes('--layered');
@@ -14,6 +14,7 @@ const groundContact = process.argv.includes('--ground-contact');
 const upperJoinFade = process.argv.includes('--upper-join-fade');
 const trunkDetail = process.argv.includes('--trunk-detail');
 const rootFraming = process.argv.includes('--reading-root-framing');
+const middleLayers = process.argv.includes('--middle-layers');
 const middleDetails = [
   ['--middle-crown-detail', 'middle-upper-crown-reading-donor-v1', [360, 210, 220, 220], 'upper-crown-detail'],
   ['--middle-left-detail', 'middle-left-shoulder-reading-donor-v1', [220, 590, 220, 220], 'middle-left-detail'],
@@ -22,7 +23,7 @@ const shoulderDetails = [
   ['left', [260, 390, 220, 220]],
   ['right', [640, 435, 220, 220]],
 ].filter(([side]) => process.argv.includes('--' + side + '-shoulder-detail'));
-if ((groundContact || upperJoinFade || rootFraming || trunkDetail || middleDetails.length > 0 || shoulderDetails.length > 0) && !layered) throw Error('接地、承托与阅读细节试件须使用分层导出');
+if ((groundContact || upperJoinFade || rootFraming || middleLayers || trunkDetail || middleDetails.length > 0 || shoulderDetails.length > 0) && !layered) throw Error('接地、承托与阅读细节试件须使用分层导出');
 const output = resolve(process.argv.slice(2).find(arg => !arg.startsWith('--')) ??
   fileURLToPath(new URL('../../../build/qa/fidelity-reference-candidate/', import.meta.url)));
 const rect = (w, h) => [[0, 0], [w, 0], [w, h], [0, h]];
@@ -210,19 +211,21 @@ for (const {age, sourceId, ports: registeredPorts} of candidates) {
     optionalPages.overviewGround = [sourceGround, ...referenceGround];
     if (rootFraming) optionalPages.readingGroundY = sourceGround;
   }
-  if (layered && age === 'mature') {
+  if (layered && (age === 'mature' || middleLayers)) {
     const image = PNG.sync.read(master);
-    optionalPages.readingDetail = [matureRootDetail(
-      image, PNG.sync.read(input('mature-root-neck-detail-v1')), page,
-    )];
-    const layout = artLayout.matureReferenceVisibleLayers;
+    if (age === 'mature') {
+      optionalPages.readingDetail = [matureRootDetail(
+        image, PNG.sync.read(input('mature-root-neck-detail-v1')), page,
+      )];
+    }
+    const layout = age === 'mature' ? artLayout.matureReferenceVisibleLayers : artLayout.middleReferenceVisibleLayers;
     if (layout.sourceId !== sourceId || layout.masterSha256 !== body.sha256 ||
         layout.canvas[0] !== body.width || layout.canvas[1] !== body.height) {
-      throw Error('成熟分层坐标与当前母稿不一致');
+      throw Error('参考分层坐标与当前母稿不一致');
     }
-    optionalPages.sourceLayers = splitMatureReference(image,
+    optionalPages.sourceLayers = splitReferenceLayers(image,
       plaqueIds.flatMap(id => [registeredPorts[id].overview, registeredPorts[id].reading]), layout, page);
-    if (groundContact) {
+    if (age === 'mature' && groundContact) {
       const {top, bottom, bytes} = matureGroundContact(image);
       if (rootFraming) optionalPages.readingGroundY = Math.max(bottom, optionalPages.readingGroundY);
       const shadow = page('ground-contact', bytes);

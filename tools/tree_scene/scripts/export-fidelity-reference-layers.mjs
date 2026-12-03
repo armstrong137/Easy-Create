@@ -11,7 +11,7 @@ function inside(polygon, x, y) {
   return hit;
 }
 
-export function splitMatureReference(image, anchors, layout, page) {
+export function splitReferenceLayers(image, anchors, layout, page) {
   const {width, height, data} = image;
   const polygons = layerIds.slice(0, 3).map(id => layout.visibleSource[id]);
   const fixedBough = layout.fixedRightShoulder;
@@ -32,12 +32,12 @@ export function splitMatureReference(image, anchors, layout, page) {
   }
   for (const [x, y] of anchors) {
     const i = y * width + x;
-    if (owner[i] !== 4 || data[i * 4 + 3] < 248) throw Error('成熟母枝端口不在固定木体上');
+    if (owner[i] !== 4 || data[i * 4 + 3] < 248) throw Error('母枝端口不在固定木体上');
   }
   const offsets = {};
   for (const [i, id] of layerIds.entries()) {
     const [l,t,r,b] = bounds[i];
-    if (r <= l || b <= t) throw Error('成熟分区为空 ' + id);
+    if (r <= l || b <= t) throw Error('参考分区为空 ' + id);
     const region = new PNG({width: r - l, height: b - t});
     for (let y = t; y < b; y++) for (let x = l; x < r; x++) {
       const source = y * width + x;
