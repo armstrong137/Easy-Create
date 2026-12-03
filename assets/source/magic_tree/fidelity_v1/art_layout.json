@@ -4230,6 +4230,66 @@
         "status": "独立补画的早期候选，未以原中龄旧上枝替代"
       }
     ],
+    "matureLowerBoughDonor": {
+      "sourceId": "mature-low-right-bough-donor-v1",
+      "status": "可见木纹配准观察，未准入；仅用于定位叶帘下的延伸",
+      "visibleWood": [
+        [
+          776,
+          748
+        ],
+        [
+          791,
+          735
+        ],
+        [
+          804,
+          726
+        ],
+        [
+          820,
+          709
+        ],
+        [
+          827,
+          705
+        ],
+        [
+          835,
+          708
+        ],
+        [
+          838,
+          716
+        ],
+        [
+          836,
+          725
+        ],
+        [
+          824,
+          735
+        ],
+        [
+          806,
+          738
+        ],
+        [
+          792,
+          751
+        ],
+        [
+          779,
+          756
+        ]
+      ],
+      "shiftedFromInitial": [
+        4,
+        -12
+      ],
+      "validationSampleCount": 527,
+      "validationRgbMae": 36.90132827324478
+    },
     "earlyLowerBough": {
       "sourceId": "young-low-right-bough-v1",
       "scale": 0.13,
