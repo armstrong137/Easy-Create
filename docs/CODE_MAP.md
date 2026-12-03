@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-03 06:39:26　对应提交：819552e 之后的工作区状态
+> 生成时间：2026-12-03 12:54:11　对应提交：7236dfb 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     297
-  Nodes:     8,486
-  Edges:     28,422
-  DB Size:   36.03 MB
+  Files:     298
+  Nodes:     8,494
+  Edges:     28,440
+  DB Size:   36.07 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,907
-  function        1,873
+  function        1,875
   constant        1,685
-  import          1,173
+  import          1,178
   variable        954
   class           544
-  file            289
+  file            290
   enum_member     32
   type_alias      19
   enum            8
   namespace       2
 
 Files by Language:
-  dart            132
+  dart            133
   javascript      109
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (297 files):
+Project Structure (298 files):
 
 |-- .agents
 |   `-- skills
@@ -419,6 +419,7 @@ Project Structure (297 files):
 |       |-- fidelity_mesh_occlusion_test.dart (dart, 17 symbols)
 |       |-- fidelity_native_reading_detail_test.dart (dart, 23 symbols)
 |       |-- fidelity_preview.dart (dart, 29 symbols)
+|       |-- fidelity_reference_rest_test.dart (dart, 9 symbols)
 |       |-- fidelity_transparent_candidate_test.dart (dart, 7 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
 |       |-- seeded_outline_preview.dart (dart, 13 symbols)

@@ -31,6 +31,8 @@
 - ✅ 仓库导出新增成熟四层及根颈高清模式，五页 SHA 与最新版移动复验包完全一致。Flutter 读取新导出目录后八镜与整页母稿保持零差，实体仍待验。
 - ✅ 仓库导出补齐幼苗，PNG 字节和清单字段与现有复验包完全相同。三龄静态输入均可从检出目录复现。
 
+- ✅ 最新成熟四层包经 Windows Flutter 实绘，原生 1:1、360 宽 DPR 3 全景、430 宽 DPR 3 下方双席取景的纯树体，在黑、白、羊皮底共九组与母稿直绘逐 RGBA 像素相同。复跑先执行 `node tools/tree_scene/scripts/export-fidelity-reference-candidate.mjs build/qa/fidelity-reference-layered --layered`，再执行 `flutter test --no-pub tools/tree_scene/fidelity_reference_rest_test.dart`。本对照隔离基础树体采样，高清补绘和枝牌仍沿用独立验收，真机待测。
+
 ### 2026-12-02 二维保真执行：转屏保留树体
 
 - ✅ 综合候选转屏采样复现空白帧。已保留上一份可绘制树体并按加载代次切换，桌面三次转屏无抽样空白，四张稳定图哈希与原联审一致。
