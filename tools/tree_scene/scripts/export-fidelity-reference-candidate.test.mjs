@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 
-test('从仓库源稿重建两龄静态枝牌与实体端口', (t) => {
+test('从仓库源稿重建三龄静态候选', (t) => {
   const out = mkdtempSync(join(tmpdir(), 'tree-reference-export-'));
   t.after(() => rmSync(out, {recursive: true, force: true}));
   execFileSync(process.execPath, [
@@ -24,6 +24,12 @@ test('从仓库源稿重建两龄静态枝牌与实体端口', (t) => {
       p.readingPort.some((x, i) => x !== p.framePort[i])).length, 2);
     assert.equal(manifest.canvas[0], 1088);
   }
+  const seedlingPath = join(out, 'seedling', 'tree_art.json');
+  assert.deepEqual(auditFidelityArt(seedlingPath), {pages: 1, patches: 1, ports: 0, plaques: 0});
+  const seedling = JSON.parse(readFileSync(seedlingPath));
+  assert.equal(seedling.masterSha256, 'fc430a289c9bb45e7b96706df34084adb5e19e267462b36520a59ca22d4ed810');
+  assert.deepEqual(seedling.patches[0].uvXY, [130, 94, 917, 94, 917, 1316, 130, 1316]);
+  assert.equal(seedling.patches[0].restXY[5], 1178);
 });
 
 test('分层选项复现移动复验包的成熟纹理', (t) => {

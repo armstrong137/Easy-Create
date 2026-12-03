@@ -107,6 +107,30 @@ const candidates = [
     anchors: [[490, 421], [353, 745], [552, 376], [624, 654]], inward: [[437, 796], [551, 717]]},
 ];
 const paperBytes = input('parchment-source-v1');
+const ages = [0, .18, .42, .7, 1];
+
+{
+  const id = 'seedling-short-root-candidate-v1';
+  const seed = sources.find(item => item.id === id);
+  const [l, t, r, b] = seed.alpha.boundsAtAlpha8;
+  const scale = 810 / (b - t);
+  const canvas = [1254, 1254];
+  // 沿用移动复验包的幼苗画布和接地线。
+  const origin = [canvas[0] / 2 - (l + r) * scale / 2, 1178 - b * scale];
+  const uvXY = [l, t, r, t, r, b, l, b];
+  const restXY = uvXY.map((value, i) => value * scale + origin[i % 2]);
+  const dir = resolve(output, 'seedling');
+  mkdirSync(dir, {recursive: true});
+  writeFileSync(resolve(dir, 'age-base.png'), input(id));
+  const manifest = resolve(dir, 'tree_art.json');
+  writeFileSync(manifest, JSON.stringify({
+    schemaVersion: 1, canvas, masterSha256: seed.sha256, ages,
+    pages: [{id: 'age-base', path: 'age-base.png', width: seed.width, height: seed.height, sha256: seed.sha256}],
+    patches: [{id: 'age-tree', pageId: 'age-base', order: 0, parentPortId: null, restXY, uvXY, indices: quad}],
+    plaques: [], ports: [], readingDetail: [],
+  }));
+  console.log('seedling', auditFidelityArt(manifest));
+}
 
 for (const {age, sourceId, anchors, inward} of candidates) {
   const dir = resolve(output, age);
@@ -158,6 +182,6 @@ for (const {age, sourceId, anchors, inward} of candidates) {
     optionalPages.sourceLayers = splitMatureReference(image, [...anchors, ...inward], page);
   }
   writeFileSync(manifest, JSON.stringify({schemaVersion: 1, canvas: [body.width, body.height],
-    masterSha256: body.sha256, ages: [0, .18, .42, .7, 1], pages, patches, ports, plaques, ...optionalPages}));
+    masterSha256: body.sha256, ages, pages, patches, ports, plaques, ...optionalPages}));
   console.log(age, auditFidelityArt(manifest));
 }
