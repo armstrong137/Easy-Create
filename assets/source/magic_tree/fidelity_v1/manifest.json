@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 82,
+  "sourceVersionCount": 83,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -2322,6 +2322,34 @@
       "runtimeReady": false,
       "referencedImages": [
         "review-inputs/middle-upper-crown-reading-reference.png"
+      ]
+    },
+    {
+      "id": "middle-left-shoulder-reading-donor-v1",
+      "path": "raw/middle-left-shoulder-reading-donor-v1.png",
+      "sha256": "07470bf28dc3b19c94d24e9a4d1efdb70cbb603a9bb39168a6e50b7da43feaa6",
+      "bytes": 2299834,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 640327,
+        "alphaOnePixels": 38687,
+        "solidAtLeast240Pixels": 835257,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          8,
+          1253,
+          1253
+        ]
+      },
+      "prompt": "raw/middle-left-shoulder-reading-donor-v1.prompt.txt",
+      "promptSha256": "ed3341fc0c4674e3ed9275990907a9a4cd4861dbdccaed3a1d5671cefc14bd98",
+      "status": "qa_candidate",
+      "role": "中龄左枝肩叶脉与木纹高清供体，独立实绘候选",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/middle-left-shoulder-reading-reference.png"
       ]
     }
   ],

@@ -129,6 +129,10 @@
 
 - ✅ 中龄上冠细节已接入可选导出 --middle-crown-detail，非透明范围随 PNG 自动导出，其他年龄不加此页。14 项 Node 检查及六对 Flutter 复跑通过，新导出 PNG 哈希与试件一致。
 
+- ✅ 7924d87 中龄上冠移动包位于 build/qa/fidelity-execution-baseline/mobile-component-review-middle-crown。APK v2 签名、24 项运行资源和双端源码档 100 个文件均通过哈希核验；其余年龄清单与前一版逐字节相同。APK SHA-256 为 a8642dbadfb754892fd19e51ce2d39fc73f1ffd06416d0f1a27ca642ca0418de，源码 ZIP 为 026e8111ec87f4333ca0785600ba60febf08d0f0577392e60df8d497f2bb395c。实体未运行。
+
+- 🔄 中龄左枝肩生成 1254×1254 原生供体，母稿裁区 [220,590,220,220]，实体交并比 89.45%。只取共同实体内部细纹，保留原枝间空隙。六对 Flutter 实绘纸窗中央 307956 点零差，全图最大 alpha 差 0。已归档提示词及参考裁区；该供体仍为独立试件，未纳入移动包。报告在 mature-reference-framing/middle-left-shoulder-render-audit.json。
+
 ### 2026-12-02 二维保真执行：转屏保留树体
 
 - ✅ 综合候选转屏采样复现空白帧。已保留上一份可绘制树体并按加载代次切换，桌面三次转屏无抽样空白，四张稳定图哈希与原联审一致。
