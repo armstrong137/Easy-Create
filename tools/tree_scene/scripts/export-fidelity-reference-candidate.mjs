@@ -6,11 +6,13 @@ import { PNG } from 'pngjs';
 import { ShapeUtils, Vector2 } from 'three';
 
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
-import { matureRootDetail, splitMatureReference } from './export-fidelity-reference-layers.mjs';
+import { matureGroundContact, matureRootDetail, splitMatureReference } from './export-fidelity-reference-layers.mjs';
 
 const source = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
 const layered = process.argv.includes('--layered');
-const output = resolve(process.argv.slice(2).find(arg => arg !== '--layered') ??
+const groundContact = process.argv.includes('--ground-contact');
+if (groundContact && !layered) throw Error('接地试件须使用分层导出');
+const output = resolve(process.argv.slice(2).find(arg => !arg.startsWith('--')) ??
   fileURLToPath(new URL('../../../build/qa/fidelity-reference-candidate/', import.meta.url)));
 const rect = (w, h) => [[0, 0], [w, 0], [w, h], [0, h]];
 const quad = [0, 1, 2, 0, 2, 3];
@@ -187,6 +189,13 @@ for (const {age, sourceId, anchors, inward} of candidates) {
       image, PNG.sync.read(input('mature-root-neck-detail-v1')), page,
     )];
     optionalPages.sourceLayers = splitMatureReference(image, [...anchors, ...inward], page);
+    if (groundContact) {
+      const {top, bytes} = matureGroundContact(image);
+      const shadow = page('ground-contact', bytes);
+      const uv = rect(shadow.width, shadow.height);
+      patch(shadow.id, shadow.id, uv.map(([x, y]) => [x, y + top]), uv, quad);
+      patches.at(-1).order = -1;
+    }
   }
   writeFileSync(manifest, JSON.stringify({schemaVersion: 1, canvas: [body.width, body.height],
     masterSha256: body.sha256, ages, pages, patches, ports, plaques, ...optionalPages}));

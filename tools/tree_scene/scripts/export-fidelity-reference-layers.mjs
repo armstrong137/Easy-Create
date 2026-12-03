@@ -95,3 +95,36 @@ export function matureRootDetail(base, donor, page) {
   page(id, PNG.sync.write(tile));
   return {id, rect, covered};
 }
+
+// 沿新成熟母稿实际根趾布置接触影，漫影限制在地线周围。
+export function matureGroundContact({width, data}) {
+  const top = 1278;
+  const shadow = new PNG({width, height: 98});
+  const contacts = [];
+  for (let x = 82; x < 1019; x += 12) {
+    for (let y = 1325; y >= 1288; y--) {
+      if (data[(y * width + x) * 4 + 3] >= 224) {
+        contacts.push([x, y]);
+        break;
+      }
+    }
+  }
+  const falloff = (x, y, rx, ry) => Math.max(0, 1 - (x / rx) ** 2 - (y / ry) ** 2) ** 2;
+  for (let y = 0; y < shadow.height; y++) {
+    const sourceY = y + top;
+    for (let x = 0; x < width; x++) {
+      let contact = 0;
+      for (const [rootX, rootY] of contacts) {
+        if (sourceY >= rootY) {
+          contact = Math.max(contact, .19 * falloff(x - rootX - 3, sourceY - rootY - 3, 29, 12));
+        }
+      }
+      const diffuse = sourceY >= 1310
+        ? .12 * falloff(x - 563, sourceY - 1321, 522, 27) * Math.min((sourceY - 1310) / 8, 1)
+        : 0;
+      const alpha = Math.round(255 * Math.max(contact, diffuse));
+      shadow.data.set([63, 53, 39, alpha], (width * y + x) * 4);
+    }
+  }
+  return {top, bytes: PNG.sync.write(shadow)};
+}

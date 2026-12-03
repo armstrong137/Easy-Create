@@ -41,6 +41,16 @@
 
 - ✅ 共用地线接入仓库分层导出的三龄清单及独立预览全景绘制。清单不含地线时沿用居中，原图对照与阅读相机按原路径绘制。导出与 Flutter 回归通过，正式大纲尚未切换；需用新清单重新打包后做双端实机验收。
 
+- ✅ 基于 faf8725 重建含共用地线的 ARM64 独立 APK 和双端源码归档，位于 build/qa/fidelity-execution-baseline/mobile-component-review-common-ground。APK v2 签名、17 项资源和归档 93 项均核对通过。APK SHA-256 为 a481ae18906516c3d15843fc3f654be4906102faed883f4e64ad6c4d19a3ef4f，源码 ZIP 为 5cc438e523d6ba3b019e3ffa7c888da49e8bc00b634a10a458540a712f99ae86。ADB 未发现实体设备，iOS 未在本机编译或签名。
+
+- ✅ 从共用地线移动归档的同源工程生成 Web 入口后，用 Chrome DPR 3 启动三龄全景。360×800、430×932、900×1280、932×430 四档共 12 张，逐镜确认请求实际地线清单，三龄根尖最大差分别为 2／2／5／2 个物理像素。复拍和报告位于移动验收目录的 web-*.png 和 web-archive-ground-audit.json。此为桌面 Web 运行验证，实体 Android 和 iPhone 仍未运行。
+
+- 🔄 批准正视图并排复核显示新成熟候选缺少根尖软接触影。按新母稿采 60 个实体根趾制作独立阴影试件，放在原四层之前，不改母稿、枝牌、相机。十页、十网格、四端口和四枝牌通过资产审计。Windows Flutter 430 宽 DPR 3 羊皮底实绘中，全景和下方阅读分别只在根部 70／108 个物理像素高的条带内出现差异，最大通道差 34／35。并排可见根缘与背景的过渡，仍待黑白底根孔透光及实体复审。证据位于 build/qa/fidelity-reference-layered/ground-contact-overview-review.png 和 mature-contact/。
+
+- ✅ 新成熟接地影黑白底复验采用同一 Flutter 加载器，430 宽 DPR 3 全景和下方阅读各采有影／无影两底。底色传递为零的像素全景 122586 个、近景 341164 个，最大通道差分别为 0、1。以 alpha 不超过 8 且至少 6 像素的四连通分量统计，源稿底部检出一处封闭根孔，阴影页该孔 alpha 为 0。全景投影 18 个高透光通道样点均无下降，最小透光 249／255。场景最大透光下降 48 个等级，开放根缝与接地条带不能用封闭孔样点概括。截图、脚本和统计见 build/qa/fidelity-reference-layered/ground-contact-transmission.json 同目录。阴影继续作为独立试件，设备尚未复查。
+
+- ✅ 接地阴影试件可从仓库复现。运行 node tools/tree_scene/scripts/export-fidelity-reference-candidate.mjs build/qa/fidelity-reference-ground-contact --layered --ground-contact。导出与黑白底实绘使用的阴影 PNG 哈希一致，静态无影基线仍由原命令生成。十二项导出及资产审计均通过，移动包仍待阴影版本实机复核。
+
 ### 2026-12-02 二维保真执行：转屏保留树体
 
 - ✅ 综合候选转屏采样复现空白帧。已保留上一份可绘制树体并按加载代次切换，桌面三次转屏无抽样空白，四张稳定图哈希与原联审一致。

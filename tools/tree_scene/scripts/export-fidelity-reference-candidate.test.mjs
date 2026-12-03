@@ -60,3 +60,18 @@ test('分层选项复现移动复验包的成熟纹理', (t) => {
     assert.equal(manifest.pages.find(page => page.id === id).sha256, hash);
   }
 });
+
+test('成熟接地试件独立导出已实绘的阴影页', (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'tree-ground-export-'));
+  t.after(() => rmSync(out, {recursive: true, force: true}));
+  execFileSync(process.execPath, [
+    fileURLToPath(new URL('export-fidelity-reference-candidate.mjs', import.meta.url)),
+    out, '--layered', '--ground-contact',
+  ]);
+  const file = join(out, 'mature', 'tree_art.json');
+  assert.deepEqual(auditFidelityArt(file), {pages: 10, patches: 10, ports: 4, plaques: 4});
+  const manifest = JSON.parse(readFileSync(file));
+  const shadow = manifest.pages.find(page => page.id === 'ground-contact');
+  assert.equal(shadow.sha256, 'a38798e1c4a0b0e85052adc3411593c708970c570ca901a2bbed68e81a31590e');
+  assert.equal(manifest.patches.find(patch => patch.id === shadow.id).order, -1);
+});
