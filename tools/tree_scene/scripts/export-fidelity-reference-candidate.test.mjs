@@ -97,11 +97,11 @@ test('阅读木纹选项复现成熟及中龄高清页', (t) => {
   t.after(() => rmSync(out, {recursive: true, force: true}));
   execFileSync(process.execPath, [
     fileURLToPath(new URL('export-fidelity-reference-candidate.mjs', import.meta.url)),
-    out, '--layered', '--ground-contact', '--upper-join-fade', '--trunk-detail', '--left-shoulder-detail', '--right-shoulder-detail',
+    out, '--layered', '--ground-contact', '--upper-join-fade', '--trunk-detail', '--left-shoulder-detail', '--right-shoulder-detail', '--middle-crown-detail',
   ]);
   const variants = [
     ['mature', 14, [450, 570, 200, 220], '9fb4a782d2d42423eae07ee18f258554d0c7384dc933c175c1b7f16404e1eb4c'],
-    ['middle', 5, [440, 550, 170, 200], 'be972436f794fb26b8eab65ab582741a137d436b4f9cc532e1cb5039802327a7'],
+    ['middle', 6, [440, 550, 170, 200], 'be972436f794fb26b8eab65ab582741a137d436b4f9cc532e1cb5039802327a7'],
   ];
   for (const [age, pages, rect, hash] of variants) {
     const file = join(out, age, 'tree_art.json');
@@ -110,6 +110,14 @@ test('阅读木纹选项复现成熟及中龄高清页', (t) => {
     const tile = data.readingDetail.find(item => item.id === 'reading-trunk-detail');
     assert.deepEqual(tile.rect, rect);
     assert.equal(data.pages.find(page => page.id === tile.id).sha256, hash);
+    const crown = data.readingDetail.find(item => item.id === 'upper-crown-detail');
+    if (age === 'middle') {
+      assert.deepEqual(crown.rect, [360, 210, 220, 220]);
+      assert.equal(data.pages.find(page => page.id === crown.id).sha256,
+        '7cbab8da9b5c4c49ad5f91368b7d5a184406ae2d6f021bc68bbff950e26d09b6');
+    } else {
+      assert.equal(crown, undefined);
+    }
     const shoulder = data.readingDetail.find(item => item.id === 'left-shoulder-detail');
     const rightShoulder = data.readingDetail.find(item => item.id === 'right-shoulder-detail');
     if (age === 'mature') {

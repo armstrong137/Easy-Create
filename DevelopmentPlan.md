@@ -127,6 +127,8 @@
 
 - 🔄 最新组合的 900 宽三个阅读镜头中，成熟高清覆盖约 19–31%，中龄约 7–8%。按 430/900 宽各三镜的可见未增强实体，选出中龄上冠 [360,210,220,220] 和左侧 [220,590,220,220]。已生成并归档首块 1254×1254 上冠供体，实体交并比 95.59%。六对 Flutter 实绘纸窗中央 307956 点零差，全图最大 alpha 差 0。证据在 mature-reference-framing/both-shoulders-sampling-audit.json、middle-reading-next-detail-regions.json 和 middle-upper-crown-render-audit.json。左侧及实机待验，候选尚未入移动包。
 
+- ✅ 中龄上冠细节已接入可选导出 --middle-crown-detail，非透明范围随 PNG 自动导出，其他年龄不加此页。14 项 Node 检查及六对 Flutter 复跑通过，新导出 PNG 哈希与试件一致。
+
 ### 2026-12-02 二维保真执行：转屏保留树体
 
 - ✅ 综合候选转屏采样复现空白帧。已保留上一份可绘制树体并按加载代次切换，桌面三次转屏无抽样空白，四张稳定图哈希与原联审一致。

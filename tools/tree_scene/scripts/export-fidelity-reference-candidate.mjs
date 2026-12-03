@@ -13,11 +13,12 @@ const layered = process.argv.includes('--layered');
 const groundContact = process.argv.includes('--ground-contact');
 const upperJoinFade = process.argv.includes('--upper-join-fade');
 const trunkDetail = process.argv.includes('--trunk-detail');
+const middleCrownDetail = process.argv.includes('--middle-crown-detail');
 const shoulderDetails = [
   ['left', [260, 390, 220, 220]],
   ['right', [640, 435, 220, 220]],
 ].filter(([side]) => process.argv.includes('--' + side + '-shoulder-detail'));
-if ((groundContact || upperJoinFade || trunkDetail || shoulderDetails.length > 0) && !layered) throw Error('接地、承托与阅读细节试件须使用分层导出');
+if ((groundContact || upperJoinFade || trunkDetail || middleCrownDetail || shoulderDetails.length > 0) && !layered) throw Error('接地、承托与阅读细节试件须使用分层导出');
 const output = resolve(process.argv.slice(2).find(arg => !arg.startsWith('--')) ??
   fileURLToPath(new URL('../../../build/qa/fidelity-reference-candidate/', import.meta.url)));
 const rect = (w, h) => [[0, 0], [w, 0], [w, h], [0, h]];
@@ -237,6 +238,12 @@ for (const {age, sourceId, anchors, inward} of candidates) {
         base, donor, rect, [1092, 1092], page, side + '-shoulder-detail',
       ));
     }
+  }
+  if (age === 'middle' && middleCrownDetail) {
+    const tile = readingTrunkDetail(PNG.sync.read(master),
+      PNG.sync.read(input('middle-upper-crown-reading-donor-v1')),
+      [360, 210, 220, 220], [1092, 1092], page, 'upper-crown-detail');
+    optionalPages.readingDetail = [...(optionalPages.readingDetail ?? []), tile];
   }
   writeFileSync(manifest, JSON.stringify({schemaVersion: 1, canvas: [body.width, body.height],
     masterSha256: body.sha256, ages, pages, patches, ports, plaques, ...optionalPages}));
