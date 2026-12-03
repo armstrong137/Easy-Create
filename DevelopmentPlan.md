@@ -33,6 +33,8 @@
 
 - ✅ 最新成熟四层包经 Windows Flutter 实绘，原生 1:1、360 宽 DPR 3 全景、430 宽 DPR 3 下方双席取景的纯树体，在黑、白、羊皮底共九组与母稿直绘逐 RGBA 像素相同。复跑先执行 `node tools/tree_scene/scripts/export-fidelity-reference-candidate.mjs build/qa/fidelity-reference-layered --layered`，再执行 `flutter test --no-pub tools/tree_scene/fidelity_reference_rest_test.dart`。本对照隔离基础树体采样，高清补绘和枝牌仍沿用独立验收，真机待测。
 
+- ✅ 同一仓库导出的最新成熟四层包复跑根颈阅读页开启／关闭，430 与 900 宽 DPR 3 的下方双席、上章共四镜，纸窗中央 277118 个样点均为完全不透明且 RGBA 零差。900 宽上章未加载补绘页且全图零差。430 宽上章最大 alpha 差为 1，两档下方双席 alpha 零差。复跑入口为 tools/tree_scene/fidelity_reference_detail_test.dart，使用前一项相同导出。
+
 ### 2026-12-02 二维保真执行：转屏保留树体
 
 - ✅ 综合候选转屏采样复现空白帧。已保留上一份可绘制树体并按加载代次切换，桌面三次转屏无抽样空白，四张稳定图哈希与原联审一致。
