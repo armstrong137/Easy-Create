@@ -4588,5 +4588,99 @@
       "left-middle-crown",
       "right-front-crown"
     ]
-  }
+  },
+  "currentReferencePlaques": [
+    {
+      "age": "mature",
+      "sourceId": "mature-reference-cutout-v1",
+      "ports": {
+        "chapter-a": {
+          "overview": [
+            398,
+            555
+          ],
+          "reading": [
+            398,
+            555
+          ]
+        },
+        "chapter-b": {
+          "overview": [
+            373,
+            901
+          ],
+          "reading": [
+            430,
+            886
+          ]
+        },
+        "section-a": {
+          "overview": [
+            719,
+            534
+          ],
+          "reading": [
+            719,
+            534
+          ]
+        },
+        "section-b": {
+          "overview": [
+            649,
+            846
+          ],
+          "reading": [
+            575,
+            847
+          ]
+        }
+      }
+    },
+    {
+      "age": "middle",
+      "sourceId": "middle-reference-bridge-v1",
+      "ports": {
+        "chapter-a": {
+          "overview": [
+            490,
+            421
+          ],
+          "reading": [
+            490,
+            421
+          ]
+        },
+        "chapter-b": {
+          "overview": [
+            353,
+            745
+          ],
+          "reading": [
+            437,
+            796
+          ]
+        },
+        "section-a": {
+          "overview": [
+            552,
+            376
+          ],
+          "reading": [
+            552,
+            376
+          ]
+        },
+        "section-b": {
+          "overview": [
+            624,
+            654
+          ],
+          "reading": [
+            551,
+            717
+          ]
+        }
+      }
+    }
+  ]
 }

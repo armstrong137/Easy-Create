@@ -127,13 +127,10 @@ function fadeUpperSupport(frame) {
   return PNG.sync.write(image);
 }
 
-const candidates = [
-  {age: 'mature', sourceId: 'mature-reference-cutout-v1',
-    anchors: [[398, 555], [373, 901], [719, 534], [649, 846]], inward: [[430, 886], [575, 847]]},
-  {age: 'middle', sourceId: 'middle-reference-bridge-v1',
-    anchors: [[490, 421], [353, 745], [552, 376], [624, 654]], inward: [[437, 796], [551, 717]]},
-];
-const matureSource = sources.find(item => item.id === candidates[0].sourceId);
+const artLayout = JSON.parse(readFileSync(new URL('art_layout.json', source)));
+const candidates = artLayout.currentReferencePlaques;
+const plaqueIds = ['chapter-a', 'chapter-b', 'section-a', 'section-b'];
+const matureSource = sources.find(item => item.id === candidates.find(candidate => candidate.age === 'mature').sourceId);
 const referenceGround = [matureSource.width, matureSource.height, matureSource.alpha.boundsAtAlpha8[3]];
 const paperBytes = input('parchment-source-v1');
 const ages = [0, .18, .42, .7, 1];
@@ -162,7 +159,7 @@ const ages = [0, .18, .42, .7, 1];
   console.log('seedling', auditFidelityArt(manifest));
 }
 
-for (const {age, sourceId, anchors, inward} of candidates) {
+for (const {age, sourceId, ports: registeredPorts} of candidates) {
   const dir = resolve(output, age);
   mkdirSync(dir, {recursive: true});
   const pages = [], patches = [], ports = [], plaques = [];
@@ -188,8 +185,8 @@ for (const {age, sourceId, anchors, inward} of candidates) {
     ? page('left-upper-fade', fadeUpperSupport(frames[0]))
     : null;
 
-  for (const [i, id] of ['chapter-a', 'chapter-b', 'section-a', 'section-b'].entries()) {
-    const frame = frames[i < 2 ? 0 : 1], [x, y] = anchors[i], [jx, jy] = frame.join;
+  for (const [i, id] of plaqueIds.entries()) {
+    const frame = frames[i < 2 ? 0 : 1], [x, y] = registeredPorts[id].overview, [jx, jy] = frame.join;
     const port = id + '-mother-port', u = x / body.width, v = y / body.height;
     ports.push({id: port, patchId: 'master', widthPx: 13, triangle: u >= v ? 0 : 1,
       barycentric: u >= v ? [1 - u, u - v, v] : [1 - v, u, v - u]});
@@ -202,7 +199,7 @@ for (const {age, sourceId, anchors, inward} of candidates) {
     patch(id, i === 0 && upperPage ? upperPage.id : frame.side,
       frame.ring.map(transform), frame.ring, frame.ringIndices, port);
     plaques.push({id, side: frame.side, framePatchId: id, paperPatchId: paperId, supportPortId: port,
-      framePort: [x, y], readingPort: i === 1 ? inward[0] : i === 3 ? inward[1] : [x, y],
+      framePort: [x, y], readingPort: registeredPorts[id].reading,
       readingBounds: [l, t, r - l, b - t], readingRingWidth: frame.ringWidth * .2,
       textBindings: frame.bindings, paperBindings: frame.bindings});
   }
@@ -218,12 +215,13 @@ for (const {age, sourceId, anchors, inward} of candidates) {
     optionalPages.readingDetail = [matureRootDetail(
       image, PNG.sync.read(input('mature-root-neck-detail-v1')), page,
     )];
-    const {matureReferenceVisibleLayers: layout} = JSON.parse(readFileSync(new URL('art_layout.json', source)));
+    const layout = artLayout.matureReferenceVisibleLayers;
     if (layout.sourceId !== sourceId || layout.masterSha256 !== body.sha256 ||
         layout.canvas[0] !== body.width || layout.canvas[1] !== body.height) {
       throw Error('成熟分层坐标与当前母稿不一致');
     }
-    optionalPages.sourceLayers = splitMatureReference(image, [...anchors, ...inward], layout, page);
+    optionalPages.sourceLayers = splitMatureReference(image,
+      plaqueIds.flatMap(id => [registeredPorts[id].overview, registeredPorts[id].reading]), layout, page);
     if (groundContact) {
       const {top, bottom, bytes} = matureGroundContact(image);
       if (rootFraming) optionalPages.readingGroundY = Math.max(bottom, optionalPages.readingGroundY);
