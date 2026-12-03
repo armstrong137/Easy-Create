@@ -69,6 +69,26 @@
 
 - ✅ 新供体完成浏览器黑白底反算及 Flutter 原生三姿态复绘。原位 alpha≥200、移开后 alpha<128 的位置，-8 度由 2349 降至 2，+8 度由 2391 降至 2，两端没有填上原有透明区，原位逐像素相同。Flutter 使用浏览器生成的三张露出掩膜，验证的是本地原生合成，未验证正式动态生成遮罩的性能或整树连续发育。新供体及提示词加入 fidelity_v1 源清单并标为未准入候选。证据为 mature-reference-framing/right-front-reveal-v2-alpha-audit-report.json 与 right-front-reveal-flutter-alpha.json。
 
+- ✅ Flutter 原生测试实时计算右前冠 179×123 局部露出遮罩，替代此前预计算浏览器姿态遮罩。9 个双向姿态均未填实原透明区，原位 RGBA 零差，±8 度半遮盖不足各 2 像素，其余姿态为 0。Windows 测试引擎的单片遮罩生成耗时 1.25–4.92ms，含读回与重新生成图像，未测手机帧时或多片叠加。静态候选与大纲入口不引用此诊断。证据位于 mature-reference-framing/right-front-reveal-flutter-dynamic.json、同名测试和 right-front-composite-donor.png。
+
+- 🔄 右前冠 Flutter 从 -8 到 +8 度按 0.25 度重算遮罩并实绘 65 个姿态。各姿态未填原透明处，原位 RGBA 零差，低覆盖残留最多 2 像素。九姿态图片人工对照仍可见 -8 至 -4 度时补绘叶片形成一条浅亮叠叶带，以及 +4 至 +8 度的枝梢尖端显露，不能按掩膜覆盖统计通过。应以独立叶簇的完整解剖边界和真实枝梢遮挡来拆分，不再用这块多边形整体摆动作为发育形态。证据为 mature-reference-framing/right-front-sweep-review.png 与 right-front-reveal-flutter-sweep.json。
+
+- 🔄 右前冠改用固定粗枝、仅使上侧和外缘叶尖局部变形的共享 UV 网格。Flutter 65 姿态所有抽样三角正向，源 y≥650 的固定枝轴区逐像素不变，零角度 PNG 与原旋转试件的母稿原位哈希相同。两端补绘前低覆盖由刚性试件的 2349／2391 降至 524／192，加同一供体后为 0，原透明空隙不填。六图并排中原来的露尖和大范围亮带减弱，仍是一个右前冠试件，未证明其他冠层、木体或跨龄发育。见 mature-reference-framing/right-front-tip-warp-review.png、right-front-tip-warp-report.json 与同名测试。
+
+- 🔄 核对成熟冠层真实图页及八处全景／阅读端点。后冠、左中冠、右前冠的原稿实体内硬分界分别有 322／190／373 个不透明像素，不适合整块移动。左中冠外侧叶尖另做共享 UV 试件，65 姿态三角无翻面、源 y≥640 固定枝轴零差、原位零差。端点 953／429 个源实体变低覆盖点中，836／238 个连通画布外部，117／191 个位于封闭低覆盖分量。外侧轮廓移动应保留，封闭分量还要与原孔位置对照后才决定是否补绘。分图、试件及计数在 mature-reference-framing/mature-crown-ownership-map.png、left-middle-tip-review.png、left-middle-tip-opening-audit.json。
+
+- ✅ 左中冠封闭空隙完成八帧连通归因。-8／+8 度的 117／191 个位置中，75／138 与原孔直接重合；余下 42／53 点按当前三角网格逐像素反查 UV，40／47 落在原孔内，其余 2／6 距源原孔不超过 1 像素。其余角度只有 ±6 各 1 点无法按此口径归因。左中冠暂不追加整片供体，避免堵原透空。该试验不等于完整中龄生长或视觉验收。报告为 mature-reference-framing/left-middle-opening-source-attribution.json。
+
+- 🔄 后冠顶端新增固定枝肩的 Flutter 局部形变，65 姿态三角无翻面，源 y≥225 像素零差，原位与左右冠试件的原位哈希相同。封闭低覆盖反查现姿态网格后，-8／+8 度各仅剩 1／0 个位置无法归入原透空或其一像素邻域，+6 度仍有 21 点需目视归因。三冠各取九个原生姿态差分合成整树，逐帧确认改动域互不重叠，零姿态逐像素一致；此合成仅用于整树对照，不是正式逐帧运行路径。报告与 PNG 为 mature-reference-framing/rear-opening-source-attribution.json、mature-three-tip-report.json 和 mature-three-tip-*.png。
+
+- ✅ 成熟前／中／后冠直接在同一 Flutter Canvas 同时绘制，右前冠仍用当前姿态实时计算遮罩。65 个姿态保持源 y≥650 零差，原有透明区未因补绘填实。九张抽样 PNG 解码后 RGBA 与离线差分合成逐像素相同，两个路径的 PNG 编码字节不同。整树并排未见枝干随叶尖偏移。证据位于 mature-reference-framing/mature-three-tip-native-overview.png、mature-three-tip-native-report.json 和同名测试。当前仅覆盖成熟纯树，未合入枝牌、发育木体或正式页面。
+
+- ✅ 成熟三冠原位及双端姿态接入独立真实 IllustratedArtAsset 枝牌试绘，保留共用地线、接地影、高清根颈与上章渐隐。四视口、四镜头、三姿态共 48 图，16 张原位与同规格分层静态组件逐像素相同。两端阅读纸窗中央累计 1156442 个物理像素与原位无差，镜头中的牌窗坐标和高度均保持。三冠姿态以预渲染树体作为该测试的输入，运行时动态三冠和枝牌的正式集成及帧时仍待测。证据位于 mature-reference-framing/mature-three-tip-plaques-report.json 与同名测试。
+
+- 🔄 对当前移动复验版中龄与成熟母稿重新勘查右枝，仓库旧 staticAgeLandmarks 指向此前的中龄与成熟源稿，坐标不可直接沿用。当前中龄单一清晰右肩、成熟低右枝和上右枝的可见木轴分别采 337／445／207 个 3×3 邻域样本，最小 alpha 为 241／252／252。中龄右肩起点相对于根尖的高度更接近成熟上右枝，成熟低右枝在当前中龄未找到可靠对应。现阶段把它视为待确认的后生枝，不能合并成同一条分叉，也不能仅据 alpha 确认同枝身份。原图网格与轴坐标位于 mature-reference-framing/current-middle-mature-source-grid.png、current-right-branch-axes.json。
+
+- 🔄 ImageGen 生成独立中龄低右后生枝，1774×887 原生透明页，边界最大 alpha 1。试件以 (150,780) 作为源搭接点，等比 0.13 映射到中龄主干 (504,840)，绘制于原主干之后。8794 个切口区域实体源像素均落在母干 alpha≥240 区。四席静态清单及 Flutter 430 宽 DPR 3 实绘通过，原中龄保持为基线，新枝试件未完成木纹和三龄发育准入。源 PNG 和提示词已登记，复拍在 mature-reference-framing/middle-young-bough-native.png。
+
 ### 2026-12-02 二维保真执行：转屏保留树体
 
 - ✅ 综合候选转屏采样复现空白帧。已保留上一份可绘制树体并按加载代次切换，桌面三次转屏无抽样空白，四张稳定图哈希与原联审一致。

@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 75,
+  "sourceVersionCount": 76,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -2126,6 +2126,34 @@
       "runtimeReady": false,
       "referencedImages": [
         "review-inputs/mature-right-front-crop.png"
+      ]
+    },
+    {
+      "id": "young-low-right-bough-v1",
+      "path": "raw/young-low-right-bough-v1.png",
+      "sha256": "e558ec383bd95771333c7aa1ad1da29cd5518ebbc2a3bb9eae54e2d8a876b38e",
+      "bytes": 606898,
+      "width": 1774,
+      "height": 887,
+      "alpha": {
+        "zeroPixels": 1347690,
+        "alphaOnePixels": 22263,
+        "solidAtLeast240Pixels": 162947,
+        "total": 1573538,
+        "boundsAtAlpha8": [
+          86,
+          58,
+          1706,
+          843
+        ]
+      },
+      "prompt": "raw/young-low-right-bough-v1.prompt.txt",
+      "promptSha256": "38b23f57016d5cd2c4832767d21a372572ca903fd096a5d9ea3efe8eab1619f4",
+      "status": "qa_candidate",
+      "role": "成熟低右枝的中龄后生短枝候选，已实绘但待阶段视觉及解剖准入",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-reference-cutout-v1.png"
       ]
     }
   ],
