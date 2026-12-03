@@ -11,7 +11,8 @@ import { matureGroundContact, matureRootDetail, splitMatureReference } from './e
 const source = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
 const layered = process.argv.includes('--layered');
 const groundContact = process.argv.includes('--ground-contact');
-if (groundContact && !layered) throw Error('接地试件须使用分层导出');
+const upperJoinFade = process.argv.includes('--upper-join-fade');
+if ((groundContact || upperJoinFade) && !layered) throw Error('接地与承托试件须使用分层导出');
 const output = resolve(process.argv.slice(2).find(arg => !arg.startsWith('--')) ??
   fileURLToPath(new URL('../../../build/qa/fidelity-reference-candidate/', import.meta.url)));
 const rect = (w, h) => [[0, 0], [w, 0], [w, h], [0, h]];
@@ -102,6 +103,20 @@ const frames = [
   {side: 'left', bytes: input('chapter-compact-support-v1'), seed: [504, 687], join: [1022, 1040]},
   {side: 'right', bytes: input('section-compact-support-v1'), seed: [698, 673], join: [153, 1016]},
 ].map(frame => ({...frame, ...frameGeometry(frame.bytes, frame.seed)}));
+function fadeUpperSupport(frame) {
+  const image = PNG.sync.read(frame.bytes);
+  const [joinX, joinY] = frame.join;
+  // 仅在实体端口外侧收淡托枝尖端，保留纸窗、框身和端口像素。
+  for (let y = joinY - 50; y <= joinY + 30; y++) {
+    for (let x = joinX + 1; x < image.width; x++) {
+      const index = (y * image.width + x) * 4 + 3;
+      const t = Math.min(1, (x - joinX) / 55);
+      image.data[index] = Math.round(image.data[index] * (1 - t * t * (3 - 2 * t)));
+    }
+  }
+  return PNG.sync.write(image);
+}
+
 const candidates = [
   {age: 'mature', sourceId: 'mature-reference-cutout-v1',
     anchors: [[398, 555], [373, 901], [719, 534], [649, 846]], inward: [[430, 886], [575, 847]]},
@@ -159,6 +174,9 @@ for (const {age, sourceId, anchors, inward} of candidates) {
   const box = rect(body.width, body.height);
   patch('master', 'master', box, box, quad);
   for (const frame of frames) page(frame.side, frame.bytes);
+  const upperPage = upperJoinFade && age === 'mature'
+    ? page('left-upper-fade', fadeUpperSupport(frames[0]))
+    : null;
 
   for (const [i, id] of ['chapter-a', 'chapter-b', 'section-a', 'section-b'].entries()) {
     const frame = frames[i < 2 ? 0 : 1], [x, y] = anchors[i], [jx, jy] = frame.join;
@@ -171,7 +189,8 @@ for (const {age, sourceId, anchors, inward} of candidates) {
     const paperId = id + '-paper';
     const paperUv = frame.hole.map(([a, b]) => [a / frame.width * sheet.width, b / frame.height * sheet.height]);
     patch(paperId, 'paper', frame.hole.map(transform), paperUv, frame.paperIndices, port);
-    patch(id, frame.side, frame.ring.map(transform), frame.ring, frame.ringIndices, port);
+    patch(id, i === 0 && upperPage ? upperPage.id : frame.side,
+      frame.ring.map(transform), frame.ring, frame.ringIndices, port);
     plaques.push({id, side: frame.side, framePatchId: id, paperPatchId: paperId, supportPortId: port,
       framePort: [x, y], readingPort: i === 1 ? inward[0] : i === 3 ? inward[1] : [x, y],
       readingBounds: [l, t, r - l, b - t], readingRingWidth: frame.ringWidth * .2,

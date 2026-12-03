@@ -75,3 +75,19 @@ test('成熟接地试件独立导出已实绘的阴影页', (t) => {
   assert.equal(shadow.sha256, 'a38798e1c4a0b0e85052adc3411593c708970c570ca901a2bbed68e81a31590e');
   assert.equal(manifest.patches.find(patch => patch.id === shadow.id).order, -1);
 });
+
+test('上章承托渐隐只替换上章纹理页', (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'tree-upper-join-export-'));
+  t.after(() => rmSync(out, {recursive: true, force: true}));
+  execFileSync(process.execPath, [
+    fileURLToPath(new URL('export-fidelity-reference-candidate.mjs', import.meta.url)),
+    out, '--layered', '--ground-contact', '--upper-join-fade',
+  ]);
+  const file = join(out, 'mature', 'tree_art.json');
+  assert.deepEqual(auditFidelityArt(file), {pages: 11, patches: 10, ports: 4, plaques: 4});
+  const manifest = JSON.parse(readFileSync(file));
+  const altered = manifest.pages.find(page => page.id === 'left-upper-fade');
+  assert.equal(altered.sha256, '2a924ab2764e39ef7fe96660dcec472306449d7c64e51ede9820c78bcbf5b597');
+  assert.deepEqual(manifest.patches.filter(patch => patch.pageId === altered.id).map(patch => patch.id), ['chapter-a']);
+  assert.equal(manifest.patches.find(patch => patch.id === 'chapter-b').pageId, 'left');
+});

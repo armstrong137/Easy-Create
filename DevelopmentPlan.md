@@ -51,6 +51,14 @@
 
 - ✅ 接地阴影试件可从仓库复现。运行 node tools/tree_scene/scripts/export-fidelity-reference-candidate.mjs build/qa/fidelity-reference-ground-contact --layered --ground-contact。导出与黑白底实绘使用的阴影 PNG 哈希一致，静态无影基线仍由原命令生成。十二项导出及资产审计均通过，移动包仍待阴影版本实机复核。
 
+- ✅ 9150ec9 成熟接地试件已单独打包至 build/qa/fidelity-execution-baseline/mobile-component-review-ground-contact。三龄清单对照共用地线无影包，差异仅为成熟阴影页与网格。APK v2 签名及 18 项运行资源、双端源码归档 94 项均通过核验。APK SHA-256 为 f6b06559e55b447a95d2e137c9414867a6f905f1fe2f89ecbe96916d7c381cc2，源码 ZIP 为 7670e4a2c99f97aadb6c7a93148ed6e1f83c18c79097e76e2378da9022b06cb0。两 APK 同包名，同一设备交替安装。实体设备未运行。
+
+- 🔄 成熟有影版在 430 宽 DPR 3 加载项目文楷复拍三个阅读镜头。上方章牌承托尾端仍像盖在母枝表面，未形成自然木纹接续。独立试件仅移动上章、上节阅读端点至 (416,555)、(703,534)，两点 alpha 253／249，下方双牌 PNG 哈希零差。局部对照显示新落点仍可见上章高光裁端，未准入，只保留试件。复验图为 build/qa/fidelity-reference-layered/branch-join-inset-comparison.png，下一步针对框的承托尾端补遮挡或渐隐，避免继续单调端点掩盖木纹接合问题。
+
+- 🔄 上方章牌接合改为局部承托尾端渐隐试件。定位短托枝实体点为源框 (1022,1040)，仅对该点外侧的尾端修改 1583 个源 alpha 像素，保留原实体点、框纸网格和同组其他框。带接地影候选资产审计 11 页、10 网格、4 端口、4 牌通过。430 宽 DPR 3 上章阅读只变更 549 个像素，包络 (925,1600)–(962,1620)，下方双牌和上节阅读 PNG 哈希逐张不变。并排可见尖端亮边减弱，托枝轴仍清楚。复跑脚本、PNG 和局部对照位于 build/qa/fidelity-reference-layered/branch-join-fade*，仍为独立试件，待三宽全景和近景、黑白底及实体复核。
+
+- ✅ 上章托枝渐隐完成四视口、三底、四镜共 48 对 DPR 3 实绘。全景每张改 46–346 个像素，上章阅读改 377–549 个，24 对下方双牌和上节阅读逐像素相同，阅读纸窗高度仍至少 120。报告位于 build/qa/fidelity-reference-layered/branch-join-fade-matrix.json。仓库分层导出新增 --upper-join-fade 复现此试件，新页哈希与实绘试件一致；13 项导出及资产审计通过。双端仍未实装复核，未替换使用者入口。
+
 ### 2026-12-02 二维保真执行：转屏保留树体
 
 - ✅ 综合候选转屏采样复现空白帧。已保留上一份可绘制树体并按加载代次切换，桌面三次转屏无抽样空白，四张稳定图哈希与原联审一致。
