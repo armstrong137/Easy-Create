@@ -37,8 +37,9 @@ _manifestReading(
   ui.Size canvas,
   FidelityReadingView view,
   List<Map<String, dynamic>> patches,
-  List<Map<String, dynamic>> plaques,
-) {
+  List<Map<String, dynamic>> plaques, {
+  double? groundY,
+}) {
   final titles = _readingTitles(view);
   final visible = plaques.where((plaque) => titles.containsKey(plaque['id']));
   if (visible.isEmpty ||
@@ -104,7 +105,13 @@ _manifestReading(
     projection = base * (1 + step / 100);
     frame = envelope(projection);
   }
-  final origin = viewport.center(ui.Offset.zero) - frame.center;
+  var origin = viewport.center(ui.Offset.zero) - frame.center;
+  if (view == FidelityReadingView.lowerPair && groundY != null) {
+    final shift = origin.dy + groundY * projection - (viewport.height - 16);
+    if (shift > 0 && frame.top + origin.dy - shift >= 64) {
+      origin = origin.translate(0, -shift);
+    }
+  }
   return (
     scale: projection,
     origin: origin,
@@ -125,10 +132,18 @@ _manifestReading(
   ui.Size canvas,
   FidelityReadingView view,
   List<Map<String, dynamic>> patches,
-  List<Map<String, dynamic>> plaques,
-) {
+  List<Map<String, dynamic>> plaques, {
+  double? groundY,
+}) {
   final scale = 2 * viewport.width / canvas.width;
-  final manifest = _manifestReading(viewport, canvas, view, patches, plaques);
+  final manifest = _manifestReading(
+    viewport,
+    canvas,
+    view,
+    patches,
+    plaques,
+    groundY: groundY,
+  );
   if (manifest != null) return (scale: manifest.scale, origin: manifest.origin);
   final center = switch (view) {
     FidelityReadingView.lowerPair => const ui.Offset(587, 912),
@@ -199,6 +214,7 @@ class IllustratedArtAsset {
     this._readingDetail,
     this._rootGlow,
     this._overviewGround,
+    this._readingGroundY,
   );
   final ui.Size canvas;
   final String _manifestKey;
@@ -215,6 +231,7 @@ class IllustratedArtAsset {
   final List<Map<String, dynamic>> _readingDetail;
   final ({ui.Offset center, ui.Offset radii, ui.Color color})? _rootGlow;
   final List<num>? _overviewGround;
+  final double? _readingGroundY;
   ui.Image? _restComposite;
 
   /// 将源稿地线对齐到成熟参考在当前画布中的等比投影。
@@ -277,6 +294,13 @@ class IllustratedArtAsset {
             overviewGround[3] > overviewGround[2])) {
       throw const FormatException('全景地线超出源稿画布');
     }
+    final readingGroundY = (data['readingGroundY'] as num?)?.toDouble();
+    if (readingGroundY != null &&
+        (!readingGroundY.isFinite ||
+            readingGroundY <= 0 ||
+            readingGroundY > canvas.height)) {
+      throw const FormatException('阅读地线超出源稿画布');
+    }
     final patches = (data['patches'] as List).cast<Map<String, dynamic>>()
       ..sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
     final plaques = (data['plaques'] as List).cast<Map<String, dynamic>>();
@@ -288,6 +312,7 @@ class IllustratedArtAsset {
         readingView,
         patches,
         plaques,
+        groundY: readingGroundY,
       );
       visible =
           ((-camera.origin / camera.scale) & (readingViewport / camera.scale))
@@ -440,6 +465,7 @@ class IllustratedArtAsset {
                 ).withValues(alpha: (glow['opacity'] as num).toDouble()),
               ),
         overviewGround,
+        readingGroundY,
       );
       if (composite == null) {
         await asset._composeRest();
@@ -502,7 +528,14 @@ class IllustratedArtAsset {
             ),
             origin: ui.Offset.zero,
           )
-        : _readingCamera(viewport, canvas, view, _patches, _plaques);
+        : _readingCamera(
+            viewport,
+            canvas,
+            view,
+            _patches,
+            _plaques,
+            groundY: _readingGroundY,
+          );
     final origin = view == null
         ? (ui.Offset(viewport.width, viewport.height) -
                   ui.Offset(canvas.width, canvas.height) * camera.scale) /
@@ -545,10 +578,18 @@ class IllustratedArtAsset {
       view,
       _patches,
       _plaques,
+      groundY: _readingGroundY,
     );
     final (scale: projection, :origin) = manifest != null
         ? (scale: manifest.scale, origin: manifest.origin)
-        : _readingCamera(viewport, canvas, view, _patches, _plaques);
+        : _readingCamera(
+            viewport,
+            canvas,
+            view,
+            _patches,
+            _plaques,
+            groundY: _readingGroundY,
+          );
     final sizes = <String, ({ui.Rect frame, ui.Rect paper, double fontSize})>{};
     final placements = <String, _ReadingPlacement>{};
     final titles = _readingTitles(view);

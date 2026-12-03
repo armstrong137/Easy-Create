@@ -135,6 +135,14 @@
 
 - ✅ 中龄左枝肩已接入可选导出 --middle-left-detail，与中龄上冠共用原生细纹生成和非透明范围检查。14 项 Node 检查及六对 Flutter 近景复跑通过，新导出 PNG 哈希及实绘统计与试件一致。
 
+- ✅ 88aff92 中龄左肩移动验收包已生成于 build/qa/fidelity-execution-baseline/mobile-component-review-middle-left。APK v2 签名、25 项运行资源、双端源档 101 项通过哈希校验。900 宽中龄双席／上章／上节的高清可见实体覆盖为 22.10%／32.24%／26.52%，记录在 mature-reference-framing/middle-left-sampling-audit.json。APK SHA-256 为 0a65dd5df4f15259ff9b5a764a1c4296ed70a08fd850a460d56f02be9e44eaef，源码 ZIP 为 fea3afaae781bbebcd1a1f43f87c19f825892564e2a4f9f56b91cf959f30145d。双端设备未运行。
+
+- ✅ 88aff92 移动验收素材使用同一 Flutter 组件整套复拍。三龄四视口 12 张全景，两龄四视口三镜 24 张阅读；32 个阅读牌位在静态画布安全区内，纸窗≥122、字号 19。430 宽目视全景根冠完整，中龄下方近景根趾被画面底部裁去。估算整体相机上移约 50 个逻辑像素可保留根尖并留下 16 底部余量，纸窗上侧约有 268 逻辑像素可移动；900 宽也有余量，932×430 横屏没有。待验证更合理的根部取景，暂保留现有镜头。联审 PNG、构图估算和矩阵 JSON 在 mature-reference-framing/current-mobile-three-ages.png、current-mobile-six-reading.png、lower-pair-root-framing-budget.json 与 current-mobile-matrix-review.json。实体手机仍待验收。
+
+- 🔄 双席近景试验整体上移相机，保持倍率、枝牌挂点与字号。中龄 430 和 900 宽分别上移 50／370 个逻辑像素，恢复底部至少 47 个物理像素余量；成熟 900 宽需计入接地影，175 不足，220 后亦通过。3 组的纸窗高度与上下至少 64 余量通过，900 宽会增加顶部裁切，构图更集中于根部和双牌。只在独立 Flutter 测试平移 Canvas，未接入实际阅读选择、按取景加载或横屏。证据 mature-reference-framing/lower-root-framing-compare.png 与 lower-root-framing-render.json。
+
+- ✅ 双席根部取景接入可选导出 --reading-root-framing。由母稿地线和接地影实际范围确定底部目标，只有上方纸窗仍有至少 64 逻辑像素余量才平移；绘制和高清页筛选共用同一个镜头。新导出在中龄 430／900 和成熟 900 宽实绘底边余量 49／51／106 个物理像素，中龄 932×430 横屏与旧图逐像素一致。14 项 Node 检查与相关 Flutter 测试通过；正式大纲未接，移动包尚未重建。
+
 ### 2026-12-02 二维保真执行：转屏保留树体
 
 - ✅ 综合候选转屏采样复现空白帧。已保留上一份可绘制树体并按加载代次切换，桌面三次转屏无抽样空白，四张稳定图哈希与原联审一致。

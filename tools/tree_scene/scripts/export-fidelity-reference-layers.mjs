@@ -109,6 +109,7 @@ export function matureGroundContact({width, data}) {
       }
     }
   }
+  let bottom = top;
   const falloff = (x, y, rx, ry) => Math.max(0, 1 - (x / rx) ** 2 - (y / ry) ** 2) ** 2;
   for (let y = 0; y < shadow.height; y++) {
     const sourceY = y + top;
@@ -124,9 +125,10 @@ export function matureGroundContact({width, data}) {
         : 0;
       const alpha = Math.round(255 * Math.max(contact, diffuse));
       shadow.data.set([63, 53, 39, alpha], (width * y + x) * 4);
+      if (alpha > 0) bottom = sourceY + 1;
     }
   }
-  return {top, bytes: PNG.sync.write(shadow)};
+  return {top, bottom, bytes: PNG.sync.write(shadow)};
 }
 
 // 只把两份源图共有实体上的原生细纹加入阅读页。

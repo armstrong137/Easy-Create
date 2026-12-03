@@ -97,7 +97,7 @@ test('阅读木纹选项复现成熟及中龄高清页', (t) => {
   t.after(() => rmSync(out, {recursive: true, force: true}));
   execFileSync(process.execPath, [
     fileURLToPath(new URL('export-fidelity-reference-candidate.mjs', import.meta.url)),
-    out, '--layered', '--ground-contact', '--upper-join-fade', '--trunk-detail', '--left-shoulder-detail', '--right-shoulder-detail', '--middle-crown-detail', '--middle-left-detail',
+    out, '--layered', '--ground-contact', '--upper-join-fade', '--trunk-detail', '--left-shoulder-detail', '--right-shoulder-detail', '--middle-crown-detail', '--middle-left-detail', '--reading-root-framing',
   ]);
   const variants = [
     ['mature', 14, [450, 570, 200, 220], '9fb4a782d2d42423eae07ee18f258554d0c7384dc933c175c1b7f16404e1eb4c'],
@@ -110,6 +110,7 @@ test('阅读木纹选项复现成熟及中龄高清页', (t) => {
     const tile = data.readingDetail.find(item => item.id === 'reading-trunk-detail');
     assert.deepEqual(tile.rect, rect);
     assert.equal(data.pages.find(page => page.id === tile.id).sha256, hash);
+    assert.equal(data.readingGroundY, age === 'middle' ? 1336 : 1347);
     const middleLeft = data.readingDetail.find(item => item.id === 'middle-left-detail');
     if (age === 'middle') {
       assert.deepEqual(middleLeft.rect, [220, 590, 220, 220]);
