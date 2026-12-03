@@ -144,12 +144,22 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
       compareTree: widget.comparison != null,
       debugOverlay: widget.debugOverlay,
       showRootGlow: widget.showRootGlow,
-      referenceAsset: widget.comparison == 'master' && _age == 'mature'
-          ? const String.fromEnvironment(
-              'TREE_FIDELITY_REFERENCE_ASSET',
-              defaultValue:
-                  'assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png',
-            )
+      referenceAsset: widget.comparison == 'master'
+          ? switch (_age) {
+              'mature' => const String.fromEnvironment(
+                'TREE_FIDELITY_REFERENCE_ASSET',
+                defaultValue:
+                    'assets/source/magic_tree/fidelity_v1/raw/mature-master-v2.png',
+              ),
+              'middle'
+                  when const bool.hasEnvironment(
+                    'TREE_FIDELITY_MIDDLE_REFERENCE_ASSET',
+                  ) =>
+                const String.fromEnvironment(
+                  'TREE_FIDELITY_MIDDLE_REFERENCE_ASSET',
+                ),
+              _ => null,
+            }
           : null,
     );
     return Scaffold(
