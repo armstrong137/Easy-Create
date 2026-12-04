@@ -6,10 +6,12 @@ const source = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.
 const anchored = process.argv.includes('--anchored');
 const underpaint = process.argv.includes('--underpaint');
 const subpixel = process.argv.includes('--subpixel');
+const feather = process.argv.includes('--feather');
+if (feather && !subpixel) throw Error('覆盖率补绘需要亚像素采样');
 if (subpixel && !underpaint) throw Error('亚像素对照需要启用暗木试接');
 if (underpaint && !anchored) throw Error('暗木试接需要固定根肩和根尖');
 const output = new URL('../../../build/qa/fidelity-execution-baseline/current-root-partition-'
-  + (subpixel ? 'subpixel/' : underpaint ? 'underpaint/' : anchored ? 'anchored/' : 'rigid/'), import.meta.url);
+  + (feather ? 'feather/' : subpixel ? 'subpixel/' : underpaint ? 'underpaint/' : anchored ? 'anchored/' : 'rigid/'), import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('manifest.json', source)));
 const drafts = [
   {
@@ -132,9 +134,13 @@ for (const item of drafts) {
   }
   const moved = compose(rowShift);
   const gaps = [];
+  const deficits = [];
   for (let y = top; y < top + h; y++) for (let x = left; x < left + w; x++) {
     const pixel = index(x, y);
-    if (owners[pixel] === 1 && master.data[pixel * 4 + 3] >= 128 &&
+    const originalAlpha = master.data[pixel * 4 + 3];
+    const movedAlpha = moved[pixel * 4 + 3];
+    if (owners[pixel] === 1 && originalAlpha > movedAlpha) deficits.push([x, y]);
+    if (owners[pixel] === 1 && originalAlpha >= 128 &&
       moved[pixel * 4 + 3] < 128) gaps.push([x, y]);
   }
   function donorAt(x, y, dx, dy) {
@@ -146,6 +152,7 @@ for (const item of drafts) {
   }
   const filled = Buffer.from(moved);
   const donorTrials = [];
+  let fallback = 0, corrected = 0;
   if (underpaint) {
     for (const dy of [0, -4, 4, -8, 8]) for (let dx = 8; dx <= 32; dx++) {
       const count = gaps.filter(([x, y]) => donorAt(x, y, dx, dy) >= 0).length;
@@ -154,8 +161,19 @@ for (const item of drafts) {
     donorTrials.sort((a, b) => b.count - a.count || Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy));
     const { dx, dy, count } = donorTrials[0];
     const allowed = new Set();
-    for (const [x, y] of gaps) {
-      const at = donorAt(x, y, dx, dy);
+    const nearbyOffsets = [[0,-1],[0,1],[1,0],[-1,0],[0,-2],[0,2],[2,0],[-2,0],
+      [0,-3],[0,3],[3,0],[-3,0],[0,-4],[0,4],[4,0],[-4,0]];
+    for (const [x, y] of feather ? deficits : gaps) {
+      let at = donorAt(x, y, dx, dy);
+      if (feather && at < 0) {
+        for (const [ox, oy] of nearbyOffsets) {
+          at = donorAt(x, y, dx + ox, dy + oy);
+          if (at >= 0) {
+            fallback++;
+            break;
+          }
+        }
+      }
       if (at < 0) continue;
       const pixel = index(x, y);
       allowed.add(pixel);
@@ -165,7 +183,8 @@ for (const item of drafts) {
         continue;
       }
       const front = moved[destination + 3];
-      const back = master.data[at + 3] * (1 - front / 255);
+      const back = feather ? master.data[destination + 3] - front
+        : master.data[at + 3] * (1 - front / 255);
       const alpha = front + back;
       for (let c = 0; c < 3; c++) {
         filled[destination + c] = Math.round((moved[destination + c] * front +
@@ -176,10 +195,14 @@ for (const item of drafts) {
     let changed = 0;
     for (let at = 0; at < filled.length; at += 4) {
       if (filled.readUInt32LE(at) === moved.readUInt32LE(at)) continue;
-      if (!allowed.has(at / 4) || master.data[at + 3] < 128) throw Error('补绘越出露底遮罩');
+      if (!allowed.has(at / 4) || master.data[at + 3] < (feather ? 1 : 128)) {
+        throw Error('补绘越出露底遮罩');
+      }
+      if (feather && filled[at + 3] !== master.data[at + 3]) throw Error('补绘后透明度偏离母稿');
       changed++;
     }
-    if (changed !== count) throw Error('补绘数量与实际像素不一致');
+    corrected = changed;
+    if (changed !== (feather ? allowed.size : count)) throw Error('补绘数量与实际像素不一致');
   }
   if (anchored) {
     const rowSize = width * 4;
@@ -221,10 +244,15 @@ for (const item of drafts) {
     }
   }
   const result = { ...item, sha256, canvas: [width, height], owned, restRgbaDifference: 0,
-    mode: subpixel ? 'subpixel' : anchored ? 'anchored' : 'rigid', peakLeftShift: -8, exposed, protectedOutside, addedOutside, darkChanged, donor: donorTrials[0], remaining: exposed - (donorTrials[0]?.count ?? 0) };
+    mode: feather ? 'feather' : subpixel ? 'subpixel' : anchored ? 'anchored' : 'rigid', peakLeftShift: -8, exposed, protectedOutside, addedOutside, darkChanged, donor: donorTrials[0], corrected, fallback, remaining: gaps.filter(([x, y]) => filled[index(x, y) * 4 + 3] < 128).length };
   if (!exposed) throw Error(item.id + ' 诊断偏移未产生可测露底');
   writeFileSync(new URL(item.id + '.png', output), PNG.sync.write(review));
   writeFileSync(new URL(item.id + '-gap.png', output), PNG.sync.write(gapMask));
+  if (feather) {
+    const candidate = new PNG({ width, height });
+    candidate.data = filled;
+    writeFileSync(new URL(item.id + '-diagnostic-page.png', output), PNG.sync.write(candidate));
+  }
   writeFileSync(new URL(item.id + '.json', output), JSON.stringify(result, null, 2) + '\n');
-  console.log(item.id, { owned, exposed, protectedOutside, addedOutside, darkChanged, donor: result.donor, remaining: result.remaining });
+  console.log(item.id, { owned, exposed, protectedOutside, addedOutside, darkChanged, donor: result.donor, corrected, fallback, remaining: result.remaining });
 }
