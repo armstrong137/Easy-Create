@@ -2328,3 +2328,5 @@
 2026-12-04 当前成熟母稿右前冠小簇复验：从当前移动包实际右前冠页按枝梢多边形将 12160 个可见像素归活动小簇、33316 个归固定层。分开后原位源 RGBA 可逐字节重建。Chromium 复拍 11 档，仅旋转小簇，读取同一供体；±8 度的原底色像素降至 0／4，反算薄露底各剩 2，原透明孔未被供体填实。粗枝长缝明显改善，近景仍可见局部叶缘切口和叠影，暂不准入。拆分和复验位于 mature-reference-framing/current-right-front-cluster 及 current-cluster-reveal-v2-alpha-audit-report.json。实体未测，G1 未冻结。
 
 2026-12-04 当前右前冠活动区连通性复验：以原稿实际挂点 (851,685) 和 alpha≥32 四邻连通检查，主体 10766 像素，脱离主体的实体只有六组共 8 像素。将不连通像素及未直接邻接主体的透明边缘共 864 像素归回固定层，原位 RGBA 保持，按同一供体复拍 11 档。目查近景切口和双叶仍在，说明异常主要由共享叶片被多边形边界截断而来，与独立实体岛关系很小。保留前版分区，下一步应沿真实叶缘改边界，不继续靠阈值删边缘。证据见 mature-reference-framing/current-right-front-connected/split-audit.json 与 current-connected-reveal-v2-alpha-audit.png。G1 未通过，双端实体未测。
+
+2026-12-04 右前冠下缘按原像素间隙重选：在当前活动簇的 x=842–982 下缘逐列搜索，限制离旧边 ±9 源像素、相邻列高度变化不超过 3，保护实体挂点。边界两侧的累计 alpha 从 12665.5 降至 7170（约 43%），活动像素从 12160 调至 12191，原位 RGBA 保持。11 档试渲以同一供体复核，±8 度补后底色仍为 0／4，原孔不填；局部下缘略沿叶隙，其他区域叶片叠影仍在，单段重选尚不足以准入。脚本、选线和图位于 mature-reference-framing/current-right-front-leaf-edge 与 current-leaf-edge-reveal-v2-alpha-audit.png。G1 未通过，双端实体未测。
