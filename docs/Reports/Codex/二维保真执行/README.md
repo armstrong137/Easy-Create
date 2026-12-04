@@ -1245,3 +1245,14 @@ Android ARM64 包位于 `build/qa/fidelity-execution-baseline/android-g0-capture
 以同一成熟母稿裁区、粗枝保护页和右移一像素取样的供体，沿左右两个方向各运行 49 帧，保持每帧位移幅度与行高曲线相同。向右的阈值与连续方案的最大帧间预乘通道差分别为 56.25 和 21.26，向左分别为 70.29 和 20.84。两方向阈值方案均出现最多 63 个原高不透明像素跌破 224，连续方案两方向均为 0。两方向均保留原透明孔，零位 RGBA 一致。
 
 反向峰值在第 18 帧 (141,42)，阈值供体权重从 0 跳到 0.509。连续方案峰值位于第 5 帧 (131,51)，供体权重仅从 0.00228 变到 0.00285。后续局部遮挡试验沿用连续显露权重。压力检查以离线裁片运行，实际枝叶挂接、整树与双端仍待审。报告和复跑脚本位于 build/qa/fidelity-execution-baseline，文件为 成熟右内冠-反向配准连续露底权重对照.json 和 fidelity-inner-reverse-subpixel-underpaint.cjs。
+
+### G0 真机系统截图的透明轮廓复核
+
+每种绘制模式各采同一镜头的黑底、白底原尺寸 PNG。两张截图只切换底色，隐藏采集控制，保持设备方向、相机参数、缩放和采样档一致。执行以下命令恢复透明度，再以已有比较器计算轮廓位移和热图。颜色判定继续用同底色原始截图，并以直绘反算图限制不透明内部区域；轮廓判断只看恢复图的 alpha。
+
+    node tools/tree_scene/scripts/recover-fidelity-alpha.mjs direct-black.png direct-white.png direct-rgba.png
+    node tools/tree_scene/scripts/recover-fidelity-alpha.mjs mesh-black.png mesh-white.png mesh-rgba.png
+    node tools/tree_scene/scripts/compare-fidelity-png.mjs direct-rgba.png mesh-rgba.png --out contour --max-error 255 --p99-error 255 --max-contour-error 1
+    node tools/tree_scene/scripts/compare-fidelity-png.mjs direct-black.png mesh-black.png --out color --foreground-mask direct-rgba.png --max-error 2 --p99-error 1 --max-contour-error 1
+
+轮廓比较中的颜色阈值 255 仅用于跳过低 alpha 区的反预乘色差；验收使用另一次不透明区颜色比较及实际目审。黑白底恢复会拒绝尺寸不同、透明的输入或明显不一致的合成结果，成功也需核对采集元数据。原生不透明恒等项沿用逐 RGBA 零差要求。Chrome 既有对照用于验证工具路径，尚未取得双端实体原图。

@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-04 06:05:28　对应提交：c890305 之后的工作区状态
+> 生成时间：2026-12-04 06:06:52　对应提交：ac6295a 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     299
-  Nodes:     8,529
-  Edges:     28,552
-  DB Size:   36.44 MB
+  Files:     300
+  Nodes:     8,539
+  Edges:     28,566
+  DB Size:   36.45 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,908
   function        1,880
-  constant        1,705
-  import          1,186
-  variable        954
+  constant        1,710
+  import          1,188
+  variable        956
   class           544
-  file            291
+  file            292
   enum_member     32
   type_alias      19
   enum            8
@@ -34,7 +34,7 @@ Nodes by Kind:
 
 Files by Language:
   dart            134
-  javascript      109
+  javascript      110
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (299 files):
+Project Structure (300 files):
 
 |-- .agents
 |   `-- skills
@@ -374,6 +374,7 @@ Project Structure (299 files):
 |       |   |-- probe-root-sections.mjs (javascript, 7 symbols)
 |       |   |-- probe-transported-bark.mjs (javascript, 33 symbols)
 |       |   |-- raster-textured-triangle.mjs (javascript, 2 symbols)
+|       |   |-- recover-fidelity-alpha.mjs (javascript, 10 symbols)
 |       |   |-- render-branch-study.mjs (javascript, 21 symbols)
 |       |   |-- render-reference-composition.mjs (javascript, 13 symbols)
 |       |   |-- root-section-surface.mjs (javascript, 3 symbols)
