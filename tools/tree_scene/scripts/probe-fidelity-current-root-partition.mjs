@@ -3,11 +3,13 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 
 const source = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
-const output = new URL('../../../build/qa/fidelity-execution-baseline/current-root-partition/', import.meta.url);
+const anchored = process.argv.includes('--anchored');
+const output = new URL('../../../build/qa/fidelity-execution-baseline/current-root-partition-'
+  + (anchored ? 'anchored/' : 'rigid/'), import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('manifest.json', source)));
 const drafts = [
   {
-    id: 'mature', name: 'mature-reference-cutout-v1.png', crop: [355, 1170, 330, 166],
+    id: 'mature', name: 'mature-reference-cutout-v1.png', crop: [355, 1170, 330, 166], fixedRows: [1224, 1310],
     roots: [
       [[468,1182],[477,1198],[468,1226],[450,1251],[436,1284],[430,1307],
         [416,1320],[398,1321],[390,1308],[399,1289],[402,1264],[419,1237],[444,1211]],
@@ -18,7 +20,7 @@ const drafts = [
     dark: [[483,1255],[552,1241],[740,1204]], clear: [[920,1270],[450,1330],[35,1190]],
   },
   {
-    id: 'middle', name: 'middle-reference-bridge-v1.png', crop: [388, 1180, 280, 168],
+    id: 'middle', name: 'middle-reference-bridge-v1.png', crop: [388, 1180, 280, 168], fixedRows: [1238, 1307],
     roots: [
       [[512,1194],[524,1213],[515,1240],[503,1267],[497,1284],[498,1304],
         [511,1321],[525,1333],[511,1337],[494,1328],[480,1337],[461,1337],[463,1327],
@@ -81,11 +83,11 @@ for (const item of drafts) {
     if (master.data[index(x, y) * 4 + 3]) throw Error(item.id + ' 透明标记失效');
   }
 
-  function compose(leftShift = 0, deleteDark = false) {
+  function compose(rowShift = () => 0, deleteDark = false) {
     const result = Buffer.alloc(master.data.length);
     for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
       const at = index(x, y) * 4;
-      const shifted = x - leftShift;
+      const shifted = x - rowShift(y);
       const from = shifted >= 0 && shifted < width ? index(shifted, y) * 4 : -1;
       const dark = deleteDark && item.dark.some(([dx, dy]) => x === dx && y === dy);
       if (dark) continue;
@@ -96,11 +98,29 @@ for (const item of drafts) {
   }
 
   const rest = compose();
-  if (!rest.equals(master.data) || compose(1).equals(master.data) || compose(0, true).equals(master.data)) {
+  if (!rest.equals(master.data) || compose(() => 1).equals(master.data) || compose(undefined, true).equals(master.data)) {
     throw Error(item.id + ' 原位重建或反例检查失败');
   }
-  const moved = compose(-8);
+  const [shoulder, tip] = item.fixedRows;
+  function rowShift(y) {
+    if (!anchored) return -8;
+    if (y <= shoulder || y >= tip) return 0;
+    return -Math.round(8 * Math.sin(Math.PI * (y - shoulder) / (tip - shoulder)) ** 2);
+  }
+  const moved = compose(rowShift);
+  if (anchored) {
+    const rowSize = width * 4;
+    for (let y = 0; y < height; y++) {
+      if (y > shoulder && y < tip) continue;
+      const start = y * rowSize;
+      const end = start + rowSize;
+      if (!moved.subarray(start, end).equals(master.data.subarray(start, end))) {
+        throw Error(item.id + ' 固定根肩或根尖行发生改动');
+      }
+    }
+  }
   const review = new PNG({ width: w * 2, height: h * 2 });
+  const gapMask = new PNG({ width: w, height: h });
   let exposed = 0, protectedOutside = 0, darkChanged = 0, addedOutside = 0;
   for (const [x, y] of item.dark) {
     const at = index(x, y) * 4;
@@ -110,7 +130,10 @@ for (const item of drafts) {
     const at = index(x + left, y + top) * 4;
     const gap = owners[at / 4] === 1 && master.data[at + 3] >= 128 && moved[at + 3] < 128;
     const outside = master.data[at + 3] === 0;
-    if (gap) exposed++;
+    if (gap) {
+      exposed++;
+      gapMask.data.fill(255, (y * w + x) * 4, (y * w + x + 1) * 4);
+    }
     if (outside && moved[at + 3] === 0) protectedOutside++;
     if (outside && moved[at + 3] > 0) addedOutside++;
     for (const [panel, input] of [rest, moved, moved, rest].entries()) {
@@ -125,9 +148,10 @@ for (const item of drafts) {
     }
   }
   const result = { ...item, sha256, canvas: [width, height], owned, restRgbaDifference: 0,
-    leftShift: -8, exposed, protectedOutside, addedOutside, darkChanged };
+    mode: anchored ? 'anchored' : 'rigid', peakLeftShift: -8, exposed, protectedOutside, addedOutside, darkChanged };
   if (!exposed) throw Error(item.id + ' 诊断偏移未产生可测露底');
   writeFileSync(new URL(item.id + '.png', output), PNG.sync.write(review));
+  writeFileSync(new URL(item.id + '-gap.png', output), PNG.sync.write(gapMask));
   writeFileSync(new URL(item.id + '.json', output), JSON.stringify(result, null, 2) + '\n');
   console.log(item.id, { owned, exposed, protectedOutside, addedOutside, darkChanged });
 }
