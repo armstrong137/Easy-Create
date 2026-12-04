@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-04 11:24:17　对应提交：204293f 之后的工作区状态
+> 生成时间：2026-12-04 11:26:26　对应提交：b731c75 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,16 +13,16 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     303
-  Nodes:     8,689
-  Edges:     28,806
-  DB Size:   36.74 MB
+  Nodes:     8,694
+  Edges:     28,817
+  DB Size:   36.75 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,908
-  function        1,891
-  constant        1,805
+  function        1,893
+  constant        1,808
   import          1,201
   variable        984
   class           544
@@ -338,7 +338,7 @@ Project Structure (303 files):
 |       |   |-- canvaskit-path-compat.test.mjs (javascript, 10 symbols)
 |       |   |-- capture-authored-growth.mjs (javascript, 17 symbols)
 |       |   |-- capture-fidelity-candidate-web.mjs (javascript, 67 symbols)
-|       |   |-- capture-fidelity-current-root-web.mjs (javascript, 53 symbols)
+|       |   |-- capture-fidelity-current-root-web.mjs (javascript, 54 symbols)
 |       |   |-- capture-fidelity-probe.mjs (javascript, 63 symbols)
 |       |   |-- capture-rectification.mjs (javascript, 16 symbols)
 |       |   |-- capture-state.mjs (javascript, 14 symbols)
@@ -363,7 +363,7 @@ Project Structure (303 files):
 |       |   |-- probe-continuous-wood-field.mjs (javascript, 20 symbols)
 |       |   |-- probe-depth-collar.mjs (javascript, 19 symbols)
 |       |   |-- probe-fidelity-combined-tips.mjs (javascript, 31 symbols)
-|       |   |-- probe-fidelity-current-root-partition.mjs (javascript, 81 symbols)
+|       |   |-- probe-fidelity-current-root-partition.mjs (javascript, 85 symbols)
 |       |   |-- probe-fidelity-drooping-tip.mjs (javascript, 20 symbols)
 |       |   |-- probe-fidelity-middle-low-branch.mjs (javascript, 52 symbols)
 |       |   |-- probe-fidelity-moving-root-detail.mjs (javascript, 19 symbols)

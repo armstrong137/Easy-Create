@@ -7,7 +7,9 @@ import { chromium } from 'playwright';
 
 const qa = 'build/qa/fidelity-execution-baseline/';
 const interior = process.argv.includes('--interior');
-const output = qa + 'current-root-partition-' + (interior ? 'interior/' : 'feather/');
+const contour = process.argv.includes('--contour');
+if (contour && interior) throw Error('每次只采一个根盘试件');
+const output = qa + 'current-root-partition-' + (contour ? 'contour/' : interior ? 'interior/' : 'feather/');
 const site = resolve(process.argv.slice(2).find(arg => !arg.startsWith('--')) ?? qa + 'latest-reference-comparison-web/build/web');
 const raw = 'assets/source/magic_tree/fidelity_v1/raw/';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');

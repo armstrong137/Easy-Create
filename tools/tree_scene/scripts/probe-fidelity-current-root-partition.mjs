@@ -8,16 +8,18 @@ const underpaint = process.argv.includes('--underpaint');
 const subpixel = process.argv.includes('--subpixel');
 const feather = process.argv.includes('--feather');
 const interior = process.argv.includes('--interior');
+const contour = process.argv.includes('--contour');
+if (contour && (anchored || underpaint || interior)) throw Error('根趾轮廓试件需要单独采集');
 if (interior && (!anchored || underpaint)) throw Error('固定边界试件需要单独启用 --anchored');
 if (feather && !subpixel) throw Error('覆盖率补绘需要亚像素采样');
 if (subpixel && !underpaint) throw Error('亚像素对照需要启用暗木试接');
 if (underpaint && !anchored) throw Error('暗木试接需要固定根肩和根尖');
 const output = new URL('../../../build/qa/fidelity-execution-baseline/current-root-partition-'
-  + (interior ? 'interior/' : feather ? 'feather/' : subpixel ? 'subpixel/' : underpaint ? 'underpaint/' : anchored ? 'anchored/' : 'rigid/'), import.meta.url);
+  + (contour ? 'contour/' : interior ? 'interior/' : feather ? 'feather/' : subpixel ? 'subpixel/' : underpaint ? 'underpaint/' : anchored ? 'anchored/' : 'rigid/'), import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('manifest.json', source)));
 const drafts = [
   {
-    id: 'mature', name: 'mature-reference-cutout-v1.png', crop: [355, 1170, 330, 166], fixedRows: [1224, 1310],
+    id: 'mature', name: 'mature-reference-cutout-v1.png', crop: [355, 1170, 330, 166], fixedRows: [1224, 1310], toe: [408, 1309, 23],
     roots: [
       [[468,1182],[477,1198],[468,1226],[450,1251],[436,1284],[430,1307],
         [416,1320],[398,1321],[390,1308],[399,1289],[402,1264],[419,1237],[444,1211]],
@@ -28,7 +30,7 @@ const drafts = [
     dark: [[483,1255],[552,1241],[740,1204]], clear: [[920,1270],[450,1330],[35,1190]],
   },
   {
-    id: 'middle', name: 'middle-reference-bridge-v1.png', crop: [388, 1180, 280, 168], fixedRows: [1238, 1307],
+    id: 'middle', name: 'middle-reference-bridge-v1.png', crop: [388, 1180, 280, 168], fixedRows: [1238, 1307], toe: [471, 1324, 22],
     roots: [
       [[512,1194],[524,1213],[515,1240],[503,1267],[497,1284],[498,1304],
         [511,1321],[525,1333],[511,1337],[494,1328],[480,1337],[461,1337],[463,1327],
@@ -184,7 +186,55 @@ for (const item of drafts) {
     return { result, changed, maximum, minimumStep };
   }
   const interiorTrial = interior ? sampleInterior() : null;
-  const moved = interiorTrial?.result ?? compose(rowShift);
+  function sampleToe() {
+    const result = Buffer.from(rest);
+    const [cx, cy, radius] = item.toe;
+    const stats = { rgba: 0, fixedWood: 0, gained: 0, lost: 0, minDerivative: 1 - 12 / radius };
+    const amplitude = 6;
+    function sourceToDestination(x, y) {
+      const distance = Math.hypot(x - cx, y - cy) / radius;
+      if (distance >= 1) return x;
+      const envelope = (1 - distance ** 2) ** 2;
+      return x - amplitude * envelope;
+    }
+    for (let y = cy - radius; y <= cy + radius; y++) {
+      for (let x = cx - radius; x <= cx + radius; x++) {
+        if (Math.hypot(x - cx, y - cy) >= radius) continue;
+        let lo = x, hi = x + amplitude;
+        for (let step = 0; step < 18; step++) {
+          const middle = (lo + hi) / 2;
+          if (sourceToDestination(middle, y) < x) lo = middle;
+          else hi = middle;
+        }
+        const u = (lo + hi) / 2;
+        const a = index(Math.floor(u), y) * 4, b = a + 4;
+        const fraction = u % 1;
+        const aa = rest[a + 3] * (1 - fraction), ab = rest[b + 3] * fraction;
+        const alpha = aa + ab, at = index(x, y) * 4;
+        result[at + 3] = Math.round(alpha);
+        if (result[at + 3]) for (let c = 0; c < 3; c++) {
+          result[at + c] = Math.round((rest[a + c] * aa + rest[b + c] * ab) / alpha);
+        }
+        if (result.readUInt32LE(at) === rest.readUInt32LE(at)) continue;
+        stats.rgba++;
+        if (!owners[at / 4] && rest[at + 3] >= 128 && result[at + 3] >= 128) stats.fixedWood++;
+        if (rest[at + 3] < 128 && result[at + 3] >= 128) stats.gained++;
+        if (rest[at + 3] >= 128 && result[at + 3] < 128) stats.lost++;
+      }
+    }
+    const occupiedRows = image => Array.from({ length: height }, (_, y) => {
+      for (let x = 0; x < width; x++) if (image[index(x, y) * 4 + 3] >= 128) return true;
+      return false;
+    });
+    const referenceRows = occupiedRows(rest);
+    if (occupiedRows(result).some((occupied, y) => occupied !== referenceRows[y])) {
+      throw Error('水平轮廓位移改变接地高度');
+    }
+    if (!stats.gained || !stats.lost) throw Error('根趾不透明轮廓未移动');
+    return { result, stats };
+  }
+  const toeTrial = contour ? sampleToe() : null;
+  const moved = toeTrial?.result ?? interiorTrial?.result ?? compose(rowShift);
   const gaps = [];
   const deficits = [];
   for (let y = top; y < top + h; y++) for (let x = left; x < left + w; x++) {
@@ -296,19 +346,21 @@ for (const item of drafts) {
     }
   }
   const result = { ...item, sha256, canvas: [width, height], owned, restRgbaDifference: 0,
-    mode: interior ? 'interior' : feather ? 'feather' : subpixel ? 'subpixel' : anchored ? 'anchored' : 'rigid', peakLeftShift: -8, exposed, protectedOutside, addedOutside, darkChanged, donor: donorTrials[0], corrected, fallback, remaining: gaps.filter(([x, y]) => filled[index(x, y) * 4 + 3] < 128).length };
-  if (interior) {
+    mode: contour ? 'contour' : interior ? 'interior' : feather ? 'feather' : subpixel ? 'subpixel' : anchored ? 'anchored' : 'rigid', peakLeftShift: contour ? -6 : -8, exposed, protectedOutside, addedOutside, darkChanged, donor: donorTrials[0], corrected, fallback, remaining: gaps.filter(([x, y]) => filled[index(x, y) * 4 + 3] < 128).length };
+  if (contour) {
+    result.contour = toeTrial.stats;
+  } else if (interior) {
     const { changed, maximum, minimumStep } = interiorTrial;
     result.interior = { changed, maximum, minimumStep };
     if (exposed || addedOutside || darkChanged) throw Error('根内固定边界检查失败');
   } else if (!exposed) throw Error(item.id + ' 诊断偏移未产生可测露底');
   writeFileSync(new URL(item.id + '.png', output), PNG.sync.write(review));
   writeFileSync(new URL(item.id + '-gap.png', output), PNG.sync.write(gapMask));
-  if (feather || interior) {
+  if (feather || interior || contour) {
     const candidate = new PNG({ width, height });
     candidate.data = filled;
     writeFileSync(new URL(item.id + '-diagnostic-page.png', output), PNG.sync.write(candidate));
   }
   writeFileSync(new URL(item.id + '.json', output), JSON.stringify(result, null, 2) + '\n');
-  console.log(item.id, { owned, exposed, protectedOutside, addedOutside, darkChanged, donor: result.donor, corrected, fallback, remaining: result.remaining, interior: result.interior });
+  console.log(item.id, { owned, exposed, protectedOutside, addedOutside, darkChanged, donor: result.donor, corrected, fallback, remaining: result.remaining, interior: result.interior, contour: result.contour });
 }
