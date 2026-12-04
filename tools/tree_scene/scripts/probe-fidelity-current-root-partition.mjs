@@ -4,8 +4,10 @@ import { PNG } from 'pngjs';
 
 const source = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
 const anchored = process.argv.includes('--anchored');
+const underpaint = process.argv.includes('--underpaint');
+if (underpaint && !anchored) throw Error('暗木试接需要固定根肩和根尖');
 const output = new URL('../../../build/qa/fidelity-execution-baseline/current-root-partition-'
-  + (anchored ? 'anchored/' : 'rigid/'), import.meta.url);
+  + (underpaint ? 'underpaint/' : anchored ? 'anchored/' : 'rigid/'), import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('manifest.json', source)));
 const drafts = [
   {
@@ -108,6 +110,44 @@ for (const item of drafts) {
     return -Math.round(8 * Math.sin(Math.PI * (y - shoulder) / (tip - shoulder)) ** 2);
   }
   const moved = compose(rowShift);
+  const gaps = [];
+  for (let y = top; y < top + h; y++) for (let x = left; x < left + w; x++) {
+    const pixel = index(x, y);
+    if (owners[pixel] === 1 && master.data[pixel * 4 + 3] >= 128 &&
+      moved[pixel * 4 + 3] < 128) gaps.push([x, y]);
+  }
+  function donorAt(x, y, dx, dy) {
+    const target = index(x + dx, y + dy);
+    const at = target * 4;
+    if (owners[target] || master.data[at + 3] < 240) return -1;
+    const [r, g, b] = master.data.subarray(at, at + 3);
+    return (54 * r + 183 * g + 19 * b) / 256 <= 120 ? at : -1;
+  }
+  const filled = Buffer.from(moved);
+  const donorTrials = [];
+  if (underpaint) {
+    for (const dy of [0, -4, 4, -8, 8]) for (let dx = 8; dx <= 32; dx++) {
+      const count = gaps.filter(([x, y]) => donorAt(x, y, dx, dy) >= 0).length;
+      donorTrials.push({ dx, dy, count });
+    }
+    donorTrials.sort((a, b) => b.count - a.count || Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy));
+    const { dx, dy, count } = donorTrials[0];
+    const allowed = new Set();
+    for (const [x, y] of gaps) {
+      const at = donorAt(x, y, dx, dy);
+      if (at < 0) continue;
+      const pixel = index(x, y);
+      allowed.add(pixel);
+      master.data.copy(filled, pixel * 4, at, at + 4);
+    }
+    let changed = 0;
+    for (let at = 0; at < filled.length; at += 4) {
+      if (filled.readUInt32LE(at) === moved.readUInt32LE(at)) continue;
+      if (!allowed.has(at / 4) || master.data[at + 3] < 128) throw Error('补绘越出露底遮罩');
+      changed++;
+    }
+    if (changed !== count) throw Error('补绘数量与实际像素不一致');
+  }
   if (anchored) {
     const rowSize = width * 4;
     for (let y = 0; y < height; y++) {
@@ -136,10 +176,10 @@ for (const item of drafts) {
     }
     if (outside && moved[at + 3] === 0) protectedOutside++;
     if (outside && moved[at + 3] > 0) addedOutside++;
-    for (const [panel, input] of [rest, moved, moved, rest].entries()) {
+    for (const [panel, input] of (underpaint ? [rest, moved, filled, filled] : [rest, moved, moved, rest]).entries()) {
       const dest = ((y + (panel >= 2 ? h : 0)) * review.width + x + (panel % 2) * w) * 4;
       const a = input[at + 3] / 255;
-      const emphasis = panel === 2 && gap ? [235, 55, 105]
+      const emphasis = panel === 2 && gap && (!underpaint || filled[at + 3] < 128) ? [235, 55, 105]
         : panel === 3 && outside ? [79, 171, 200] : null;
       for (const [c, base] of [238, 224, 192].entries()) {
         review.data[dest + c] = emphasis?.[c] ?? Math.round(input[at + c] * a + base * (1 - a));
@@ -148,10 +188,10 @@ for (const item of drafts) {
     }
   }
   const result = { ...item, sha256, canvas: [width, height], owned, restRgbaDifference: 0,
-    mode: anchored ? 'anchored' : 'rigid', peakLeftShift: -8, exposed, protectedOutside, addedOutside, darkChanged };
+    mode: anchored ? 'anchored' : 'rigid', peakLeftShift: -8, exposed, protectedOutside, addedOutside, darkChanged, donor: donorTrials[0], remaining: exposed - (donorTrials[0]?.count ?? 0) };
   if (!exposed) throw Error(item.id + ' 诊断偏移未产生可测露底');
   writeFileSync(new URL(item.id + '.png', output), PNG.sync.write(review));
   writeFileSync(new URL(item.id + '-gap.png', output), PNG.sync.write(gapMask));
   writeFileSync(new URL(item.id + '.json', output), JSON.stringify(result, null, 2) + '\n');
-  console.log(item.id, { owned, exposed, protectedOutside, addedOutside, darkChanged });
+  console.log(item.id, { owned, exposed, protectedOutside, addedOutside, darkChanged, donor: result.donor, remaining: result.remaining });
 }
