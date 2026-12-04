@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-04 11:11:54　对应提交：74c925d 之后的工作区状态
+> 生成时间：2026-12-04 11:13:28　对应提交：c391a9a 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     301
-  Nodes:     8,555
-  Edges:     28,603
+  Files:     302
+  Nodes:     8,597
+  Edges:     28,672
   DB Size:   36.52 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,908
-  function        1,884
-  constant        1,717
-  import          1,192
-  variable        956
+  function        1,887
+  constant        1,744
+  import          1,195
+  variable        964
   class           544
-  file            293
+  file            294
   enum_member     32
   type_alias      19
   enum            8
@@ -34,7 +34,7 @@ Nodes by Kind:
 
 Files by Language:
   dart            134
-  javascript      111
+  javascript      112
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (301 files):
+Project Structure (302 files):
 
 |-- .agents
 |   `-- skills
@@ -362,6 +362,7 @@ Project Structure (301 files):
 |       |   |-- probe-continuous-wood-field.mjs (javascript, 20 symbols)
 |       |   |-- probe-depth-collar.mjs (javascript, 19 symbols)
 |       |   |-- probe-fidelity-combined-tips.mjs (javascript, 31 symbols)
+|       |   |-- probe-fidelity-current-root-partition.mjs (javascript, 42 symbols)
 |       |   |-- probe-fidelity-drooping-tip.mjs (javascript, 20 symbols)
 |       |   |-- probe-fidelity-middle-low-branch.mjs (javascript, 52 symbols)
 |       |   |-- probe-fidelity-moving-root-detail.mjs (javascript, 19 symbols)

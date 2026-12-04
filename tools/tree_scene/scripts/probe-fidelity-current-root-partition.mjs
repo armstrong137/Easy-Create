@@ -1,0 +1,133 @@
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { PNG } from 'pngjs';
+
+const source = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
+const output = new URL('../../../build/qa/fidelity-execution-baseline/current-root-partition/', import.meta.url);
+const manifest = JSON.parse(readFileSync(new URL('manifest.json', source)));
+const drafts = [
+  {
+    id: 'mature', name: 'mature-reference-cutout-v1.png', crop: [355, 1170, 330, 166],
+    roots: [
+      [[468,1182],[477,1198],[468,1226],[450,1251],[436,1284],[430,1307],
+        [416,1320],[398,1321],[390,1308],[399,1289],[402,1264],[419,1237],[444,1211]],
+      [[574,1178],[590,1184],[603,1204],[612,1229],[625,1260],[631,1287],
+        [635,1305],[649,1317],[624,1320],[611,1308],[603,1287],[595,1258],[586,1226],[570,1200]],
+    ],
+    core: [[[446,1223],[424,1258],[409,1297]], [[596,1216],[610,1257],[622,1296]]],
+    dark: [[483,1255],[552,1241],[740,1204]], clear: [[920,1270],[450,1330],[35,1190]],
+  },
+  {
+    id: 'middle', name: 'middle-reference-bridge-v1.png', crop: [388, 1180, 280, 168],
+    roots: [
+      [[512,1194],[524,1213],[515,1240],[503,1267],[497,1284],[498,1304],
+        [511,1321],[525,1333],[511,1337],[494,1328],[480,1337],[461,1337],[463,1327],
+        [474,1312],[469,1294],[450,1307],[439,1323],[423,1334],[410,1333],
+        [429,1314],[441,1292],[461,1273],[473,1245],[492,1216]],
+      [[542,1193],[558,1208],[569,1234],[587,1261],[604,1290],[619,1308],
+        [628,1325],[644,1329],[627,1334],[608,1332],[594,1317],[585,1300],
+        [573,1288],[559,1266],[550,1251],[537,1231],[533,1207]],
+    ],
+    core: [[[490,1236],[472,1283],[480,1311]], [[558,1238],[580,1271],[608,1315]]],
+    dark: [[526,1285],[389,1307]], clear: [[740,1300],[490,1350],[300,1280]],
+  },
+];
+
+function inside(x, y, polygon) {
+  let result = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [ax, ay] = polygon[i], [bx, by] = polygon[j];
+    if ((ay > y) !== (by > y) && x < ax + (bx - ax) * (y - ay) / (by - ay)) result = !result;
+  }
+  return result;
+}
+
+mkdirSync(output, { recursive: true });
+for (const item of drafts) {
+  const path = 'raw/' + item.name;
+  const bytes = readFileSync(new URL(path, source));
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  const record = manifest.sources.find(entry => entry.path === path);
+  const master = PNG.sync.read(bytes);
+  const { width, height } = master;
+  if (record?.sha256 !== sha256 || record.width !== width || record.height !== height) {
+    throw Error(item.id + ' 母稿来源不符');
+  }
+  const index = (x, y) => y * width + x;
+  const owners = new Uint8Array(width * height);
+  const [left, top, w, h] = item.crop;
+  const layers = [0, 1, 2].map(() => Buffer.alloc(master.data.length));
+  const owned = [0, 0, 0];
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const pixel = index(x, y), at = pixel * 4;
+    const hit = master.data[at + 3] && x >= left && x < left + w && y >= top && y < top + h
+      ? item.roots.map(polygon => inside(x + .5, y + .5, polygon)) : [false, false];
+    if (hit.every(Boolean)) throw Error(item.id + ' 前根分区重叠');
+    const owner = hit[0] ? 1 : hit[1] ? 2 : 0;
+    owners[pixel] = owner;
+    if (master.data[at + 3]) owned[owner]++;
+    master.data.copy(layers[owner], at, at, at + 4);
+  }
+  for (const [root, points] of item.core.entries()) {
+    if (points.some(([x, y]) => owners[index(x, y)] !== root + 1 ||
+      master.data[index(x, y) * 4 + 3] < 240)) throw Error(item.id + ' 前根标记未保留');
+  }
+  for (const [x, y] of item.dark) {
+    if (owners[index(x, y)] || master.data[index(x, y) * 4 + 3] < 240) {
+      throw Error(item.id + ' 固定暗木未保留');
+    }
+  }
+  for (const [x, y] of item.clear) {
+    if (master.data[index(x, y) * 4 + 3]) throw Error(item.id + ' 透明标记失效');
+  }
+
+  function compose(leftShift = 0, deleteDark = false) {
+    const result = Buffer.alloc(master.data.length);
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      const at = index(x, y) * 4;
+      const shifted = x - leftShift;
+      const from = shifted >= 0 && shifted < width ? index(shifted, y) * 4 : -1;
+      const dark = deleteDark && item.dark.some(([dx, dy]) => x === dx && y === dy);
+      if (dark) continue;
+      if (from >= 0 && layers[1][from + 3]) layers[1].copy(result, at, from, from + 4);
+      else (owners[at / 4] === 2 ? layers[2] : layers[0]).copy(result, at, at, at + 4);
+    }
+    return result;
+  }
+
+  const rest = compose();
+  if (!rest.equals(master.data) || compose(1).equals(master.data) || compose(0, true).equals(master.data)) {
+    throw Error(item.id + ' 原位重建或反例检查失败');
+  }
+  const moved = compose(-8);
+  const review = new PNG({ width: w * 2, height: h * 2 });
+  let exposed = 0, protectedOutside = 0, darkChanged = 0, addedOutside = 0;
+  for (const [x, y] of item.dark) {
+    const at = index(x, y) * 4;
+    if (!moved.subarray(at, at + 4).equals(master.data.subarray(at, at + 4))) darkChanged++;
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const at = index(x + left, y + top) * 4;
+    const gap = owners[at / 4] === 1 && master.data[at + 3] >= 128 && moved[at + 3] < 128;
+    const outside = master.data[at + 3] === 0;
+    if (gap) exposed++;
+    if (outside && moved[at + 3] === 0) protectedOutside++;
+    if (outside && moved[at + 3] > 0) addedOutside++;
+    for (const [panel, input] of [rest, moved, moved, rest].entries()) {
+      const dest = ((y + (panel >= 2 ? h : 0)) * review.width + x + (panel % 2) * w) * 4;
+      const a = input[at + 3] / 255;
+      const emphasis = panel === 2 && gap ? [235, 55, 105]
+        : panel === 3 && outside ? [79, 171, 200] : null;
+      for (const [c, base] of [238, 224, 192].entries()) {
+        review.data[dest + c] = emphasis?.[c] ?? Math.round(input[at + c] * a + base * (1 - a));
+      }
+      review.data[dest + 3] = 255;
+    }
+  }
+  const result = { ...item, sha256, canvas: [width, height], owned, restRgbaDifference: 0,
+    leftShift: -8, exposed, protectedOutside, addedOutside, darkChanged };
+  if (!exposed) throw Error(item.id + ' 诊断偏移未产生可测露底');
+  writeFileSync(new URL(item.id + '.png', output), PNG.sync.write(review));
+  writeFileSync(new URL(item.id + '.json', output), JSON.stringify(result, null, 2) + '\n');
+  console.log(item.id, { owned, exposed, protectedOutside, addedOutside, darkChanged });
+}
