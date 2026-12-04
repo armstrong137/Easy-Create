@@ -2300,3 +2300,5 @@
 2026-12-04 根颈复拍包三龄联审：从候选归档拦截加载成熟根颈页与清单，沿原包构建复拍 430×932、932×430、900×1280 三档共 27 图，所有未请求候选页的镜头与原包截图 SHA 一致。APK Flutter 资源两包各 38 项，逐项只有成熟根颈页与其清单不同。原图及实载 SHA 位于 latest-reference-comparison-web/root-native-color-full-review，APK 资源差异位于 mobile-component-review-root-native-color/apk-asset-diff.json。此为桌面同源隔离证据，Android 无实体设备，iPhone 待签名与实拍，G1 未通过。
 
 2026-12-04 根颈候选五个变化镜头位置审计：按实际 Flutter 全视口牌框和纸面顶点重算纸窗屏幕包围盒。430／932／900 宽成熟下方双席，以及 430 宽成熟上章和上节，共八个纸窗包围盒均无变化。430 宽上章差分全部落在右下角最后 53 行，上节在左下角最后 74 行，解释了两个单席镜头仍会请求根颈页。保留现有页加载条件，完整量化见 root-native-color-full-review/changed-region-audit.json。该轮使用桌面证据，实体仍未复拍，G1 未通过。
+
+2026-12-04 两个移动归档的 Windows Flutter 原生复绘：直接加载两包内成熟资源，采三档下方双席及三组上方单席，共六镜。Chrome 中受根颈页影响的五镜在 Windows 原生同样有色差，900 宽上章未加载且零差。六镜 alpha 均零差，八个纸窗中央共 369079 个像素均逐 RGBA 相同。原生报告位于 mobile-component-review-root-native-color/windows-render-audit.json。Windows SDK 无已装 Android 模拟器，ADB 无设备，Flutter 只列出 Windows/Chrome/Edge。原生桌面证据不能填补双端实体，G1 未通过。
