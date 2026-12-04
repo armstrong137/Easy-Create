@@ -2379,6 +2379,34 @@
       "referencedImages": [
         "review-inputs/middle-left-integrated-fork-reference.png"
       ]
+    },
+    {
+      "id": "middle-left-plaque-bridge-unified-v2",
+      "path": "raw/middle-left-plaque-bridge-unified-v2.png",
+      "sha256": "fc66032da48d552c21a4588c56a40c35c2eb87851c8afa086d3bcade185e3dfe",
+      "bytes": 1540836,
+      "width": 1467,
+      "height": 1072,
+      "alpha": {
+        "zeroPixels": 904659,
+        "alphaOnePixels": 9191,
+        "solidAtLeast240Pixels": 648454,
+        "total": 1572624,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1466,
+          1071
+        ]
+      },
+      "prompt": "raw/middle-left-plaque-bridge-unified-v2.prompt.txt",
+      "promptSha256": "a615ac15e8f0fb34c795e6dce9e24d62c01c6cbe1a6a9bbbb9252f74b5ba29e9",
+      "status": "qa_candidate",
+      "role": "中龄左章框侧、无叶承托与母枝的统一接合供体",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/middle-left-plaque-bridge-unified-reference.png"
+      ]
     }
   ],
   "knownRisks": [
