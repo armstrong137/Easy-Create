@@ -150,3 +150,24 @@ test('阅读木纹选项复现成熟及中龄高清页', (t) => {
     }
   }
 });
+
+test('完整颜色根颈页复现已复拍候选并保留成熟其他资源', (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'tree-root-color-export-'));
+  t.after(() => rmSync(out, {recursive: true, force: true}));
+  const exporter = fileURLToPath(new URL('export-fidelity-reference-candidate.mjs', import.meta.url));
+  function exportVariant(name, ...flags) {
+    const dir = join(out, name);
+    execFileSync(process.execPath, [exporter, dir, '--layered', ...flags]);
+    return ['seedling', 'middle', 'mature'].map(age =>
+      JSON.parse(readFileSync(join(dir, age, 'tree_art.json'))));
+  }
+
+  const baseline = exportVariant('baseline');
+  const candidate = exportVariant('candidate', '--root-native-color');
+  const baselineRoot = baseline[2].pages.find(page => page.id === 'root-neck-detail');
+  const candidateRoot = candidate[2].pages.find(page => page.id === 'root-neck-detail');
+  assert.equal(baselineRoot.sha256, 'ff2ac784a8d9906204580946f8a9f167b5eca4dd4aa74543f0f0caf6593236d9');
+  assert.equal(candidateRoot.sha256, '1657c1a52bbc3afb4547b7cc089c8de72d46ea575b05c2a5c7c12d47c563fcc1');
+  candidateRoot.sha256 = baselineRoot.sha256;
+  assert.deepEqual(candidate, baseline);
+});

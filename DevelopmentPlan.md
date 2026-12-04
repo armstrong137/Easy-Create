@@ -31,7 +31,7 @@
 - ✅ 仓库导出新增成熟四层及根颈高清模式，五页 SHA 与最新版移动复验包完全一致。Flutter 读取新导出目录后八镜与整页母稿保持零差，实体仍待验。
 - ✅ 仓库导出补齐幼苗，PNG 字节和清单字段与现有复验包完全相同。三龄静态输入均可从检出目录复现。
 
-- ✅ 最新成熟四层包经 Windows Flutter 实绘，原生 1:1、360 宽 DPR 3 全景、430 宽 DPR 3 下方双席取景的纯树体，在黑、白、羊皮底共九组与母稿直绘逐 RGBA 像素相同。复跑先执行 `node tools/tree_scene/scripts/export-fidelity-reference-candidate.mjs build/qa/fidelity-reference-layered --layered`，再执行 `flutter test --no-pub tools/tree_scene/fidelity_reference_rest_test.dart`。本对照隔离基础树体采样，高清补绘和枝牌仍沿用独立验收，真机待测。
+- ✅ 最新成熟四层包经 Windows Flutter 实绘，原生 1:1、360 宽 DPR 3 全景、430 宽 DPR 3 下方双席取景的纯树体，在黑、白、羊皮底共九组与母稿直绘逐 RGBA 像素相同。复跑先执行 `node tools/tree_scene/scripts/export-fidelity-reference-candidate.mjs build/qa/fidelity-reference-layered --layered --middle-layers`，再执行 `flutter test --no-pub tools/tree_scene/fidelity_reference_rest_test.dart`。本对照隔离基础树体采样，高清补绘和枝牌仍沿用独立验收，真机待测。
 
 - ✅ 同一仓库导出的最新成熟四层包复跑根颈阅读页开启／关闭，430 与 900 宽 DPR 3 的下方双席、上章共四镜，纸窗中央 277118 个样点均为完全不透明且 RGBA 零差。900 宽上章未加载补绘页且全图零差。430 宽上章最大 alpha 差为 1，两档下方双席 alpha 零差。复跑入口为 tools/tree_scene/fidelity_reference_detail_test.dart，使用前一项相同导出。
 
@@ -2318,3 +2318,5 @@
 2026-12-04 中龄移动归档 Windows 原生三底保真：直接读取未发放整页母稿的中龄四分层清单，独立直绘母稿 SHA 与清单一致。Windows Flutter 实际组件在原尺寸 1:1、360 宽 DPR 3 全景、430 和 900 宽 DPR 3 下方近景，对黑、白、羊皮底共 12 组 RGBA 逐像素零差。对照隐藏枝牌和高清阅读页，验的是树体四层合成。原生报告在 build/qa/fidelity-execution-baseline/中龄移动包-原位三底实渲对照.txt。G1 中龄承托美术和双端实体仍待验。
 
 2026-12-04 仓库原位保真回归覆盖中龄与成熟。复跑先执行 node tools/tree_scene/scripts/export-fidelity-reference-candidate.mjs build/qa/fidelity-reference-layered --layered --middle-layers，再执行 flutter test --no-pub tools/tree_scene/fidelity_reference_rest_test.dart。回归逐项确认加载四个可见层且未请求整页母稿，两龄各四镜三底共 24 组 RGBA 零差，并通过三龄地线检查。只传 --layered 的中龄整图负例已实测拒绝。枝牌、隐藏延伸及双端实体尚待验收。
+
+2026-12-04 完整颜色根颈加入源稿导出回归：默认与可选两次真实导出分别核对已实拍哈希，对所有三龄清单验证仅根颈页哈希不同。新增项通过；同轮原有 Node 14 项与 Flutter 17 项通过，Flutter 有 1 项按既有条件跳过。独立预览 widget 测试未打包候选文件，实体复拍继续以 APK 和源码归档为准。G1 未通过。
