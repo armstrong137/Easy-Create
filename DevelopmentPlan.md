@@ -2320,3 +2320,5 @@
 2026-12-04 仓库原位保真回归覆盖中龄与成熟。复跑先执行 node tools/tree_scene/scripts/export-fidelity-reference-candidate.mjs build/qa/fidelity-reference-layered --layered --middle-layers，再执行 flutter test --no-pub tools/tree_scene/fidelity_reference_rest_test.dart。回归逐项确认加载四个可见层且未请求整页母稿，两龄各四镜三底共 24 组 RGBA 零差，并通过三龄地线检查。只传 --layered 的中龄整图负例已实测拒绝。枝牌、隐藏延伸及双端实体尚待验收。
 
 2026-12-04 完整颜色根颈加入源稿导出回归：默认与可选两次真实导出分别核对已实拍哈希，对所有三龄清单验证仅根颈页哈希不同。新增项通过；同轮原有 Node 14 项与 Flutter 17 项通过，Flutter 有 1 项按既有条件跳过。独立预览 widget 测试未打包候选文件，实体复拍继续以 APK 和源码归档为准。G1 未通过。
+
+2026-12-04 G1 隐藏延伸坐标审计：art_layout.json 顶层隐藏草稿所属母稿为 1254×1254 的 mature-master-v2；当前移动归档使用分别为 1088×1445 和 1088×1446 的中龄、成熟母稿，SHA 与各自可见层分区一致。隐藏草稿引用的八个源 PNG 实际 SHA 均匹配，但未绑定当前两龄画布，归档只列四个可见树体分区。右前冠外缘旧草稿 x=980、宽 180，直接套当前成熟画布会越右边界 72 像素。下一轮应以当前母稿坐标重新标记同一遮挡轮廓和端口再试接，旧草稿只作素材来源。报告位于 build/qa/fidelity-execution-baseline/G1-hidden-source-coordinate-audit.json。G1 及双端实体仍未通过。
