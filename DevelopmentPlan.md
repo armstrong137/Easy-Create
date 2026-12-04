@@ -2304,3 +2304,5 @@
 2026-12-04 两个移动归档的 Windows Flutter 原生复绘：直接加载两包内成熟资源，采三档下方双席及三组上方单席，共六镜。Chrome 中受根颈页影响的五镜在 Windows 原生同样有色差，900 宽上章未加载且零差。六镜 alpha 均零差，八个纸窗中央共 369079 个像素均逐 RGBA 相同。原生报告位于 mobile-component-review-root-native-color/windows-render-audit.json。Windows SDK 无已装 Android 模拟器，ADB 无设备，Flutter 只列出 Windows/Chrome/Edge。原生桌面证据不能填补双端实体，G1 未通过。
 
 2026-12-04 根颈候选快速转屏：Chrome DPR 3 在 430×932、932×430、900×1280 间切换八次，采 43 帧，未见空白帧和页面异常。成熟根颈资源只请求一次，SHA 与移动候选一致。九个检查点中七个截图与同尺寸冷启动哈希一致；宽屏和最终竖屏分别只有 6／4 个像素存在单通道最大一级差，连续 18 帧各自哈希稳定。保留原始截图与差分置信范围，不把编码哈希差异判为纹理未复位。证据位于 latest-reference-comparison-web/root-native-color-rotation。G1 未通过，实体转屏仍待 Android、iPhone 实测。
+
+2026-12-04 G0 交互探针补齐 UTF-8 iPhone 源码交接。原 APK 对应工程归档 183 项，110 项共通素材与 APK 逐字节一致，保留中文参考图路径和 Xcode 工程。唯一验收表顶部列出 G0 探针、G1 原三龄和根颈对照三套当前入口。实体装机仍待验证。
