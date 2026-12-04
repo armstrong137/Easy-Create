@@ -9,13 +9,15 @@ const subpixel = process.argv.includes('--subpixel');
 const feather = process.argv.includes('--feather');
 const interior = process.argv.includes('--interior');
 const contour = process.argv.includes('--contour');
+const protectGround = process.argv.includes('--protect-ground');
+if (protectGround && !contour) throw Error('固定背层保护只用于轮廓试验');
 if (contour && (anchored || underpaint || interior)) throw Error('根趾轮廓试件需要单独采集');
 if (interior && (!anchored || underpaint)) throw Error('固定边界试件需要单独启用 --anchored');
 if (feather && !subpixel) throw Error('覆盖率补绘需要亚像素采样');
 if (subpixel && !underpaint) throw Error('亚像素对照需要启用暗木试接');
 if (underpaint && !anchored) throw Error('暗木试接需要固定根肩和根尖');
 const output = new URL('../../../build/qa/fidelity-execution-baseline/current-root-partition-'
-  + (contour ? 'contour/' : interior ? 'interior/' : feather ? 'feather/' : subpixel ? 'subpixel/' : underpaint ? 'underpaint/' : anchored ? 'anchored/' : 'rigid/'), import.meta.url);
+  + (protectGround ? 'contour-protected/' : contour ? 'contour/' : interior ? 'interior/' : feather ? 'feather/' : subpixel ? 'subpixel/' : underpaint ? 'underpaint/' : anchored ? 'anchored/' : 'rigid/'), import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('manifest.json', source)));
 const drafts = [
   {
@@ -190,16 +192,38 @@ for (const item of drafts) {
     const result = Buffer.from(rest);
     const [cx, cy, radius] = item.toe;
     const stats = { rgba: 0, fixedWood: 0, gained: 0, lost: 0, minDerivative: 1 - 12 / radius };
-    const amplitude = 6;
+    const amplitude = protectGround ? 4 : 6;
+    const fade = 10;
+    const distanceByRow = new Map();
+    const isFixed = (x, y) => owners[index(x, y)] !== 1 && rest[index(x, y) * 4 + 3] > 0;
+    if (protectGround) {
+      // 用距离场固定邻根和地面，并把位移平滑收敛到固定像素。
+      stats.minDerivative = 1 - 2 * amplitude / radius - 1.5 * amplitude / fade;
+      for (let y = cy - radius; y <= cy + radius; y++) {
+        const fixed = [];
+        for (let by = y - fade; by <= y + fade; by++) {
+          for (let bx = cx - radius - fade; bx <= cx + radius + fade; bx++) {
+            if (isFixed(bx, by)) fixed.push([bx, by - y]);
+          }
+        }
+        distanceByRow.set(y, fixed);
+      }
+    }
     function sourceToDestination(x, y) {
       const distance = Math.hypot(x - cx, y - cy) / radius;
       if (distance >= 1) return x;
-      const envelope = (1 - distance ** 2) ** 2;
+      let envelope = (1 - distance ** 2) ** 2;
+      if (protectGround) {
+        let squared = fade ** 2;
+        for (const [px, dy] of distanceByRow.get(y)) squared = Math.min(squared, (x - px) ** 2 + dy ** 2);
+        const weight = Math.sqrt(squared) / fade;
+        envelope *= weight ** 2 * (3 - 2 * weight);
+      }
       return x - amplitude * envelope;
     }
     for (let y = cy - radius; y <= cy + radius; y++) {
       for (let x = cx - radius; x <= cx + radius; x++) {
-        if (Math.hypot(x - cx, y - cy) >= radius) continue;
+        if (Math.hypot(x - cx, y - cy) >= radius || (protectGround && isFixed(x, y))) continue;
         let lo = x, hi = x + amplitude;
         for (let step = 0; step < 18; step++) {
           const middle = (lo + hi) / 2;
@@ -230,7 +254,17 @@ for (const item of drafts) {
     if (occupiedRows(result).some((occupied, y) => occupied !== referenceRows[y])) {
       throw Error('水平轮廓位移改变接地高度');
     }
-    if (!stats.gained || !stats.lost) throw Error('根趾不透明轮廓未移动');
+    if (protectGround) {
+      for (let y = cy - radius; y <= cy + radius; y++) {
+        for (let x = cx - radius; x <= cx + radius; x++) {
+          if (!isFixed(x,y)) continue;
+          const at = index(x,y) * 4;
+          if (result.readUInt32LE(at) !== rest.readUInt32LE(at)) throw Error('固定邻根或地面像素变化');
+        }
+      }
+    }
+    if (!protectGround && (!stats.gained || !stats.lost)) throw Error('根趾不透明轮廓未移动');
+    if (!stats.rgba || stats.minDerivative <= 0) throw Error('根趾位移为空或无法证明单调');
     return { result, stats };
   }
   const toeTrial = contour ? sampleToe() : null;
@@ -346,7 +380,7 @@ for (const item of drafts) {
     }
   }
   const result = { ...item, sha256, canvas: [width, height], owned, restRgbaDifference: 0,
-    mode: contour ? 'contour' : interior ? 'interior' : feather ? 'feather' : subpixel ? 'subpixel' : anchored ? 'anchored' : 'rigid', peakLeftShift: contour ? -6 : -8, exposed, protectedOutside, addedOutside, darkChanged, donor: donorTrials[0], corrected, fallback, remaining: gaps.filter(([x, y]) => filled[index(x, y) * 4 + 3] < 128).length };
+    mode: contour ? 'contour' : interior ? 'interior' : feather ? 'feather' : subpixel ? 'subpixel' : anchored ? 'anchored' : 'rigid', peakLeftShift: protectGround ? -4 : contour ? -6 : -8, exposed, protectedOutside, addedOutside, darkChanged, donor: donorTrials[0], corrected, fallback, remaining: gaps.filter(([x, y]) => filled[index(x, y) * 4 + 3] < 128).length };
   if (contour) {
     result.contour = toeTrial.stats;
   } else if (interior) {
