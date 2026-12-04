@@ -5,9 +5,11 @@ import { PNG } from 'pngjs';
 const source = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
 const anchored = process.argv.includes('--anchored');
 const underpaint = process.argv.includes('--underpaint');
+const subpixel = process.argv.includes('--subpixel');
+if (subpixel && !underpaint) throw Error('亚像素对照需要启用暗木试接');
 if (underpaint && !anchored) throw Error('暗木试接需要固定根肩和根尖');
 const output = new URL('../../../build/qa/fidelity-execution-baseline/current-root-partition-'
-  + (underpaint ? 'underpaint/' : anchored ? 'anchored/' : 'rigid/'), import.meta.url);
+  + (subpixel ? 'subpixel/' : underpaint ? 'underpaint/' : anchored ? 'anchored/' : 'rigid/'), import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('manifest.json', source)));
 const drafts = [
   {
@@ -90,6 +92,24 @@ for (const item of drafts) {
     for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
       const at = index(x, y) * 4;
       const shifted = x - rowShift(y);
+      if (!Number.isInteger(shifted)) {
+        const lx = Math.floor(shifted);
+        const weight = shifted - lx;
+        const a = lx >= 0 && lx < width ? index(lx, y) * 4 : -4;
+        const b = lx + 1 >= 0 && lx + 1 < width ? index(lx + 1, y) * 4 : -4;
+        const aa = (layers[1][a + 3] ?? 0) * (1 - weight);
+        const ab = (layers[1][b + 3] ?? 0) * weight;
+        const front = aa + ab;
+        const base = owners[at / 4] === 2 ? layers[2] : layers[0];
+        const back = base[at + 3] * (1 - front / 255);
+        const alpha = front + back;
+        result[at + 3] = Math.round(alpha);
+        if (result[at + 3]) for (let c = 0; c < 3; c++) {
+          result[at + c] = Math.round(((layers[1][a + c] ?? 0) * aa +
+            (layers[1][b + c] ?? 0) * ab + base[at + c] * back) / alpha);
+        }
+        continue;
+      }
       const from = shifted >= 0 && shifted < width ? index(shifted, y) * 4 : -1;
       const dark = deleteDark && item.dark.some(([dx, dy]) => x === dx && y === dy);
       if (dark) continue;
@@ -107,7 +127,8 @@ for (const item of drafts) {
   function rowShift(y) {
     if (!anchored) return -8;
     if (y <= shoulder || y >= tip) return 0;
-    return -Math.round(8 * Math.sin(Math.PI * (y - shoulder) / (tip - shoulder)) ** 2);
+    const shift = 8 * Math.sin(Math.PI * (y - shoulder) / (tip - shoulder)) ** 2;
+    return subpixel ? -shift : -Math.round(shift);
   }
   const moved = compose(rowShift);
   const gaps = [];
@@ -138,7 +159,19 @@ for (const item of drafts) {
       if (at < 0) continue;
       const pixel = index(x, y);
       allowed.add(pixel);
-      master.data.copy(filled, pixel * 4, at, at + 4);
+      const destination = pixel * 4;
+      if (!subpixel) {
+        master.data.copy(filled, destination, at, at + 4);
+        continue;
+      }
+      const front = moved[destination + 3];
+      const back = master.data[at + 3] * (1 - front / 255);
+      const alpha = front + back;
+      for (let c = 0; c < 3; c++) {
+        filled[destination + c] = Math.round((moved[destination + c] * front +
+          master.data[at + c] * back) / alpha);
+      }
+      filled[destination + 3] = Math.round(alpha);
     }
     let changed = 0;
     for (let at = 0; at < filled.length; at += 4) {
@@ -188,7 +221,7 @@ for (const item of drafts) {
     }
   }
   const result = { ...item, sha256, canvas: [width, height], owned, restRgbaDifference: 0,
-    mode: anchored ? 'anchored' : 'rigid', peakLeftShift: -8, exposed, protectedOutside, addedOutside, darkChanged, donor: donorTrials[0], remaining: exposed - (donorTrials[0]?.count ?? 0) };
+    mode: subpixel ? 'subpixel' : anchored ? 'anchored' : 'rigid', peakLeftShift: -8, exposed, protectedOutside, addedOutside, darkChanged, donor: donorTrials[0], remaining: exposed - (donorTrials[0]?.count ?? 0) };
   if (!exposed) throw Error(item.id + ' 诊断偏移未产生可测露底');
   writeFileSync(new URL(item.id + '.png', output), PNG.sync.write(review));
   writeFileSync(new URL(item.id + '-gap.png', output), PNG.sync.write(gapMask));
