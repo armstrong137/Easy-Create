@@ -6,8 +6,9 @@ import { PNG } from 'pngjs';
 import { chromium } from 'playwright';
 
 const qa = 'build/qa/fidelity-execution-baseline/';
-const output = qa + 'current-root-partition-feather/';
-const site = resolve(process.argv[2] ?? qa + 'latest-reference-comparison-web/build/web');
+const interior = process.argv.includes('--interior');
+const output = qa + 'current-root-partition-' + (interior ? 'interior/' : 'feather/');
+const site = resolve(process.argv.slice(2).find(arg => !arg.startsWith('--')) ?? qa + 'latest-reference-comparison-web/build/web');
 const raw = 'assets/source/magic_tree/fidelity_v1/raw/';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const variants = new Map();

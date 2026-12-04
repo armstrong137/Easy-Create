@@ -7,11 +7,13 @@ const anchored = process.argv.includes('--anchored');
 const underpaint = process.argv.includes('--underpaint');
 const subpixel = process.argv.includes('--subpixel');
 const feather = process.argv.includes('--feather');
+const interior = process.argv.includes('--interior');
+if (interior && (!anchored || underpaint)) throw Error('固定边界试件需要单独启用 --anchored');
 if (feather && !subpixel) throw Error('覆盖率补绘需要亚像素采样');
 if (subpixel && !underpaint) throw Error('亚像素对照需要启用暗木试接');
 if (underpaint && !anchored) throw Error('暗木试接需要固定根肩和根尖');
 const output = new URL('../../../build/qa/fidelity-execution-baseline/current-root-partition-'
-  + (feather ? 'feather/' : subpixel ? 'subpixel/' : underpaint ? 'underpaint/' : anchored ? 'anchored/' : 'rigid/'), import.meta.url);
+  + (interior ? 'interior/' : feather ? 'feather/' : subpixel ? 'subpixel/' : underpaint ? 'underpaint/' : anchored ? 'anchored/' : 'rigid/'), import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('manifest.json', source)));
 const drafts = [
   {
@@ -130,9 +132,59 @@ for (const item of drafts) {
     if (!anchored) return -8;
     if (y <= shoulder || y >= tip) return 0;
     const shift = 8 * Math.sin(Math.PI * (y - shoulder) / (tip - shoulder)) ** 2;
-    return subpixel ? -shift : -Math.round(shift);
+    return subpixel || interior ? -shift : -Math.round(shift);
   }
-  const moved = compose(rowShift);
+  function sampleInterior() {
+    const result = Buffer.from(rest);
+    const eligible = (x, y) => {
+      const pixel = index(x, y);
+      return owners[pixel] === 1 && master.data[pixel * 4 + 3] >= 240;
+    };
+    let changed = 0, maximum = 0, minimumStep = 1;
+    for (let y = shoulder + 1; y < tip; y++) {
+      let x = left;
+      while (x < left + w) {
+        if (!eligible(x, y)) {
+          x++;
+          continue;
+        }
+        const start = x;
+        while (x < left + w && eligible(x, y)) x++;
+        const lo = start + 3, hi = x - 4;
+        if (hi - lo < 4) continue;
+        const amplitude = Math.min(-rowShift(y), (hi - lo) / 4);
+        let previous = lo - 1;
+        for (let dest = lo; dest <= hi; dest++) {
+          const shift = amplitude * Math.sin(Math.PI * (dest - lo) / (hi - lo)) ** 2;
+          const sourceX = dest + shift;
+          if (sourceX < lo || sourceX > hi || sourceX <= previous) throw Error('根内 UV 越界或折叠');
+          minimumStep = Math.min(minimumStep, sourceX - previous);
+          previous = sourceX;
+          maximum = Math.max(maximum, shift);
+          const a = Math.floor(sourceX), b = Math.ceil(sourceX);
+          const fraction = sourceX - a;
+          const at = index(dest, y) * 4;
+          for (let c = 0; c < 3; c++) {
+            result[at + c] = Math.round(master.data[index(a, y) * 4 + c] * (1 - fraction) +
+              master.data[index(b, y) * 4 + c] * fraction);
+          }
+          if (result.readUInt32LE(at) !== rest.readUInt32LE(at)) changed++;
+        }
+      }
+    }
+    if (!changed) throw Error('根内纹理未移动');
+    for (let at = 0; at < result.length; at += 4) {
+      if (result[at + 3] !== rest[at + 3]) throw Error('根内纹理改变透明度');
+      if (result.readUInt32LE(at) === rest.readUInt32LE(at)) continue;
+      const x = at / 4 % width, y = Math.floor(at / 4 / width);
+      if (y <= shoulder || y >= tip || ![-3,-2,-1,0,1,2,3].every(dx => eligible(x + dx, y))) {
+        throw Error('根缘固定带发生变化');
+      }
+    }
+    return { result, changed, maximum, minimumStep };
+  }
+  const interiorTrial = interior ? sampleInterior() : null;
+  const moved = interiorTrial?.result ?? compose(rowShift);
   const gaps = [];
   const deficits = [];
   for (let y = top; y < top + h; y++) for (let x = left; x < left + w; x++) {
@@ -244,15 +296,19 @@ for (const item of drafts) {
     }
   }
   const result = { ...item, sha256, canvas: [width, height], owned, restRgbaDifference: 0,
-    mode: feather ? 'feather' : subpixel ? 'subpixel' : anchored ? 'anchored' : 'rigid', peakLeftShift: -8, exposed, protectedOutside, addedOutside, darkChanged, donor: donorTrials[0], corrected, fallback, remaining: gaps.filter(([x, y]) => filled[index(x, y) * 4 + 3] < 128).length };
-  if (!exposed) throw Error(item.id + ' 诊断偏移未产生可测露底');
+    mode: interior ? 'interior' : feather ? 'feather' : subpixel ? 'subpixel' : anchored ? 'anchored' : 'rigid', peakLeftShift: -8, exposed, protectedOutside, addedOutside, darkChanged, donor: donorTrials[0], corrected, fallback, remaining: gaps.filter(([x, y]) => filled[index(x, y) * 4 + 3] < 128).length };
+  if (interior) {
+    const { changed, maximum, minimumStep } = interiorTrial;
+    result.interior = { changed, maximum, minimumStep };
+    if (exposed || addedOutside || darkChanged) throw Error('根内固定边界检查失败');
+  } else if (!exposed) throw Error(item.id + ' 诊断偏移未产生可测露底');
   writeFileSync(new URL(item.id + '.png', output), PNG.sync.write(review));
   writeFileSync(new URL(item.id + '-gap.png', output), PNG.sync.write(gapMask));
-  if (feather) {
+  if (feather || interior) {
     const candidate = new PNG({ width, height });
     candidate.data = filled;
     writeFileSync(new URL(item.id + '-diagnostic-page.png', output), PNG.sync.write(candidate));
   }
   writeFileSync(new URL(item.id + '.json', output), JSON.stringify(result, null, 2) + '\n');
-  console.log(item.id, { owned, exposed, protectedOutside, addedOutside, darkChanged, donor: result.donor, corrected, fallback, remaining: result.remaining });
+  console.log(item.id, { owned, exposed, protectedOutside, addedOutside, darkChanged, donor: result.donor, corrected, fallback, remaining: result.remaining, interior: result.interior });
 }
