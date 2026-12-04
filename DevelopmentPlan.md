@@ -2294,3 +2294,5 @@
 2026-12-04 成熟根颈完整颜色外缘及接地隔离：补采 430 宽黑白底，137432 个物理像素改色，反算 alpha 和原孔零差。根据同镜头 Flutter 牌框投影反解根颈页边界，430／900 宽补绘矩形外零差，最外四个源坐标像素内最大 RGB 差均为 1。接地影对应 y=1278–1376 的 238650／1053000 个屏幕采样均逐像素一致。900 宽原尺寸外缘仍能辨认细纹由软到锐的过渡，需完整画面目审。报告与局部对照在 latest-reference-comparison-web/mature-root-native-color 的 edge-and-contact.json 与 edge-contact-sheet.png。暂保留候选，G1 和双端实体未通过。
 
 2026-12-04 根颈完整供体可复现导出：新增 --root-native-color，须与 --layered 同用。默认根颈页与当前移动归档同哈希。可选导出与默认目录逐文件比对，仅成熟根颈页和其 SHA 清单不同；可选页与 430／900 宽已实拍候选逐字节一致。两次导出均通过原资产审计，保留当前送审默认。后续可从干净检出导出候选并做整套联审。G1 未通过，双端实体尚未复拍。
+
+2026-12-04 根颈完整颜色独立移动复拍包：从现有三龄移动源码包派生，仅变更成熟根颈纹理、清单哈希及复拍说明。UTF-8 ZIP 逐项核对 104 文件，保留中文参考图路径；Android ARM64 APK 已构建并验证 v2 签名及 28 项运行资源。两包位于 build/qa/fidelity-execution-baseline/mobile-component-review-root-native-color。归档名为 G1-root-native-color-source-utf8.zip，APK 包名与原来一致，双端需先拍原版再装候选对照。ADB 未发现实体设备，iPhone 待 Xcode 签名实测，G1 未通过。
