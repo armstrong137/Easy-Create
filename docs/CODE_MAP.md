@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-04 11:08:44　对应提交：eef7326 之后的工作区状态
+> 生成时间：2026-12-04 11:09:57　对应提交：87a98dc 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,8 +13,8 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     301
-  Nodes:     8,551
-  Edges:     28,598
+  Nodes:     8,555
+  Edges:     28,603
   DB Size:   36.52 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
@@ -22,7 +22,7 @@ Index Statistics:
 Nodes by Kind:
   method          1,908
   function        1,884
-  constant        1,713
+  constant        1,717
   import          1,192
   variable        956
   class           544
@@ -323,7 +323,7 @@ Project Structure (301 files):
 |       |   |-- audit-fidelity-art.mjs (javascript, 14 symbols)
 |       |   |-- audit-fidelity-art.test.mjs (javascript, 17 symbols)
 |       |   |-- audit-fidelity-combined-openings.mjs (javascript, 23 symbols)
-|       |   |-- audit-fidelity-hidden-layout.mjs (javascript, 11 symbols)
+|       |   |-- audit-fidelity-hidden-layout.mjs (javascript, 15 symbols)
 |       |   |-- audit-reference-apertures.mjs (javascript, 38 symbols)
 |       |   |-- audit-reference-sources.mjs (javascript, 15 symbols)
 |       |   |-- audit-root-collar-registration.mjs (javascript, 43 symbols)

@@ -5091,6 +5091,247 @@
       }
     }
   ],
+  "middleReferenceHiddenExtensionsDraft": {
+    "sourceId": "middle-reference-bridge-v1",
+    "masterSha256": "03e1dba5ef62e4ed9add5a352d4d414601c12fbc9f918836a4cba01d14754ee1",
+    "canvas": [
+      1088,
+      1445
+    ],
+    "status": "隐藏延伸诊断候选，未整体准入",
+    "fixedParent": "shared-wood-and-foliage",
+    "restOpacity": 0,
+    "regions": [
+      {
+        "id": "left-middle-crown",
+        "pivot": [
+          338,
+          723
+        ],
+        "activityOutline": [
+          [
+            200,
+            680
+          ],
+          [
+            214,
+            645
+          ],
+          [
+            250,
+            605
+          ],
+          [
+            288,
+            593
+          ],
+          [
+            330,
+            595
+          ],
+          [
+            357,
+            618
+          ],
+          [
+            369,
+            657
+          ],
+          [
+            346,
+            683
+          ],
+          [
+            329,
+            714
+          ],
+          [
+            310,
+            722
+          ],
+          [
+            272,
+            708
+          ],
+          [
+            224,
+            704
+          ]
+        ],
+        "donors": [
+          {
+            "sourceId": "middle-current-left-middle-hidden-v1",
+            "referenceRect": [
+              195,
+              579,
+              195,
+              150
+            ],
+            "offset": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rear-crown",
+        "pivot": [
+          547,
+          342
+        ],
+        "activityOutline": [
+          [
+            426,
+            247
+          ],
+          [
+            446,
+            211
+          ],
+          [
+            494,
+            190
+          ],
+          [
+            518,
+            142
+          ],
+          [
+            554,
+            135
+          ],
+          [
+            587,
+            149
+          ],
+          [
+            616,
+            192
+          ],
+          [
+            609,
+            233
+          ],
+          [
+            597,
+            270
+          ],
+          [
+            572,
+            305
+          ],
+          [
+            555,
+            331
+          ],
+          [
+            521,
+            335
+          ],
+          [
+            487,
+            311
+          ],
+          [
+            452,
+            295
+          ]
+        ],
+        "donors": [
+          {
+            "sourceId": "middle-current-rear-hidden-v1",
+            "referenceRect": [
+              408,
+              126,
+              225,
+              222
+            ],
+            "offset": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "id": "right-front-crown",
+        "pivot": [
+          744,
+          584
+        ],
+        "activityOutline": [
+          [
+            765,
+            558
+          ],
+          [
+            800,
+            535
+          ],
+          [
+            827,
+            521
+          ],
+          [
+            865,
+            513
+          ],
+          [
+            898,
+            521
+          ],
+          [
+            938,
+            542
+          ],
+          [
+            952,
+            567
+          ],
+          [
+            931,
+            606
+          ],
+          [
+            901,
+            624
+          ],
+          [
+            858,
+            629
+          ],
+          [
+            823,
+            603
+          ],
+          [
+            792,
+            580
+          ],
+          [
+            775,
+            591
+          ]
+        ],
+        "donors": [
+          {
+            "sourceId": "middle-current-right-front-hidden-v1",
+            "referenceRect": [
+              748,
+              502,
+              206,
+              144
+            ],
+            "offset": [
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "middleReferenceVisibleLayers": {
     "sourceId": "middle-reference-bridge-v1",
     "masterSha256": "03e1dba5ef62e4ed9add5a352d4d414601c12fbc9f918836a4cba01d14754ee1",
