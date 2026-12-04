@@ -2296,3 +2296,5 @@
 2026-12-04 根颈完整供体可复现导出：新增 --root-native-color，须与 --layered 同用。默认根颈页与当前移动归档同哈希。可选导出与默认目录逐文件比对，仅成熟根颈页和其 SHA 清单不同；可选页与 430／900 宽已实拍候选逐字节一致。两次导出均通过原资产审计，保留当前送审默认。后续可从干净检出导出候选并做整套联审。G1 未通过，双端实体尚未复拍。
 
 2026-12-04 根颈完整颜色独立移动复拍包：从现有三龄移动源码包派生，仅变更成熟根颈纹理、清单哈希及复拍说明。UTF-8 ZIP 逐项核对 104 文件，保留中文参考图路径；Android ARM64 APK 已构建并验证 v2 签名及 28 项运行资源。两包位于 build/qa/fidelity-execution-baseline/mobile-component-review-root-native-color。归档名为 G1-root-native-color-source-utf8.zip，APK 包名与原来一致，双端需先拍原版再装候选对照。ADB 未发现实体设备，iPhone 待 Xcode 签名实测，G1 未通过。
+
+2026-12-04 根颈复拍包三龄联审：从候选归档拦截加载成熟根颈页与清单，沿原包构建复拍 430×932、932×430、900×1280 三档共 27 图，所有未请求候选页的镜头与原包截图 SHA 一致。APK Flutter 资源两包各 38 项，逐项只有成熟根颈页与其清单不同。原图及实载 SHA 位于 latest-reference-comparison-web/root-native-color-full-review，APK 资源差异位于 mobile-component-review-root-native-color/apk-asset-diff.json。此为桌面同源隔离证据，Android 无实体设备，iPhone 待签名与实拍，G1 未通过。
