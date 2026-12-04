@@ -58,7 +58,7 @@ function sample(image, x, y, channel) {
     (at(l,t+1) * (1 - fx) + at(l+1,t+1) * fx) * fy;
 }
 
-export function matureRootDetail(base, donor, page) {
+export function matureRootDetail(base, donor, page, nativeColor = false) {
   const rect = [435, 1025, 210, 210], side = 1254, step = rect[2] / side;
   const tile = new PNG({width: side, height: side});
   const luma = (x,y) => sample(donor,x,y,0) * .2126 +
@@ -68,7 +68,7 @@ export function matureRootDetail(base, donor, page) {
     const sx = rect[0] + (x + .5) * step - .5, sy = rect[1] + (y + .5) * step - .5;
     const dy = (y - (side - 1) / 2) * 1.03 + (side - 1) / 2;
     if (dy < 10 || dy >= side - 10 || sample(base,sx,sy,3) < 248) continue;
-    // 只渐入供体细纹；原位透明度由运行时的母稿决定。
+    // 渐入局部供体材质；原位透明度由运行时的母稿决定。
     const edge = (Math.min(x,y,side-1-x,side-1-y) * step - 3) / 17;
     const v = Math.min(1, Math.max(0, edge)), weight = v * v * (3 - 2 * v);
     if (weight === 0) continue;
@@ -81,7 +81,11 @@ export function matureRootDetail(base, donor, page) {
     const residual = Math.max(-16, Math.min(16, luma(x,dy) - sum / 9));
     const offset = (y * side + x) * 4;
     for (let c = 0; c < 3; c++) {
-      tile.data[offset + c] = Math.round(Math.min(255, Math.max(0, sample(base,sx,sy,c) + residual)));
+      const baseColor = sample(base,sx,sy,c);
+      const color = nativeColor
+        ? baseColor * .33 + sample(donor,x,dy,c) * .67
+        : baseColor + residual;
+      tile.data[offset + c] = Math.round(Math.min(255, Math.max(0, color)));
     }
     tile.data[offset + 3] = Math.round(weight * 255);
     covered += tile.data[offset + 3] > 0;

@@ -13,6 +13,7 @@ const layered = process.argv.includes('--layered');
 const groundContact = process.argv.includes('--ground-contact');
 const upperJoinFade = process.argv.includes('--upper-join-fade');
 const trunkDetail = process.argv.includes('--trunk-detail');
+const rootNativeColor = process.argv.includes('--root-native-color');
 const rootFraming = process.argv.includes('--reading-root-framing');
 const middleLayers = process.argv.includes('--middle-layers');
 const middleDetails = [
@@ -23,7 +24,7 @@ const shoulderDetails = [
   ['left', [260, 390, 220, 220]],
   ['right', [640, 435, 220, 220]],
 ].filter(([side]) => process.argv.includes('--' + side + '-shoulder-detail'));
-if ((groundContact || upperJoinFade || rootFraming || middleLayers || trunkDetail || middleDetails.length > 0 || shoulderDetails.length > 0) && !layered) throw Error('接地、承托与阅读细节试件须使用分层导出');
+if ((groundContact || upperJoinFade || rootFraming || middleLayers || trunkDetail || rootNativeColor || middleDetails.length > 0 || shoulderDetails.length > 0) && !layered) throw Error('接地、承托与阅读细节试件须使用分层导出');
 const output = resolve(process.argv.slice(2).find(arg => !arg.startsWith('--')) ??
   fileURLToPath(new URL('../../../build/qa/fidelity-reference-candidate/', import.meta.url)));
 const rect = (w, h) => [[0, 0], [w, 0], [w, h], [0, h]];
@@ -215,7 +216,7 @@ for (const {age, sourceId, ports: registeredPorts} of candidates) {
     const image = PNG.sync.read(master);
     if (age === 'mature') {
       optionalPages.readingDetail = [matureRootDetail(
-        image, PNG.sync.read(input('mature-root-neck-detail-v1')), page,
+        image, PNG.sync.read(input('mature-root-neck-detail-v1')), page, rootNativeColor,
       )];
     }
     const layout = age === 'mature' ? artLayout.matureReferenceVisibleLayers : artLayout.middleReferenceVisibleLayers;
