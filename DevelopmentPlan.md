@@ -2332,3 +2332,5 @@
 2026-12-04 右前冠下缘按原像素间隙重选：在当前活动簇的 x=842–982 下缘逐列搜索，限制离旧边 ±9 源像素、相邻列高度变化不超过 3，保护实体挂点。边界两侧的累计 alpha 从 12665.5 降至 7170（约 43%），活动像素从 12160 调至 12191，原位 RGBA 保持。11 档试渲以同一供体复核，±8 度补后底色仍为 0／4，原孔不填；局部下缘略沿叶隙，其他区域叶片叠影仍在，单段重选尚不足以准入。脚本、选线和图位于 mature-reference-framing/current-right-front-leaf-edge 与 current-leaf-edge-reveal-v2-alpha-audit.png。G1 未通过，双端实体未测。
 
 2026-12-04 右前冠整层露底补绘：改用原位整层与当帧整层 alpha 差计算背板权重，扣除固定枝叶已经形成的覆盖。11 档复拍原位零差，±8 度完全露底保持 0／4，未填原透明孔。分别影响 6658／5197 个 RGB 像素，比前版 5175／4510 更多，主要是有剩余透光的半透明处被补足。目查中心左侧略少叠叶，右侧仍有高光和纹理重叠，暂无整套美术准入，保留此法为候选。证据位于 mature-reference-framing/current-deficit-reveal-v2-alpha-audit-report.json 与同名 PNG。G1 未通过，实体未测。
+
+2026-12-04 右前冠隐藏供体高光隔离：保持整层露底权重，只把供体高于原位参考亮度的 RGB 做局部压缩。两端 ±8 度中，alpha≥128 且亮度≥130 的覆盖样点由 382／255 降到 87／54；与未压缩的背板比较 alpha 零差。11 档原位、原孔及完全露底数量不变。目视右侧突兀亮片减弱，窄窗仍有轮廓重叠，保留为未准入候选。数据见 mature-reference-framing/current-donor-light-isolation.json，原图见 current-donor-light-reveal-v2-alpha-audit.png。G1 与双端实体仍待验。
