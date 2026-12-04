@@ -2351,6 +2351,34 @@
       "referencedImages": [
         "review-inputs/middle-left-shoulder-reading-reference.png"
       ]
+    },
+    {
+      "id": "middle-left-integrated-fork-v1",
+      "path": "raw/middle-left-integrated-fork-v1.png",
+      "sha256": "6ba9de4ce0450a91464ec555632993f613865894a12f9a5ddfb03353b510f92b",
+      "bytes": 2212433,
+      "width": 1536,
+      "height": 1024,
+      "alpha": {
+        "zeroPixels": 953655,
+        "alphaOnePixels": 50193,
+        "solidAtLeast240Pixels": 553605,
+        "total": 1572864,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1535,
+          1023
+        ]
+      },
+      "prompt": "raw/middle-left-integrated-fork-v1.prompt.txt",
+      "promptSha256": "c39f20c2c945817522a374954323a602414d7fa515404459c15b633b29e44030",
+      "status": "qa_candidate",
+      "role": "中龄左章母枝与承托连续木质供体",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/middle-left-integrated-fork-reference.png"
+      ]
     }
   ],
   "knownRisks": [
