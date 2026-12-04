@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-04 10:59:21　对应提交：729fd9e 之后的工作区状态
+> 生成时间：2026-12-04 11:01:05　对应提交：11d6f54 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     300
-  Nodes:     8,540
-  Edges:     28,576
+  Files:     301
+  Nodes:     8,551
+  Edges:     28,598
   DB Size:   36.52 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,908
-  function        1,881
-  constant        1,710
-  import          1,188
+  function        1,884
+  constant        1,713
+  import          1,192
   variable        956
   class           544
-  file            292
+  file            293
   enum_member     32
   type_alias      19
   enum            8
@@ -34,7 +34,7 @@ Nodes by Kind:
 
 Files by Language:
   dart            134
-  javascript      110
+  javascript      111
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (300 files):
+Project Structure (301 files):
 
 |-- .agents
 |   `-- skills
@@ -323,6 +323,7 @@ Project Structure (300 files):
 |       |   |-- audit-fidelity-art.mjs (javascript, 14 symbols)
 |       |   |-- audit-fidelity-art.test.mjs (javascript, 17 symbols)
 |       |   |-- audit-fidelity-combined-openings.mjs (javascript, 23 symbols)
+|       |   |-- audit-fidelity-hidden-layout.mjs (javascript, 11 symbols)
 |       |   |-- audit-reference-apertures.mjs (javascript, 38 symbols)
 |       |   |-- audit-reference-sources.mjs (javascript, 15 symbols)
 |       |   |-- audit-root-collar-registration.mjs (javascript, 43 symbols)
