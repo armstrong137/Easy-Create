@@ -2316,3 +2316,5 @@
 2026-12-04 成熟根颈完整画面并排目审：原包与完整颜色候选在手机全景、手机阅读、900 宽和横屏双席同画面对照。宽屏根脊与苔藓纹理改善，手机整图变化较小，横屏根盘仍受阅读构图裁切。将完整颜色候选列为真机对照优先项，原包作为对照基准，未冻结 G1。联图位于 root-native-color-full-review/review-pair-sheet.png。中龄左章承托视觉问题与两端实体继续待验。
 
 2026-12-04 中龄移动归档 Windows 原生三底保真：直接读取未发放整页母稿的中龄四分层清单，独立直绘母稿 SHA 与清单一致。Windows Flutter 实际组件在原尺寸 1:1、360 宽 DPR 3 全景、430 和 900 宽 DPR 3 下方近景，对黑、白、羊皮底共 12 组 RGBA 逐像素零差。对照隐藏枝牌和高清阅读页，验的是树体四层合成。原生报告在 build/qa/fidelity-execution-baseline/中龄移动包-原位三底实渲对照.txt。G1 中龄承托美术和双端实体仍待验。
+
+2026-12-04 仓库原位保真回归覆盖中龄与成熟。复跑先执行 node tools/tree_scene/scripts/export-fidelity-reference-candidate.mjs build/qa/fidelity-reference-layered --layered --middle-layers，再执行 flutter test --no-pub tools/tree_scene/fidelity_reference_rest_test.dart。回归逐项确认加载四个可见层且未请求整页母稿，两龄各四镜三底共 24 组 RGBA 零差，并通过三龄地线检查。只传 --layered 的中龄整图负例已实测拒绝。枝牌、隐藏延伸及双端实体尚待验收。
