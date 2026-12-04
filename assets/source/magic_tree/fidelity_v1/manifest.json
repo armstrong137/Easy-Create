@@ -2407,6 +2407,62 @@
       "referencedImages": [
         "review-inputs/middle-left-plaque-bridge-unified-reference.png"
       ]
+    },
+    {
+      "id": "mature-current-left-middle-hidden-v1",
+      "path": "raw/mature-current-left-middle-hidden-v1.png",
+      "sha256": "18309cfb43a458e0e641a0f3150f0c85632001b0482f3d230a262f5e97b9ec73",
+      "bytes": 2106904,
+      "width": 1327,
+      "height": 1185,
+      "alpha": {
+        "zeroPixels": 510362,
+        "alphaOnePixels": 34772,
+        "solidAtLeast240Pixels": 924491,
+        "total": 1572495,
+        "boundsAtAlpha8": [
+          111,
+          0,
+          1326,
+          1184
+        ]
+      },
+      "prompt": "raw/mature-current-left-middle-hidden-v1.prompt.txt",
+      "promptSha256": "5f62e7f5e6564fce6370d100a6cd063ad7e6229b9ff3dddfcf2502c0489b5ba1",
+      "status": "qa_candidate",
+      "role": "当前成熟母稿左中冠暗叶与隐蔽枝肩供体",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/current-left-middle-hidden-reference.png"
+      ]
+    },
+    {
+      "id": "mature-current-rear-hidden-v1",
+      "path": "raw/mature-current-rear-hidden-v1.png",
+      "sha256": "3f1b430ff5280f8683385ea7e0b7d16a93fcf7a1d62c679f76c2d248b5255122",
+      "bytes": 2019411,
+      "width": 1423,
+      "height": 1105,
+      "alpha": {
+        "zeroPixels": 519394,
+        "alphaOnePixels": 31353,
+        "solidAtLeast240Pixels": 891037,
+        "total": 1572415,
+        "boundsAtAlpha8": [
+          0,
+          96,
+          1422,
+          1104
+        ]
+      },
+      "prompt": "raw/mature-current-rear-hidden-v1.prompt.txt",
+      "promptSha256": "32416c97fafa98a3470d43330bf71b1f999e11c0037a145f0780b6f9ff230f04",
+      "status": "qa_candidate",
+      "role": "当前成熟母稿后冠暗叶与背侧细枝供体",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/current-rear-hidden-reference.png"
+      ]
     }
   ],
   "knownRisks": [
