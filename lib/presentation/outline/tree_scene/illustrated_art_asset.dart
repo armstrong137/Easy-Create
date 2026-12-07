@@ -773,7 +773,14 @@ class IllustratedArtAsset {
       if (patch['supportAxis'] case final List axis when placement != null) {
         final [root, tip] = _points(axis);
         final before = tip - root;
-        final after = before + placement.shift;
+        final end = switch (patch['supportFramePoint']) {
+          final List point =>
+            placement.pivot +
+                placement.shift +
+                (_points(point).single - placement.pivot) * placement.scale,
+          _ => tip + placement.shift,
+        };
+        final after = end - root;
         final square = before.distanceSquared;
         final real = (after.dx * before.dx + after.dy * before.dy) / square;
         final imaginary =

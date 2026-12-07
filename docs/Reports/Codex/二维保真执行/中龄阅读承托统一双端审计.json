@@ -1,0 +1,122 @@
+[
+  {
+    "w": 360,
+    "h": 800,
+    "view": "reading",
+    "mode": "mesh",
+    "manifestSha": "04913b2cc56d56364928415fccdee2daa58a9e5257401652c6aac0efea0806ef",
+    "sha": "91076a6b46c3e0d095b4bad73801a12331628f09655f3e771dc02f1e9b4edd28",
+    "loaded": [
+      "join-support.png",
+      "join-native-detail.png"
+    ],
+    "originalSha": "3268c9cd651d5f163b4cdda5a43b6f31e003ee7362cd889072973ebefe1601db",
+    "changed": 5149,
+    "paperChanged": 0,
+    "rootAt": [
+      527.761347926267,
+      1388.9609345351043
+    ],
+    "targetTip": [
+      466.000769178639,
+      1391.0032258064516
+    ],
+    "span": 61.79433664081995,
+    "scale": 0.46985294117647053
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "view": "overview",
+    "mode": "mesh",
+    "manifestSha": "04913b2cc56d56364928415fccdee2daa58a9e5257401652c6aac0efea0806ef",
+    "sha": "52e79a04ccacd525e78370cf211951bb0ed05b30c6426ed10ce3f61b114847da",
+    "loaded": [],
+    "changed": 0
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "view": "reading",
+    "mode": "mesh",
+    "manifestSha": "04913b2cc56d56364928415fccdee2daa58a9e5257401652c6aac0efea0806ef",
+    "sha": "256eef292e6a14c8dcb0fb7b90b60f05bfe992a1cd0d79dc2b4f0282a3e33150",
+    "loaded": [
+      "join-support.png",
+      "join-native-detail.png"
+    ],
+    "originalSha": "390912851b714036f32cc4d6bd8b5a7bcf288365f645d18bd254dc7eba3e9943",
+    "changed": 10941,
+    "paperChanged": 0,
+    "rootAt": [
+      631.4403801843316,
+      1474.5992647058824
+    ],
+    "targetTip": [
+      553.7562178097046,
+      1474.9507319056654
+    ],
+    "span": 77.68495744376732,
+    "scale": 0.7904411764705882
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "view": "overview",
+    "mode": "mesh",
+    "manifestSha": "04913b2cc56d56364928415fccdee2daa58a9e5257401652c6aac0efea0806ef",
+    "sha": "45285494a9a6e38de6392b814ab58b7a5ee4e6ae637f5dfb549ea8e3fb202ce3",
+    "loaded": [],
+    "changed": 0
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "view": "reading",
+    "mode": "mesh",
+    "manifestSha": "04913b2cc56d56364928415fccdee2daa58a9e5257401652c6aac0efea0806ef",
+    "sha": "f66abd023f41ca0b07a42434d549a7ec9bcf970f2fa97ad01d7f3f2686abf4ba",
+    "loaded": [
+      "join-support.png",
+      "join-native-detail.png"
+    ],
+    "originalSha": "ac16c7d0817afe0178ba8d141b96c95e1089bf4628669a6e7cb2b9e158eec876",
+    "changed": 40354,
+    "paperChanged": 0,
+    "rootAt": [
+      1204.2528801843318,
+      1126.7426470588243
+    ],
+    "targetTip": [
+      1111.0172472214692,
+      1119.3183789644893
+    ],
+    "span": 93.53075970354456,
+    "scale": 1.6544117647058822
+  },
+  {
+    "w": 932,
+    "h": 430,
+    "view": "reading",
+    "mode": "mesh",
+    "manifestSha": "04913b2cc56d56364928415fccdee2daa58a9e5257401652c6aac0efea0806ef",
+    "sha": "92eadd311fed4e273ee8c278ae9312422099eb5537ce7f176db0d42b7f03442d",
+    "loaded": [
+      "join-support.png",
+      "join-native-detail.png"
+    ],
+    "originalSha": "cb6aec93d8282d8d9e0fceb26bde8a6df7887204638ecfe9beb6dc20f2a7239c",
+    "changed": 7728,
+    "paperChanged": 0,
+    "rootAt": [
+      1414.31905665492,
+      870.2757562227926
+    ],
+    "targetTip": [
+      1340.1500326885973,
+      872.3847926267279
+    ],
+    "span": 74.19900370402596,
+    "scale": 0.5951557093425606
+  }
+]
