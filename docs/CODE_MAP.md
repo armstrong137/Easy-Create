@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-07 23:06:54　对应提交：416016f 之后的工作区状态
+> 生成时间：2026-12-07 23:11:56　对应提交：7941fbb 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,15 +13,15 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     303
-  Nodes:     8,722
-  Edges:     28,879
-  DB Size:   36.89 MB
+  Nodes:     8,723
+  Edges:     28,899
+  DB Size:   36.91 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,908
-  function        1,893
+  function        1,894
   constant        1,830
   import          1,201
   variable        990
@@ -251,7 +251,7 @@ Project Structure (303 files):
 |   |-- presentation
 |   |   |-- home_loading_regression_test.dart (dart, 4 symbols)
 |   |   |-- home_page_test.dart (dart, 21 symbols)
-|   |   |-- illustrated_art_asset_test.dart (dart, 23 symbols)
+|   |   |-- illustrated_art_asset_test.dart (dart, 25 symbols)
 |   |   |-- illustrated_art_fidelity_test.dart (dart, 19 symbols)
 |   |   |-- illustrated_art_layer_rest_test.dart (dart, 13 symbols)
 |   |   |-- illustrated_art_plaque_aperture_test.dart (dart, 10 symbols)

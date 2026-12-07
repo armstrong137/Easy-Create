@@ -1,0 +1,172 @@
+[
+  {
+    "w": 430,
+    "h": 932,
+    "view": "overview",
+    "mode": "original",
+    "sha": "52e79a04ccacd525e78370cf211951bb0ed05b30c6426ed10ce3f61b114847da",
+    "loaded": [],
+    "sameAsExistingCapture": true,
+    "sameAsOriginal": true
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "view": "overview",
+    "mode": "mesh",
+    "sha": "52e79a04ccacd525e78370cf211951bb0ed05b30c6426ed10ce3f61b114847da",
+    "loaded": [],
+    "sameAsExistingCapture": false,
+    "sameAsOriginal": true
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "view": "reading",
+    "mode": "original",
+    "sha": "390912851b714036f32cc4d6bd8b5a7bcf288365f645d18bd254dc7eba3e9943",
+    "loaded": [],
+    "sameAsExistingCapture": true,
+    "sameAsOriginal": true
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "view": "reading",
+    "mode": "mesh",
+    "sha": "256eef292e6a14c8dcb0fb7b90b60f05bfe992a1cd0d79dc2b4f0282a3e33150",
+    "loaded": [
+      "join-support.png",
+      "join-native-detail.png"
+    ],
+    "sameAsExistingCapture": true,
+    "sameAsOriginal": false
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "view": "upper-chapter",
+    "mode": "original",
+    "sha": "38c173186a9fa276cc314e3f7cb4351311f80c94b5a00aa20e29a1b9a4f2eaf9",
+    "loaded": [],
+    "sameAsExistingCapture": true,
+    "sameAsOriginal": true
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "view": "upper-chapter",
+    "mode": "mesh",
+    "sha": "c7891cb59bf8faf33940b410591f6ac6de906dccaae16dc4220c67aa5b6b7167",
+    "loaded": [
+      "join-native-detail.png"
+    ],
+    "sameAsExistingCapture": true,
+    "sameAsOriginal": false
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "view": "upper-section",
+    "mode": "original",
+    "sha": "981da5fadd8410921c3d1d3116be424e56084ffee5ef7859354019300107f957",
+    "loaded": [],
+    "sameAsExistingCapture": true,
+    "sameAsOriginal": true
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "view": "upper-section",
+    "mode": "mesh",
+    "sha": "5194a9a4383c4255e7159d8732c0f9524de45de0b4650963b053b89b4087e6bc",
+    "loaded": [
+      "join-native-detail.png"
+    ],
+    "sameAsExistingCapture": true,
+    "sameAsOriginal": false
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "view": "overview",
+    "mode": "original",
+    "sha": "45285494a9a6e38de6392b814ab58b7a5ee4e6ae637f5dfb549ea8e3fb202ce3",
+    "loaded": [],
+    "sameAsExistingCapture": true,
+    "sameAsOriginal": true
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "view": "overview",
+    "mode": "mesh",
+    "sha": "45285494a9a6e38de6392b814ab58b7a5ee4e6ae637f5dfb549ea8e3fb202ce3",
+    "loaded": [],
+    "sameAsExistingCapture": false,
+    "sameAsOriginal": true
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "view": "reading",
+    "mode": "original",
+    "sha": "ac16c7d0817afe0178ba8d141b96c95e1089bf4628669a6e7cb2b9e158eec876",
+    "loaded": [],
+    "sameAsExistingCapture": true,
+    "sameAsOriginal": true
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "view": "reading",
+    "mode": "mesh",
+    "sha": "f66abd023f41ca0b07a42434d549a7ec9bcf970f2fa97ad01d7f3f2686abf4ba",
+    "loaded": [
+      "join-support.png",
+      "join-native-detail.png"
+    ],
+    "sameAsExistingCapture": true,
+    "sameAsOriginal": false
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "view": "upper-chapter",
+    "mode": "original",
+    "sha": "d5da5b77415ea328525fc411862cffc43e1862dcc00b2ca7ebda115143e1f35b",
+    "loaded": [],
+    "sameAsExistingCapture": true,
+    "sameAsOriginal": true
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "view": "upper-chapter",
+    "mode": "mesh",
+    "sha": "d5da5b77415ea328525fc411862cffc43e1862dcc00b2ca7ebda115143e1f35b",
+    "loaded": [],
+    "sameAsExistingCapture": true,
+    "sameAsOriginal": true
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "view": "upper-section",
+    "mode": "original",
+    "sha": "0bf3e52275f8eaf18dcdfe7716a8941d753f4990d2b9c9ec7fb4b9af6560305a",
+    "loaded": [],
+    "sameAsExistingCapture": true,
+    "sameAsOriginal": true
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "view": "upper-section",
+    "mode": "mesh",
+    "sha": "0bf3e52275f8eaf18dcdfe7716a8941d753f4990d2b9c9ec7fb4b9af6560305a",
+    "loaded": [],
+    "sameAsExistingCapture": true,
+    "sameAsOriginal": true
+  }
+]

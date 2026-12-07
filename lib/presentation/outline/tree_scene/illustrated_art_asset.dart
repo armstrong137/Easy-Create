@@ -304,6 +304,35 @@ class IllustratedArtAsset {
     final patches = (data['patches'] as List).cast<Map<String, dynamic>>()
       ..sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
     final plaques = (data['plaques'] as List).cast<Map<String, dynamic>>();
+    final activeReadingPlaques =
+        readingViewport == null || readingViewport.isEmpty
+        ? const <String>{}
+        : _readingTitles(readingView).keys.toSet();
+    final optionalPages = <Object?>{};
+    for (final plaque in plaques) {
+      final support = plaque['readingSupportPatchId'];
+      final framePage = plaque['readingFramePageId'];
+      if (support == null && framePage == null) continue;
+      final active = activeReadingPlaques.contains(plaque['id']);
+      if (support != null) {
+        final patch = patches.singleWhere((patch) => patch['id'] == support);
+        optionalPages.add(patch['pageId']);
+        if (active) {
+          plaque['supportPatchId'] = support;
+        } else {
+          patches.remove(patch);
+        }
+      }
+      if (framePage != null) {
+        optionalPages.add(framePage);
+        if (active) {
+          patches.singleWhere(
+            (patch) => patch['id'] == plaque['framePatchId'],
+          )['pageId'] = framePage;
+        }
+      }
+    }
+    final patchPages = patches.map((patch) => patch['pageId']).toSet();
     ui.Rect? visible;
     if (readingViewport != null && !readingViewport.isEmpty) {
       final camera = _readingCamera(
@@ -339,7 +368,12 @@ class IllustratedArtAsset {
         ? reuse
         : null;
     final composite = previous?._restComposite?.clone();
-    final retained = {if (composite != null) ...previous!._plaqueOwners.keys};
+    final retained = {
+      if (composite != null)
+        for (final plaque in plaques)
+          for (final key in ['framePatchId', 'paperPatchId', 'supportPatchId'])
+            if (plaque[key] != null) plaque[key],
+    };
     final retainedPages = patches
         .where((patch) => retained.contains(patch['id']))
         .map((patch) => patch['pageId'])
@@ -357,6 +391,7 @@ class IllustratedArtAsset {
         final id = item['id'] as String;
         if (id == layeredId) continue;
         if (detailIds.contains(id) && !selectedIds.contains(id)) continue;
+        if (optionalPages.contains(id) && !patchPages.contains(id)) continue;
         if (composite != null &&
             !retainedPages.contains(id) &&
             !selectedIds.contains(id)) {

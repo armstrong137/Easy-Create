@@ -12,6 +12,81 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const run = bool.fromEnvironment('TREE_FIDELITY_EXPORTED_CANDIDATE');
   const directory = 'build/qa/fidelity-execution-baseline/static-art-candidate';
+  test('阅读承托只为所属章牌加载并可回到全景原位', () async {
+    final recorder = ui.PictureRecorder();
+    ui.Canvas(recorder).drawColor(const ui.Color(0xFF503318), ui.BlendMode.src);
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(1, 1);
+    final pixel = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+    picture.dispose();
+    image.dispose();
+    const rectangle = [0, 0, 1, 0, 1, 1, 0, 1];
+    final config = {
+      'schemaVersion': 1,
+      'canvas': [1, 1],
+      'ports': [],
+      'pages': [
+        for (final id in ['wood', 'frame', 'reading-frame', 'support'])
+          {'id': id, 'path': '$id.png', 'width': 1, 'height': 1},
+      ],
+      'patches': [
+        for (final (order, id) in ['wood', 'frame', 'support'].indexed)
+          {
+            'id': id,
+            'order': order,
+            'pageId': id,
+            'restXY': rectangle,
+            'uvXY': rectangle,
+            'indices': [0, 1, 2, 0, 2, 3],
+          },
+      ],
+      'plaques': [
+        {
+          'id': 'chapter-b',
+          'framePatchId': 'frame',
+          'readingFramePageId': 'reading-frame',
+          'readingSupportPatchId': 'support',
+        },
+      ],
+    };
+    final requests = <String>[];
+    Future<IllustratedArtAsset> load(
+      FidelityReadingView? view, {
+      IllustratedArtAsset? reuse,
+    }) => IllustratedArtAsset.load(
+      'tree.json',
+      readingView: view ?? FidelityReadingView.lowerPair,
+      readingViewport: view == null ? null : const ui.Size(430, 932),
+      reuse: reuse,
+      read: (path) async {
+        requests.add(path);
+        return path == 'tree.json'
+            ? ByteData.sublistView(
+                Uint8List.fromList(utf8.encode(jsonEncode(config))),
+              )
+            : pixel;
+      },
+    );
+    final overview = await load(null);
+    addTearDown(overview.dispose);
+    expect(requests, ['tree.json', 'wood.png', 'frame.png']);
+    expect(overview.patchCount, 2);
+    requests.clear();
+    final lower = await load(FidelityReadingView.lowerPair, reuse: overview);
+    addTearDown(lower.dispose);
+    expect(requests, ['tree.json', 'reading-frame.png', 'support.png']);
+    expect(lower.patchCount, 3);
+    requests.clear();
+    final resized = await load(FidelityReadingView.lowerPair, reuse: lower);
+    addTearDown(resized.dispose);
+    expect(requests, ['tree.json']);
+    expect(resized.patchCount, 3);
+    requests.clear();
+    final upper = await load(FidelityReadingView.upperChapter, reuse: lower);
+    addTearDown(upper.dispose);
+    expect(requests, ['tree.json', 'frame.png']);
+    expect(upper.patchCount, 2);
+  });
   test('静态诊断标记从母枝真实端口取点', () async {
     final asset = await IllustratedArtAsset.load(
       '$directory/tree_art.json',
