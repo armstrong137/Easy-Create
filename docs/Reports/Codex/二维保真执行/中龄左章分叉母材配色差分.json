@@ -1,0 +1,20 @@
+[
+  {
+    "w": 430,
+    "changed": 7944,
+    "peak": 37,
+    "meanRgbDistanceToOriginal": [
+      31.08589291708627,
+      27.611320913058073
+    ]
+  },
+  {
+    "w": 900,
+    "changed": 37436,
+    "peak": 39,
+    "meanRgbDistanceToOriginal": [
+      27.229734302097803,
+      22.996420557751897
+    ]
+  }
+]
