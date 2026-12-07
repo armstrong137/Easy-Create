@@ -2583,6 +2583,37 @@
         129
       ],
       "referenceSha256": "0af156d92070368ff1bf5e31753288bbe76cdb183c655f8acb55cc283a5b17da"
+    },
+    {
+      "id": "middle-left-plaque-bridge-oblique-v3",
+      "path": "raw/middle-left-plaque-bridge-oblique-v3.png",
+      "sha256": "ef73eb180734301489bf1851f947c9abad68fbf9afd6e95cb000c38be0c9402f",
+      "bytes": 2309700,
+      "width": 1536,
+      "height": 1024,
+      "alpha": {
+        "zeroPixels": 917107,
+        "alphaOnePixels": 22145,
+        "solidAtLeast240Pixels": 622853,
+        "total": 1572864,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1536,
+          1024
+        ]
+      },
+      "prompt": "raw/middle-left-plaque-bridge-oblique-v3.prompt.txt",
+      "promptSha256": "cf7d4e36ce20eea8dda58501a48b6af1d19d2902f59f9031b5853785e516562e",
+      "status": "qa_candidate",
+      "role": "按左右实际木纹切向约束的中龄左章斜入分叉原料，仅供试接。",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/middle-left-plaque-section-reference-v3.png"
+      ],
+      "referenceSha256": "ae139fa5ab55b1be863229dc2b3e78b015beff1c3983abb48e3d3ce7a7d3d1c6",
+      "comparisonImage": "docs/Reports/Codex/二维保真执行/中龄左章连接末端调光对照.png",
+      "comparisonSha256": "8ee01d0e442b273c1be2166e1e557dbd181cabe439cfd86e59408d68dfd8550a"
     }
   ],
   "knownRisks": [
