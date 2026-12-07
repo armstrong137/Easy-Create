@@ -321,6 +321,9 @@ for (const item of drafts.filter(draft => !isolatedToe || draft.id === 'middle')
     const donorImage = PNG.sync.read(bytes);
     const [dx, dy, dw, dh] = donorRecord.referenceRect;
     toeDonorAudit = { sha256: donorRecord.sha256, eligible: 0, changed: 0, transparentDonor: 0 };
+    const exposure = { edge: [], rounding: [], interior: [] };
+    const exposureMap = new PNG({ width: dw, height: dh });
+    const color = { edge: [61,176,221,255], rounding: [220,192,91,255], interior: [233,67,110,255] };
     for (let y = top; y < top + h; y++) for (let x = left; x < left + w; x++) {
       if (!toeTrial.belongsToToe(x, y)) continue;
       const at = index(x, y) * 4;
@@ -328,6 +331,12 @@ for (const item of drafts.filter(draft => !isolatedToe || draft.id === 'middle')
       if (front >= target) continue;
       toeDonorAudit.eligible++;
       if (x < dx || y < dy || x >= dx + dw || y >= dy + dh) throw Error('露底超出供体参考裁片');
+      // 原轮廓两像素内的覆盖变化保留为轮廓，实体内部再按量化差区分。
+      const nearEdge = target < 128 || [[-2,0],[-1,0],[1,0],[2,0],[0,-2],[0,-1],[0,1],[0,2],
+        [-1,-1],[-1,1],[1,-1],[1,1]].some(([ox,oy]) => rest[index(x + ox, y + oy) * 4 + 3] < 128);
+      const category = nearEdge ? 'edge' : target - front === 1 ? 'rounding' : 'interior';
+      exposure[category].push({ x, y, originalAlpha: target, movedAlpha: front });
+      exposureMap.data.set(color[category], ((y - dy) * dw + x - dx) * 4);
       const sx = Math.floor((x - dx + .5) * donorImage.width / dw);
       const sy = Math.floor((y - dy + .5) * donorImage.height / dh);
       const from = (sy * donorImage.width + sx) * 4;
@@ -355,6 +364,14 @@ for (const item of drafts.filter(draft => !isolatedToe || draft.id === 'middle')
       audited++;
     }
     if (!audited || audited !== toeDonorAudit.changed) throw Error('根趾供体试接无有效像素');
+    toeDonorAudit.classes = Object.fromEntries(Object.entries(exposure).map(([key, points]) => [key, points.length]));
+    if (Object.values(toeDonorAudit.classes).reduce((sum, count) => sum + count, 0) !== toeDonorAudit.eligible) {
+      throw Error('暴露像素分类数量不符');
+    }
+    writeFileSync(new URL('middle-exposure-map.png', output), PNG.sync.write(exposureMap));
+    writeFileSync(new URL('middle-exposure-points.json', output), JSON.stringify({
+      referenceRect: donorRecord.referenceRect, ...exposure,
+    }, null, 2) + '\n');
   }
   const donorTrials = [];
   let fallback = 0, corrected = 0;
