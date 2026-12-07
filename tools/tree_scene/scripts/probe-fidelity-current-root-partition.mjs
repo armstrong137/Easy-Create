@@ -10,6 +10,8 @@ const feather = process.argv.includes('--feather');
 const interior = process.argv.includes('--interior');
 const contour = process.argv.includes('--contour');
 const protectGround = process.argv.includes('--protect-ground');
+const isolatedToe = process.argv.includes('--isolated-toe');
+if (isolatedToe && !protectGround) throw Error('单根趾试验需要固定背层');
 if (protectGround && !contour) throw Error('固定背层保护只用于轮廓试验');
 if (contour && (anchored || underpaint || interior)) throw Error('根趾轮廓试件需要单独采集');
 if (interior && (!anchored || underpaint)) throw Error('固定边界试件需要单独启用 --anchored');
@@ -17,7 +19,7 @@ if (feather && !subpixel) throw Error('覆盖率补绘需要亚像素采样');
 if (subpixel && !underpaint) throw Error('亚像素对照需要启用暗木试接');
 if (underpaint && !anchored) throw Error('暗木试接需要固定根肩和根尖');
 const output = new URL('../../../build/qa/fidelity-execution-baseline/current-root-partition-'
-  + (protectGround ? 'contour-protected/' : contour ? 'contour/' : interior ? 'interior/' : feather ? 'feather/' : subpixel ? 'subpixel/' : underpaint ? 'underpaint/' : anchored ? 'anchored/' : 'rigid/'), import.meta.url);
+  + (isolatedToe ? 'isolated-toe/' : protectGround ? 'contour-protected/' : contour ? 'contour/' : interior ? 'interior/' : feather ? 'feather/' : subpixel ? 'subpixel/' : underpaint ? 'underpaint/' : anchored ? 'anchored/' : 'rigid/'), import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('manifest.json', source)));
 const drafts = [
   {
@@ -57,7 +59,7 @@ function inside(x, y, polygon) {
 }
 
 mkdirSync(output, { recursive: true });
-for (const item of drafts) {
+for (const item of drafts.filter(draft => !isolatedToe || draft.id === 'middle')) {
   const path = 'raw/' + item.name;
   const bytes = readFileSync(new URL(path, source));
   const sha256 = createHash('sha256').update(bytes).digest('hex');
@@ -190,12 +192,17 @@ for (const item of drafts) {
   const interiorTrial = interior ? sampleInterior() : null;
   function sampleToe() {
     const result = Buffer.from(rest);
-    const [cx, cy, radius] = item.toe;
+    const [cx, cy, radius] = isolatedToe ? [413, 1329, 22] : item.toe;
+    const toeOutline = [[431,1302],[445,1307],[440,1318],[435,1326],
+      [426,1331],[416,1334],[402,1334],[402,1330],[410,1324],[416,1318],[422,1309]];
+    const belongsToToe = isolatedToe
+      ? (x, y) => inside(x + .5, y + .5, toeOutline)
+      : (x, y) => owners[index(x, y)] === 1;
     const stats = { rgba: 0, fixedWood: 0, gained: 0, lost: 0, minDerivative: 1 - 12 / radius };
     const amplitude = protectGround ? 4 : 6;
     const fade = 10;
     const distanceByRow = new Map();
-    const isFixed = (x, y) => owners[index(x, y)] !== 1 && rest[index(x, y) * 4 + 3] > 0;
+    const isFixed = (x, y) => !belongsToToe(x, y) && rest[index(x, y) * 4 + 3] > 0;
     if (protectGround) {
       // 用距离场固定邻根和地面，并把位移平滑收敛到固定像素。
       stats.minDerivative = 1 - 2 * amplitude / radius - 1.5 * amplitude / fade;
@@ -241,7 +248,7 @@ for (const item of drafts) {
         }
         if (result.readUInt32LE(at) === rest.readUInt32LE(at)) continue;
         stats.rgba++;
-        if (!owners[at / 4] && rest[at + 3] >= 128 && result[at + 3] >= 128) stats.fixedWood++;
+        if (!belongsToToe(x, y) && rest[at + 3] >= 128 && result[at + 3] >= 128) stats.fixedWood++;
         if (rest[at + 3] < 128 && result[at + 3] >= 128) stats.gained++;
         if (rest[at + 3] >= 128 && result[at + 3] < 128) stats.lost++;
       }
@@ -264,6 +271,20 @@ for (const item of drafts) {
       }
     }
     if (!protectGround && (!stats.gained || !stats.lost)) throw Error('根趾不透明轮廓未移动');
+    if (isolatedToe) {
+      stats.toeOutline = toeOutline;
+      stats.center = [cx, cy, radius];
+      const region = new PNG({ width: w, height: h });
+      let visible = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (!belongsToToe(x + left, y + top)) continue;
+        const at = index(x + left, y + top) * 4;
+        rest.copy(region.data, (y * w + x) * 4, at, at + 4);
+        if (rest[at + 3]) visible++;
+      }
+      stats.toePixels = visible;
+      writeFileSync(new URL('middle-toe-layer.png', output), PNG.sync.write(region));
+    }
     if (!stats.rgba || stats.minDerivative <= 0) throw Error('根趾位移为空或无法证明单调');
     return { result, stats };
   }
@@ -380,7 +401,7 @@ for (const item of drafts) {
     }
   }
   const result = { ...item, sha256, canvas: [width, height], owned, restRgbaDifference: 0,
-    mode: contour ? 'contour' : interior ? 'interior' : feather ? 'feather' : subpixel ? 'subpixel' : anchored ? 'anchored' : 'rigid', peakLeftShift: protectGround ? -4 : contour ? -6 : -8, exposed, protectedOutside, addedOutside, darkChanged, donor: donorTrials[0], corrected, fallback, remaining: gaps.filter(([x, y]) => filled[index(x, y) * 4 + 3] < 128).length };
+    mode: isolatedToe ? 'isolated-toe' : contour ? 'contour' : interior ? 'interior' : feather ? 'feather' : subpixel ? 'subpixel' : anchored ? 'anchored' : 'rigid', peakLeftShift: protectGround ? -4 : contour ? -6 : -8, exposed, protectedOutside, addedOutside, darkChanged, donor: donorTrials[0], corrected, fallback, remaining: gaps.filter(([x, y]) => filled[index(x, y) * 4 + 3] < 128).length };
   if (contour) {
     result.contour = toeTrial.stats;
   } else if (interior) {

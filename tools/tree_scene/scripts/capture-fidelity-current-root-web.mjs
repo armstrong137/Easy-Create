@@ -8,8 +8,9 @@ import { chromium } from 'playwright';
 const qa = 'build/qa/fidelity-execution-baseline/';
 const interior = process.argv.includes('--interior');
 const contour = process.argv.includes('--contour');
-if (contour && interior) throw Error('每次只采一个根盘试件');
-const output = qa + 'current-root-partition-' + (contour ? 'contour/' : interior ? 'interior/' : 'feather/');
+const isolatedToe = process.argv.includes('--isolated-toe');
+if ([contour, interior, isolatedToe].filter(Boolean).length > 1) throw Error('每次只采一个根盘试件');
+const output = qa + 'current-root-partition-' + (isolatedToe ? 'isolated-toe/' : contour ? 'contour/' : interior ? 'interior/' : 'feather/');
 const site = resolve(process.argv.slice(2).find(arg => !arg.startsWith('--')) ?? qa + 'latest-reference-comparison-web/build/web');
 const raw = 'assets/source/magic_tree/fidelity_v1/raw/';
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -18,7 +19,7 @@ const shared = 'shared-wood-and-foliage';
 const inputs = [
   { age: '1', id: 'mature', bundle: 'candidate', master: 'mature-reference-cutout-v1.png' },
   { age: '0.42', id: 'middle', bundle: 'middle', master: 'middle-reference-bridge-v1.png' },
-];
+].filter(item => !isolatedToe || item.id === 'middle');
 for (const item of inputs) {
   item.prefix = '/assets/tree_fidelity_' + item.bundle + '/';
   const key = item.prefix + 'tree_art.json';
