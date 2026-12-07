@@ -1,0 +1,44 @@
+[
+  {
+    "w": 430,
+    "changed": 8983,
+    "alphaDifference": 1404,
+    "alphaPeak": 1,
+    "holesAdded": 0,
+    "paperDiff": 0,
+    "bounds": [
+      568,
+      1413,
+      694,
+      1545
+    ],
+    "expected": [
+      567.4179665387156,
+      1403.4632647058825,
+      695.4627665387156,
+      1545.7352647058824
+    ],
+    "outside": false
+  },
+  {
+    "w": 900,
+    "changed": 39924,
+    "alphaDifference": 3655,
+    "alphaPeak": 2,
+    "holesAdded": 0,
+    "paperDiff": 0,
+    "bounds": [
+      1071,
+      998,
+      1337,
+      1274
+    ],
+    "expected": [
+      1077.3906665387158,
+      985.7846470588237,
+      1331.1150665387158,
+      1267.7006470588235
+    ],
+    "outside": true
+  }
+]
