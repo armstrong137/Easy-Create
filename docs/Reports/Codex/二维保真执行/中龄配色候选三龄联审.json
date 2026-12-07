@@ -1,0 +1,379 @@
+[
+  {
+    "w": 430,
+    "h": 932,
+    "age": "seedling",
+    "view": "overview",
+    "name": "430-932-seedling-overview.png",
+    "sha": "ae812f2c74952a24a5ba1ba8c18d09ba6b9bcba8b5a14eb2a7618fab91c56051",
+    "previousSha": "ae812f2c74952a24a5ba1ba8c18d09ba6b9bcba8b5a14eb2a7618fab91c56051",
+    "same": true,
+    "loaded": [],
+    "changed": 0
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "age": "middle",
+    "view": "overview",
+    "name": "430-932-middle-overview.png",
+    "sha": "52e79a04ccacd525e78370cf211951bb0ed05b30c6426ed10ce3f61b114847da",
+    "previousSha": "52e79a04ccacd525e78370cf211951bb0ed05b30c6426ed10ce3f61b114847da",
+    "same": true,
+    "loaded": [],
+    "changed": 0
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "age": "middle",
+    "view": "reading",
+    "name": "430-932-middle-reading.png",
+    "sha": "e9ee7bd75569b7e7b649b565cddb0da86056e24ce36423906085d88926a80d3f",
+    "previousSha": "390912851b714036f32cc4d6bd8b5a7bcf288365f645d18bd254dc7eba3e9943",
+    "same": false,
+    "loaded": [
+      "join-support.png",
+      "join-native-detail.png"
+    ],
+    "changed": 10920,
+    "bounds": [
+      545,
+      1413,
+      694,
+      1545
+    ]
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "age": "middle",
+    "view": "upper-chapter",
+    "name": "430-932-middle-upper-chapter.png",
+    "sha": "93640ca47500c6eac8c49cefd4b17382daf8500a6e1467abd0749288b46f5c2a",
+    "previousSha": "38c173186a9fa276cc314e3f7cb4351311f80c94b5a00aa20e29a1b9a4f2eaf9",
+    "same": false,
+    "loaded": [
+      "join-native-detail.png"
+    ],
+    "changed": 9560,
+    "bounds": [
+      749,
+      2453,
+      876,
+      2584
+    ]
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "age": "middle",
+    "view": "upper-section",
+    "name": "430-932-middle-upper-section.png",
+    "sha": "0a2fd2011e841f18750d4bb0957bc7b7eaafacafc950439875f363a3a9b0182c",
+    "previousSha": "981da5fadd8410921c3d1d3116be424e56084ffee5ef7859354019300107f957",
+    "same": false,
+    "loaded": [
+      "join-native-detail.png"
+    ],
+    "changed": 9550,
+    "bounds": [
+      158,
+      2488,
+      284,
+      2619
+    ]
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "age": "mature",
+    "view": "overview",
+    "name": "430-932-mature-overview.png",
+    "sha": "5131caf6085771ecd25e6e61dca6a41738e9394319fc02f8bbc43a9387f4bc88",
+    "previousSha": "5131caf6085771ecd25e6e61dca6a41738e9394319fc02f8bbc43a9387f4bc88",
+    "same": true,
+    "loaded": [],
+    "changed": 0
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "age": "mature",
+    "view": "reading",
+    "name": "430-932-mature-reading.png",
+    "sha": "cebe611cda64d754b3e571e988535c56b4d7fd6f887225c20f436fa4ca809a31",
+    "previousSha": "cebe611cda64d754b3e571e988535c56b4d7fd6f887225c20f436fa4ca809a31",
+    "same": true,
+    "loaded": [
+      "root-neck-detail.png"
+    ],
+    "changed": 0
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "age": "mature",
+    "view": "upper-chapter",
+    "name": "430-932-mature-upper-chapter.png",
+    "sha": "9f64bf3e687eb931aedaaa23ea22a174e61c4a21d0f7815c07d92bd965b9b1fc",
+    "previousSha": "9f64bf3e687eb931aedaaa23ea22a174e61c4a21d0f7815c07d92bd965b9b1fc",
+    "same": true,
+    "loaded": [
+      "root-neck-detail.png"
+    ],
+    "changed": 0
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "age": "mature",
+    "view": "upper-section",
+    "name": "430-932-mature-upper-section.png",
+    "sha": "879007c43f6bbb59bcd6c092d350f0c9001591be813bdeaef98715e9af925983",
+    "previousSha": "879007c43f6bbb59bcd6c092d350f0c9001591be813bdeaef98715e9af925983",
+    "same": true,
+    "loaded": [
+      "root-neck-detail.png"
+    ],
+    "changed": 0
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "age": "seedling",
+    "view": "overview",
+    "name": "900-1280-seedling-overview.png",
+    "sha": "028484af7db8e83a1dfd6c50bca4240edafce82da67ae31106040a2164ce9d4f",
+    "previousSha": "028484af7db8e83a1dfd6c50bca4240edafce82da67ae31106040a2164ce9d4f",
+    "same": true,
+    "loaded": [],
+    "changed": 0
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "age": "middle",
+    "view": "overview",
+    "name": "900-1280-middle-overview.png",
+    "sha": "45285494a9a6e38de6392b814ab58b7a5ee4e6ae637f5dfb549ea8e3fb202ce3",
+    "previousSha": "45285494a9a6e38de6392b814ab58b7a5ee4e6ae637f5dfb549ea8e3fb202ce3",
+    "same": true,
+    "loaded": [],
+    "changed": 0
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "age": "middle",
+    "view": "reading",
+    "name": "900-1280-middle-reading.png",
+    "sha": "a3efb319980159857c338f3cffa1855fc366905a523d244d1dc42649e224a4f0",
+    "previousSha": "ac16c7d0817afe0178ba8d141b96c95e1089bf4628669a6e7cb2b9e158eec876",
+    "same": false,
+    "loaded": [
+      "join-support.png",
+      "join-native-detail.png"
+    ],
+    "changed": 40117,
+    "bounds": [
+      1072,
+      998,
+      1337,
+      1274
+    ]
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "age": "middle",
+    "view": "upper-chapter",
+    "name": "900-1280-middle-upper-chapter.png",
+    "sha": "d5da5b77415ea328525fc411862cffc43e1862dcc00b2ca7ebda115143e1f35b",
+    "previousSha": "d5da5b77415ea328525fc411862cffc43e1862dcc00b2ca7ebda115143e1f35b",
+    "same": true,
+    "loaded": [],
+    "changed": 0
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "age": "middle",
+    "view": "upper-section",
+    "name": "900-1280-middle-upper-section.png",
+    "sha": "0bf3e52275f8eaf18dcdfe7716a8941d753f4990d2b9c9ec7fb4b9af6560305a",
+    "previousSha": "0bf3e52275f8eaf18dcdfe7716a8941d753f4990d2b9c9ec7fb4b9af6560305a",
+    "same": true,
+    "loaded": [],
+    "changed": 0
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "age": "mature",
+    "view": "overview",
+    "name": "900-1280-mature-overview.png",
+    "sha": "efd83b17dd14554f1e4ea7a6b307ea96e796fde609d930f005939e773878f909",
+    "previousSha": "efd83b17dd14554f1e4ea7a6b307ea96e796fde609d930f005939e773878f909",
+    "same": true,
+    "loaded": [],
+    "changed": 0
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "age": "mature",
+    "view": "reading",
+    "name": "900-1280-mature-reading.png",
+    "sha": "acd03f25c0eb23479f7266553a381badc5939c9527071dd5bcc76cb978e74ca8",
+    "previousSha": "acd03f25c0eb23479f7266553a381badc5939c9527071dd5bcc76cb978e74ca8",
+    "same": true,
+    "loaded": [
+      "root-neck-detail.png"
+    ],
+    "changed": 0
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "age": "mature",
+    "view": "upper-chapter",
+    "name": "900-1280-mature-upper-chapter.png",
+    "sha": "e3802172d52d085ee3ac1acd334bc3f795b7938f50e04446ce9fbf2faa0c463f",
+    "previousSha": "e3802172d52d085ee3ac1acd334bc3f795b7938f50e04446ce9fbf2faa0c463f",
+    "same": true,
+    "loaded": [],
+    "changed": 0
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "age": "mature",
+    "view": "upper-section",
+    "name": "900-1280-mature-upper-section.png",
+    "sha": "7983eb581db5b9b4a7c8a479c94af38568d668dff00abe1e3b54468c82d44f3b",
+    "previousSha": "7983eb581db5b9b4a7c8a479c94af38568d668dff00abe1e3b54468c82d44f3b",
+    "same": true,
+    "loaded": [],
+    "changed": 0
+  },
+  {
+    "w": 932,
+    "h": 430,
+    "age": "seedling",
+    "view": "overview",
+    "name": "932-430-seedling-overview.png",
+    "sha": "df7632ed1759459d30f90f33cf2f13ff90f934eda7285448ab4208a864d1a6dd",
+    "previousSha": "df7632ed1759459d30f90f33cf2f13ff90f934eda7285448ab4208a864d1a6dd",
+    "same": true,
+    "loaded": [],
+    "changed": 0
+  },
+  {
+    "w": 932,
+    "h": 430,
+    "age": "middle",
+    "view": "overview",
+    "name": "932-430-middle-overview.png",
+    "sha": "3d5dd5b94babfd2f5b9476d488a8e8a9630e5c121f75905e15eb815c42d3b091",
+    "previousSha": "3d5dd5b94babfd2f5b9476d488a8e8a9630e5c121f75905e15eb815c42d3b091",
+    "same": true,
+    "loaded": [],
+    "changed": 0
+  },
+  {
+    "w": 932,
+    "h": 430,
+    "age": "middle",
+    "view": "reading",
+    "name": "932-430-middle-reading.png",
+    "sha": "8c0be83a2ac6ff4b686440722ead43a2b5f66b0de701a9c85f7da272daac7303",
+    "previousSha": "cb6aec93d8282d8d9e0fceb26bde8a6df7887204638ecfe9beb6dc20f2a7239c",
+    "same": false,
+    "loaded": [
+      "join-support.png",
+      "join-native-detail.png"
+    ],
+    "changed": 7723,
+    "bounds": [
+      1332,
+      812,
+      1461,
+      923
+    ]
+  },
+  {
+    "w": 932,
+    "h": 430,
+    "age": "middle",
+    "view": "upper-chapter",
+    "name": "932-430-middle-upper-chapter.png",
+    "sha": "cedf94d4e4e1e8335c569d1f30c5e11ec5f459f70ba0dea7df33e32855ce8faf",
+    "previousSha": "cedf94d4e4e1e8335c569d1f30c5e11ec5f459f70ba0dea7df33e32855ce8faf",
+    "same": true,
+    "loaded": [],
+    "changed": 0
+  },
+  {
+    "w": 932,
+    "h": 430,
+    "age": "middle",
+    "view": "upper-section",
+    "name": "932-430-middle-upper-section.png",
+    "sha": "290318b430cd7937a4b40cace8c11925f2a51121689a694d9162975b1220b451",
+    "previousSha": "290318b430cd7937a4b40cace8c11925f2a51121689a694d9162975b1220b451",
+    "same": true,
+    "loaded": [],
+    "changed": 0
+  },
+  {
+    "w": 932,
+    "h": 430,
+    "age": "mature",
+    "view": "overview",
+    "name": "932-430-mature-overview.png",
+    "sha": "abf9683f62c710198266d47ae8fdd64cbbba1c6ec9f6cd62831aec6a9542ac92",
+    "previousSha": "abf9683f62c710198266d47ae8fdd64cbbba1c6ec9f6cd62831aec6a9542ac92",
+    "same": true,
+    "loaded": [],
+    "changed": 0
+  },
+  {
+    "w": 932,
+    "h": 430,
+    "age": "mature",
+    "view": "reading",
+    "name": "932-430-mature-reading.png",
+    "sha": "0125570c584849d7258dfd6619f83b490c3daea3f5fffe7ce961e0cb32447140",
+    "previousSha": "0125570c584849d7258dfd6619f83b490c3daea3f5fffe7ce961e0cb32447140",
+    "same": true,
+    "loaded": [
+      "root-neck-detail.png"
+    ],
+    "changed": 0
+  },
+  {
+    "w": 932,
+    "h": 430,
+    "age": "mature",
+    "view": "upper-chapter",
+    "name": "932-430-mature-upper-chapter.png",
+    "sha": "9a5affc040511f00fb6ca908cbb74790d02c064b77d9ee36d66d4f0aec2a0aa4",
+    "previousSha": "9a5affc040511f00fb6ca908cbb74790d02c064b77d9ee36d66d4f0aec2a0aa4",
+    "same": true,
+    "loaded": [],
+    "changed": 0
+  },
+  {
+    "w": 932,
+    "h": 430,
+    "age": "mature",
+    "view": "upper-section",
+    "name": "932-430-mature-upper-section.png",
+    "sha": "4ae215579941f5352db6c9bf4214b5f1f9302fd223b88dc407e4e9e32f432016",
+    "previousSha": "4ae215579941f5352db6c9bf4214b5f1f9302fd223b88dc407e4e9e32f432016",
+    "same": true,
+    "loaded": [],
+    "changed": 0
+  }
+]
