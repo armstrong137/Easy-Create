@@ -1256,3 +1256,9 @@ Android ARM64 包位于 `build/qa/fidelity-execution-baseline/android-g0-capture
     node tools/tree_scene/scripts/compare-fidelity-png.mjs direct-black.png mesh-black.png --out color --foreground-mask direct-rgba.png --max-error 2 --p99-error 1 --max-contour-error 1
 
 轮廓比较中的颜色阈值 255 仅用于跳过低 alpha 区的反预乘色差；验收使用另一次不透明区颜色比较及实际目审。黑白底恢复会拒绝尺寸不同、透明的输入或明显不一致的合成结果，成功也需核对采集元数据。原生不透明恒等项沿用逐 RGBA 零差要求。Chrome 既有对照用于验证工具路径，尚未取得双端实体原图。
+
+### 2026-12-07 中龄左章接合亮度隔离
+
+以二版统一供体短连接试件为对照，在供体映射后的 976–1039 列做逐渐减弱的 RGB 增益，最暗增益为 0.68。保留遮挡、alpha、几何、真实双端位置和纸窗。430 和 900 宽 Chrome Flutter DPR 3 实际下方双席原版截图哈希均与既有对照一致。相比未经调光的二版，改动 1709／2472 个物理像素，最大通道降幅 68／70；两镜各 12321 个纸窗中央样点保持不变。
+
+末端亮条减弱，宽屏仍读作一条附着在母枝前面的木片，未呈现分叉截面应有的连续体积。保留原复验包，拒绝将端部调光结果纳入候选。接合仍需同时解决木纹锐度与端部形状，后续以分叉轮廓及真实母枝、框端各自的局部切向作为美术输入。复拍脚本和完整图位于 `latest-reference-comparison-web/capture-middle-short-combined-v2-end-shade.cjs` 与 `join-short-combined-v2-end-shade/`。[两档原版和试件](中龄左章连接末端调光对照.png)
