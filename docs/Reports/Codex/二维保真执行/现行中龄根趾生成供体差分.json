@@ -1,0 +1,30 @@
+[
+  {
+    "width": 430,
+    "view": "overview",
+    "changed": 7,
+    "peak": 1,
+    "restRgbaDifference": 0
+  },
+  {
+    "width": 430,
+    "view": "reading",
+    "changed": 52,
+    "peak": 1,
+    "restRgbaDifference": 0
+  },
+  {
+    "width": 900,
+    "view": "overview",
+    "changed": 34,
+    "peak": 1,
+    "restRgbaDifference": 0
+  },
+  {
+    "width": 900,
+    "view": "reading",
+    "changed": 233,
+    "peak": 1,
+    "restRgbaDifference": 0
+  }
+]

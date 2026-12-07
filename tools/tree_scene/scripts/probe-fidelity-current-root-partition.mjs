@@ -11,6 +11,8 @@ const interior = process.argv.includes('--interior');
 const contour = process.argv.includes('--contour');
 const protectGround = process.argv.includes('--protect-ground');
 const isolatedToe = process.argv.includes('--isolated-toe');
+const toeDonor = process.argv.includes('--toe-donor');
+if (toeDonor && !isolatedToe) throw Error('根趾供体试接需要独立根趾');
 if (isolatedToe && !protectGround) throw Error('单根趾试验需要固定背层');
 if (protectGround && !contour) throw Error('固定背层保护只用于轮廓试验');
 if (contour && (anchored || underpaint || interior)) throw Error('根趾轮廓试件需要单独采集');
@@ -19,7 +21,7 @@ if (feather && !subpixel) throw Error('覆盖率补绘需要亚像素采样');
 if (subpixel && !underpaint) throw Error('亚像素对照需要启用暗木试接');
 if (underpaint && !anchored) throw Error('暗木试接需要固定根肩和根尖');
 const output = new URL('../../../build/qa/fidelity-execution-baseline/current-root-partition-'
-  + (isolatedToe ? 'isolated-toe/' : protectGround ? 'contour-protected/' : contour ? 'contour/' : interior ? 'interior/' : feather ? 'feather/' : subpixel ? 'subpixel/' : underpaint ? 'underpaint/' : anchored ? 'anchored/' : 'rigid/'), import.meta.url);
+  + (toeDonor ? 'toe-donor/' : isolatedToe ? 'isolated-toe/' : protectGround ? 'contour-protected/' : contour ? 'contour/' : interior ? 'interior/' : feather ? 'feather/' : subpixel ? 'subpixel/' : underpaint ? 'underpaint/' : anchored ? 'anchored/' : 'rigid/'), import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('manifest.json', source)));
 const drafts = [
   {
@@ -286,7 +288,7 @@ for (const item of drafts.filter(draft => !isolatedToe || draft.id === 'middle')
       writeFileSync(new URL('middle-toe-layer.png', output), PNG.sync.write(region));
     }
     if (!stats.rgba || stats.minDerivative <= 0) throw Error('根趾位移为空或无法证明单调');
-    return { result, stats };
+    return { result, stats, belongsToToe };
   }
   const toeTrial = contour ? sampleToe() : null;
   const moved = toeTrial?.result ?? interiorTrial?.result ?? compose(rowShift);
@@ -308,6 +310,52 @@ for (const item of drafts.filter(draft => !isolatedToe || draft.id === 'middle')
     return (54 * r + 183 * g + 19 * b) / 256 <= 120 ? at : -1;
   }
   const filled = Buffer.from(moved);
+  let toeDonorAudit;
+  if (toeDonor) {
+    const donorRecord = manifest.sources.find(entry => entry.id === 'middle-outer-toe-underpaint-source-v1');
+    const bytes = readFileSync(new URL(donorRecord.path, source));
+    if (donorRecord.runtimeReady || donorRecord.referenceSource !== path ||
+      createHash('sha256').update(bytes).digest('hex') !== donorRecord.sha256) {
+      throw Error('根趾供体的来源或用途不符');
+    }
+    const donorImage = PNG.sync.read(bytes);
+    const [dx, dy, dw, dh] = donorRecord.referenceRect;
+    toeDonorAudit = { sha256: donorRecord.sha256, eligible: 0, changed: 0, transparentDonor: 0 };
+    for (let y = top; y < top + h; y++) for (let x = left; x < left + w; x++) {
+      if (!toeTrial.belongsToToe(x, y)) continue;
+      const at = index(x, y) * 4;
+      const target = rest[at + 3], front = moved[at + 3];
+      if (front >= target) continue;
+      toeDonorAudit.eligible++;
+      if (x < dx || y < dy || x >= dx + dw || y >= dy + dh) throw Error('露底超出供体参考裁片');
+      const sx = Math.floor((x - dx + .5) * donorImage.width / dw);
+      const sy = Math.floor((y - dy + .5) * donorImage.height / dh);
+      const from = (sy * donorImage.width + sx) * 4;
+      if (donorImage.data[from + 3] < 128) {
+        toeDonorAudit.transparentDonor++;
+        continue;
+      }
+      const back = (target - front) * donorImage.data[from + 3] / 255;
+      const alpha = front + back;
+      if (Math.round(alpha) === front) continue;
+      for (let c = 0; c < 3; c++) {
+        filled[at + c] = Math.round((moved[at + c] * front + donorImage.data[from + c] * back) / alpha);
+      }
+      filled[at + 3] = Math.round(alpha);
+      toeDonorAudit.changed++;
+    }
+    let audited = 0;
+    for (let at = 0; at < filled.length; at += 4) {
+      if (filled.readUInt32LE(at) === moved.readUInt32LE(at)) continue;
+      const pixel = at / 4;
+      if (!toeTrial.belongsToToe(pixel % width, Math.floor(pixel / width)) ||
+        filled[at + 3] <= moved[at + 3] || filled[at + 3] > rest[at + 3]) {
+        throw Error('根趾供体越出暴露域或改变固定层');
+      }
+      audited++;
+    }
+    if (!audited || audited !== toeDonorAudit.changed) throw Error('根趾供体试接无有效像素');
+  }
   const donorTrials = [];
   let fallback = 0, corrected = 0;
   if (underpaint) {
@@ -389,10 +437,10 @@ for (const item of drafts.filter(draft => !isolatedToe || draft.id === 'middle')
     }
     if (outside && moved[at + 3] === 0) protectedOutside++;
     if (outside && moved[at + 3] > 0) addedOutside++;
-    for (const [panel, input] of (underpaint ? [rest, moved, filled, filled] : [rest, moved, moved, rest]).entries()) {
+    for (const [panel, input] of (underpaint || toeDonor ? [rest, moved, filled, filled] : [rest, moved, moved, rest]).entries()) {
       const dest = ((y + (panel >= 2 ? h : 0)) * review.width + x + (panel % 2) * w) * 4;
       const a = input[at + 3] / 255;
-      const emphasis = panel === 2 && gap && (!underpaint || filled[at + 3] < 128) ? [235, 55, 105]
+      const emphasis = panel === 2 && gap && (!(underpaint || toeDonor) || filled[at + 3] < 128) ? [235, 55, 105]
         : panel === 3 && outside ? [79, 171, 200] : null;
       for (const [c, base] of [238, 224, 192].entries()) {
         review.data[dest + c] = emphasis?.[c] ?? Math.round(input[at + c] * a + base * (1 - a));
@@ -401,9 +449,10 @@ for (const item of drafts.filter(draft => !isolatedToe || draft.id === 'middle')
     }
   }
   const result = { ...item, sha256, canvas: [width, height], owned, restRgbaDifference: 0,
-    mode: isolatedToe ? 'isolated-toe' : contour ? 'contour' : interior ? 'interior' : feather ? 'feather' : subpixel ? 'subpixel' : anchored ? 'anchored' : 'rigid', peakLeftShift: protectGround ? -4 : contour ? -6 : -8, exposed, protectedOutside, addedOutside, darkChanged, donor: donorTrials[0], corrected, fallback, remaining: gaps.filter(([x, y]) => filled[index(x, y) * 4 + 3] < 128).length };
+    mode: toeDonor ? 'toe-donor' : isolatedToe ? 'isolated-toe' : contour ? 'contour' : interior ? 'interior' : feather ? 'feather' : subpixel ? 'subpixel' : anchored ? 'anchored' : 'rigid', peakLeftShift: protectGround ? -4 : contour ? -6 : -8, exposed, protectedOutside, addedOutside, darkChanged, donor: donorTrials[0], corrected, fallback, remaining: gaps.filter(([x, y]) => filled[index(x, y) * 4 + 3] < 128).length };
   if (contour) {
     result.contour = toeTrial.stats;
+    if (toeDonor) result.toeDonor = toeDonorAudit;
   } else if (interior) {
     const { changed, maximum, minimumStep } = interiorTrial;
     result.interior = { changed, maximum, minimumStep };
@@ -417,5 +466,5 @@ for (const item of drafts.filter(draft => !isolatedToe || draft.id === 'middle')
     writeFileSync(new URL(item.id + '-diagnostic-page.png', output), PNG.sync.write(candidate));
   }
   writeFileSync(new URL(item.id + '.json', output), JSON.stringify(result, null, 2) + '\n');
-  console.log(item.id, { owned, exposed, protectedOutside, addedOutside, darkChanged, donor: result.donor, corrected, fallback, remaining: result.remaining, interior: result.interior, contour: result.contour });
+  console.log(item.id, { owned, exposed, protectedOutside, addedOutside, darkChanged, donor: result.donor, corrected, fallback, remaining: result.remaining, interior: result.interior, contour: result.contour, toeDonor: toeDonorAudit });
 }

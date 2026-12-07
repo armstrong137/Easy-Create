@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-07 22:49:28　对应提交：00c58dd 之后的工作区状态
+> 生成时间：2026-12-07 22:51:08　对应提交：dc2a712 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,18 +13,18 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     303
-  Nodes:     8,697
-  Edges:     28,835
-  DB Size:   36.81 MB
+  Nodes:     8,717
+  Edges:     28,869
+  DB Size:   36.86 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,908
   function        1,893
-  constant        1,811
+  constant        1,825
   import          1,201
-  variable        984
+  variable        990
   class           544
   file            295
   enum_member     32
@@ -338,7 +338,7 @@ Project Structure (303 files):
 |       |   |-- canvaskit-path-compat.test.mjs (javascript, 10 symbols)
 |       |   |-- capture-authored-growth.mjs (javascript, 17 symbols)
 |       |   |-- capture-fidelity-candidate-web.mjs (javascript, 67 symbols)
-|       |   |-- capture-fidelity-current-root-web.mjs (javascript, 55 symbols)
+|       |   |-- capture-fidelity-current-root-web.mjs (javascript, 56 symbols)
 |       |   |-- capture-fidelity-probe.mjs (javascript, 63 symbols)
 |       |   |-- capture-rectification.mjs (javascript, 16 symbols)
 |       |   |-- capture-state.mjs (javascript, 14 symbols)
@@ -363,7 +363,7 @@ Project Structure (303 files):
 |       |   |-- probe-continuous-wood-field.mjs (javascript, 20 symbols)
 |       |   |-- probe-depth-collar.mjs (javascript, 19 symbols)
 |       |   |-- probe-fidelity-combined-tips.mjs (javascript, 31 symbols)
-|       |   |-- probe-fidelity-current-root-partition.mjs (javascript, 87 symbols)
+|       |   |-- probe-fidelity-current-root-partition.mjs (javascript, 106 symbols)
 |       |   |-- probe-fidelity-drooping-tip.mjs (javascript, 20 symbols)
 |       |   |-- probe-fidelity-middle-low-branch.mjs (javascript, 52 symbols)
 |       |   |-- probe-fidelity-moving-root-detail.mjs (javascript, 19 symbols)
