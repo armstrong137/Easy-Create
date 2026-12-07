@@ -2547,6 +2547,42 @@
       "referencedImages": [
         "review-inputs/middle-current-right-front-hidden-reference.png"
       ]
+    },
+    {
+      "id": "middle-outer-toe-underpaint-source-v1",
+      "path": "raw/middle-outer-toe-underpaint-source-v1.png",
+      "sha256": "add790f370fcd64bf480e4e40a3608a9191c4f586b5bd0fbcc463b64acdc33cc",
+      "bytes": 2124374,
+      "width": 1423,
+      "height": 1105,
+      "alpha": {
+        "zeroPixels": 459314,
+        "alphaOnePixels": 15997,
+        "solidAtLeast240Pixels": 1072821,
+        "total": 1572415,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1423,
+          980
+        ]
+      },
+      "prompt": "raw/middle-outer-toe-underpaint-source-v1.prompt.txt",
+      "promptSha256": "d1fecc8334f1e97e0628e656f40c08f922cf534b5871882bdcead76818246820",
+      "status": "qa_candidate",
+      "role": "中龄单根趾遮挡下暗木供体，仅供遮罩内试接。",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/middle-outer-toe-underpaint-reference-v1.png"
+      ],
+      "referenceSource": "raw/middle-reference-bridge-v1.png",
+      "referenceRect": [
+        361,
+        1221,
+        166,
+        129
+      ],
+      "referenceSha256": "0af156d92070368ff1bf5e31753288bbe76cdb183c655f8acb55cc283a5b17da"
     }
   ],
   "knownRisks": [
