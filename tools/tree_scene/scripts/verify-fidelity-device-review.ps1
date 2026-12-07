@@ -1,0 +1,112 @@
+param(
+  [string]$Root = (Join-Path $PSScriptRoot '../../../build/qa/fidelity-execution-baseline'),
+  [string]$ApkSigner = 'C:/src/android-sdk/build-tools/36.0.0/apksigner.bat'
+)
+
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$base = (Resolve-Path -LiteralPath $Root).Path
+$apkPrefix = 'assets/flutter_assets/'
+
+function Get-ZipHashes($zip, [string]$prefix = '') {
+  $hashes = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+  foreach ($entry in $zip.Entries) {
+    if (!$entry.Name -or !$entry.FullName.StartsWith($prefix, [StringComparison]::Ordinal)) { continue }
+    $name = $entry.FullName.Substring($prefix.Length)
+    if ($name -match '^/|(^|/)\.\.(/|$)|\\') { throw "归档路径异常 $name" }
+    $stream = $entry.Open()
+    try { $hashes.Add($name, (Get-FileHash -InputStream $stream).Hash.ToLowerInvariant()) }
+    finally { $stream.Dispose() }
+  }
+  return ,$hashes
+}
+
+$specs = @(
+  @{ Id = 'G0'; Dir = 'android-g0-capture-controls'; Apk = 'G0-capture-controls.apk'; Zip = 'G0-capture-controls-source-utf8.zip'; Minimum = 110 },
+  @{ Id = 'G1-original'; Dir = 'mobile-component-review-middle-layers'; Apk = 'G1-component-review.apk'; Zip = 'G1-middle-layers-source.zip'; Minimum = 28 },
+  @{ Id = 'G1-root-color'; Dir = 'mobile-component-review-root-native-color'; Apk = 'G1-component-review.apk'; Zip = 'G1-root-native-color-source-utf8.zip'; Minimum = 28 }
+)
+$reports = @()
+$resources = @{}
+foreach ($spec in $specs) {
+  $apkPath = Join-Path $base "$($spec.Dir)/$($spec.Apk)"
+  $zipPath = Join-Path $base "$($spec.Dir)/$($spec.Zip)"
+  $signing = & $ApkSigner verify --verbose $apkPath 2>&1
+  if ($LASTEXITCODE -ne 0 -or !($signing -match 'Verified using v2 scheme.*true')) {
+    throw "$($spec.Id) APK 签名校验失败"
+  }
+  $apk = [IO.Compression.ZipFile]::OpenRead($apkPath)
+  $ios = [IO.Compression.ZipFile]::OpenRead($zipPath)
+  try {
+    foreach ($name in 'libapp.so', 'libflutter.so') {
+      if (!$apk.GetEntry("lib/arm64-v8a/$name")) { throw "$($spec.Id) 缺 ARM64 $name" }
+    }
+    foreach ($name in 'pubspec.yaml', 'lib/main.dart', 'ios/Runner.xcodeproj/project.pbxproj') {
+      if (!$ios.GetEntry($name)) { throw "$($spec.Id) 缺源码入口 $name" }
+    }
+    $apkAssets = Get-ZipHashes $apk $apkPrefix
+    $source = Get-ZipHashes $ios
+    $sourceCandidates = @($source.Keys | Where-Object {
+      $_ -match '^tree_fidelity_[^/]+/|\.ttf$' -or ($_ -match '^assets/' -and $apkAssets.ContainsKey($_))
+    })
+    foreach ($name in $sourceCandidates) {
+      if (!$apkAssets.ContainsKey($name) -or $apkAssets[$name] -ne $source[$name]) {
+        throw "$($spec.Id) 双端资产不同或缺失 $name"
+      }
+    }
+    if ($sourceCandidates.Count -lt $spec.Minimum) { throw "$($spec.Id) 双端素材不全" }
+    $resources[$spec.Id] = $apkAssets
+    $reports += [pscustomobject]@{
+      id = $spec.Id
+      androidSha256 = (Get-FileHash -LiteralPath $apkPath).Hash.ToLowerInvariant()
+      iphoneSourceSha256 = (Get-FileHash -LiteralPath $zipPath).Hash.ToLowerInvariant()
+      checkedSourceAssets = $sourceCandidates.Count
+      apkFlutterAssets = $apkAssets.Count
+    }
+  } finally {
+    $apk.Dispose()
+    $ios.Dispose()
+  }
+}
+
+$original = $resources['G1-original']
+$candidate = $resources['G1-root-color']
+$names = @($original.Keys) + @($candidate.Keys)
+$changed = @($names | Sort-Object -Unique | Where-Object {
+  !$original.ContainsKey($_) -or !$candidate.ContainsKey($_) -or $original[$_] -ne $candidate[$_]
+})
+$expected = @('tree_fidelity_candidate/root-neck-detail.png', 'tree_fidelity_candidate/tree_art.json')
+if (Compare-Object $expected $changed) { throw "G1 对照包差异超出根颈页及清单：$changed" }
+
+$webDir = Join-Path $base 'latest-reference-comparison-web/root-native-color-full-review'
+$rows = @(Get-Content -LiteralPath (Join-Path $webDir 'audit.json') -Raw | ConvertFrom-Json)
+$seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+$requiredShots = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+foreach ($size in '430-932', '932-430', '900-1280') {
+  [void]$requiredShots.Add("$size-seedling-overview.png")
+  foreach ($age in 'middle', 'mature') {
+    foreach ($view in 'overview', 'reading', 'upper-chapter', 'upper-section') {
+      [void]$requiredShots.Add("$size-$age-$view.png")
+    }
+  }
+}
+$webAssets = 0
+foreach ($row in $rows) {
+  if (!$seen.Add($row.png) -or $row.png -ne "$($row.w)-$($row.h)-$($row.age)-$($row.view).png") {
+    throw "桌面截图索引异常 $($row.png)"
+  }
+  $actual = (Get-FileHash -LiteralPath (Join-Path $webDir $row.png)).Hash.ToLowerInvariant()
+  if ($actual -ne $row.sha) { throw "桌面截图哈希不符 $($row.png)" }
+  foreach ($asset in $row.assets.PSObject.Properties) {
+    $name = $asset.Name -replace '^/assets/', ''
+    if (!$candidate.ContainsKey($name) -or $candidate[$name] -ne $asset.Value) {
+      throw "桌面截图所载资源与候选 APK 不同 $name"
+    }
+    $webAssets++
+  }
+}
+if (!$seen.SetEquals($requiredShots) -or $webAssets -lt $requiredShots.Count) {
+  throw '桌面截图或资源记录不全'
+}
+[pscustomobject]@{ packages = $reports; g1Changed = $changed; desktopShots = $rows.Count; desktopAssetResponses = $webAssets } |
+  ConvertTo-Json -Depth 4

@@ -1,0 +1,31 @@
+{
+  "packages": [
+    {
+      "id": "G0",
+      "androidSha256": "54713d6434856282b4a089eb1178e8633ab041063d3eac6a5e05bd2188e692e3",
+      "iphoneSourceSha256": "45f2e76a5759ad376fcf1b22973fbb62c68e5dbfe189b23ec3f735176e2797c0",
+      "checkedSourceAssets": 110,
+      "apkFlutterAssets": 118
+    },
+    {
+      "id": "G1-original",
+      "androidSha256": "f9a8d49188b28585c84ca08aa790a644212720c651c4ee516b3865ca05aea612",
+      "iphoneSourceSha256": "c2722bf52b3e73eaeef8fb53f139b630baa5fa5f601f1f6787dbd3027f8bc521",
+      "checkedSourceAssets": 30,
+      "apkFlutterAssets": 38
+    },
+    {
+      "id": "G1-root-color",
+      "androidSha256": "43cd5bcc2e61442d646cfa7a7e4d0ec750e6b417bf2b32029ab6da88fee7f1fa",
+      "iphoneSourceSha256": "b45f70d2cdcd465c778c6e8e99adf0eef0d13cf114c83e56c08d0ffaa799c225",
+      "checkedSourceAssets": 30,
+      "apkFlutterAssets": 38
+    }
+  ],
+  "g1Changed": [
+    "tree_fidelity_candidate/root-neck-detail.png",
+    "tree_fidelity_candidate/tree_art.json"
+  ],
+  "desktopShots": 27,
+  "desktopAssetResponses": 276
+}
