@@ -1,0 +1,42 @@
+[
+  {
+    "path": "assets/source/magic_tree/references/树形正视图.png",
+    "sha256": "2bfdb7d1f630dae866083f17605d32b94c00bedbde842856fd0cdfce06e979d4"
+  },
+  {
+    "path": "assets/source/magic_tree/fidelity_v1/raw/mature-reference-cutout-v1.png",
+    "sha256": "0c6dc9190b432bb350eed0718a3b4abc167039b13bc825b7aee3226dfd92267b"
+  },
+  {
+    "path": "build/qa/fidelity-execution-baseline/latest-visual-430-reference.png",
+    "sha256": "34dcc96fd5c9b71e996354cd899479f2979fd9e8f779c262e43357278950b95a"
+  },
+  {
+    "path": "build/qa/fidelity-execution-baseline/latest-visual-430-current.png",
+    "sha256": "52078d05c423fdb4bcad83516d6a2469cecc9a47195ae70489f235366678082b"
+  },
+  {
+    "path": "build/qa/fidelity-execution-baseline/latest-visual-900-reference.png",
+    "sha256": "4140547576e6d8b66b3633c63d145c9ed34484952e2e6772cf364f6c07810ad7"
+  },
+  {
+    "path": "build/qa/fidelity-execution-baseline/latest-visual-900-current.png",
+    "sha256": "431378690dc4a39a0a3fba093dd112da846918ef8a2e483ac24b9c4a3d01b7c9"
+  },
+  {
+    "path": "build/qa/fidelity-execution-baseline/latest-reference-comparison-web/lower-wood-archive-parity/430-932-mature-overview.png",
+    "sha256": "5131caf6085771ecd25e6e61dca6a41738e9394319fc02f8bbc43a9387f4bc88"
+  },
+  {
+    "path": "build/qa/fidelity-execution-baseline/latest-reference-comparison-web/lower-wood-archive-parity/900-1280-mature-reading.png",
+    "sha256": "a96e7513965f5e42e932a6aa75412772f25cc0b90408d5680cb44fa51aa6733a"
+  },
+  {
+    "path": "build/qa/fidelity-execution-baseline/mobile-component-review-lower-wood/G1-component-review.apk",
+    "sha256": "570afe67e652d25cd64d21fd4ec73fe4ab5c34ec601aeb4157bbc70c15b7c572"
+  },
+  {
+    "path": "build/qa/fidelity-execution-baseline/mobile-component-review-lower-wood/G1-lower-wood-source-utf8.zip",
+    "sha256": "7cc4d70dfb9aea1212b2c3af23fe7689738c19bdee3ccbc43fe990cd9620c417"
+  }
+]
