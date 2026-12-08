@@ -1459,3 +1459,14 @@ node tools/tree_scene/scripts/export-fidelity-middle-v3.mjs "$base/middle" $delt
 用已登记的 iPhone 源码 ZIP 解压到新目录，仅补上上轮 Flutter Web 的宿主页，再构建 release。三种视口 430×932、900×1280、932×430 均为 DPR 3。拍摄三龄 27 镜，核对 298 个实际资源响应。430 宽基准的八个未改镜头截图同哈希，430 和 900 宽的成熟下方双牌与半强度试拍同哈希。成熟全景和上下单牌未请求两张侧根页，三档下方双牌均请求两页。成熟归档静态审计通过 16 页、10 网格、4 端口和 4 枝牌，审计器 9 项回归通过。
 
 单一成熟下方双牌会话连续转屏八次，九个检查点采样共 43 帧，无空白。七个检查点与各自冷启动基准同哈希。两个检查点各有一个像素单通道相差一级，末八帧各自稳定。两张侧根页均只请求一次，清单在九个视口状态各请求一次。Android 当前无连接设备，iPhone 未构建或实拍，仍须按唯一验收表完成实体复验。[三龄联图](成熟双侧根归档三龄联图.png) · [三龄核对](成熟双侧根归档三龄核对.json) · [转屏核对](成熟双侧根归档转屏核对.json)
+
+### 成熟双侧根从源稿重建
+
+在仓库根目录运行以下命令。输入为中龄主干复验包里的原成熟资产目录，输出到一个新目录。导出器用仓库透明母稿、左右供体和已复拍的左侧配准参数重建两张半强度 PNG 及成熟清单。输出是覆盖到原成熟资产目录的三项更新文件。
+
+```powershell
+$qa = 'build/qa/fidelity-execution-baseline'
+node tools/tree_scene/scripts/export-fidelity-mature-side-roots.mjs "$qa/mobile-component-review-middle-v3-trunk/project/tree_fidelity_candidate" "$qa/mature-side-roots-source-rebuild"
+```
+
+重建的三项 SHA-256 均与成熟双侧根移动复验包相同。把已更新的成熟清单作为输入时拒绝执行且无输出。此检查验证离线重建，真机状态见唯一验收表。

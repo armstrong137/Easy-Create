@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-08 20:55:36　对应提交：3200197 之后的工作区状态
+> 生成时间：2026-12-08 21:17:18　对应提交：1c90b5d 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     305
-  Nodes:     8,818
-  Edges:     29,082
-  DB Size:   37.16 MB
+  Files:     306
+  Nodes:     8,838
+  Edges:     29,117
+  DB Size:   37.22 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,908
-  function        1,904
-  constant        1,893
-  import          1,212
+  function        1,907
+  constant        1,904
+  import          1,217
   variable        999
   class           544
-  file            297
+  file            298
   enum_member     32
   type_alias      19
   enum            8
@@ -34,7 +34,7 @@ Nodes by Kind:
 
 Files by Language:
   dart            134
-  javascript      115
+  javascript      116
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (305 files):
+Project Structure (306 files):
 
 |-- .agents
 |   `-- skills
@@ -352,6 +352,7 @@ Project Structure (305 files):
 |       |   |-- compare-fidelity-png.test.mjs (javascript, 15 symbols)
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
 |       |   |-- export-fidelity-bright-root-candidate.mjs (javascript, 43 symbols)
+|       |   |-- export-fidelity-mature-side-roots.mjs (javascript, 20 symbols)
 |       |   |-- export-fidelity-middle-rear-canopy-detail.mjs (javascript, 54 symbols)
 |       |   |-- export-fidelity-middle-v3.mjs (javascript, 76 symbols)
 |       |   |-- export-fidelity-reference-candidate.mjs (javascript, 75 symbols)
