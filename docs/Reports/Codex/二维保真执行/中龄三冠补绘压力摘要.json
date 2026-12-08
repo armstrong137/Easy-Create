@@ -1,0 +1,58 @@
+{
+  "poses": 125,
+  "source": "assets/source/magic_tree/fidelity_v1/raw/middle-reference-bridge-v1.png",
+  "regions": [
+    {
+      "id": "rear-crown",
+      "rect": [
+        404,
+        122,
+        235,
+        228
+      ],
+      "uniqueInterior": 126
+    },
+    {
+      "id": "right-front-crown",
+      "rect": [
+        745,
+        498,
+        215,
+        149
+      ],
+      "uniqueInterior": 19
+    }
+  ],
+  "maxRemaining": 98,
+  "maxInterior": 96,
+  "activePoses": 120,
+  "worstAngles": [
+    [
+      -8,
+      8,
+      -8
+    ],
+    [
+      -4,
+      8,
+      -8
+    ],
+    [
+      0,
+      8,
+      -8
+    ],
+    [
+      4,
+      8,
+      -8
+    ],
+    [
+      8,
+      8,
+      -8
+    ]
+  ],
+  "openFilled": 0,
+  "restDelta": 0
+}
