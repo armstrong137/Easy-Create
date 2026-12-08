@@ -25,7 +25,8 @@ $specs = @(
   @{ Id = 'G0'; Dir = 'android-g0-capture-controls'; Apk = 'G0-capture-controls.apk'; Zip = 'G0-capture-controls-source-utf8.zip'; Minimum = 110 },
   @{ Id = 'G1-original'; Dir = 'mobile-component-review-middle-layers'; Apk = 'G1-component-review.apk'; Zip = 'G1-middle-layers-source.zip'; Minimum = 28 },
   @{ Id = 'G1-root-color'; Dir = 'mobile-component-review-root-native-color'; Apk = 'G1-component-review.apk'; Zip = 'G1-root-native-color-source-utf8.zip'; Minimum = 28 },
-  @{ Id = 'G1-middle-v3'; Dir = 'mobile-component-review-middle-v3-material'; Apk = 'G1-component-review.apk'; Zip = 'G1-middle-v3-material-source-utf8.zip'; Minimum = 33 }
+  @{ Id = 'G1-middle-v3'; Dir = 'mobile-component-review-middle-v3-material'; Apk = 'G1-component-review.apk'; Zip = 'G1-middle-v3-material-source-utf8.zip'; Minimum = 33 },
+  @{ Id = 'G1-middle-trunk'; Dir = 'mobile-component-review-middle-v3-trunk'; Apk = 'G1-component-review.apk'; Zip = 'G1-middle-v3-trunk-source-utf8.zip'; Minimum = 34 }
 )
 $reports = @()
 $resources = @{}
@@ -92,6 +93,17 @@ if ($middle['tree_fidelity_middle/tree_art.json'] -ne '914e58aa8f37ab9657bcbf99d
   throw '中龄复验包未使用三龄桌面联审清单'
 }
 
+$trunk = $resources['G1-middle-trunk']
+$trunkChanged = @((@($middle.Keys) + @($trunk.Keys)) | Sort-Object -Unique | Where-Object {
+  !$middle.ContainsKey($_) -or !$trunk.ContainsKey($_) -or $middle[$_] -ne $trunk[$_]
+})
+$trunkExpected = @('AssetManifest.bin', 'tree_fidelity_middle/tree_art.json', 'tree_fidelity_middle/middle-lower-trunk-detail.png')
+if (Compare-Object $trunkExpected $trunkChanged) { throw "中龄主干复验包变更不符：$trunkChanged" }
+if ($trunk['tree_fidelity_middle/tree_art.json'] -ne '8b49d1b96a3813d17eae3a373c850545afb8b59b99a059a252a79dd089811c19' -or
+    $trunk['tree_fidelity_middle/middle-lower-trunk-detail.png'] -ne '68b2ca434a502872df5a63a421f0d73df165c87c81e4f6477dfc7e8572c9e4f9') {
+  throw '主干复验包与已复拍候选不一致'
+}
+
 $webDir = Join-Path $base 'latest-reference-comparison-web/root-native-color-full-review'
 $rows = @(Get-Content -LiteralPath (Join-Path $webDir 'audit.json') -Raw | ConvertFrom-Json)
 $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -122,5 +134,5 @@ foreach ($row in $rows) {
 if (!$seen.SetEquals($requiredShots) -or $webAssets -lt $requiredShots.Count) {
   throw '桌面截图或资源记录不全'
 }
-[pscustomobject]@{ packages = $reports; g1Changed = $changed; middleChanged = $middleChanged; desktopShots = $rows.Count; desktopAssetResponses = $webAssets } |
+[pscustomobject]@{ packages = $reports; g1Changed = $changed; middleChanged = $middleChanged; trunkChanged = $trunkChanged; desktopShots = $rows.Count; desktopAssetResponses = $webAssets } |
   ConvertTo-Json -Depth 4

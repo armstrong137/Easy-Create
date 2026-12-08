@@ -1,0 +1,92 @@
+[
+  {
+    "age": "seedling",
+    "view": "overview",
+    "sha": "ae812f2c74952a24a5ba1ba8c18d09ba6b9bcba8b5a14eb2a7618fab91c56051",
+    "same": true,
+    "assetResponses": 2,
+    "trunkResponses": []
+  },
+  {
+    "age": "middle",
+    "view": "overview",
+    "sha": "52e79a04ccacd525e78370cf211951bb0ed05b30c6426ed10ce3f61b114847da",
+    "same": true,
+    "assetResponses": 8,
+    "trunkResponses": []
+  },
+  {
+    "age": "middle",
+    "view": "reading",
+    "sha": "49c2a79d5d5f0a3212cf74093406a5faace326495aa6f9f21edec2aee34fe96d",
+    "same": true,
+    "assetResponses": 15,
+    "trunkResponses": [
+      {
+        "name": "middle-lower-trunk-detail.png",
+        "sha": "68b2ca434a502872df5a63a421f0d73df165c87c81e4f6477dfc7e8572c9e4f9",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "age": "middle",
+    "view": "upper-chapter",
+    "sha": "4a5b5bff448505f5eae92e6bf8e083c1b3752b0ef1c2dab259862204d0576b51",
+    "same": true,
+    "assetResponses": 13,
+    "trunkResponses": [
+      {
+        "name": "middle-lower-trunk-detail.png",
+        "sha": "68b2ca434a502872df5a63a421f0d73df165c87c81e4f6477dfc7e8572c9e4f9",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "age": "middle",
+    "view": "upper-section",
+    "sha": "bf6e4d2f86b826b14887cefa228d462ca1201104654bff78535fa76a7b1204ed",
+    "same": true,
+    "assetResponses": 13,
+    "trunkResponses": [
+      {
+        "name": "middle-lower-trunk-detail.png",
+        "sha": "68b2ca434a502872df5a63a421f0d73df165c87c81e4f6477dfc7e8572c9e4f9",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "age": "mature",
+    "view": "overview",
+    "sha": "5131caf6085771ecd25e6e61dca6a41738e9394319fc02f8bbc43a9387f4bc88",
+    "same": true,
+    "assetResponses": 10,
+    "trunkResponses": []
+  },
+  {
+    "age": "mature",
+    "view": "reading",
+    "sha": "cebe611cda64d754b3e571e988535c56b4d7fd6f887225c20f436fa4ca809a31",
+    "same": true,
+    "assetResponses": 14,
+    "trunkResponses": []
+  },
+  {
+    "age": "mature",
+    "view": "upper-chapter",
+    "sha": "9f64bf3e687eb931aedaaa23ea22a174e61c4a21d0f7815c07d92bd965b9b1fc",
+    "same": true,
+    "assetResponses": 13,
+    "trunkResponses": []
+  },
+  {
+    "age": "mature",
+    "view": "upper-section",
+    "sha": "879007c43f6bbb59bcd6c092d350f0c9001591be813bdeaef98715e9af925983",
+    "same": true,
+    "assetResponses": 13,
+    "trunkResponses": []
+  }
+]
