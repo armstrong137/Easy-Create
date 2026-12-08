@@ -1,0 +1,20 @@
+{
+  "sourceSize": [
+    1580,
+    995
+  ],
+  "rect": [
+    385,
+    1178,
+    270,
+    170
+  ],
+  "union": 32890,
+  "intersection": 31989,
+  "baseOnly": 43,
+  "donorOnly": 858,
+  "iou": 0.9726056552143508,
+  "coveredBeforeGlowMask": 965752,
+  "protectedPixels": 0,
+  "sha": "06ddd4596a1a96f63c450b0ef7c12b0e62dd192c7f7b5a476c58d84d890f244b"
+}

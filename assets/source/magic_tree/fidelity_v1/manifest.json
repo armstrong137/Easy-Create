@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 97,
+  "sourceVersionCount": 98,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -2778,6 +2778,34 @@
       "runtimeReady": false,
       "referencedImages": [
         "review-inputs/mature-lower-trunk-detail-v1-reference.png"
+      ]
+    },
+    {
+      "id": "middle-current-root-plate-v1",
+      "path": "raw/middle-current-root-plate-v1.png",
+      "sha256": "32997e5acfb91a53522a8e08d7488134fb7abf9aba8cfaa97c9b497c0b40fde8",
+      "bytes": 2951142,
+      "width": 1580,
+      "height": 995,
+      "alpha": {
+        "zeroPixels": 424533,
+        "alphaOnePixels": 12767,
+        "solidAtLeast240Pixels": 1120918,
+        "total": 1572100,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1579,
+          926
+        ]
+      },
+      "prompt": "raw/middle-current-root-plate-v1.prompt.txt",
+      "promptSha256": "0f564684321343efb42ab9539120da1e31ac4a5f9c292f9b07bb41b97d750ad3",
+      "status": "qa_candidate",
+      "role": "现行中龄根盘高清供体候选，试接限制实体内部，未进入移动包",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/middle-current-root-plate-v1-reference.png"
       ]
     }
   ],

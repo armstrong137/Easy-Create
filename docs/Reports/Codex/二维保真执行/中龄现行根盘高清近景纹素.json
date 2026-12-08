@@ -1,0 +1,25 @@
+{
+  "roi": [
+    320,
+    1180,
+    720,
+    1350
+  ],
+  "rect": [
+    385,
+    1178,
+    270,
+    170
+  ],
+  "viewport": [
+    900,
+    1280
+  ],
+  "dpr": 3,
+  "density": 1.179039780521262,
+  "allVisible": 33966,
+  "inTile": 30870,
+  "alphaAboveZero": 28116,
+  "alphaAtLeast96": 25983,
+  "alphaAtLeast128": 24777
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "w": 430,
+    "changed": 153438,
+    "peak": 13,
+    "alphaPeak": 0,
+    "alphaChanged": 0,
+    "alphaOutside": 0,
+    "holes": 0,
+    "outside": 0
+  },
+  {
+    "w": 900,
+    "changed": 672763,
+    "peak": 14,
+    "alphaPeak": 0,
+    "alphaChanged": 0,
+    "alphaOutside": 0,
+    "holes": 0,
+    "outside": 0
+  }
+]
