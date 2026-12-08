@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -92,7 +93,7 @@ test('上章承托渐隐只替换上章纹理页', (t) => {
   assert.equal(manifest.patches.find(patch => patch.id === 'chapter-b').pageId, 'left');
 });
 
-test('阅读木纹选项复现成熟及中龄高清页', (t) => {
+test('阅读木纹选项复现成熟及中龄高清页与中龄配色复验资源', (t) => {
   const out = mkdtempSync(join(tmpdir(), 'tree-reading-detail-export-'));
   t.after(() => rmSync(out, {recursive: true, force: true}));
   execFileSync(process.execPath, [
@@ -148,6 +149,20 @@ test('阅读木纹选项复现成熟及中龄高清页', (t) => {
     } else {
       assert.equal(shoulder, undefined);
     }
+  }
+  const middleV3 = join(out, 'middle-v3');
+  execFileSync(process.execPath, [
+    fileURLToPath(new URL('export-fidelity-middle-v3.mjs', import.meta.url)),
+    join(out, 'middle'), middleV3,
+  ]);
+  const packagedHashes = {
+    'lower-left.png': 'cd80802a34b7e830733c4bee9b2f8e5457252ee30a05031295d3eb1769bfb9b6',
+    'join-support.png': 'e1644a5ae7fc2a83d193513aad7b0522a9e7f13fe7e20c78997d5a0cf4deefc5',
+    'join-native-detail.png': 'e2dcbd951a5ca4548b919d510336b90df36abe8fd2372ab33dedbd954d1817a0',
+    'tree_art.json': '914e58aa8f37ab9657bcbf99dffeab7ddd8bdccf6f329f6c198bec85cacdfcec',
+  };
+  for (const [name, expected] of Object.entries(packagedHashes)) {
+    assert.equal(createHash('sha256').update(readFileSync(join(middleV3, name))).digest('hex'), expected, name);
   }
 });
 

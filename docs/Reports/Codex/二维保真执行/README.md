@@ -1354,3 +1354,17 @@ node tools/tree_scene/scripts/export-fidelity-middle-v3.mjs "$qa/mobile-componen
 ```
 
 输出目录只生成四个更新文件，原有其他页面由根颈对照归档提供。该流程固定已实绘候选，素材准入及双端实体仍待验。
+
+### 2026-12-08 从仓库复建三龄送审素材
+
+以下两步无需旧移动工程或者浏览器截图。本轮从仓库源稿重新导出，逐项核对当前中龄配色复验包的三龄纹理和清单，幼苗 2 项、中龄 14 项、成熟 14 项均同哈希。现有 Node 导出回归控制中龄配色的四个已打包 SHA。
+
+```powershell
+$qa = 'build/qa/fidelity-execution-baseline'
+$base = "$qa/rebuild-reference-v3-base"
+$delta = "$qa/rebuild-reference-v3-delta"
+node tools/tree_scene/scripts/export-fidelity-reference-candidate.mjs $base --layered --ground-contact --upper-join-fade --trunk-detail --left-shoulder-detail --right-shoulder-detail --middle-crown-detail --middle-left-detail --reading-root-framing --middle-layers --root-native-color
+node tools/tree_scene/scripts/export-fidelity-middle-v3.mjs "$base/middle" $delta
+```
+
+三龄取 `$base/seedling`、`$base/middle`、`$base/mature`，仅在送审中龄副本中应用 `$delta` 四项。构建和签名仍走对应平台的复验入口。此轮证据覆盖素材重建，实体画面待采集。
