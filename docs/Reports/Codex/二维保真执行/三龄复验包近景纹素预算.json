@@ -1,0 +1,266 @@
+[
+  {
+    "age": "middle",
+    "viewport": [
+      360,
+      800
+    ],
+    "dpr": 3,
+    "scale": 0.46985294117647053,
+    "origin": [
+      -32.22440363242076,
+      87.57447817836815
+    ],
+    "baseDensity": 0.7094418362023996,
+    "pageDensity": [
+      {
+        "id": "reading-trunk-detail",
+        "density": 4.824204486176318
+      },
+      {
+        "id": "upper-crown-detail",
+        "density": 4.043818466353678
+      },
+      {
+        "id": "middle-left-detail",
+        "density": 4.043818466353678
+      },
+      {
+        "id": "join-native-detail",
+        "density": 8.513302034428795
+      }
+    ],
+    "regions": {
+      "join": {
+        "visibleWood": 2341,
+        "hasDetail": 1477,
+        "fullTexel": 1477
+      },
+      "underJoin": {
+        "visibleWood": 17520,
+        "hasDetail": 0,
+        "fullTexel": 0
+      }
+    }
+  },
+  {
+    "age": "middle",
+    "viewport": [
+      430,
+      932
+    ],
+    "dpr": 3,
+    "scale": 0.7904411764705882,
+    "origin": [
+      -139.68531444836003,
+      -140.02941176470586
+    ],
+    "baseDensity": 0.4217054263565892,
+    "pageDensity": [
+      {
+        "id": "reading-trunk-detail",
+        "density": 2.867596899224806
+      },
+      {
+        "id": "upper-crown-detail",
+        "density": 2.4037209302325584
+      },
+      {
+        "id": "middle-left-detail",
+        "density": 2.4037209302325584
+      },
+      {
+        "id": "join-native-detail",
+        "density": 5.06046511627907
+      }
+    ],
+    "regions": {
+      "join": {
+        "visibleWood": 2341,
+        "hasDetail": 1477,
+        "fullTexel": 1477
+      },
+      "underJoin": {
+        "visibleWood": 17520,
+        "hasDetail": 0,
+        "fullTexel": 0
+      }
+    }
+  },
+  {
+    "age": "middle",
+    "viewport": [
+      900,
+      1280
+    ],
+    "dpr": 3,
+    "scale": 1.6544117647058822,
+    "origin": [
+      -331.4867850365952,
+      -946.2941176470586
+    ],
+    "baseDensity": 0.20148148148148148,
+    "pageDensity": [
+      {
+        "id": "reading-trunk-detail",
+        "density": 1.370074074074074
+      },
+      {
+        "id": "upper-crown-detail",
+        "density": 1.1484444444444446
+      },
+      {
+        "id": "middle-left-detail",
+        "density": 1.1484444444444446
+      },
+      {
+        "id": "join-native-detail",
+        "density": 2.417777777777778
+      }
+    ],
+    "regions": {
+      "join": {
+        "visibleWood": 2341,
+        "hasDetail": 1477,
+        "fullTexel": 1477
+      },
+      "underJoin": {
+        "visibleWood": 17520,
+        "hasDetail": 0,
+        "fullTexel": 0
+      }
+    }
+  },
+  {
+    "age": "mature",
+    "viewport": [
+      360,
+      800
+    ],
+    "dpr": 3,
+    "scale": 0.3672794117647059,
+    "origin": [
+      15.325044896991002,
+      136.16786053130926
+    ],
+    "baseDensity": 0.9075742409075741,
+    "pageDensity": [
+      {
+        "id": "root-neck-detail",
+        "density": 5.4195147528480865
+      },
+      {
+        "id": "reading-trunk-detail",
+        "density": 5.4248187581520915
+      },
+      {
+        "id": "left-shoulder-detail",
+        "density": 5.173173173173173
+      },
+      {
+        "id": "right-shoulder-detail",
+        "density": 5.173173173173173
+      }
+    ],
+    "regions": {
+      "rootNeck": {
+        "visibleWood": 43192,
+        "hasDetail": 33531,
+        "fullTexel": 33531
+      },
+      "outerRoots": {
+        "visibleWood": 86563,
+        "hasDetail": 14770,
+        "fullTexel": 14770
+      }
+    }
+  },
+  {
+    "age": "mature",
+    "viewport": [
+      430,
+      932
+    ],
+    "dpr": 3,
+    "scale": 0.6323529411764706,
+    "origin": [
+      -66.9647262130659,
+      -20.958254269449696
+    ],
+    "baseDensity": 0.5271317829457365,
+    "pageDensity": [
+      {
+        "id": "root-neck-detail",
+        "density": 3.147729789590255
+      },
+      {
+        "id": "reading-trunk-detail",
+        "density": 3.1508104298801975
+      },
+      {
+        "id": "left-shoulder-detail",
+        "density": 3.0046511627906978
+      },
+      {
+        "id": "right-shoulder-detail",
+        "density": 3.0046511627906978
+      }
+    ],
+    "regions": {
+      "rootNeck": {
+        "visibleWood": 43192,
+        "hasDetail": 33531,
+        "fullTexel": 33531
+      },
+      "outerRoots": {
+        "visibleWood": 85458,
+        "hasDetail": 14770,
+        "fullTexel": 14770
+      }
+    }
+  },
+  {
+    "age": "mature",
+    "viewport": [
+      900,
+      1280
+    ],
+    "dpr": 3,
+    "scale": 1.6544117647058822,
+    "origin": [
+      -345.5492850365953,
+      -964.4926470588235
+    ],
+    "baseDensity": 0.20148148148148148,
+    "pageDensity": [
+      {
+        "id": "root-neck-detail",
+        "density": 1.2031322751322753
+      },
+      {
+        "id": "reading-trunk-detail",
+        "density": 1.2043097643097644
+      },
+      {
+        "id": "left-shoulder-detail",
+        "density": 1.1484444444444446
+      },
+      {
+        "id": "right-shoulder-detail",
+        "density": 1.1484444444444446
+      }
+    ],
+    "regions": {
+      "rootNeck": {
+        "visibleWood": 43192,
+        "hasDetail": 33531,
+        "fullTexel": 33531
+      },
+      "outerRoots": {
+        "visibleWood": 81691,
+        "hasDetail": 14770,
+        "fullTexel": 14770
+      }
+    }
+  }
+]
