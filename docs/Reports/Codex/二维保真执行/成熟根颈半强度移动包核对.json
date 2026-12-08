@@ -1,0 +1,95 @@
+{
+  "packages": [
+    {
+      "id": "G0",
+      "androidSha256": "54713d6434856282b4a089eb1178e8633ab041063d3eac6a5e05bd2188e692e3",
+      "iphoneSourceSha256": "45f2e76a5759ad376fcf1b22973fbb62c68e5dbfe189b23ec3f735176e2797c0",
+      "checkedSourceAssets": 110,
+      "apkFlutterAssets": 118
+    },
+    {
+      "id": "G1-original",
+      "androidSha256": "f9a8d49188b28585c84ca08aa790a644212720c651c4ee516b3865ca05aea612",
+      "iphoneSourceSha256": "c2722bf52b3e73eaeef8fb53f139b630baa5fa5f601f1f6787dbd3027f8bc521",
+      "checkedSourceAssets": 30,
+      "apkFlutterAssets": 38
+    },
+    {
+      "id": "G1-root-color",
+      "androidSha256": "43cd5bcc2e61442d646cfa7a7e4d0ec750e6b417bf2b32029ab6da88fee7f1fa",
+      "iphoneSourceSha256": "b45f70d2cdcd465c778c6e8e99adf0eef0d13cf114c83e56c08d0ffaa799c225",
+      "checkedSourceAssets": 30,
+      "apkFlutterAssets": 38
+    },
+    {
+      "id": "G1-middle-v3",
+      "androidSha256": "4716ec16e63b732dc9e6d4ed3c9dbb98d6a1d2d4e3a3dca126fb2c8acca5242c",
+      "iphoneSourceSha256": "cf9fa4814030a68af2ae9215e4fdddd43edc871e2abd2399b1c44ac5728ca7ae",
+      "checkedSourceAssets": 33,
+      "apkFlutterAssets": 41
+    },
+    {
+      "id": "G1-middle-trunk",
+      "androidSha256": "0efd7bc6ba0a90a8986f8b5be3abf9a79050bb1ac4256d3d0766ed0c2b3389e0",
+      "iphoneSourceSha256": "338690d6136f0e363bfc5b7dedde0c8df43f6930c85bca31f1146534f3ec15a0",
+      "checkedSourceAssets": 34,
+      "apkFlutterAssets": 42
+    },
+    {
+      "id": "G1-mature-side-roots",
+      "androidSha256": "fa42bfbf75c1d3a5514bbf886c28afe7b4b8450079f7c351e34cbb5d041b806a",
+      "iphoneSourceSha256": "8599ee4e3cae1a5ae12fd960ccc07998f96693bd53db901aa6d54a5d37b7e435",
+      "checkedSourceAssets": 36,
+      "apkFlutterAssets": 44
+    },
+    {
+      "id": "G1-lower-wood",
+      "androidSha256": "570afe67e652d25cd64d21fd4ec73fe4ab5c34ec601aeb4157bbc70c15b7c572",
+      "iphoneSourceSha256": "7cc4d70dfb9aea1212b2c3af23fe7689738c19bdee3ccbc43fe990cd9620c417",
+      "checkedSourceAssets": 38,
+      "apkFlutterAssets": 46
+    },
+    {
+      "id": "G1-root-neck-half",
+      "androidSha256": "f21e47bbeaddfb953e2f3af6d15b7dbbd5541a9ec03c2a999ab906ecd33de84e",
+      "iphoneSourceSha256": "40117df2ee1e28ef9f83757f716bf7a8ec94138e7083bb175d4568cd1eee77d0",
+      "checkedSourceAssets": 38,
+      "apkFlutterAssets": 46
+    }
+  ],
+  "g1Changed": [
+    "tree_fidelity_candidate/root-neck-detail.png",
+    "tree_fidelity_candidate/tree_art.json"
+  ],
+  "middleChanged": [
+    "AssetManifest.bin",
+    "tree_fidelity_middle/join-native-detail.png",
+    "tree_fidelity_middle/join-support.png",
+    "tree_fidelity_middle/lower-left.png",
+    "tree_fidelity_middle/tree_art.json"
+  ],
+  "trunkChanged": [
+    "AssetManifest.bin",
+    "tree_fidelity_middle/middle-lower-trunk-detail.png",
+    "tree_fidelity_middle/tree_art.json"
+  ],
+  "rootsChanged": [
+    "AssetManifest.bin",
+    "tree_fidelity_candidate/mature-left-root-current-detail.png",
+    "tree_fidelity_candidate/mature-right-root-current-detail.png",
+    "tree_fidelity_candidate/tree_art.json"
+  ],
+  "lowerChanged": [
+    "AssetManifest.bin",
+    "tree_fidelity_candidate/mature-lower-trunk-detail.png",
+    "tree_fidelity_candidate/tree_art.json",
+    "tree_fidelity_middle/middle-current-root-plate-detail.png",
+    "tree_fidelity_middle/tree_art.json"
+  ],
+  "halfChanged": [
+    "tree_fidelity_candidate/root-neck-detail.png",
+    "tree_fidelity_candidate/tree_art.json"
+  ],
+  "desktopShots": 27,
+  "desktopAssetResponses": 276
+}

@@ -28,7 +28,8 @@ $specs = @(
   @{ Id = 'G1-middle-v3'; Dir = 'mobile-component-review-middle-v3-material'; Apk = 'G1-component-review.apk'; Zip = 'G1-middle-v3-material-source-utf8.zip'; Minimum = 33 },
   @{ Id = 'G1-middle-trunk'; Dir = 'mobile-component-review-middle-v3-trunk'; Apk = 'G1-component-review.apk'; Zip = 'G1-middle-v3-trunk-source-utf8.zip'; Minimum = 34 },
   @{ Id = 'G1-mature-side-roots'; Dir = 'mobile-component-review-mature-side-roots'; Apk = 'G1-component-review.apk'; Zip = 'G1-mature-side-roots-source-utf8.zip'; Minimum = 36 },
-  @{ Id = 'G1-lower-wood'; Dir = 'mobile-component-review-lower-wood'; Apk = 'G1-component-review.apk'; Zip = 'G1-lower-wood-source-utf8.zip'; Minimum = 38 }
+  @{ Id = 'G1-lower-wood'; Dir = 'mobile-component-review-lower-wood'; Apk = 'G1-component-review.apk'; Zip = 'G1-lower-wood-source-utf8.zip'; Minimum = 38 },
+  @{ Id = 'G1-root-neck-half'; Dir = 'mobile-component-review-root-neck-half'; Apk = 'G1-component-review.apk'; Zip = 'G1-root-neck-half-source-utf8.zip'; Minimum = 38 }
 )
 $reports = @()
 $resources = @{}
@@ -139,6 +140,19 @@ foreach ($name in $lowerHashes.Keys) {
   if ($lower[$name] -ne $lowerHashes[$name]) { throw "两龄下部木纹复验资产哈希不符 $name" }
 }
 
+$half = $resources['G1-root-neck-half']
+$halfHashes = @{
+  'tree_fidelity_candidate/tree_art.json' = '3cc12ac913fce179f571a640d7a65a866a1bbe11220455f975f9cded67e1adb8'
+  'tree_fidelity_candidate/root-neck-detail.png' = 'f7edb3c995265aed432fd7003507b261d6b9db34dc87ecc576a3d527e3e9c32f'
+}
+$halfChanged = @((@($lower.Keys) + @($half.Keys)) | Sort-Object -Unique | Where-Object {
+  !$lower.ContainsKey($_) -or !$half.ContainsKey($_) -or $lower[$_] -ne $half[$_]
+})
+if (Compare-Object @($halfHashes.Keys) $halfChanged) { throw "半强度根颈复验包变更不符：$halfChanged" }
+foreach ($name in $halfHashes.Keys) {
+  if ($half[$name] -ne $halfHashes[$name]) { throw "半强度根颈复验资产哈希不符 $name" }
+}
+
 $webDir = Join-Path $base 'latest-reference-comparison-web/root-native-color-full-review'
 $rows = @(Get-Content -LiteralPath (Join-Path $webDir 'audit.json') -Raw | ConvertFrom-Json)
 $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -169,5 +183,5 @@ foreach ($row in $rows) {
 if (!$seen.SetEquals($requiredShots) -or $webAssets -lt $requiredShots.Count) {
   throw '桌面截图或资源记录不全'
 }
-[pscustomobject]@{ packages = $reports; g1Changed = $changed; middleChanged = $middleChanged; trunkChanged = $trunkChanged; rootsChanged = $rootsChanged; lowerChanged = $lowerChanged; desktopShots = $rows.Count; desktopAssetResponses = $webAssets } |
+[pscustomobject]@{ packages = $reports; g1Changed = $changed; middleChanged = $middleChanged; trunkChanged = $trunkChanged; rootsChanged = $rootsChanged; lowerChanged = $lowerChanged; halfChanged = $halfChanged; desktopShots = $rows.Count; desktopAssetResponses = $webAssets } |
   ConvertTo-Json -Depth 4

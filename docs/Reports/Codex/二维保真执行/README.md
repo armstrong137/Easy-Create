@@ -1580,3 +1580,9 @@ node tools/tree_scene/scripts/audit-fidelity-middle-canopy-joints.mjs
 $qa = 'build/qa/fidelity-execution-baseline'
 node tools/tree_scene/scripts/export-fidelity-root-neck-residual.mjs "$qa/mobile-component-review-lower-wood/project/tree_fidelity_candidate" "$qa/root-neck-half-source-rebuild"
 ```
+
+### 成熟根颈半强度移动复验包
+
+以两龄高清根木包为基准打包，APK v2 签名与 Android ARM64 入口通过，Android APK 与 iPhone 源码 ZIP 的 38 项共有资产逐项同哈希。Flutter 资产变更仅成熟根颈 PNG 和清单。iPhone ZIP 的源代码和工程文件逐项与基准一致，另更新采集 README。
+
+从最终 ZIP 重建 Flutter Web，只补既有宿主页。DPR 3 四档三龄 36 镜、414 个资源响应均核对。28 镜与原包逐字节一致，8 镜变化均实际读取半强度根颈页，含四档成熟双牌及 360、430 宽的上下单牌。430 和 900 宽成熟双牌与候选单页复拍逐字节一致。Android 无设备连接，iPhone 未在 Xcode 构建或实拍。[打包核对](成熟根颈半强度移动包核对.json) · [36 镜核对](成熟根颈半强度移动归档三龄核对.json)
