@@ -1,0 +1,1607 @@
+{
+  "masterSha256": "03e1dba5ef62e4ed9add5a352d4d414601c12fbc9f918836a4cba01d14754ee1",
+  "poses": 65,
+  "rearAngles": [
+    -8,
+    8,
+    0.25
+  ],
+  "otherAngles": [
+    0,
+    0
+  ],
+  "modes": [
+    {
+      "name": "硬阈值128",
+      "worstRemaining": 15,
+      "maxStepCorrection": 214,
+      "correctionOver32Events": 214,
+      "frames": [
+        {
+          "rearAngle": -8,
+          "remaining": 11,
+          "max": 0,
+          "over32": 0
+        },
+        {
+          "rearAngle": -7.75,
+          "remaining": 11,
+          "max": 147,
+          "over32": 3
+        },
+        {
+          "rearAngle": -7.5,
+          "remaining": 11,
+          "max": 156,
+          "over32": 2
+        },
+        {
+          "rearAngle": -7.25,
+          "remaining": 11,
+          "max": 34,
+          "over32": 2
+        },
+        {
+          "rearAngle": -7,
+          "remaining": 11,
+          "max": 146,
+          "over32": 4
+        },
+        {
+          "rearAngle": -6.75,
+          "remaining": 11,
+          "max": 142,
+          "over32": 6
+        },
+        {
+          "rearAngle": -6.5,
+          "remaining": 11,
+          "max": 152,
+          "over32": 2
+        },
+        {
+          "rearAngle": -6.25,
+          "remaining": 11,
+          "max": 114,
+          "over32": 4
+        },
+        {
+          "rearAngle": -6,
+          "remaining": 11,
+          "max": 143,
+          "over32": 2
+        },
+        {
+          "rearAngle": -5.75,
+          "remaining": 11,
+          "max": 151,
+          "over32": 1
+        },
+        {
+          "rearAngle": -5.5,
+          "remaining": 11,
+          "max": 107,
+          "over32": 1
+        },
+        {
+          "rearAngle": -5.25,
+          "remaining": 10,
+          "max": 22,
+          "over32": 0
+        },
+        {
+          "rearAngle": -5,
+          "remaining": 9,
+          "max": 62,
+          "over32": 1
+        },
+        {
+          "rearAngle": -4.75,
+          "remaining": 7,
+          "max": 122,
+          "over32": 2
+        },
+        {
+          "rearAngle": -4.5,
+          "remaining": 5,
+          "max": 23,
+          "over32": 0
+        },
+        {
+          "rearAngle": -4.25,
+          "remaining": 5,
+          "max": 40,
+          "over32": 1
+        },
+        {
+          "rearAngle": -4,
+          "remaining": 3,
+          "max": 130,
+          "over32": 2
+        },
+        {
+          "rearAngle": -3.75,
+          "remaining": 3,
+          "max": 47,
+          "over32": 1
+        },
+        {
+          "rearAngle": -3.5,
+          "remaining": 3,
+          "max": 142,
+          "over32": 2
+        },
+        {
+          "rearAngle": -3.25,
+          "remaining": 3,
+          "max": 119,
+          "over32": 1
+        },
+        {
+          "rearAngle": -3,
+          "remaining": 2,
+          "max": 34,
+          "over32": 1
+        },
+        {
+          "rearAngle": -2.75,
+          "remaining": 0,
+          "max": 41,
+          "over32": 2
+        },
+        {
+          "rearAngle": -2.5,
+          "remaining": 0,
+          "max": 147,
+          "over32": 4
+        },
+        {
+          "rearAngle": -2.25,
+          "remaining": 0,
+          "max": 141,
+          "over32": 1
+        },
+        {
+          "rearAngle": -2,
+          "remaining": 0,
+          "max": 26,
+          "over32": 0
+        },
+        {
+          "rearAngle": -1.75,
+          "remaining": 0,
+          "max": 35,
+          "over32": 1
+        },
+        {
+          "rearAngle": -1.5,
+          "remaining": 0,
+          "max": 155,
+          "over32": 3
+        },
+        {
+          "rearAngle": -1.25,
+          "remaining": 0,
+          "max": 123,
+          "over32": 3
+        },
+        {
+          "rearAngle": -1,
+          "remaining": 0,
+          "max": 124,
+          "over32": 2
+        },
+        {
+          "rearAngle": -0.75,
+          "remaining": 0,
+          "max": 146,
+          "over32": 6
+        },
+        {
+          "rearAngle": -0.5,
+          "remaining": 0,
+          "max": 149,
+          "over32": 7
+        },
+        {
+          "rearAngle": -0.25,
+          "remaining": 0,
+          "max": 132,
+          "over32": 4
+        },
+        {
+          "rearAngle": 0,
+          "remaining": 0,
+          "max": 172,
+          "over32": 1
+        },
+        {
+          "rearAngle": 0.25,
+          "remaining": 0,
+          "max": 0,
+          "over32": 0
+        },
+        {
+          "rearAngle": 0.5,
+          "remaining": 3,
+          "max": 0,
+          "over32": 0
+        },
+        {
+          "rearAngle": 0.75,
+          "remaining": 3,
+          "max": 134,
+          "over32": 1
+        },
+        {
+          "rearAngle": 1,
+          "remaining": 3,
+          "max": 54,
+          "over32": 2
+        },
+        {
+          "rearAngle": 1.25,
+          "remaining": 5,
+          "max": 130,
+          "over32": 1
+        },
+        {
+          "rearAngle": 1.5,
+          "remaining": 5,
+          "max": 123,
+          "over32": 1
+        },
+        {
+          "rearAngle": 1.75,
+          "remaining": 8,
+          "max": 148,
+          "over32": 3
+        },
+        {
+          "rearAngle": 2,
+          "remaining": 10,
+          "max": 139,
+          "over32": 6
+        },
+        {
+          "rearAngle": 2.25,
+          "remaining": 10,
+          "max": 63,
+          "over32": 4
+        },
+        {
+          "rearAngle": 2.5,
+          "remaining": 10,
+          "max": 139,
+          "over32": 3
+        },
+        {
+          "rearAngle": 2.75,
+          "remaining": 10,
+          "max": 131,
+          "over32": 7
+        },
+        {
+          "rearAngle": 3,
+          "remaining": 10,
+          "max": 159,
+          "over32": 10
+        },
+        {
+          "rearAngle": 3.25,
+          "remaining": 11,
+          "max": 165,
+          "over32": 8
+        },
+        {
+          "rearAngle": 3.5,
+          "remaining": 11,
+          "max": 170,
+          "over32": 11
+        },
+        {
+          "rearAngle": 3.75,
+          "remaining": 11,
+          "max": 214,
+          "over32": 5
+        },
+        {
+          "rearAngle": 4,
+          "remaining": 11,
+          "max": 181,
+          "over32": 10
+        },
+        {
+          "rearAngle": 4.25,
+          "remaining": 11,
+          "max": 181,
+          "over32": 10
+        },
+        {
+          "rearAngle": 4.5,
+          "remaining": 11,
+          "max": 136,
+          "over32": 8
+        },
+        {
+          "rearAngle": 4.75,
+          "remaining": 11,
+          "max": 144,
+          "over32": 4
+        },
+        {
+          "rearAngle": 5,
+          "remaining": 12,
+          "max": 131,
+          "over32": 4
+        },
+        {
+          "rearAngle": 5.25,
+          "remaining": 12,
+          "max": 141,
+          "over32": 4
+        },
+        {
+          "rearAngle": 5.5,
+          "remaining": 12,
+          "max": 171,
+          "over32": 7
+        },
+        {
+          "rearAngle": 5.75,
+          "remaining": 14,
+          "max": 147,
+          "over32": 8
+        },
+        {
+          "rearAngle": 6,
+          "remaining": 15,
+          "max": 140,
+          "over32": 2
+        },
+        {
+          "rearAngle": 6.25,
+          "remaining": 15,
+          "max": 147,
+          "over32": 3
+        },
+        {
+          "rearAngle": 6.5,
+          "remaining": 15,
+          "max": 148,
+          "over32": 5
+        },
+        {
+          "rearAngle": 6.75,
+          "remaining": 15,
+          "max": 152,
+          "over32": 3
+        },
+        {
+          "rearAngle": 7,
+          "remaining": 15,
+          "max": 153,
+          "over32": 4
+        },
+        {
+          "rearAngle": 7.25,
+          "remaining": 15,
+          "max": 140,
+          "over32": 2
+        },
+        {
+          "rearAngle": 7.5,
+          "remaining": 15,
+          "max": 139,
+          "over32": 2
+        },
+        {
+          "rearAngle": 7.75,
+          "remaining": 15,
+          "max": 133,
+          "over32": 2
+        },
+        {
+          "rearAngle": 8,
+          "remaining": 15,
+          "max": 140,
+          "over32": 2
+        }
+      ]
+    },
+    {
+      "name": "平滑补足128到160",
+      "worstRemaining": 15,
+      "maxStepCorrection": 172,
+      "correctionOver32Events": 265,
+      "frames": [
+        {
+          "rearAngle": -8,
+          "remaining": 11,
+          "max": 0,
+          "over32": 0
+        },
+        {
+          "rearAngle": -7.75,
+          "remaining": 11,
+          "max": 125,
+          "over32": 5
+        },
+        {
+          "rearAngle": -7.5,
+          "remaining": 11,
+          "max": 123,
+          "over32": 4
+        },
+        {
+          "rearAngle": -7.25,
+          "remaining": 11,
+          "max": 121,
+          "over32": 3
+        },
+        {
+          "rearAngle": -7,
+          "remaining": 11,
+          "max": 127,
+          "over32": 4
+        },
+        {
+          "rearAngle": -6.75,
+          "remaining": 11,
+          "max": 132,
+          "over32": 7
+        },
+        {
+          "rearAngle": -6.5,
+          "remaining": 11,
+          "max": 110,
+          "over32": 3
+        },
+        {
+          "rearAngle": -6.25,
+          "remaining": 11,
+          "max": 92,
+          "over32": 3
+        },
+        {
+          "rearAngle": -6,
+          "remaining": 11,
+          "max": 111,
+          "over32": 3
+        },
+        {
+          "rearAngle": -5.75,
+          "remaining": 11,
+          "max": 99,
+          "over32": 2
+        },
+        {
+          "rearAngle": -5.5,
+          "remaining": 11,
+          "max": 85,
+          "over32": 2
+        },
+        {
+          "rearAngle": -5.25,
+          "remaining": 10,
+          "max": 22,
+          "over32": 0
+        },
+        {
+          "rearAngle": -5,
+          "remaining": 9,
+          "max": 62,
+          "over32": 1
+        },
+        {
+          "rearAngle": -4.75,
+          "remaining": 7,
+          "max": 122,
+          "over32": 2
+        },
+        {
+          "rearAngle": -4.5,
+          "remaining": 5,
+          "max": 102,
+          "over32": 1
+        },
+        {
+          "rearAngle": -4.25,
+          "remaining": 5,
+          "max": 40,
+          "over32": 1
+        },
+        {
+          "rearAngle": -4,
+          "remaining": 3,
+          "max": 119,
+          "over32": 1
+        },
+        {
+          "rearAngle": -3.75,
+          "remaining": 3,
+          "max": 79,
+          "over32": 2
+        },
+        {
+          "rearAngle": -3.5,
+          "remaining": 3,
+          "max": 95,
+          "over32": 1
+        },
+        {
+          "rearAngle": -3.25,
+          "remaining": 3,
+          "max": 47,
+          "over32": 1
+        },
+        {
+          "rearAngle": -3,
+          "remaining": 2,
+          "max": 34,
+          "over32": 1
+        },
+        {
+          "rearAngle": -2.75,
+          "remaining": 0,
+          "max": 41,
+          "over32": 2
+        },
+        {
+          "rearAngle": -2.5,
+          "remaining": 0,
+          "max": 113,
+          "over32": 4
+        },
+        {
+          "rearAngle": -2.25,
+          "remaining": 0,
+          "max": 113,
+          "over32": 4
+        },
+        {
+          "rearAngle": -2,
+          "remaining": 0,
+          "max": 119,
+          "over32": 1
+        },
+        {
+          "rearAngle": -1.75,
+          "remaining": 0,
+          "max": 35,
+          "over32": 1
+        },
+        {
+          "rearAngle": -1.5,
+          "remaining": 0,
+          "max": 54,
+          "over32": 3
+        },
+        {
+          "rearAngle": -1.25,
+          "remaining": 0,
+          "max": 123,
+          "over32": 4
+        },
+        {
+          "rearAngle": -1,
+          "remaining": 0,
+          "max": 124,
+          "over32": 2
+        },
+        {
+          "rearAngle": -0.75,
+          "remaining": 0,
+          "max": 115,
+          "over32": 6
+        },
+        {
+          "rearAngle": -0.5,
+          "remaining": 0,
+          "max": 146,
+          "over32": 8
+        },
+        {
+          "rearAngle": -0.25,
+          "remaining": 0,
+          "max": 132,
+          "over32": 7
+        },
+        {
+          "rearAngle": 0,
+          "remaining": 0,
+          "max": 172,
+          "over32": 1
+        },
+        {
+          "rearAngle": 0.25,
+          "remaining": 0,
+          "max": 0,
+          "over32": 0
+        },
+        {
+          "rearAngle": 0.5,
+          "remaining": 3,
+          "max": 15,
+          "over32": 0
+        },
+        {
+          "rearAngle": 0.75,
+          "remaining": 3,
+          "max": 119,
+          "over32": 2
+        },
+        {
+          "rearAngle": 1,
+          "remaining": 3,
+          "max": 57,
+          "over32": 2
+        },
+        {
+          "rearAngle": 1.25,
+          "remaining": 5,
+          "max": 73,
+          "over32": 1
+        },
+        {
+          "rearAngle": 1.5,
+          "remaining": 5,
+          "max": 123,
+          "over32": 2
+        },
+        {
+          "rearAngle": 1.75,
+          "remaining": 8,
+          "max": 140,
+          "over32": 4
+        },
+        {
+          "rearAngle": 2,
+          "remaining": 10,
+          "max": 134,
+          "over32": 6
+        },
+        {
+          "rearAngle": 2.25,
+          "remaining": 10,
+          "max": 63,
+          "over32": 4
+        },
+        {
+          "rearAngle": 2.5,
+          "remaining": 10,
+          "max": 139,
+          "over32": 4
+        },
+        {
+          "rearAngle": 2.75,
+          "remaining": 10,
+          "max": 131,
+          "over32": 8
+        },
+        {
+          "rearAngle": 3,
+          "remaining": 10,
+          "max": 139,
+          "over32": 11
+        },
+        {
+          "rearAngle": 3.25,
+          "remaining": 11,
+          "max": 141,
+          "over32": 12
+        },
+        {
+          "rearAngle": 3.5,
+          "remaining": 11,
+          "max": 124,
+          "over32": 11
+        },
+        {
+          "rearAngle": 3.75,
+          "remaining": 11,
+          "max": 141,
+          "over32": 11
+        },
+        {
+          "rearAngle": 4,
+          "remaining": 11,
+          "max": 141,
+          "over32": 12
+        },
+        {
+          "rearAngle": 4.25,
+          "remaining": 11,
+          "max": 135,
+          "over32": 10
+        },
+        {
+          "rearAngle": 4.5,
+          "remaining": 11,
+          "max": 136,
+          "over32": 8
+        },
+        {
+          "rearAngle": 4.75,
+          "remaining": 11,
+          "max": 144,
+          "over32": 5
+        },
+        {
+          "rearAngle": 5,
+          "remaining": 12,
+          "max": 131,
+          "over32": 6
+        },
+        {
+          "rearAngle": 5.25,
+          "remaining": 12,
+          "max": 141,
+          "over32": 7
+        },
+        {
+          "rearAngle": 5.5,
+          "remaining": 12,
+          "max": 117,
+          "over32": 8
+        },
+        {
+          "rearAngle": 5.75,
+          "remaining": 14,
+          "max": 124,
+          "over32": 6
+        },
+        {
+          "rearAngle": 6,
+          "remaining": 15,
+          "max": 134,
+          "over32": 3
+        },
+        {
+          "rearAngle": 6.25,
+          "remaining": 15,
+          "max": 79,
+          "over32": 5
+        },
+        {
+          "rearAngle": 6.5,
+          "remaining": 15,
+          "max": 144,
+          "over32": 6
+        },
+        {
+          "rearAngle": 6.75,
+          "remaining": 15,
+          "max": 117,
+          "over32": 5
+        },
+        {
+          "rearAngle": 7,
+          "remaining": 15,
+          "max": 74,
+          "over32": 4
+        },
+        {
+          "rearAngle": 7.25,
+          "remaining": 15,
+          "max": 74,
+          "over32": 3
+        },
+        {
+          "rearAngle": 7.5,
+          "remaining": 15,
+          "max": 112,
+          "over32": 2
+        },
+        {
+          "rearAngle": 7.75,
+          "remaining": 15,
+          "max": 118,
+          "over32": 3
+        },
+        {
+          "rearAngle": 8,
+          "remaining": 15,
+          "max": 63,
+          "over32": 4
+        }
+      ]
+    },
+    {
+      "name": "平滑补足128到192",
+      "worstRemaining": 15,
+      "maxStepCorrection": 172,
+      "correctionOver32Events": 308,
+      "frames": [
+        {
+          "rearAngle": -8,
+          "remaining": 11,
+          "max": 0,
+          "over32": 0
+        },
+        {
+          "rearAngle": -7.75,
+          "remaining": 11,
+          "max": 98,
+          "over32": 6
+        },
+        {
+          "rearAngle": -7.5,
+          "remaining": 11,
+          "max": 94,
+          "over32": 6
+        },
+        {
+          "rearAngle": -7.25,
+          "remaining": 11,
+          "max": 95,
+          "over32": 6
+        },
+        {
+          "rearAngle": -7,
+          "remaining": 11,
+          "max": 85,
+          "over32": 4
+        },
+        {
+          "rearAngle": -6.75,
+          "remaining": 11,
+          "max": 92,
+          "over32": 8
+        },
+        {
+          "rearAngle": -6.5,
+          "remaining": 11,
+          "max": 84,
+          "over32": 6
+        },
+        {
+          "rearAngle": -6.25,
+          "remaining": 11,
+          "max": 76,
+          "over32": 3
+        },
+        {
+          "rearAngle": -6,
+          "remaining": 11,
+          "max": 76,
+          "over32": 3
+        },
+        {
+          "rearAngle": -5.75,
+          "remaining": 11,
+          "max": 73,
+          "over32": 3
+        },
+        {
+          "rearAngle": -5.5,
+          "remaining": 11,
+          "max": 94,
+          "over32": 3
+        },
+        {
+          "rearAngle": -5.25,
+          "remaining": 10,
+          "max": 53,
+          "over32": 1
+        },
+        {
+          "rearAngle": -5,
+          "remaining": 9,
+          "max": 62,
+          "over32": 1
+        },
+        {
+          "rearAngle": -4.75,
+          "remaining": 7,
+          "max": 108,
+          "over32": 3
+        },
+        {
+          "rearAngle": -4.5,
+          "remaining": 5,
+          "max": 53,
+          "over32": 2
+        },
+        {
+          "rearAngle": -4.25,
+          "remaining": 5,
+          "max": 40,
+          "over32": 1
+        },
+        {
+          "rearAngle": -4,
+          "remaining": 3,
+          "max": 68,
+          "over32": 1
+        },
+        {
+          "rearAngle": -3.75,
+          "remaining": 3,
+          "max": 59,
+          "over32": 3
+        },
+        {
+          "rearAngle": -3.5,
+          "remaining": 3,
+          "max": 57,
+          "over32": 1
+        },
+        {
+          "rearAngle": -3.25,
+          "remaining": 3,
+          "max": 70,
+          "over32": 1
+        },
+        {
+          "rearAngle": -3,
+          "remaining": 2,
+          "max": 34,
+          "over32": 1
+        },
+        {
+          "rearAngle": -2.75,
+          "remaining": 0,
+          "max": 41,
+          "over32": 2
+        },
+        {
+          "rearAngle": -2.5,
+          "remaining": 0,
+          "max": 67,
+          "over32": 4
+        },
+        {
+          "rearAngle": -2.25,
+          "remaining": 0,
+          "max": 84,
+          "over32": 4
+        },
+        {
+          "rearAngle": -2,
+          "remaining": 0,
+          "max": 100,
+          "over32": 3
+        },
+        {
+          "rearAngle": -1.75,
+          "remaining": 0,
+          "max": 35,
+          "over32": 1
+        },
+        {
+          "rearAngle": -1.5,
+          "remaining": 0,
+          "max": 44,
+          "over32": 3
+        },
+        {
+          "rearAngle": -1.25,
+          "remaining": 0,
+          "max": 97,
+          "over32": 4
+        },
+        {
+          "rearAngle": -1,
+          "remaining": 0,
+          "max": 124,
+          "over32": 3
+        },
+        {
+          "rearAngle": -0.75,
+          "remaining": 0,
+          "max": 63,
+          "over32": 6
+        },
+        {
+          "rearAngle": -0.5,
+          "remaining": 0,
+          "max": 146,
+          "over32": 9
+        },
+        {
+          "rearAngle": -0.25,
+          "remaining": 0,
+          "max": 132,
+          "over32": 7
+        },
+        {
+          "rearAngle": 0,
+          "remaining": 0,
+          "max": 172,
+          "over32": 1
+        },
+        {
+          "rearAngle": 0.25,
+          "remaining": 0,
+          "max": 0,
+          "over32": 0
+        },
+        {
+          "rearAngle": 0.5,
+          "remaining": 3,
+          "max": 65,
+          "over32": 1
+        },
+        {
+          "rearAngle": 0.75,
+          "remaining": 3,
+          "max": 69,
+          "over32": 1
+        },
+        {
+          "rearAngle": 1,
+          "remaining": 3,
+          "max": 69,
+          "over32": 2
+        },
+        {
+          "rearAngle": 1.25,
+          "remaining": 5,
+          "max": 40,
+          "over32": 1
+        },
+        {
+          "rearAngle": 1.5,
+          "remaining": 5,
+          "max": 104,
+          "over32": 2
+        },
+        {
+          "rearAngle": 1.75,
+          "remaining": 8,
+          "max": 116,
+          "over32": 6
+        },
+        {
+          "rearAngle": 2,
+          "remaining": 10,
+          "max": 101,
+          "over32": 6
+        },
+        {
+          "rearAngle": 2.25,
+          "remaining": 10,
+          "max": 63,
+          "over32": 4
+        },
+        {
+          "rearAngle": 2.5,
+          "remaining": 10,
+          "max": 129,
+          "over32": 4
+        },
+        {
+          "rearAngle": 2.75,
+          "remaining": 10,
+          "max": 117,
+          "over32": 10
+        },
+        {
+          "rearAngle": 3,
+          "remaining": 10,
+          "max": 117,
+          "over32": 13
+        },
+        {
+          "rearAngle": 3.25,
+          "remaining": 11,
+          "max": 109,
+          "over32": 12
+        },
+        {
+          "rearAngle": 3.5,
+          "remaining": 11,
+          "max": 101,
+          "over32": 11
+        },
+        {
+          "rearAngle": 3.75,
+          "remaining": 11,
+          "max": 117,
+          "over32": 12
+        },
+        {
+          "rearAngle": 4,
+          "remaining": 11,
+          "max": 134,
+          "over32": 14
+        },
+        {
+          "rearAngle": 4.25,
+          "remaining": 11,
+          "max": 114,
+          "over32": 12
+        },
+        {
+          "rearAngle": 4.5,
+          "remaining": 11,
+          "max": 93,
+          "over32": 9
+        },
+        {
+          "rearAngle": 4.75,
+          "remaining": 11,
+          "max": 106,
+          "over32": 6
+        },
+        {
+          "rearAngle": 5,
+          "remaining": 12,
+          "max": 117,
+          "over32": 7
+        },
+        {
+          "rearAngle": 5.25,
+          "remaining": 12,
+          "max": 117,
+          "over32": 8
+        },
+        {
+          "rearAngle": 5.5,
+          "remaining": 12,
+          "max": 78,
+          "over32": 10
+        },
+        {
+          "rearAngle": 5.75,
+          "remaining": 14,
+          "max": 104,
+          "over32": 7
+        },
+        {
+          "rearAngle": 6,
+          "remaining": 15,
+          "max": 83,
+          "over32": 3
+        },
+        {
+          "rearAngle": 6.25,
+          "remaining": 15,
+          "max": 84,
+          "over32": 7
+        },
+        {
+          "rearAngle": 6.5,
+          "remaining": 15,
+          "max": 97,
+          "over32": 7
+        },
+        {
+          "rearAngle": 6.75,
+          "remaining": 15,
+          "max": 99,
+          "over32": 5
+        },
+        {
+          "rearAngle": 7,
+          "remaining": 15,
+          "max": 77,
+          "over32": 4
+        },
+        {
+          "rearAngle": 7.25,
+          "remaining": 15,
+          "max": 76,
+          "over32": 4
+        },
+        {
+          "rearAngle": 7.5,
+          "remaining": 15,
+          "max": 64,
+          "over32": 3
+        },
+        {
+          "rearAngle": 7.75,
+          "remaining": 15,
+          "max": 79,
+          "over32": 3
+        },
+        {
+          "rearAngle": 8,
+          "remaining": 15,
+          "max": 77,
+          "over32": 4
+        }
+      ]
+    },
+    {
+      "name": "平滑补足128到224",
+      "worstRemaining": 15,
+      "maxStepCorrection": 172,
+      "correctionOver32Events": 341,
+      "frames": [
+        {
+          "rearAngle": -8,
+          "remaining": 11,
+          "max": 0,
+          "over32": 0
+        },
+        {
+          "rearAngle": -7.75,
+          "remaining": 11,
+          "max": 77,
+          "over32": 6
+        },
+        {
+          "rearAngle": -7.5,
+          "remaining": 11,
+          "max": 75,
+          "over32": 6
+        },
+        {
+          "rearAngle": -7.25,
+          "remaining": 11,
+          "max": 70,
+          "over32": 7
+        },
+        {
+          "rearAngle": -7,
+          "remaining": 11,
+          "max": 63,
+          "over32": 5
+        },
+        {
+          "rearAngle": -6.75,
+          "remaining": 11,
+          "max": 80,
+          "over32": 8
+        },
+        {
+          "rearAngle": -6.5,
+          "remaining": 11,
+          "max": 61,
+          "over32": 6
+        },
+        {
+          "rearAngle": -6.25,
+          "remaining": 11,
+          "max": 56,
+          "over32": 4
+        },
+        {
+          "rearAngle": -6,
+          "remaining": 11,
+          "max": 58,
+          "over32": 3
+        },
+        {
+          "rearAngle": -5.75,
+          "remaining": 11,
+          "max": 70,
+          "over32": 3
+        },
+        {
+          "rearAngle": -5.5,
+          "remaining": 11,
+          "max": 89,
+          "over32": 3
+        },
+        {
+          "rearAngle": -5.25,
+          "remaining": 10,
+          "max": 43,
+          "over32": 1
+        },
+        {
+          "rearAngle": -5,
+          "remaining": 9,
+          "max": 62,
+          "over32": 1
+        },
+        {
+          "rearAngle": -4.75,
+          "remaining": 7,
+          "max": 83,
+          "over32": 3
+        },
+        {
+          "rearAngle": -4.5,
+          "remaining": 5,
+          "max": 38,
+          "over32": 3
+        },
+        {
+          "rearAngle": -4.25,
+          "remaining": 5,
+          "max": 40,
+          "over32": 1
+        },
+        {
+          "rearAngle": -4,
+          "remaining": 3,
+          "max": 52,
+          "over32": 1
+        },
+        {
+          "rearAngle": -3.75,
+          "remaining": 3,
+          "max": 50,
+          "over32": 3
+        },
+        {
+          "rearAngle": -3.5,
+          "remaining": 3,
+          "max": 48,
+          "over32": 2
+        },
+        {
+          "rearAngle": -3.25,
+          "remaining": 3,
+          "max": 54,
+          "over32": 1
+        },
+        {
+          "rearAngle": -3,
+          "remaining": 2,
+          "max": 34,
+          "over32": 1
+        },
+        {
+          "rearAngle": -2.75,
+          "remaining": 0,
+          "max": 41,
+          "over32": 2
+        },
+        {
+          "rearAngle": -2.5,
+          "remaining": 0,
+          "max": 55,
+          "over32": 4
+        },
+        {
+          "rearAngle": -2.25,
+          "remaining": 0,
+          "max": 72,
+          "over32": 6
+        },
+        {
+          "rearAngle": -2,
+          "remaining": 0,
+          "max": 75,
+          "over32": 4
+        },
+        {
+          "rearAngle": -1.75,
+          "remaining": 0,
+          "max": 44,
+          "over32": 2
+        },
+        {
+          "rearAngle": -1.5,
+          "remaining": 0,
+          "max": 44,
+          "over32": 3
+        },
+        {
+          "rearAngle": -1.25,
+          "remaining": 0,
+          "max": 97,
+          "over32": 4
+        },
+        {
+          "rearAngle": -1,
+          "remaining": 0,
+          "max": 123,
+          "over32": 4
+        },
+        {
+          "rearAngle": -0.75,
+          "remaining": 0,
+          "max": 55,
+          "over32": 6
+        },
+        {
+          "rearAngle": -0.5,
+          "remaining": 0,
+          "max": 146,
+          "over32": 9
+        },
+        {
+          "rearAngle": -0.25,
+          "remaining": 0,
+          "max": 132,
+          "over32": 8
+        },
+        {
+          "rearAngle": 0,
+          "remaining": 0,
+          "max": 172,
+          "over32": 1
+        },
+        {
+          "rearAngle": 0.25,
+          "remaining": 0,
+          "max": 9,
+          "over32": 0
+        },
+        {
+          "rearAngle": 0.5,
+          "remaining": 3,
+          "max": 72,
+          "over32": 2
+        },
+        {
+          "rearAngle": 0.75,
+          "remaining": 3,
+          "max": 53,
+          "over32": 2
+        },
+        {
+          "rearAngle": 1,
+          "remaining": 3,
+          "max": 52,
+          "over32": 2
+        },
+        {
+          "rearAngle": 1.25,
+          "remaining": 5,
+          "max": 39,
+          "over32": 2
+        },
+        {
+          "rearAngle": 1.5,
+          "remaining": 5,
+          "max": 79,
+          "over32": 3
+        },
+        {
+          "rearAngle": 1.75,
+          "remaining": 8,
+          "max": 92,
+          "over32": 6
+        },
+        {
+          "rearAngle": 2,
+          "remaining": 10,
+          "max": 78,
+          "over32": 6
+        },
+        {
+          "rearAngle": 2.25,
+          "remaining": 10,
+          "max": 63,
+          "over32": 5
+        },
+        {
+          "rearAngle": 2.5,
+          "remaining": 10,
+          "max": 111,
+          "over32": 6
+        },
+        {
+          "rearAngle": 2.75,
+          "remaining": 10,
+          "max": 95,
+          "over32": 12
+        },
+        {
+          "rearAngle": 3,
+          "remaining": 10,
+          "max": 92,
+          "over32": 15
+        },
+        {
+          "rearAngle": 3.25,
+          "remaining": 11,
+          "max": 84,
+          "over32": 13
+        },
+        {
+          "rearAngle": 3.5,
+          "remaining": 11,
+          "max": 77,
+          "over32": 12
+        },
+        {
+          "rearAngle": 3.75,
+          "remaining": 11,
+          "max": 112,
+          "over32": 13
+        },
+        {
+          "rearAngle": 4,
+          "remaining": 11,
+          "max": 110,
+          "over32": 15
+        },
+        {
+          "rearAngle": 4.25,
+          "remaining": 11,
+          "max": 88,
+          "over32": 11
+        },
+        {
+          "rearAngle": 4.5,
+          "remaining": 11,
+          "max": 73,
+          "over32": 8
+        },
+        {
+          "rearAngle": 4.75,
+          "remaining": 11,
+          "max": 84,
+          "over32": 8
+        },
+        {
+          "rearAngle": 5,
+          "remaining": 12,
+          "max": 92,
+          "over32": 7
+        },
+        {
+          "rearAngle": 5.25,
+          "remaining": 12,
+          "max": 99,
+          "over32": 9
+        },
+        {
+          "rearAngle": 5.5,
+          "remaining": 12,
+          "max": 56,
+          "over32": 11
+        },
+        {
+          "rearAngle": 5.75,
+          "remaining": 14,
+          "max": 78,
+          "over32": 7
+        },
+        {
+          "rearAngle": 6,
+          "remaining": 15,
+          "max": 66,
+          "over32": 4
+        },
+        {
+          "rearAngle": 6.25,
+          "remaining": 15,
+          "max": 67,
+          "over32": 7
+        },
+        {
+          "rearAngle": 6.5,
+          "remaining": 15,
+          "max": 86,
+          "over32": 6
+        },
+        {
+          "rearAngle": 6.75,
+          "remaining": 15,
+          "max": 84,
+          "over32": 6
+        },
+        {
+          "rearAngle": 7,
+          "remaining": 15,
+          "max": 58,
+          "over32": 5
+        },
+        {
+          "rearAngle": 7.25,
+          "remaining": 15,
+          "max": 63,
+          "over32": 4
+        },
+        {
+          "rearAngle": 7.5,
+          "remaining": 15,
+          "max": 58,
+          "over32": 4
+        },
+        {
+          "rearAngle": 7.75,
+          "remaining": 15,
+          "max": 57,
+          "over32": 5
+        },
+        {
+          "rearAngle": 8,
+          "remaining": 15,
+          "max": 59,
+          "over32": 4
+        }
+      ]
+    }
+  ]
+}
