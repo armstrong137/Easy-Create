@@ -2614,6 +2614,42 @@
       "referenceSha256": "ae139fa5ab55b1be863229dc2b3e78b015beff1c3983abb48e3d3ce7a7d3d1c6",
       "comparisonImage": "docs/Reports/Codex/二维保真执行/中龄左章连接末端调光对照.png",
       "comparisonSha256": "8ee01d0e442b273c1be2166e1e557dbd181cabe439cfd86e59408d68dfd8550a"
+    },
+    {
+      "id": "middle-lower-trunk-detail-source-v1",
+      "path": "raw/middle-lower-trunk-detail-source-v1.png",
+      "sha256": "d83022a7ca350e3d510cf849a270d04453e8e49da1a39f0296c305aa9fac6108",
+      "bytes": 2251474,
+      "width": 1073,
+      "height": 1465,
+      "alpha": {
+        "zeroPixels": 725529,
+        "alphaOnePixels": 8156,
+        "solidAtLeast240Pixels": 826858,
+        "total": 1571945,
+        "boundsAtAlpha8": [
+          96,
+          0,
+          1064,
+          1465
+        ]
+      },
+      "prompt": "raw/middle-lower-trunk-detail-source-v1.prompt.txt",
+      "promptSha256": "17ed540b9bb89720bfa5b76e60baae5a2c7a371808ccc142343477c09b4228ce",
+      "status": "qa_candidate",
+      "role": "现行中龄下方主干高清木纹供体，只供实体内部配准与阅读试接。",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/middle-lower-trunk-detail-reference-v1.png"
+      ],
+      "referenceSource": "raw/middle-reference-bridge-v1.png",
+      "referenceRect": [
+        395,
+        804,
+        184,
+        251
+      ],
+      "referenceSha256": "4d494ce9b414da144adce8cedc091a1def51326a3fc37753a3df8341c317acc1"
     }
   ],
   "knownRisks": [
