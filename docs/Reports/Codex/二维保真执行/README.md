@@ -1547,3 +1547,13 @@ node tools/tree_scene/scripts/export-fidelity-lower-wood-detail.mjs "$qa/mobile-
 从最终 iPhone 源码 ZIP 解压，复用上一轮 Web 宿主页构建 Flutter Web release。无需临时路由注入，两龄新增页由源码归档直接读取。四档视口、DPR 3 的三龄 36 镜均与联审截图逐字节一致，核对 414 个实际资源响应，13 镜请求对应候选页。
 
 中龄、成熟下方双牌各在同一会话做五次尺寸切换，含两次横竖往返和一次 900 宽复核。合计采样 31 帧，无空白。中龄六个检查点及成熟五个检查点与冷启动基准同哈希。余下一个成熟横屏检查点有四个像素单通道相差一级，最后八帧哈希一致。中龄根盘页一共请求三次，成熟主干页只请求一次；冷启动横屏中龄未请求根盘页，成熟横屏下方双牌仍请求主干页。Android 当前无已连接设备，iPhone 未在 Xcode 构建或实拍。[三龄复拍](两龄高清根木归档三龄核对.json) · [中龄转屏](中龄高清根盘归档转屏核对.json) · [成熟转屏](成熟高清主干归档转屏核对.json)
+
+### 中龄固定接合从仓库重跑
+
+在仓库根目录运行以下命令。脚本从素材清单读取并核对母稿和供体，复用静态分层导出器，再读取布局登记的活动多边形、挂点和供体位置。需要本机 Chrome 及项目既有 Playwright 依赖。输出目录可作为首个参数传入。
+
+```powershell
+node tools/tree_scene/scripts/audit-fidelity-middle-canopy-joints.mjs
+```
+
+125 组角度、补绘前缺口和补绘后剩余数逐项与已归档记录一致，最大剩余 3，内部缺口、原位 RGBA 差和原透空填实均为零。默认生成 build/qa/fidelity-execution-baseline/middle-canopy-joint-audit/audit.json。此入口用于源稿及压力诊断，完整发育姿态和双端仍待验收。
