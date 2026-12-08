@@ -58,7 +58,7 @@ function sample(image, x, y, channel) {
     (at(l,t+1) * (1 - fx) + at(l+1,t+1) * fx) * fy;
 }
 
-export function matureRootDetail(base, donor, page, nativeColor = false) {
+export function matureRootDetail(base, donor, page, nativeColor = false, residualGain = 1) {
   const rect = [435, 1025, 210, 210], side = 1254, step = rect[2] / side;
   const tile = new PNG({width: side, height: side});
   const luma = (x,y) => sample(donor,x,y,0) * .2126 +
@@ -84,7 +84,7 @@ export function matureRootDetail(base, donor, page, nativeColor = false) {
       const baseColor = sample(base,sx,sy,c);
       const color = nativeColor
         ? baseColor * .33 + sample(donor,x,dy,c) * .67
-        : baseColor + residual;
+        : baseColor + residual * residualGain;
       tile.data[offset + c] = Math.round(Math.min(255, Math.max(0, color)));
     }
     tile.data[offset + 3] = Math.round(weight * 255);

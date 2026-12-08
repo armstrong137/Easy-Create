@@ -1,0 +1,86 @@
+[
+  {
+    "w": 430,
+    "h": 932,
+    "tone": "paper",
+    "mode": "residual",
+    "name": "430-residual-paper.png",
+    "sha": "1a57114884ec4fee833ff2265b627ba6ad27110978ea2578ad3d8d7b671a5b01",
+    "loaded": [
+      [
+        "root-neck-detail.png",
+        "f7edb3c995265aed432fd7003507b261d6b9db34dc87ecc576a3d527e3e9c32f"
+      ]
+    ]
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "tone": "black",
+    "mode": "residual",
+    "name": "430-residual-black.png",
+    "sha": "75ff7106ba570a8af63d10a8b1775ea57cb51e935f4a4224a0b810358410f400",
+    "loaded": [
+      [
+        "root-neck-detail.png",
+        "f7edb3c995265aed432fd7003507b261d6b9db34dc87ecc576a3d527e3e9c32f"
+      ]
+    ]
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "tone": "white",
+    "mode": "residual",
+    "name": "430-residual-white.png",
+    "sha": "68b90dff71ddc0f8508d7057a03f330e6c8fbb9ba80b037a7ea95a1643fab6a7",
+    "loaded": [
+      [
+        "root-neck-detail.png",
+        "f7edb3c995265aed432fd7003507b261d6b9db34dc87ecc576a3d527e3e9c32f"
+      ]
+    ]
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "tone": "paper",
+    "mode": "residual",
+    "name": "900-residual-paper.png",
+    "sha": "fb07d80c7fb2b0b8b906309919408c0ce992292ec19344b78926d4429ef6eab4",
+    "loaded": [
+      [
+        "root-neck-detail.png",
+        "f7edb3c995265aed432fd7003507b261d6b9db34dc87ecc576a3d527e3e9c32f"
+      ]
+    ]
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "tone": "black",
+    "mode": "residual",
+    "name": "900-residual-black.png",
+    "sha": "500f642a287057caf3cf4cb8236f3c1da540e5b5451e9a3cda93541abbb01d78",
+    "loaded": [
+      [
+        "root-neck-detail.png",
+        "f7edb3c995265aed432fd7003507b261d6b9db34dc87ecc576a3d527e3e9c32f"
+      ]
+    ]
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "tone": "white",
+    "mode": "residual",
+    "name": "900-residual-white.png",
+    "sha": "272a26a6ba469518c88bd645dd87bb4d02f525333cf29a3d3547d2f18c6e8a95",
+    "loaded": [
+      [
+        "root-neck-detail.png",
+        "f7edb3c995265aed432fd7003507b261d6b9db34dc87ecc576a3d527e3e9c32f"
+      ]
+    ]
+  }
+]
