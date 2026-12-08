@@ -2686,6 +2686,42 @@
         241
       ],
       "referenceSha256": "14e837f933db795e889d6a80c0af9b71e993510d7f7b41b6b938be7899aae40d"
+    },
+    {
+      "id": "mature-current-right-root-detail-source-v1",
+      "path": "raw/mature-current-right-root-detail-source-v1.png",
+      "sha256": "c59ca701b4bdcc95f57a52ee3fa1649f912ad8911eb7549eb30b082c86e1417d",
+      "bytes": 1864420,
+      "width": 1219,
+      "height": 1290,
+      "alpha": {
+        "zeroPixels": 758819,
+        "alphaOnePixels": 5595,
+        "solidAtLeast240Pixels": 797415,
+        "total": 1572510,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1214,
+          1247
+        ]
+      },
+      "prompt": "raw/mature-current-right-root-detail-source-v1.prompt.txt",
+      "promptSha256": "ae304c9497b7e96a86c7e6be78f817d7b65e7f1c50afa703786f5e88ef3edd58",
+      "status": "qa_candidate",
+      "role": "现行成熟右侧根近景高清纹理原料，只限原位实体区域。",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-current-right-root-detail-reference-v1.png"
+      ],
+      "referenceSource": "raw/mature-reference-cutout-v1.png",
+      "referenceRect": [
+        645,
+        1090,
+        228,
+        241
+      ],
+      "referenceSha256": "604768354fc01597fe2492a0b342e83257d08110bef7085cc8fb8dcb246cdcd1"
     }
   ],
   "knownRisks": [
