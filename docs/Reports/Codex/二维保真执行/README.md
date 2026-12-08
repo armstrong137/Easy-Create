@@ -1423,3 +1423,9 @@ node tools/tree_scene/scripts/export-fidelity-middle-v3.mjs "$base/middle" $delt
 用内置 ImageGen 编辑现行成熟母稿 (200,1090) 起 228×241 的四倍参考裁片。候选原件 1219×1290，满足 900 宽 DPR 3 双牌镜头该裁框约 1132×1197 的纹理需求。把供体映回裁框，alpha≥128 交并比 0.9639，共有实体 45283 像素、增加 1643、减少 51，实体重叠区平均 RGB 绝对差 36.74。仍可辨根趾与碎石改绘，只保留木纹高频信息作候选。
 
 已登记原件、参考和完整提示词，保留透明清单。用现有 `readingTrunkDetail` 导出与母稿实体相交的首张试页，1214835 个非透明样本，SHA `fa70739419c2d4f408d4cd613accf9ca4bbfbb629d10ad1a67787d81c9045bdf`。试页位于 `build/qa/fidelity-execution-baseline/mature-left-root-current-detail/`，下一步同镜头复查侧根木纹、原透明边与地影，暂未进入复验包。
+
+### 2026-12-08 成熟左侧根高清页实绘
+
+从最新中龄主干双端包重建的 Flutter Web 中，仅添加成熟左侧根高清页。430／900 宽 DPR 3 下方双牌在羊皮、黑、白底各拍开关，共 12 张，确认新增页请求哈希。羊皮底分别改变 148576／1003153 个像素，最大改色 31／33。黑白反算覆盖两档均零差，原孔、纸窗中心样点、纹理投影外和根区裁片下方的像素均未改变。900 宽投影左沿超出视口，差分按实际裁切范围核验。
+
+原尺寸目查左侧根的苔藓和表面纹理更清楚，900 宽仍有局部高频颗粒和亮脊形状重叠。透明覆盖通过，本版美术仍待进一步局部配准，暂不装入移动复验包。脚本和全图位于 `latest-reference-comparison-web/capture-mature-left-root-current-detail.cjs`、`mature-left-root-current-detail/`。[近景](成熟左侧根高清近景实绘.png) · [覆盖](成熟左侧根高清覆盖核对.json)
