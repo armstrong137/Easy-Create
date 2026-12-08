@@ -3,9 +3,12 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PNG } from 'pngjs';
 
-const [input, output] = process.argv.slice(2);
-if (!input || !output || resolve(input) === resolve(output)) {
-  throw Error('用法：node export-fidelity-middle-v3.mjs <G1 根颈归档中龄目录> <新导出目录>');
+import { readingTrunkDetail } from './export-fidelity-reference-layers.mjs';
+
+const [input, output, option, ...extra] = process.argv.slice(2);
+const lowerTrunkDetail = option === '--lower-trunk-detail';
+if (!input || !output || resolve(input) === resolve(output) || (option && !lowerTrunkDetail) || extra.length) {
+  throw Error('用法：node export-fidelity-middle-v3.mjs <原中龄目录> <新导出目录> [--lower-trunk-detail]');
 }
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const readBase = name => readFileSync(resolve(input, name));
@@ -22,10 +25,13 @@ function readPage(id) {
 }
 const source = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
 const registry = JSON.parse(readFileSync(new URL('manifest.json', source)));
-const donorRecord = registry.sources.find(item => item.id === 'middle-left-plaque-bridge-oblique-v3');
-const donorBytes = readFileSync(new URL(donorRecord.path, source));
-if (digest(donorBytes) !== donorRecord.sha256) throw Error('分叉供体哈希不符');
-const donor = PNG.sync.read(donorBytes);
+function readSource(id) {
+  const record = registry.sources.find(item => item.id === id);
+  const bytes = readFileSync(new URL(record.path, source));
+  if (digest(bytes) !== record.sha256) throw Error('源稿哈希不符：' + id);
+  return PNG.sync.read(bytes);
+}
+const donor = readSource('middle-left-plaque-bridge-oblique-v3');
 
 const lower = readPage('left');
 const support = new PNG({ width: lower.width, height: lower.height });
@@ -140,12 +146,30 @@ manifest.patches.push({
 });
 chapter.readingSupportPatchId = 'join-support';
 chapter.readingFramePageId = 'lower-left';
-const bytes = Buffer.from(JSON.stringify(manifest));
-const sha256 = digest(bytes);
-if (sha256 !== '914e58aa8f37ab9657bcbf99dffeab7ddd8bdccf6f329f6c198bec85cacdfcec') {
-  throw Error('导出结果与 27 镜已联审版本不一致：' + sha256);
+const baselineSha = digest(JSON.stringify(manifest));
+if (baselineSha !== '914e58aa8f37ab9657bcbf99dffeab7ddd8bdccf6f329f6c198bec85cacdfcec') {
+  throw Error('导出结果与 27 镜已联审版本不一致：' + baselineSha);
 }
+if (lowerTrunkDetail) {
+  const detail = readingTrunkDetail(
+    readSource('middle-reference-bridge-v1'), readSource('middle-lower-trunk-detail-source-v1'),
+    [395, 804, 184, 251], [914, 1246], (id, data) => {
+      const sha256 = digest(data);
+      if (sha256 !== '68b2ca434a502872df5a63a421f0d73df165c87c81e4f6477dfc7e8572c9e4f9') {
+        throw Error('下方主干纹理与已复拍试件不一致：' + sha256);
+      }
+      const { width, height } = PNG.sync.read(data);
+      const path = id + '.png';
+      manifest.pages.push({ id, path, width, height, sha256 });
+      files.set(path, data);
+    }, 'middle-lower-trunk-detail',
+  );
+  // 重叠区域由分叉页保留原有木纹。
+  const joinIndex = manifest.readingDetail.findIndex(item => item.id === 'join-native-detail');
+  manifest.readingDetail.splice(joinIndex, 0, detail);
+}
+const bytes = Buffer.from(JSON.stringify(manifest));
 mkdirSync(output, { recursive: true });
 files.set('tree_art.json', bytes);
 for (const [name, data] of files) writeFileSync(resolve(output, name), data, { flag: 'wx' });
-console.log(sha256, [...files.keys()]);
+console.log(digest(bytes), [...files.keys()]);

@@ -180,6 +180,21 @@ test('阅读木纹选项复现成熟及中龄高清页与中龄配色复验资�
   floating.patches.find(patch => patch.id === 'join-support').supportAxis[0] = 0;
   writeFileSync(variant, JSON.stringify(floating));
   assert.throws(() => auditFidelityArt(variant, { masterPath }), /阅读承托母端不在实体木质上/);
+
+  const trunkVariant = join(out, 'middle-v3-trunk');
+  execFileSync(process.execPath, [
+    fileURLToPath(new URL('export-fidelity-middle-v3.mjs', import.meta.url)),
+    join(out, 'middle'), trunkVariant, '--lower-trunk-detail',
+  ]);
+  const trunkManifest = JSON.parse(readFileSync(join(trunkVariant, 'tree_art.json')));
+  const id = 'middle-lower-trunk-detail';
+  const trunkPage = trunkManifest.pages.pop();
+  assert.equal(trunkPage.id, id);
+  assert.equal(trunkPage.sha256, '68b2ca434a502872df5a63a421f0d73df165c87c81e4f6477dfc7e8572c9e4f9');
+  const trunkIndex = trunkManifest.readingDetail.findIndex(tile => tile.id === id);
+  assert.equal(trunkManifest.readingDetail[trunkIndex + 1].id, 'join-native-detail');
+  trunkManifest.readingDetail.splice(trunkIndex, 1);
+  assert.deepEqual(trunkManifest, data);
 });
 
 test('完整颜色根颈页复现已复拍候选并保留成熟其他资源', (t) => {
