@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 83,
+  "sourceVersionCount": 96,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -2722,6 +2722,35 @@
         241
       ],
       "referenceSha256": "604768354fc01597fe2492a0b342e83257d08110bef7085cc8fb8dcb246cdcd1"
+    },
+    {
+      "id": "middle-rear-hidden-branches-v2",
+      "path": "raw/middle-rear-hidden-branches-v2.png",
+      "sha256": "02298976f24547d917057fbb444e1b7d3ef5b298c46b597926665fefad221ab5",
+      "bytes": 2345526,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 405860,
+        "alphaOnePixels": 21388,
+        "solidAtLeast240Pixels": 1099777,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          38,
+          1253,
+          1253
+        ]
+      },
+      "prompt": "raw/middle-rear-hidden-branches-v2.prompt.txt",
+      "promptSha256": "8b51e0d5a2745b3f330fecef524eb54b2232fc5faaa7d7cfcacf699e0d5b581d",
+      "status": "qa_candidate",
+      "role": "中龄后冠下沿隐藏枝叉补绘候选，限实际露底域，尚未整树准入",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/middle-current-rear-hidden-reference.png",
+        "review-inputs/middle-rear-hidden-branches-v2-gap-guide.png"
+      ]
     }
   ],
   "knownRisks": [
