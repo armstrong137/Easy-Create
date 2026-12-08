@@ -1,0 +1,550 @@
+[
+  {
+    "age": "middle",
+    "viewport": [
+      360,
+      800
+    ],
+    "dpr": 3,
+    "scale": 0.46985294117647053,
+    "origin": [
+      -32.22440363242076,
+      87.57447817836815
+    ],
+    "masterSha": "03e1dba5ef62e4ed9add5a352d4d414601c12fbc9f918836a4cba01d14754ee1",
+    "pageDensity": [
+      {
+        "id": "reading-trunk-detail",
+        "density": 4.824204486176318
+      },
+      {
+        "id": "upper-crown-detail",
+        "density": 4.043818466353678
+      },
+      {
+        "id": "middle-left-detail",
+        "density": 4.043818466353678
+      },
+      {
+        "id": "middle-lower-trunk-detail",
+        "density": 4.137125490462907
+      },
+      {
+        "id": "join-native-detail",
+        "density": 8.513302034428795
+      }
+    ],
+    "regions": {
+      "belowJoin": {
+        "rect": [
+          423,
+          829,
+          550,
+          1030
+        ],
+        "visible": 17520,
+        "oldAt128": 0,
+        "currentAt128": 16195,
+        "currentAt96": 16195,
+        "currentAt1": 16195
+      },
+      "rootPlate": {
+        "rect": [
+          320,
+          1180,
+          720,
+          1350
+        ],
+        "visible": 33966,
+        "oldAt128": 0,
+        "currentAt128": 0,
+        "currentAt96": 0,
+        "currentAt1": 0
+      },
+      "upperCanopy": {
+        "rect": [
+          360,
+          145,
+          680,
+          490
+        ],
+        "visible": 57839,
+        "oldAt128": 22442,
+        "currentAt128": 22442,
+        "currentAt96": 22742,
+        "currentAt1": 24799
+      }
+    }
+  },
+  {
+    "age": "middle",
+    "viewport": [
+      430,
+      932
+    ],
+    "dpr": 3,
+    "scale": 0.7904411764705882,
+    "origin": [
+      -139.68531444836003,
+      -140.02941176470586
+    ],
+    "masterSha": "03e1dba5ef62e4ed9add5a352d4d414601c12fbc9f918836a4cba01d14754ee1",
+    "pageDensity": [
+      {
+        "id": "reading-trunk-detail",
+        "density": 2.8675968992248064
+      },
+      {
+        "id": "upper-crown-detail",
+        "density": 2.4037209302325584
+      },
+      {
+        "id": "middle-left-detail",
+        "density": 2.4037209302325584
+      },
+      {
+        "id": "middle-lower-trunk-detail",
+        "density": 2.4591843613077184
+      },
+      {
+        "id": "join-native-detail",
+        "density": 5.060465116279071
+      }
+    ],
+    "regions": {
+      "belowJoin": {
+        "rect": [
+          423,
+          829,
+          550,
+          1030
+        ],
+        "visible": 17520,
+        "oldAt128": 0,
+        "currentAt128": 16195,
+        "currentAt96": 16195,
+        "currentAt1": 16195
+      },
+      "rootPlate": {
+        "rect": [
+          320,
+          1180,
+          720,
+          1350
+        ],
+        "visible": 33966,
+        "oldAt128": 0,
+        "currentAt128": 0,
+        "currentAt96": 0,
+        "currentAt1": 0
+      },
+      "upperCanopy": {
+        "rect": [
+          360,
+          145,
+          680,
+          490
+        ],
+        "visible": 55741,
+        "oldAt128": 22442,
+        "currentAt128": 22442,
+        "currentAt96": 22742,
+        "currentAt1": 24799
+      }
+    }
+  },
+  {
+    "age": "middle",
+    "viewport": [
+      900,
+      1280
+    ],
+    "dpr": 3,
+    "scale": 1.6544117647058822,
+    "origin": [
+      -331.4867850365952,
+      -946.2941176470586
+    ],
+    "masterSha": "03e1dba5ef62e4ed9add5a352d4d414601c12fbc9f918836a4cba01d14754ee1",
+    "pageDensity": [
+      {
+        "id": "reading-trunk-detail",
+        "density": 1.3700740740740742
+      },
+      {
+        "id": "middle-left-detail",
+        "density": 1.1484444444444446
+      },
+      {
+        "id": "middle-lower-trunk-detail",
+        "density": 1.1749436392914654
+      },
+      {
+        "id": "join-native-detail",
+        "density": 2.417777777777778
+      }
+    ],
+    "regions": {
+      "belowJoin": {
+        "rect": [
+          423,
+          829,
+          550,
+          1030
+        ],
+        "visible": 17520,
+        "oldAt128": 0,
+        "currentAt128": 16195,
+        "currentAt96": 16195,
+        "currentAt1": 16195
+      },
+      "rootPlate": {
+        "rect": [
+          320,
+          1180,
+          720,
+          1350
+        ],
+        "visible": 33966,
+        "oldAt128": 0,
+        "currentAt128": 0,
+        "currentAt96": 0,
+        "currentAt1": 0
+      },
+      "upperCanopy": {
+        "rect": [
+          360,
+          145,
+          680,
+          490
+        ],
+        "visible": 0,
+        "oldAt128": 0,
+        "currentAt128": 0,
+        "currentAt96": 0,
+        "currentAt1": 0
+      }
+    }
+  },
+  {
+    "age": "mature",
+    "viewport": [
+      360,
+      800
+    ],
+    "dpr": 3,
+    "scale": 0.3672794117647059,
+    "origin": [
+      15.325044896991002,
+      136.16786053130926
+    ],
+    "masterSha": "0c6dc9190b432bb350eed0718a3b4abc167039b13bc825b7aee3226dfd92267b",
+    "pageDensity": [
+      {
+        "id": "root-neck-detail",
+        "density": 5.419514752848086
+      },
+      {
+        "id": "reading-trunk-detail",
+        "density": 5.424818758152091
+      },
+      {
+        "id": "left-shoulder-detail",
+        "density": 5.173173173173172
+      },
+      {
+        "id": "right-shoulder-detail",
+        "density": 5.173173173173172
+      },
+      {
+        "id": "mature-left-root-current-detail",
+        "density": 4.852337717834793
+      },
+      {
+        "id": "mature-right-root-current-detail",
+        "density": 4.852337717834793
+      }
+    ],
+    "regions": {
+      "rootPlate": {
+        "rect": [
+          72,
+          1090,
+          920,
+          1331
+        ],
+        "visible": 126291,
+        "oldAt128": 23965,
+        "currentAt128": 80027,
+        "currentAt96": 84280,
+        "currentAt1": 93656
+      },
+      "leftRoot": {
+        "rect": [
+          200,
+          1090,
+          428,
+          1331
+        ],
+        "visible": 44860,
+        "oldAt128": 0,
+        "currentAt128": 35523,
+        "currentAt96": 37828,
+        "currentAt1": 42200
+      },
+      "rightRoot": {
+        "rect": [
+          645,
+          1090,
+          873,
+          1331
+        ],
+        "visible": 26457,
+        "oldAt128": 0,
+        "currentAt128": 20539,
+        "currentAt96": 21594,
+        "currentAt1": 24057
+      },
+      "centerLowerTrunk": {
+        "rect": [
+          390,
+          830,
+          680,
+          1090
+        ],
+        "visible": 62141,
+        "oldAt128": 9566,
+        "currentAt128": 9566,
+        "currentAt96": 10051,
+        "currentAt1": 11350
+      },
+      "upperCanopy": {
+        "rect": [
+          220,
+          120,
+          850,
+          570
+        ],
+        "visible": 171122,
+        "oldAt128": 34023,
+        "currentAt128": 34023,
+        "currentAt96": 34476,
+        "currentAt1": 37664
+      }
+    }
+  },
+  {
+    "age": "mature",
+    "viewport": [
+      430,
+      932
+    ],
+    "dpr": 3,
+    "scale": 0.6323529411764706,
+    "origin": [
+      -66.9647262130659,
+      -20.958254269449696
+    ],
+    "masterSha": "0c6dc9190b432bb350eed0718a3b4abc167039b13bc825b7aee3226dfd92267b",
+    "pageDensity": [
+      {
+        "id": "root-neck-detail",
+        "density": 3.147729789590255
+      },
+      {
+        "id": "reading-trunk-detail",
+        "density": 3.1508104298801975
+      },
+      {
+        "id": "left-shoulder-detail",
+        "density": 3.0046511627906978
+      },
+      {
+        "id": "right-shoulder-detail",
+        "density": 3.0046511627906978
+      },
+      {
+        "id": "mature-left-root-current-detail",
+        "density": 2.8183054535563716
+      },
+      {
+        "id": "mature-right-root-current-detail",
+        "density": 2.8183054535563716
+      }
+    ],
+    "regions": {
+      "rootPlate": {
+        "rect": [
+          72,
+          1090,
+          920,
+          1331
+        ],
+        "visible": 123161,
+        "oldAt128": 23965,
+        "currentAt128": 77533,
+        "currentAt96": 81786,
+        "currentAt1": 91162
+      },
+      "leftRoot": {
+        "rect": [
+          200,
+          1090,
+          428,
+          1331
+        ],
+        "visible": 44860,
+        "oldAt128": 0,
+        "currentAt128": 35523,
+        "currentAt96": 37828,
+        "currentAt1": 42200
+      },
+      "rightRoot": {
+        "rect": [
+          645,
+          1090,
+          873,
+          1331
+        ],
+        "visible": 23339,
+        "oldAt128": 0,
+        "currentAt128": 18045,
+        "currentAt96": 19100,
+        "currentAt1": 21563
+      },
+      "centerLowerTrunk": {
+        "rect": [
+          390,
+          830,
+          680,
+          1090
+        ],
+        "visible": 62141,
+        "oldAt128": 9566,
+        "currentAt128": 9566,
+        "currentAt96": 10051,
+        "currentAt1": 11350
+      },
+      "upperCanopy": {
+        "rect": [
+          220,
+          120,
+          850,
+          570
+        ],
+        "visible": 165084,
+        "oldAt128": 31953,
+        "currentAt128": 31953,
+        "currentAt96": 32376,
+        "currentAt1": 35358
+      }
+    }
+  },
+  {
+    "age": "mature",
+    "viewport": [
+      900,
+      1280
+    ],
+    "dpr": 3,
+    "scale": 1.6544117647058822,
+    "origin": [
+      -345.5492850365953,
+      -964.4926470588235
+    ],
+    "masterSha": "0c6dc9190b432bb350eed0718a3b4abc167039b13bc825b7aee3226dfd92267b",
+    "pageDensity": [
+      {
+        "id": "root-neck-detail",
+        "density": 1.2031322751322753
+      },
+      {
+        "id": "reading-trunk-detail",
+        "density": 1.2043097643097644
+      },
+      {
+        "id": "left-shoulder-detail",
+        "density": 1.1484444444444446
+      },
+      {
+        "id": "right-shoulder-detail",
+        "density": 1.1484444444444446
+      },
+      {
+        "id": "mature-left-root-current-detail",
+        "density": 1.0772189733593243
+      },
+      {
+        "id": "mature-right-root-current-detail",
+        "density": 1.0772189733593243
+      }
+    ],
+    "regions": {
+      "rootPlate": {
+        "rect": [
+          72,
+          1090,
+          920,
+          1331
+        ],
+        "visible": 113110,
+        "oldAt128": 23965,
+        "currentAt128": 74101,
+        "currentAt96": 78354,
+        "currentAt1": 86960
+      },
+      "leftRoot": {
+        "rect": [
+          200,
+          1090,
+          428,
+          1331
+        ],
+        "visible": 43792,
+        "oldAt128": 0,
+        "currentAt128": 35523,
+        "currentAt96": 37828,
+        "currentAt1": 41430
+      },
+      "rightRoot": {
+        "rect": [
+          645,
+          1090,
+          873,
+          1331
+        ],
+        "visible": 19572,
+        "oldAt128": 0,
+        "currentAt128": 14613,
+        "currentAt96": 15668,
+        "currentAt1": 18131
+      },
+      "centerLowerTrunk": {
+        "rect": [
+          390,
+          830,
+          680,
+          1090
+        ],
+        "visible": 62141,
+        "oldAt128": 9566,
+        "currentAt128": 9566,
+        "currentAt96": 10051,
+        "currentAt1": 11350
+      },
+      "upperCanopy": {
+        "rect": [
+          220,
+          120,
+          850,
+          570
+        ],
+        "visible": 0,
+        "oldAt128": 0,
+        "currentAt128": 0,
+        "currentAt96": 0,
+        "currentAt1": 0
+      }
+    }
+  }
+]

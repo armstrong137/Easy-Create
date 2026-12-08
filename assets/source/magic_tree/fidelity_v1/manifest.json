@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 96,
+  "sourceVersionCount": 97,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -2750,6 +2750,34 @@
       "referencedImages": [
         "review-inputs/middle-current-rear-hidden-reference.png",
         "review-inputs/middle-rear-hidden-branches-v2-gap-guide.png"
+      ]
+    },
+    {
+      "id": "mature-lower-trunk-detail-v1",
+      "path": "raw/mature-lower-trunk-detail-v1.png",
+      "sha256": "8a6bd273e0ce025c3e87f3c1d8652572f030816f716287bcf30e6ee9f1492aa9",
+      "bytes": 3615241,
+      "width": 1317,
+      "height": 1194,
+      "alpha": {
+        "zeroPixels": 197664,
+        "alphaOnePixels": 6460,
+        "solidAtLeast240Pixels": 1359132,
+        "total": 1572498,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1316,
+          1193
+        ]
+      },
+      "prompt": "raw/mature-lower-trunk-detail-v1.prompt.txt",
+      "promptSha256": "bd4f90a95f03446dd2ba030658043277cf743c65f62e8dce85b18cf49eab36a5",
+      "status": "qa_candidate",
+      "role": "成熟根颈上方连续主干高清纹理候选，试接限制实体内部并保留金色脉络",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/mature-lower-trunk-detail-v1-reference.png"
       ]
     }
   ],
