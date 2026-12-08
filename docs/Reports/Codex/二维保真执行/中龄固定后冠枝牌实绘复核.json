@@ -1,0 +1,514 @@
+[
+  {
+    "width": 360,
+    "height": 800,
+    "view": "overview",
+    "pose": "rest",
+    "changed": 0,
+    "windowSamples": 0
+  },
+  {
+    "width": 360,
+    "height": 800,
+    "view": "overview",
+    "pose": "negative",
+    "changed": 51469,
+    "windowSamples": 0
+  },
+  {
+    "width": 360,
+    "height": 800,
+    "view": "overview",
+    "pose": "positive",
+    "changed": 53710,
+    "windowSamples": 0
+  },
+  {
+    "width": 360,
+    "height": 800,
+    "view": "overview",
+    "pose": "mixed",
+    "changed": 48405,
+    "windowSamples": 0
+  },
+  {
+    "width": 360,
+    "height": 800,
+    "view": "lowerPair",
+    "pose": "rest",
+    "changed": 0,
+    "windowSamples": 58790
+  },
+  {
+    "width": 360,
+    "height": 800,
+    "view": "lowerPair",
+    "pose": "negative",
+    "changed": 57751,
+    "windowSamples": 58790
+  },
+  {
+    "width": 360,
+    "height": 800,
+    "view": "lowerPair",
+    "pose": "positive",
+    "changed": 61700,
+    "windowSamples": 58790
+  },
+  {
+    "width": 360,
+    "height": 800,
+    "view": "lowerPair",
+    "pose": "mixed",
+    "changed": 60136,
+    "windowSamples": 58790
+  },
+  {
+    "width": 360,
+    "height": 800,
+    "view": "upperChapter",
+    "pose": "rest",
+    "changed": 0,
+    "windowSamples": 43416
+  },
+  {
+    "width": 360,
+    "height": 800,
+    "view": "upperChapter",
+    "pose": "negative",
+    "changed": 113322,
+    "windowSamples": 43416
+  },
+  {
+    "width": 360,
+    "height": 800,
+    "view": "upperChapter",
+    "pose": "positive",
+    "changed": 119508,
+    "windowSamples": 43416
+  },
+  {
+    "width": 360,
+    "height": 800,
+    "view": "upperChapter",
+    "pose": "mixed",
+    "changed": 81337,
+    "windowSamples": 43416
+  },
+  {
+    "width": 360,
+    "height": 800,
+    "view": "upperSection",
+    "pose": "rest",
+    "changed": 0,
+    "windowSamples": 15106
+  },
+  {
+    "width": 360,
+    "height": 800,
+    "view": "upperSection",
+    "pose": "negative",
+    "changed": 135443,
+    "windowSamples": 15106
+  },
+  {
+    "width": 360,
+    "height": 800,
+    "view": "upperSection",
+    "pose": "positive",
+    "changed": 142702,
+    "windowSamples": 15106
+  },
+  {
+    "width": 360,
+    "height": 800,
+    "view": "upperSection",
+    "pose": "mixed",
+    "changed": 139819,
+    "windowSamples": 15106
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "view": "overview",
+    "pose": "rest",
+    "changed": 0,
+    "windowSamples": 0
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "view": "overview",
+    "pose": "negative",
+    "changed": 73585,
+    "windowSamples": 0
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "view": "overview",
+    "pose": "positive",
+    "changed": 76769,
+    "windowSamples": 0
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "view": "overview",
+    "pose": "mixed",
+    "changed": 69149,
+    "windowSamples": 0
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "view": "lowerPair",
+    "pose": "rest",
+    "changed": 0,
+    "windowSamples": 76980
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "view": "lowerPair",
+    "pose": "negative",
+    "changed": 125329,
+    "windowSamples": 76980
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "view": "lowerPair",
+    "pose": "positive",
+    "changed": 132358,
+    "windowSamples": 76980
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "view": "lowerPair",
+    "pose": "mixed",
+    "changed": 130945,
+    "windowSamples": 76980
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "view": "upperChapter",
+    "pose": "rest",
+    "changed": 0,
+    "windowSamples": 61886
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "view": "upperChapter",
+    "pose": "negative",
+    "changed": 161677,
+    "windowSamples": 61886
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "view": "upperChapter",
+    "pose": "positive",
+    "changed": 170505,
+    "windowSamples": 61886
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "view": "upperChapter",
+    "pose": "mixed",
+    "changed": 116163,
+    "windowSamples": 61886
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "view": "upperSection",
+    "pose": "rest",
+    "changed": 0,
+    "windowSamples": 15106
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "view": "upperSection",
+    "pose": "negative",
+    "changed": 189822,
+    "windowSamples": 15106
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "view": "upperSection",
+    "pose": "positive",
+    "changed": 201606,
+    "windowSamples": 15106
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "view": "upperSection",
+    "pose": "mixed",
+    "changed": 192691,
+    "windowSamples": 15106
+  },
+  {
+    "width": 900,
+    "height": 1280,
+    "view": "overview",
+    "pose": "rest",
+    "changed": 0,
+    "windowSamples": 0
+  },
+  {
+    "width": 900,
+    "height": 1280,
+    "view": "overview",
+    "pose": "negative",
+    "changed": 322282,
+    "windowSamples": 0
+  },
+  {
+    "width": 900,
+    "height": 1280,
+    "view": "overview",
+    "pose": "positive",
+    "changed": 336100,
+    "windowSamples": 0
+  },
+  {
+    "width": 900,
+    "height": 1280,
+    "view": "overview",
+    "pose": "mixed",
+    "changed": 302975,
+    "windowSamples": 0
+  },
+  {
+    "width": 900,
+    "height": 1280,
+    "view": "lowerPair",
+    "pose": "rest",
+    "changed": 0,
+    "windowSamples": 76992
+  },
+  {
+    "width": 900,
+    "height": 1280,
+    "view": "lowerPair",
+    "pose": "negative",
+    "changed": 388306,
+    "windowSamples": 76992
+  },
+  {
+    "width": 900,
+    "height": 1280,
+    "view": "lowerPair",
+    "pose": "positive",
+    "changed": 387932,
+    "windowSamples": 76992
+  },
+  {
+    "width": 900,
+    "height": 1280,
+    "view": "lowerPair",
+    "pose": "mixed",
+    "changed": 152439,
+    "windowSamples": 76992
+  },
+  {
+    "width": 900,
+    "height": 1280,
+    "view": "upperChapter",
+    "pose": "rest",
+    "changed": 0,
+    "windowSamples": 61886
+  },
+  {
+    "width": 900,
+    "height": 1280,
+    "view": "upperChapter",
+    "pose": "negative",
+    "changed": 765166,
+    "windowSamples": 61886
+  },
+  {
+    "width": 900,
+    "height": 1280,
+    "view": "upperChapter",
+    "pose": "positive",
+    "changed": 798328,
+    "windowSamples": 61886
+  },
+  {
+    "width": 900,
+    "height": 1280,
+    "view": "upperChapter",
+    "pose": "mixed",
+    "changed": 560269,
+    "windowSamples": 61886
+  },
+  {
+    "width": 900,
+    "height": 1280,
+    "view": "upperSection",
+    "pose": "rest",
+    "changed": 0,
+    "windowSamples": 15106
+  },
+  {
+    "width": 900,
+    "height": 1280,
+    "view": "upperSection",
+    "pose": "negative",
+    "changed": 769957,
+    "windowSamples": 15106
+  },
+  {
+    "width": 900,
+    "height": 1280,
+    "view": "upperSection",
+    "pose": "positive",
+    "changed": 833102,
+    "windowSamples": 15106
+  },
+  {
+    "width": 900,
+    "height": 1280,
+    "view": "upperSection",
+    "pose": "mixed",
+    "changed": 738663,
+    "windowSamples": 15106
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "view": "overview",
+    "pose": "rest",
+    "changed": 0,
+    "windowSamples": 0
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "view": "overview",
+    "pose": "negative",
+    "changed": 41646,
+    "windowSamples": 0
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "view": "overview",
+    "pose": "positive",
+    "changed": 43423,
+    "windowSamples": 0
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "view": "overview",
+    "pose": "mixed",
+    "changed": 39153,
+    "windowSamples": 0
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "view": "lowerPair",
+    "pose": "rest",
+    "changed": 0,
+    "windowSamples": 76673
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "view": "lowerPair",
+    "pose": "negative",
+    "changed": 64503,
+    "windowSamples": 76673
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "view": "lowerPair",
+    "pose": "positive",
+    "changed": 66287,
+    "windowSamples": 76673
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "view": "lowerPair",
+    "pose": "mixed",
+    "changed": 64395,
+    "windowSamples": 76673
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "view": "upperChapter",
+    "pose": "rest",
+    "changed": 0,
+    "windowSamples": 61886
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "view": "upperChapter",
+    "pose": "negative",
+    "changed": 124875,
+    "windowSamples": 61886
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "view": "upperChapter",
+    "pose": "positive",
+    "changed": 133579,
+    "windowSamples": 61886
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "view": "upperChapter",
+    "pose": "mixed",
+    "changed": 118080,
+    "windowSamples": 61886
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "view": "upperSection",
+    "pose": "rest",
+    "changed": 0,
+    "windowSamples": 15106
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "view": "upperSection",
+    "pose": "negative",
+    "changed": 127120,
+    "windowSamples": 15106
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "view": "upperSection",
+    "pose": "positive",
+    "changed": 134892,
+    "windowSamples": 15106
+  },
+  {
+    "width": 932,
+    "height": 430,
+    "view": "upperSection",
+    "pose": "mixed",
+    "changed": 120442,
+    "windowSamples": 15106
+  }
+]
