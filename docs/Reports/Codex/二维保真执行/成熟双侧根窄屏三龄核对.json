@@ -1,0 +1,598 @@
+[
+  {
+    "age": "seedling",
+    "view": "overview",
+    "file": "seedling-overview.png",
+    "sha": "b926418ab9c83775bcdfec13059d5286fd8869bb343c95c642c9703a2fe799ab",
+    "samples": 528,
+    "responses": [
+      {
+        "name": "tree_art.json",
+        "sha": "9e65030855f2412df7d7a2396e79ad8b289db33a3376ca8cc1f9f70bac8f59a2",
+        "status": 200
+      },
+      {
+        "name": "age-base.png",
+        "sha": "fc430a289c9bb45e7b96706df34084adb5e19e267462b36520a59ca22d4ed810",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "age": "middle",
+    "view": "overview",
+    "file": "middle-overview.png",
+    "sha": "8554bf10a39bb610e94f0b981e2618789d1c68f067ca1e4587ea221238ca756b",
+    "samples": 2743,
+    "responses": [
+      {
+        "name": "tree_art.json",
+        "sha": "8b49d1b96a3813d17eae3a373c850545afb8b59b99a059a252a79dd089811c19",
+        "status": 200
+      },
+      {
+        "name": "paper.png",
+        "sha": "1572f331ddc4b57df7297d5cecf1e4aaa15de1d254b39749e0ed92188ea37fcd",
+        "status": 200
+      },
+      {
+        "name": "left.png",
+        "sha": "1131c1f2ff0bc6cb71021e1a2e918fec385ce82af2492f8021426eb24bd278db",
+        "status": 200
+      },
+      {
+        "name": "right.png",
+        "sha": "c7e9457f1af21b4afa181853842b16f0bbf2d996672994817a378795fa6b7b44",
+        "status": 200
+      },
+      {
+        "name": "rear-crown.png",
+        "sha": "94000398e7e967d073cad29dd867e3d5c3910ac22856ec642241be003b16b4b8",
+        "status": 200
+      },
+      {
+        "name": "left-middle-crown.png",
+        "sha": "7c7d8e3c7a678ae3244dd819612b743ea6d4b716a970b38448cc54be4e735455",
+        "status": 200
+      },
+      {
+        "name": "right-front-crown.png",
+        "sha": "e7900cc803a40afaae41a7988964f186d398d66f1118ea0e99743f651800bd9d",
+        "status": 200
+      },
+      {
+        "name": "shared-wood-and-foliage.png",
+        "sha": "78638032fcf5d4c27f99cb562548b1cf3bfa8733f1500e9cee52d21e5f7ad902",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "age": "middle",
+    "view": "reading",
+    "file": "middle-reading.png",
+    "sha": "71e5ab9a1df609c6637ba65c05485e456b575dc49d29fbb116bafbcc027fc5ed",
+    "samples": 6395,
+    "responses": [
+      {
+        "name": "tree_art.json",
+        "sha": "8b49d1b96a3813d17eae3a373c850545afb8b59b99a059a252a79dd089811c19",
+        "status": 200
+      },
+      {
+        "name": "paper.png",
+        "sha": "1572f331ddc4b57df7297d5cecf1e4aaa15de1d254b39749e0ed92188ea37fcd",
+        "status": 200
+      },
+      {
+        "name": "left.png",
+        "sha": "1131c1f2ff0bc6cb71021e1a2e918fec385ce82af2492f8021426eb24bd278db",
+        "status": 200
+      },
+      {
+        "name": "right.png",
+        "sha": "c7e9457f1af21b4afa181853842b16f0bbf2d996672994817a378795fa6b7b44",
+        "status": 200
+      },
+      {
+        "name": "rear-crown.png",
+        "sha": "94000398e7e967d073cad29dd867e3d5c3910ac22856ec642241be003b16b4b8",
+        "status": 200
+      },
+      {
+        "name": "left-middle-crown.png",
+        "sha": "7c7d8e3c7a678ae3244dd819612b743ea6d4b716a970b38448cc54be4e735455",
+        "status": 200
+      },
+      {
+        "name": "right-front-crown.png",
+        "sha": "e7900cc803a40afaae41a7988964f186d398d66f1118ea0e99743f651800bd9d",
+        "status": 200
+      },
+      {
+        "name": "shared-wood-and-foliage.png",
+        "sha": "78638032fcf5d4c27f99cb562548b1cf3bfa8733f1500e9cee52d21e5f7ad902",
+        "status": 200
+      },
+      {
+        "name": "reading-trunk-detail.png",
+        "sha": "be972436f794fb26b8eab65ab582741a137d436b4f9cc532e1cb5039802327a7",
+        "status": 200
+      },
+      {
+        "name": "upper-crown-detail.png",
+        "sha": "7cbab8da9b5c4c49ad5f91368b7d5a184406ae2d6f021bc68bbff950e26d09b6",
+        "status": 200
+      },
+      {
+        "name": "middle-left-detail.png",
+        "sha": "80ce040bd9470e10b99ae8816f1140b8d55dd7247c96f83614171cb6c6582c3a",
+        "status": 200
+      },
+      {
+        "name": "lower-left.png",
+        "sha": "cd80802a34b7e830733c4bee9b2f8e5457252ee30a05031295d3eb1769bfb9b6",
+        "status": 200
+      },
+      {
+        "name": "join-support.png",
+        "sha": "e1644a5ae7fc2a83d193513aad7b0522a9e7f13fe7e20c78997d5a0cf4deefc5",
+        "status": 200
+      },
+      {
+        "name": "join-native-detail.png",
+        "sha": "e2dcbd951a5ca4548b919d510336b90df36abe8fd2372ab33dedbd954d1817a0",
+        "status": 200
+      },
+      {
+        "name": "middle-lower-trunk-detail.png",
+        "sha": "68b2ca434a502872df5a63a421f0d73df165c87c81e4f6477dfc7e8572c9e4f9",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "age": "middle",
+    "view": "upper-chapter",
+    "file": "middle-upper-chapter.png",
+    "sha": "807a93e3882669fcc1414ce9bbb8ac4c018d665272c6024347dcab651b7e8bd2",
+    "samples": 6490,
+    "responses": [
+      {
+        "name": "tree_art.json",
+        "sha": "8b49d1b96a3813d17eae3a373c850545afb8b59b99a059a252a79dd089811c19",
+        "status": 200
+      },
+      {
+        "name": "paper.png",
+        "sha": "1572f331ddc4b57df7297d5cecf1e4aaa15de1d254b39749e0ed92188ea37fcd",
+        "status": 200
+      },
+      {
+        "name": "left.png",
+        "sha": "1131c1f2ff0bc6cb71021e1a2e918fec385ce82af2492f8021426eb24bd278db",
+        "status": 200
+      },
+      {
+        "name": "right.png",
+        "sha": "c7e9457f1af21b4afa181853842b16f0bbf2d996672994817a378795fa6b7b44",
+        "status": 200
+      },
+      {
+        "name": "rear-crown.png",
+        "sha": "94000398e7e967d073cad29dd867e3d5c3910ac22856ec642241be003b16b4b8",
+        "status": 200
+      },
+      {
+        "name": "left-middle-crown.png",
+        "sha": "7c7d8e3c7a678ae3244dd819612b743ea6d4b716a970b38448cc54be4e735455",
+        "status": 200
+      },
+      {
+        "name": "right-front-crown.png",
+        "sha": "e7900cc803a40afaae41a7988964f186d398d66f1118ea0e99743f651800bd9d",
+        "status": 200
+      },
+      {
+        "name": "shared-wood-and-foliage.png",
+        "sha": "78638032fcf5d4c27f99cb562548b1cf3bfa8733f1500e9cee52d21e5f7ad902",
+        "status": 200
+      },
+      {
+        "name": "reading-trunk-detail.png",
+        "sha": "be972436f794fb26b8eab65ab582741a137d436b4f9cc532e1cb5039802327a7",
+        "status": 200
+      },
+      {
+        "name": "upper-crown-detail.png",
+        "sha": "7cbab8da9b5c4c49ad5f91368b7d5a184406ae2d6f021bc68bbff950e26d09b6",
+        "status": 200
+      },
+      {
+        "name": "middle-left-detail.png",
+        "sha": "80ce040bd9470e10b99ae8816f1140b8d55dd7247c96f83614171cb6c6582c3a",
+        "status": 200
+      },
+      {
+        "name": "join-native-detail.png",
+        "sha": "e2dcbd951a5ca4548b919d510336b90df36abe8fd2372ab33dedbd954d1817a0",
+        "status": 200
+      },
+      {
+        "name": "middle-lower-trunk-detail.png",
+        "sha": "68b2ca434a502872df5a63a421f0d73df165c87c81e4f6477dfc7e8572c9e4f9",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "age": "middle",
+    "view": "upper-section",
+    "file": "middle-upper-section.png",
+    "sha": "d296257ba2e5cb207bb192fe584eeba7253d229f22fcf0d7b46c2a8ea3f2f9c5",
+    "samples": 7202,
+    "responses": [
+      {
+        "name": "tree_art.json",
+        "sha": "8b49d1b96a3813d17eae3a373c850545afb8b59b99a059a252a79dd089811c19",
+        "status": 200
+      },
+      {
+        "name": "paper.png",
+        "sha": "1572f331ddc4b57df7297d5cecf1e4aaa15de1d254b39749e0ed92188ea37fcd",
+        "status": 200
+      },
+      {
+        "name": "left.png",
+        "sha": "1131c1f2ff0bc6cb71021e1a2e918fec385ce82af2492f8021426eb24bd278db",
+        "status": 200
+      },
+      {
+        "name": "right.png",
+        "sha": "c7e9457f1af21b4afa181853842b16f0bbf2d996672994817a378795fa6b7b44",
+        "status": 200
+      },
+      {
+        "name": "rear-crown.png",
+        "sha": "94000398e7e967d073cad29dd867e3d5c3910ac22856ec642241be003b16b4b8",
+        "status": 200
+      },
+      {
+        "name": "left-middle-crown.png",
+        "sha": "7c7d8e3c7a678ae3244dd819612b743ea6d4b716a970b38448cc54be4e735455",
+        "status": 200
+      },
+      {
+        "name": "right-front-crown.png",
+        "sha": "e7900cc803a40afaae41a7988964f186d398d66f1118ea0e99743f651800bd9d",
+        "status": 200
+      },
+      {
+        "name": "shared-wood-and-foliage.png",
+        "sha": "78638032fcf5d4c27f99cb562548b1cf3bfa8733f1500e9cee52d21e5f7ad902",
+        "status": 200
+      },
+      {
+        "name": "reading-trunk-detail.png",
+        "sha": "be972436f794fb26b8eab65ab582741a137d436b4f9cc532e1cb5039802327a7",
+        "status": 200
+      },
+      {
+        "name": "upper-crown-detail.png",
+        "sha": "7cbab8da9b5c4c49ad5f91368b7d5a184406ae2d6f021bc68bbff950e26d09b6",
+        "status": 200
+      },
+      {
+        "name": "middle-left-detail.png",
+        "sha": "80ce040bd9470e10b99ae8816f1140b8d55dd7247c96f83614171cb6c6582c3a",
+        "status": 200
+      },
+      {
+        "name": "join-native-detail.png",
+        "sha": "e2dcbd951a5ca4548b919d510336b90df36abe8fd2372ab33dedbd954d1817a0",
+        "status": 200
+      },
+      {
+        "name": "middle-lower-trunk-detail.png",
+        "sha": "68b2ca434a502872df5a63a421f0d73df165c87c81e4f6477dfc7e8572c9e4f9",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "age": "mature",
+    "view": "overview",
+    "file": "mature-overview.png",
+    "sha": "5a4837a9361ffca04f1673cddde0abf0000986a35929d23b0326fbd0ba45744d",
+    "samples": 7665,
+    "responses": [
+      {
+        "name": "tree_art.json",
+        "sha": "cd14d21c4a691bd7b37e909a9dc48b9ad8c980f171f6b32958115b68326d4327",
+        "status": 200
+      },
+      {
+        "name": "paper.png",
+        "sha": "1572f331ddc4b57df7297d5cecf1e4aaa15de1d254b39749e0ed92188ea37fcd",
+        "status": 200
+      },
+      {
+        "name": "left.png",
+        "sha": "1131c1f2ff0bc6cb71021e1a2e918fec385ce82af2492f8021426eb24bd278db",
+        "status": 200
+      },
+      {
+        "name": "right.png",
+        "sha": "c7e9457f1af21b4afa181853842b16f0bbf2d996672994817a378795fa6b7b44",
+        "status": 200
+      },
+      {
+        "name": "left-upper-fade.png",
+        "sha": "2a924ab2764e39ef7fe96660dcec472306449d7c64e51ede9820c78bcbf5b597",
+        "status": 200
+      },
+      {
+        "name": "rear-crown.png",
+        "sha": "dda482d753fc1fa255282c7802c11dfef4fc28314850e273b7df172a5c36d61d",
+        "status": 200
+      },
+      {
+        "name": "left-middle-crown.png",
+        "sha": "ed63381fac8cc07fa40f867ac7c8db933b048104fecf5c8cfa129374d1e9b615",
+        "status": 200
+      },
+      {
+        "name": "right-front-crown.png",
+        "sha": "74d35ae6198d74cc52acefd9a15da72a490bc3b074013978d8cf24ac3bbf86bc",
+        "status": 200
+      },
+      {
+        "name": "shared-wood-and-foliage.png",
+        "sha": "57a39ec62fe2c5920e3ed9bf1b98b9fbe6b1f1d41276d889330a314bb5ac7349",
+        "status": 200
+      },
+      {
+        "name": "ground-contact.png",
+        "sha": "a38798e1c4a0b0e85052adc3411593c708970c570ca901a2bbed68e81a31590e",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "age": "mature",
+    "view": "reading",
+    "file": "mature-reading.png",
+    "sha": "7bf131107266a39be57c7d6f4d7126cb7367ecda1fd4a8b02427a2429cd8b514",
+    "samples": 9100,
+    "responses": [
+      {
+        "name": "tree_art.json",
+        "sha": "cd14d21c4a691bd7b37e909a9dc48b9ad8c980f171f6b32958115b68326d4327",
+        "status": 200
+      },
+      {
+        "name": "paper.png",
+        "sha": "1572f331ddc4b57df7297d5cecf1e4aaa15de1d254b39749e0ed92188ea37fcd",
+        "status": 200
+      },
+      {
+        "name": "left.png",
+        "sha": "1131c1f2ff0bc6cb71021e1a2e918fec385ce82af2492f8021426eb24bd278db",
+        "status": 200
+      },
+      {
+        "name": "right.png",
+        "sha": "c7e9457f1af21b4afa181853842b16f0bbf2d996672994817a378795fa6b7b44",
+        "status": 200
+      },
+      {
+        "name": "left-upper-fade.png",
+        "sha": "2a924ab2764e39ef7fe96660dcec472306449d7c64e51ede9820c78bcbf5b597",
+        "status": 200
+      },
+      {
+        "name": "root-neck-detail.png",
+        "sha": "1657c1a52bbc3afb4547b7cc089c8de72d46ea575b05c2a5c7c12d47c563fcc1",
+        "status": 200
+      },
+      {
+        "name": "rear-crown.png",
+        "sha": "dda482d753fc1fa255282c7802c11dfef4fc28314850e273b7df172a5c36d61d",
+        "status": 200
+      },
+      {
+        "name": "left-middle-crown.png",
+        "sha": "ed63381fac8cc07fa40f867ac7c8db933b048104fecf5c8cfa129374d1e9b615",
+        "status": 200
+      },
+      {
+        "name": "right-front-crown.png",
+        "sha": "74d35ae6198d74cc52acefd9a15da72a490bc3b074013978d8cf24ac3bbf86bc",
+        "status": 200
+      },
+      {
+        "name": "shared-wood-and-foliage.png",
+        "sha": "57a39ec62fe2c5920e3ed9bf1b98b9fbe6b1f1d41276d889330a314bb5ac7349",
+        "status": 200
+      },
+      {
+        "name": "ground-contact.png",
+        "sha": "a38798e1c4a0b0e85052adc3411593c708970c570ca901a2bbed68e81a31590e",
+        "status": 200
+      },
+      {
+        "name": "reading-trunk-detail.png",
+        "sha": "9fb4a782d2d42423eae07ee18f258554d0c7384dc933c175c1b7f16404e1eb4c",
+        "status": 200
+      },
+      {
+        "name": "left-shoulder-detail.png",
+        "sha": "63b3aff3b4845a622f130557aa76732eb4914815a4a833953b177dbe586e980a",
+        "status": 200
+      },
+      {
+        "name": "right-shoulder-detail.png",
+        "sha": "19500b7a8b8b63728a8611f90a7a6895fa45032948021ea5c4312562ba29de3a",
+        "status": 200
+      },
+      {
+        "name": "mature-left-root-current-detail.png",
+        "sha": "d228833ce87128891c06f78e5d6c283102a7fc81cb09cc6a073190c34ab36454",
+        "status": 200
+      },
+      {
+        "name": "mature-right-root-current-detail.png",
+        "sha": "0de254519b03b27c7a8e72c91dc0307ea377573435e556017ddde5010af415db",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "age": "mature",
+    "view": "upper-chapter",
+    "file": "mature-upper-chapter.png",
+    "sha": "7f8af7809f10714ecf52fa929ffca10fa89f424e5aad3bfe82d2d1d76e416dc2",
+    "samples": 13286,
+    "responses": [
+      {
+        "name": "tree_art.json",
+        "sha": "cd14d21c4a691bd7b37e909a9dc48b9ad8c980f171f6b32958115b68326d4327",
+        "status": 200
+      },
+      {
+        "name": "paper.png",
+        "sha": "1572f331ddc4b57df7297d5cecf1e4aaa15de1d254b39749e0ed92188ea37fcd",
+        "status": 200
+      },
+      {
+        "name": "left.png",
+        "sha": "1131c1f2ff0bc6cb71021e1a2e918fec385ce82af2492f8021426eb24bd278db",
+        "status": 200
+      },
+      {
+        "name": "right.png",
+        "sha": "c7e9457f1af21b4afa181853842b16f0bbf2d996672994817a378795fa6b7b44",
+        "status": 200
+      },
+      {
+        "name": "left-upper-fade.png",
+        "sha": "2a924ab2764e39ef7fe96660dcec472306449d7c64e51ede9820c78bcbf5b597",
+        "status": 200
+      },
+      {
+        "name": "root-neck-detail.png",
+        "sha": "1657c1a52bbc3afb4547b7cc089c8de72d46ea575b05c2a5c7c12d47c563fcc1",
+        "status": 200
+      },
+      {
+        "name": "rear-crown.png",
+        "sha": "dda482d753fc1fa255282c7802c11dfef4fc28314850e273b7df172a5c36d61d",
+        "status": 200
+      },
+      {
+        "name": "left-middle-crown.png",
+        "sha": "ed63381fac8cc07fa40f867ac7c8db933b048104fecf5c8cfa129374d1e9b615",
+        "status": 200
+      },
+      {
+        "name": "right-front-crown.png",
+        "sha": "74d35ae6198d74cc52acefd9a15da72a490bc3b074013978d8cf24ac3bbf86bc",
+        "status": 200
+      },
+      {
+        "name": "shared-wood-and-foliage.png",
+        "sha": "57a39ec62fe2c5920e3ed9bf1b98b9fbe6b1f1d41276d889330a314bb5ac7349",
+        "status": 200
+      },
+      {
+        "name": "ground-contact.png",
+        "sha": "a38798e1c4a0b0e85052adc3411593c708970c570ca901a2bbed68e81a31590e",
+        "status": 200
+      },
+      {
+        "name": "reading-trunk-detail.png",
+        "sha": "9fb4a782d2d42423eae07ee18f258554d0c7384dc933c175c1b7f16404e1eb4c",
+        "status": 200
+      },
+      {
+        "name": "left-shoulder-detail.png",
+        "sha": "63b3aff3b4845a622f130557aa76732eb4914815a4a833953b177dbe586e980a",
+        "status": 200
+      }
+    ]
+  },
+  {
+    "age": "mature",
+    "view": "upper-section",
+    "file": "mature-upper-section.png",
+    "sha": "4df9a50fda21454097c9477cf213f2b575a036e6068392175625fb770740bb9d",
+    "samples": 11501,
+    "responses": [
+      {
+        "name": "tree_art.json",
+        "sha": "cd14d21c4a691bd7b37e909a9dc48b9ad8c980f171f6b32958115b68326d4327",
+        "status": 200
+      },
+      {
+        "name": "paper.png",
+        "sha": "1572f331ddc4b57df7297d5cecf1e4aaa15de1d254b39749e0ed92188ea37fcd",
+        "status": 200
+      },
+      {
+        "name": "left.png",
+        "sha": "1131c1f2ff0bc6cb71021e1a2e918fec385ce82af2492f8021426eb24bd278db",
+        "status": 200
+      },
+      {
+        "name": "right.png",
+        "sha": "c7e9457f1af21b4afa181853842b16f0bbf2d996672994817a378795fa6b7b44",
+        "status": 200
+      },
+      {
+        "name": "left-upper-fade.png",
+        "sha": "2a924ab2764e39ef7fe96660dcec472306449d7c64e51ede9820c78bcbf5b597",
+        "status": 200
+      },
+      {
+        "name": "root-neck-detail.png",
+        "sha": "1657c1a52bbc3afb4547b7cc089c8de72d46ea575b05c2a5c7c12d47c563fcc1",
+        "status": 200
+      },
+      {
+        "name": "rear-crown.png",
+        "sha": "dda482d753fc1fa255282c7802c11dfef4fc28314850e273b7df172a5c36d61d",
+        "status": 200
+      },
+      {
+        "name": "left-middle-crown.png",
+        "sha": "ed63381fac8cc07fa40f867ac7c8db933b048104fecf5c8cfa129374d1e9b615",
+        "status": 200
+      },
+      {
+        "name": "right-front-crown.png",
+        "sha": "74d35ae6198d74cc52acefd9a15da72a490bc3b074013978d8cf24ac3bbf86bc",
+        "status": 200
+      },
+      {
+        "name": "shared-wood-and-foliage.png",
+        "sha": "57a39ec62fe2c5920e3ed9bf1b98b9fbe6b1f1d41276d889330a314bb5ac7349",
+        "status": 200
+      },
+      {
+        "name": "ground-contact.png",
+        "sha": "a38798e1c4a0b0e85052adc3411593c708970c570ca901a2bbed68e81a31590e",
+        "status": 200
+      },
+      {
+        "name": "reading-trunk-detail.png",
+        "sha": "9fb4a782d2d42423eae07ee18f258554d0c7384dc933c175c1b7f16404e1eb4c",
+        "status": 200
+      },
+      {
+        "name": "right-shoulder-detail.png",
+        "sha": "19500b7a8b8b63728a8611f90a7a6895fa45032948021ea5c4312562ba29de3a",
+        "status": 200
+      }
+    ]
+  }
+]
