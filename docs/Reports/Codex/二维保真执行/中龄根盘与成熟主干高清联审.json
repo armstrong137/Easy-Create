@@ -1,0 +1,169 @@
+{
+  "shots": 36,
+  "responses": 414,
+  "identical": 23,
+  "stats": [
+    {
+      "w": 360,
+      "h": 800,
+      "age": "middle",
+      "view": "reading",
+      "addedRequested": true,
+      "same": false,
+      "diff": {
+        "pixels": 54276,
+        "peak": 15
+      },
+      "changedOutside": 0
+    },
+    {
+      "w": 360,
+      "h": 800,
+      "age": "mature",
+      "view": "reading",
+      "addedRequested": true,
+      "same": false,
+      "diff": {
+        "pixels": 43982,
+        "peak": 12
+      },
+      "changedOutside": 0
+    },
+    {
+      "w": 360,
+      "h": 800,
+      "age": "mature",
+      "view": "upper-chapter",
+      "addedRequested": true,
+      "same": false,
+      "diff": {
+        "pixels": 98505,
+        "peak": 12
+      }
+    },
+    {
+      "w": 360,
+      "h": 800,
+      "age": "mature",
+      "view": "upper-section",
+      "addedRequested": true,
+      "same": false,
+      "diff": {
+        "pixels": 75175,
+        "peak": 12
+      }
+    },
+    {
+      "w": 430,
+      "h": 932,
+      "age": "middle",
+      "view": "reading",
+      "addedRequested": true,
+      "same": false,
+      "diff": {
+        "pixels": 153438,
+        "peak": 13
+      },
+      "changedOutside": 0
+    },
+    {
+      "w": 430,
+      "h": 932,
+      "age": "mature",
+      "view": "reading",
+      "addedRequested": true,
+      "same": false,
+      "diff": {
+        "pixels": 133124,
+        "peak": 12
+      },
+      "changedOutside": 0
+    },
+    {
+      "w": 430,
+      "h": 932,
+      "age": "mature",
+      "view": "upper-chapter",
+      "addedRequested": true,
+      "same": false,
+      "diff": {
+        "pixels": 141140,
+        "peak": 13
+      }
+    },
+    {
+      "w": 430,
+      "h": 932,
+      "age": "mature",
+      "view": "upper-section",
+      "addedRequested": true,
+      "same": false,
+      "diff": {
+        "pixels": 123525,
+        "peak": 12
+      }
+    },
+    {
+      "w": 900,
+      "h": 1280,
+      "age": "middle",
+      "view": "reading",
+      "addedRequested": true,
+      "same": false,
+      "diff": {
+        "pixels": 672763,
+        "peak": 14
+      },
+      "changedOutside": 0
+    },
+    {
+      "w": 900,
+      "h": 1280,
+      "age": "mature",
+      "view": "reading",
+      "addedRequested": true,
+      "same": false,
+      "diff": {
+        "pixels": 921512,
+        "peak": 13
+      },
+      "changedOutside": 0
+    },
+    {
+      "w": 900,
+      "h": 1280,
+      "age": "mature",
+      "view": "upper-chapter",
+      "addedRequested": true,
+      "same": false,
+      "diff": {
+        "pixels": 323231,
+        "peak": 13
+      }
+    },
+    {
+      "w": 900,
+      "h": 1280,
+      "age": "mature",
+      "view": "upper-section",
+      "addedRequested": true,
+      "same": false,
+      "diff": {
+        "pixels": 270698,
+        "peak": 12
+      }
+    },
+    {
+      "w": 932,
+      "h": 430,
+      "age": "mature",
+      "view": "reading",
+      "addedRequested": true,
+      "same": false,
+      "diff": {
+        "pixels": 117760,
+        "peak": 13
+      }
+    }
+  ]
+}
