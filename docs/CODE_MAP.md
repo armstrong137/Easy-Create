@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-08 22:01:03　对应提交：0997607 之后的工作区状态
+> 生成时间：2026-12-08 22:04:26　对应提交：8ae1531 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     309
-  Nodes:     8,902
-  Edges:     29,254
-  DB Size:   37.40 MB
+  Files:     310
+  Nodes:     8,911
+  Edges:     29,271
+  DB Size:   37.46 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   constant        1,933
-  function        1,921
+  function        1,922
   method          1,908
-  import          1,233
+  import          1,240
   variable        1,001
   class           544
-  file            301
+  file            302
   enum_member     32
   type_alias      19
   enum            8
   namespace       2
 
 Files by Language:
-  dart            134
+  dart            135
   javascript      119
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (309 files):
+Project Structure (310 files):
 
 |-- .agents
 |   `-- skills
@@ -425,6 +425,7 @@ Project Structure (309 files):
 |       |-- fidelity_candidate_preview.dart (dart, 11 symbols)
 |       |-- fidelity_candidate_query_native.dart (dart, 2 symbols)
 |       |-- fidelity_candidate_query_web.dart (dart, 2 symbols)
+|       |-- fidelity_current_review_safe_area_test.dart (dart, 9 symbols)
 |       |-- fidelity_isolated_windows_test.dart (dart, 9 symbols)
 |       |-- fidelity_mesh_occlusion_test.dart (dart, 17 symbols)
 |       |-- fidelity_native_reading_detail_test.dart (dart, 23 symbols)

@@ -1,0 +1,1058 @@
+[
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 360,
+    "height": 800,
+    "view": "lowerPair",
+    "id": "chapter-b",
+    "insets": [
+      0,
+      32,
+      0,
+      24
+    ],
+    "frame": [
+      6.049714209932439,
+      291.03548387096777,
+      183.7271335647711,
+      516.9645161290322
+    ],
+    "paperHeight": 179.0709996377268,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 360,
+    "height": 800,
+    "view": "lowerPair",
+    "id": "section-b",
+    "insets": [
+      0,
+      32,
+      0,
+      24
+    ],
+    "frame": [
+      209.37884688615605,
+      294.31617027188486,
+      353.9502857900675,
+      463.6018966564057
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 360,
+    "height": 800,
+    "view": "upperChapter",
+    "id": "chapter-a",
+    "insets": [
+      0,
+      32,
+      0,
+      24
+    ],
+    "frame": [
+      91.16129032258064,
+      291.0354838709677,
+      268.83870967741933,
+      516.9645161290322
+    ],
+    "paperHeight": 179.0709730579007,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 360,
+    "height": 800,
+    "view": "upperSection",
+    "id": "section-a",
+    "insets": [
+      0,
+      32,
+      0,
+      24
+    ],
+    "frame": [
+      107.7142805480442,
+      319.3571368077396,
+      252.28571945195569,
+      488.6428631922604
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 430,
+    "height": 932,
+    "view": "lowerPair",
+    "id": "chapter-b",
+    "insets": [
+      0,
+      59,
+      0,
+      34
+    ],
+    "frame": [
+      6.866507378812898,
+      247.37374627270265,
+      218.3872447060018,
+      516.3368799132556
+    ],
+    "paperHeight": 213.1797614734843,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 430,
+    "height": 932,
+    "view": "lowerPair",
+    "id": "section-b",
+    "insets": [
+      0,
+      59,
+      0,
+      34
+    ],
+    "frame": [
+      278.56205371727555,
+      258.5740450346932,
+      423.13349262118703,
+      427.85977141921404
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 430,
+    "height": 932,
+    "view": "upperChapter",
+    "id": "chapter-a",
+    "insets": [
+      0,
+      59,
+      0,
+      34
+    ],
+    "frame": [
+      109.23963133640552,
+      344.01843317972356,
+      320.7603686635944,
+      612.9815668202765
+    ],
+    "paperHeight": 213.1797298308341,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 430,
+    "height": 932,
+    "view": "upperSection",
+    "id": "section-a",
+    "insets": [
+      0,
+      59,
+      0,
+      34
+    ],
+    "frame": [
+      142.7142805480442,
+      393.8571368077396,
+      287.2857194519557,
+      563.1428631922604
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 844,
+    "height": 390,
+    "view": "lowerPair",
+    "id": "chapter-b",
+    "insets": [
+      44,
+      0,
+      44,
+      21
+    ],
+    "frame": [
+      244.36594509507592,
+      50.01843317972354,
+      455.8866824222648,
+      318.98156682027644
+    ],
+    "paperHeight": 213.17976147348423,
+    "fontSize": 19.0,
+    "safe": false
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 844,
+    "height": 390,
+    "view": "lowerPair",
+    "id": "section-b",
+    "insets": [
+      44,
+      0,
+      44,
+      21
+    ],
+    "frame": [
+      455.0626160010126,
+      103.48988246074515,
+      599.634054904924,
+      272.775608845266
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 844,
+    "height": 390,
+    "view": "upperChapter",
+    "id": "chapter-a",
+    "insets": [
+      44,
+      0,
+      44,
+      21
+    ],
+    "frame": [
+      316.2396313364056,
+      50.018433179723544,
+      527.7603686635945,
+      318.9815668202765
+    ],
+    "paperHeight": 213.17972983083413,
+    "fontSize": 19.0,
+    "safe": false
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 844,
+    "height": 390,
+    "view": "upperSection",
+    "id": "section-a",
+    "insets": [
+      44,
+      0,
+      44,
+      21
+    ],
+    "frame": [
+      349.7142805480442,
+      99.85713680773961,
+      494.2857194519557,
+      269.1428631922604
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 1024,
+    "height": 600,
+    "view": "lowerPair",
+    "id": "chapter-b",
+    "insets": [
+      34,
+      20,
+      34,
+      24
+    ],
+    "frame": [
+      305.05729457604474,
+      163.51843317972356,
+      516.5780319032336,
+      432.4815668202765
+    ],
+    "paperHeight": 213.1797614734843,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 1024,
+    "height": 600,
+    "view": "lowerPair",
+    "id": "section-b",
+    "insets": [
+      34,
+      20,
+      34,
+      24
+    ],
+    "frame": [
+      574.3712665200437,
+      176.36912121507046,
+      718.9427054239552,
+      345.65484759959133
+    ],
+    "paperHeight": 122.00000000000003,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 1024,
+    "height": 600,
+    "view": "upperChapter",
+    "id": "chapter-a",
+    "insets": [
+      34,
+      20,
+      34,
+      24
+    ],
+    "frame": [
+      406.2396313364055,
+      163.51843317972344,
+      617.7603686635944,
+      432.4815668202764
+    ],
+    "paperHeight": 213.17972983083413,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 1024,
+    "height": 600,
+    "view": "upperSection",
+    "id": "section-a",
+    "insets": [
+      34,
+      20,
+      34,
+      24
+    ],
+    "frame": [
+      439.7142805480443,
+      213.35713680773966,
+      584.2857194519559,
+      382.64286319226045
+    ],
+    "paperHeight": 121.99999999999997,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 900,
+    "height": 1280,
+    "view": "lowerPair",
+    "id": "chapter-b",
+    "insets": [
+      24,
+      42,
+      24,
+      34
+    ],
+    "frame": [
+      197.649595614107,
+      176.47668744917314,
+      409.1703329412959,
+      445.4398210897261
+    ],
+    "paperHeight": 213.1797614734843,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 900,
+    "height": 1280,
+    "view": "lowerPair",
+    "id": "section-b",
+    "insets": [
+      24,
+      42,
+      24,
+      34
+    ],
+    "frame": [
+      557.7789654819813,
+      126.39389797586948,
+      702.3504043858928,
+      295.67962436039033
+    ],
+    "paperHeight": 122.00000000000001,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 900,
+    "height": 1280,
+    "view": "upperChapter",
+    "id": "chapter-a",
+    "insets": [
+      24,
+      42,
+      24,
+      34
+    ],
+    "frame": [
+      344.2396313364055,
+      509.5184331797235,
+      555.7603686635944,
+      778.4815668202764
+    ],
+    "paperHeight": 213.1797298308341,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 900,
+    "height": 1280,
+    "view": "upperSection",
+    "id": "section-a",
+    "insets": [
+      24,
+      42,
+      24,
+      34
+    ],
+    "frame": [
+      377.71428054804426,
+      559.3571368077396,
+      522.2857194519557,
+      728.6428631922604
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 932,
+    "height": 430,
+    "view": "lowerPair",
+    "id": "chapter-b",
+    "insets": [
+      44,
+      0,
+      44,
+      21
+    ],
+    "frame": [
+      270.6545264099548,
+      70.01843317972356,
+      482.1752637371438,
+      338.9815668202765
+    ],
+    "paperHeight": 213.17976147348426,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 932,
+    "height": 430,
+    "view": "lowerPair",
+    "id": "section-b",
+    "insets": [
+      44,
+      0,
+      44,
+      21
+    ],
+    "frame": [
+      516.7740346861337,
+      98.94247761645457,
+      661.3454735900452,
+      268.22820400097544
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 932,
+    "height": 430,
+    "view": "upperChapter",
+    "id": "chapter-a",
+    "insets": [
+      44,
+      0,
+      44,
+      21
+    ],
+    "frame": [
+      360.2396313364055,
+      70.01843317972352,
+      571.7603686635944,
+      338.98156682027644
+    ],
+    "paperHeight": 213.17972983083413,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_middle",
+    "width": 932,
+    "height": 430,
+    "view": "upperSection",
+    "id": "section-a",
+    "insets": [
+      44,
+      0,
+      44,
+      21
+    ],
+    "frame": [
+      393.71428054804426,
+      119.85713680773961,
+      538.2857194519557,
+      289.1428631922604
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 360,
+    "height": 800,
+    "view": "lowerPair",
+    "id": "chapter-b",
+    "insets": [
+      0,
+      32,
+      0,
+      24
+    ],
+    "frame": [
+      6.203574504050163,
+      291.03548387096777,
+      183.88099385888881,
+      516.9645161290322
+    ],
+    "paperHeight": 179.0709996377268,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 360,
+    "height": 800,
+    "view": "lowerPair",
+    "id": "section-b",
+    "insets": [
+      0,
+      32,
+      0,
+      24
+    ],
+    "frame": [
+      209.22498659203842,
+      317.1106555660025,
+      353.7964254959499,
+      486.3963819505233
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 360,
+    "height": 800,
+    "view": "upperChapter",
+    "id": "chapter-a",
+    "insets": [
+      0,
+      32,
+      0,
+      24
+    ],
+    "frame": [
+      91.16129032258064,
+      291.0354838709678,
+      268.83870967741933,
+      516.9645161290323
+    ],
+    "paperHeight": 179.0709730579007,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 360,
+    "height": 800,
+    "view": "upperSection",
+    "id": "section-a",
+    "insets": [
+      0,
+      32,
+      0,
+      24
+    ],
+    "frame": [
+      107.71428054804414,
+      319.35713680773955,
+      252.28571945195563,
+      488.6428631922604
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 430,
+    "height": 932,
+    "view": "lowerPair",
+    "id": "chapter-b",
+    "insets": [
+      0,
+      59,
+      0,
+      34
+    ],
+    "frame": [
+      6.076066202342339,
+      344.01843317972356,
+      217.59680352953123,
+      612.9815668202765
+    ],
+    "paperHeight": 213.1797614734843,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 430,
+    "height": 932,
+    "view": "lowerPair",
+    "id": "section-b",
+    "insets": [
+      0,
+      59,
+      0,
+      34
+    ],
+    "frame": [
+      279.35249489374615,
+      393.0018201770082,
+      423.92393379765764,
+      562.287546561529
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 430,
+    "height": 932,
+    "view": "upperChapter",
+    "id": "chapter-a",
+    "insets": [
+      0,
+      59,
+      0,
+      34
+    ],
+    "frame": [
+      109.23963133640555,
+      344.0184331797235,
+      320.7603686635945,
+      612.9815668202764
+    ],
+    "paperHeight": 213.17972983083416,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 430,
+    "height": 932,
+    "view": "upperSection",
+    "id": "section-a",
+    "insets": [
+      0,
+      59,
+      0,
+      34
+    ],
+    "frame": [
+      142.71428054804426,
+      393.85713680773966,
+      287.28571945195574,
+      563.1428631922605
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 844,
+    "height": 390,
+    "view": "lowerPair",
+    "id": "chapter-b",
+    "insets": [
+      44,
+      0,
+      44,
+      21
+    ],
+    "frame": [
+      240.42061709323818,
+      50.01843317972356,
+      451.94135442042705,
+      318.9815668202765
+    ],
+    "paperHeight": 213.17976147348423,
+    "fontSize": 19.0,
+    "safe": false
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 844,
+    "height": 390,
+    "view": "lowerPair",
+    "id": "section-b",
+    "insets": [
+      44,
+      0,
+      44,
+      21
+    ],
+    "frame": [
+      459.0079440028504,
+      113.71130272521422,
+      603.5793829067619,
+      282.997029109735
+    ],
+    "paperHeight": 122.00000000000003,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 844,
+    "height": 390,
+    "view": "upperChapter",
+    "id": "chapter-a",
+    "insets": [
+      44,
+      0,
+      44,
+      21
+    ],
+    "frame": [
+      316.2396313364055,
+      50.018433179723544,
+      527.7603686635944,
+      318.9815668202765
+    ],
+    "paperHeight": 213.17972983083413,
+    "fontSize": 19.0,
+    "safe": false
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 844,
+    "height": 390,
+    "view": "upperSection",
+    "id": "section-a",
+    "insets": [
+      44,
+      0,
+      44,
+      21
+    ],
+    "frame": [
+      349.71428054804426,
+      99.85713680773955,
+      494.28571945195574,
+      269.1428631922604
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 1024,
+    "height": 600,
+    "view": "lowerPair",
+    "id": "chapter-b",
+    "insets": [
+      34,
+      20,
+      34,
+      24
+    ],
+    "frame": [
+      293.1678508415092,
+      163.5184331797235,
+      504.6885881686982,
+      432.48156682027644
+    ],
+    "paperHeight": 213.1797614734843,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 1024,
+    "height": 600,
+    "view": "lowerPair",
+    "id": "section-b",
+    "insets": [
+      34,
+      20,
+      34,
+      24
+    ],
+    "frame": [
+      586.2607102545793,
+      207.17188363807725,
+      730.8321491584908,
+      376.45761002259803
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 1024,
+    "height": 600,
+    "view": "upperChapter",
+    "id": "chapter-a",
+    "insets": [
+      34,
+      20,
+      34,
+      24
+    ],
+    "frame": [
+      406.2396313364056,
+      163.51843317972356,
+      617.7603686635945,
+      432.4815668202765
+    ],
+    "paperHeight": 213.17972983083416,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 1024,
+    "height": 600,
+    "view": "upperSection",
+    "id": "section-a",
+    "insets": [
+      34,
+      20,
+      34,
+      24
+    ],
+    "frame": [
+      439.71428054804426,
+      213.3571368077396,
+      584.2857194519557,
+      382.64286319226045
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 900,
+    "height": 1280,
+    "view": "lowerPair",
+    "id": "chapter-b",
+    "insets": [
+      24,
+      42,
+      24,
+      34
+    ],
+    "frame": [
+      173.37386031998932,
+      300.204628625644,
+      384.8945976471782,
+      569.167762266197
+    ],
+    "paperHeight": 213.1797614734843,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 900,
+    "height": 1280,
+    "view": "lowerPair",
+    "id": "section-b",
+    "insets": [
+      24,
+      42,
+      24,
+      34
+    ],
+    "frame": [
+      582.0547007760991,
+      312.76889797586995,
+      726.6261396800106,
+      482.05462436039073
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 900,
+    "height": 1280,
+    "view": "upperChapter",
+    "id": "chapter-a",
+    "insets": [
+      24,
+      42,
+      24,
+      34
+    ],
+    "frame": [
+      344.2396313364055,
+      509.5184331797235,
+      555.7603686635944,
+      778.4815668202764
+    ],
+    "paperHeight": 213.17972983083416,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 900,
+    "height": 1280,
+    "view": "upperSection",
+    "id": "section-a",
+    "insets": [
+      24,
+      42,
+      24,
+      34
+    ],
+    "frame": [
+      377.71428054804414,
+      559.3571368077394,
+      522.2857194519556,
+      728.6428631922602
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 932,
+    "height": 430,
+    "view": "lowerPair",
+    "id": "chapter-b",
+    "insets": [
+      44,
+      0,
+      44,
+      21
+    ],
+    "frame": [
+      261.90851474192414,
+      70.01843317972357,
+      473.42925206911303,
+      338.9815668202765
+    ],
+    "paperHeight": 213.1797614734843,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 932,
+    "height": 430,
+    "view": "lowerPair",
+    "id": "section-b",
+    "insets": [
+      44,
+      0,
+      44,
+      21
+    ],
+    "frame": [
+      525.5200463541644,
+      121.60134421899015,
+      670.0914852580759,
+      290.88707060351095
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 932,
+    "height": 430,
+    "view": "upperChapter",
+    "id": "chapter-a",
+    "insets": [
+      44,
+      0,
+      44,
+      21
+    ],
+    "frame": [
+      360.2396313364055,
+      70.01843317972354,
+      571.7603686635944,
+      338.9815668202765
+    ],
+    "paperHeight": 213.17972983083413,
+    "fontSize": 19.0,
+    "safe": true
+  },
+  {
+    "bundle": "tree_fidelity_candidate",
+    "width": 932,
+    "height": 430,
+    "view": "upperSection",
+    "id": "section-a",
+    "insets": [
+      44,
+      0,
+      44,
+      21
+    ],
+    "frame": [
+      393.71428054804426,
+      119.85713680773955,
+      538.2857194519557,
+      289.1428631922604
+    ],
+    "paperHeight": 122.0,
+    "fontSize": 19.0,
+    "safe": true
+  }
+]

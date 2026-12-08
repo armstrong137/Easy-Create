@@ -78,9 +78,14 @@ _manifestReading(
     final paper = patches.singleWhere(
       (item) => item['id'] == plaque['paperPatchId'],
     );
-    scales[id] = plaque['side'] == 'left'
+    final preferredScale = plaque['side'] == 'left'
         ? _readingFrameWidth(viewport) / ringWidth
         : 122 / _patchBounds(paper).height;
+    final availableHeight = viewport.height - 128;
+    // 固定宽度的章框在短横屏可能高于阅读留边内的可用空间。
+    scales[id] = availableHeight > 0
+        ? math.min(preferredScale, availableHeight / bounds[id]!.height)
+        : preferredScale;
   }
   ui.Rect envelope(double projection) => bounds.entries
       .map((entry) {
