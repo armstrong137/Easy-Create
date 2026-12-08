@@ -1343,3 +1343,14 @@ Chromium Flutter DPR 3 的 430／900 宽下方双席与原版对照，首版改�
 直接从已核验的双端 UTF-8 源码 ZIP 解包重建 Flutter Web，无临时素材拦截。Chromium DPR 3 下方双牌在 430×932、932×430、900×1280 间切换八次，共九个检查点、27 个采样帧，无空白和页面错误。12 条相关响应哈希与归档一致，连接段、缩短框页及母枝纹理各请求一次。
 
 八个检查点的截图与对应冷启动联审图逐字节一致。一次 900×1280 的稳定结果仅有 9 个像素出现单通道最多一级的差异，末尾连续八帧哈希一致。该差异未导致素材重复读取。证据来自 ZIP 的 Web 重建，不涵盖 Android 和 iPhone 实体转屏及性能。[转屏核对](中龄配色复验包转屏核对.json)
+
+### 2026-12-08 中龄配色复验素材可复现导出
+
+用仓库中的 v3 供体和 G1 根颈对照包的原中龄目录，导出缩短框端、连接段、近景母枝和更新清单。脚本锁定输入清单与图源哈希，校验输出清单与已联审版本的 SHA。四项重新导出并逐项确认与当前中龄配色 APK／iPhone 源码包使用的资产一致。输入已经换成 v3 的目录会被拒绝，复验包未被改写。
+
+```powershell
+$qa = 'build/qa/fidelity-execution-baseline'
+node tools/tree_scene/scripts/export-fidelity-middle-v3.mjs "$qa/mobile-component-review-root-native-color/project/tree_fidelity_middle" "$qa/rebuilt-middle-v3-new"
+```
+
+输出目录只生成四个更新文件，原有其他页面由根颈对照归档提供。该流程固定已实绘候选，素材准入及双端实体仍待验。
