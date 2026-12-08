@@ -1,0 +1,122 @@
+{
+  "runs": [
+    {
+      "w": 430,
+      "h": 932,
+      "label": "start",
+      "frames": [
+        {
+          "changedFromBg": 4998,
+          "sha": "d501e35e380d4ee0a426978f0bf57552a0a99d0abb3383999573d3b1db4da934"
+        }
+      ]
+    },
+    {
+      "w": 932,
+      "h": 430,
+      "label": "step-0",
+      "frames": [
+        {
+          "changedFromBg": 2393,
+          "sha": "f5b3c11eef5e68287946091caa5e0a37ba84f944ef728104078094e7964a90b4"
+        }
+      ]
+    },
+    {
+      "w": 900,
+      "h": 1280,
+      "label": "step-1",
+      "frames": [
+        {
+          "changedFromBg": 12096,
+          "sha": "f1d3a390712919ae7262bca75504568ab9ff2934c33b9ec63b68517a6b0ea8a8"
+        }
+      ]
+    },
+    {
+      "w": 430,
+      "h": 932,
+      "label": "step-2",
+      "frames": [
+        {
+          "changedFromBg": 4998,
+          "sha": "d501e35e380d4ee0a426978f0bf57552a0a99d0abb3383999573d3b1db4da934"
+        }
+      ]
+    },
+    {
+      "w": 932,
+      "h": 430,
+      "label": "step-3",
+      "frames": [
+        {
+          "changedFromBg": 2393,
+          "sha": "f5b3c11eef5e68287946091caa5e0a37ba84f944ef728104078094e7964a90b4"
+        }
+      ]
+    },
+    {
+      "w": 430,
+      "h": 932,
+      "label": "step-4",
+      "frames": [
+        {
+          "changedFromBg": 5000,
+          "sha": "49c2a79d5d5f0a3212cf74093406a5faace326495aa6f9f21edec2aee34fe96d"
+        },
+        {
+          "changedFromBg": 4998,
+          "sha": "d501e35e380d4ee0a426978f0bf57552a0a99d0abb3383999573d3b1db4da934"
+        }
+      ]
+    }
+  ],
+  "responses": [
+    {
+      "name": "tree_art.json",
+      "status": 200,
+      "sha": "219233e7713f872e6cc03b5f68376e92a62041292cd6a92cbaf9ba1366822de8"
+    },
+    {
+      "name": "middle-current-root-plate-detail.png",
+      "status": 200,
+      "sha": "06ddd4596a1a96f63c450b0ef7c12b0e62dd192c7f7b5a476c58d84d890f244b"
+    },
+    {
+      "name": "tree_art.json",
+      "status": 200,
+      "sha": "219233e7713f872e6cc03b5f68376e92a62041292cd6a92cbaf9ba1366822de8"
+    },
+    {
+      "name": "tree_art.json",
+      "status": 200,
+      "sha": "219233e7713f872e6cc03b5f68376e92a62041292cd6a92cbaf9ba1366822de8"
+    },
+    {
+      "name": "middle-current-root-plate-detail.png",
+      "status": 200,
+      "sha": "06ddd4596a1a96f63c450b0ef7c12b0e62dd192c7f7b5a476c58d84d890f244b"
+    },
+    {
+      "name": "tree_art.json",
+      "status": 200,
+      "sha": "219233e7713f872e6cc03b5f68376e92a62041292cd6a92cbaf9ba1366822de8"
+    },
+    {
+      "name": "tree_art.json",
+      "status": 200,
+      "sha": "219233e7713f872e6cc03b5f68376e92a62041292cd6a92cbaf9ba1366822de8"
+    },
+    {
+      "name": "tree_art.json",
+      "status": 200,
+      "sha": "219233e7713f872e6cc03b5f68376e92a62041292cd6a92cbaf9ba1366822de8"
+    },
+    {
+      "name": "middle-current-root-plate-detail.png",
+      "status": 200,
+      "sha": "06ddd4596a1a96f63c450b0ef7c12b0e62dd192c7f7b5a476c58d84d890f244b"
+    }
+  ],
+  "errors": []
+}
