@@ -20,11 +20,25 @@
       "iphoneSourceSha256": "b45f70d2cdcd465c778c6e8e99adf0eef0d13cf114c83e56c08d0ffaa799c225",
       "checkedSourceAssets": 30,
       "apkFlutterAssets": 38
+    },
+    {
+      "id": "G1-middle-v3",
+      "androidSha256": "4716ec16e63b732dc9e6d4ed3c9dbb98d6a1d2d4e3a3dca126fb2c8acca5242c",
+      "iphoneSourceSha256": "cf9fa4814030a68af2ae9215e4fdddd43edc871e2abd2399b1c44ac5728ca7ae",
+      "checkedSourceAssets": 33,
+      "apkFlutterAssets": 41
     }
   ],
   "g1Changed": [
     "tree_fidelity_candidate/root-neck-detail.png",
     "tree_fidelity_candidate/tree_art.json"
+  ],
+  "middleChanged": [
+    "AssetManifest.bin",
+    "tree_fidelity_middle/join-native-detail.png",
+    "tree_fidelity_middle/join-support.png",
+    "tree_fidelity_middle/lower-left.png",
+    "tree_fidelity_middle/tree_art.json"
   ],
   "desktopShots": 27,
   "desktopAssetResponses": 276
