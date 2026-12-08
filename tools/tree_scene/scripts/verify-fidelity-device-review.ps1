@@ -27,7 +27,8 @@ $specs = @(
   @{ Id = 'G1-root-color'; Dir = 'mobile-component-review-root-native-color'; Apk = 'G1-component-review.apk'; Zip = 'G1-root-native-color-source-utf8.zip'; Minimum = 28 },
   @{ Id = 'G1-middle-v3'; Dir = 'mobile-component-review-middle-v3-material'; Apk = 'G1-component-review.apk'; Zip = 'G1-middle-v3-material-source-utf8.zip'; Minimum = 33 },
   @{ Id = 'G1-middle-trunk'; Dir = 'mobile-component-review-middle-v3-trunk'; Apk = 'G1-component-review.apk'; Zip = 'G1-middle-v3-trunk-source-utf8.zip'; Minimum = 34 },
-  @{ Id = 'G1-mature-side-roots'; Dir = 'mobile-component-review-mature-side-roots'; Apk = 'G1-component-review.apk'; Zip = 'G1-mature-side-roots-source-utf8.zip'; Minimum = 36 }
+  @{ Id = 'G1-mature-side-roots'; Dir = 'mobile-component-review-mature-side-roots'; Apk = 'G1-component-review.apk'; Zip = 'G1-mature-side-roots-source-utf8.zip'; Minimum = 36 },
+  @{ Id = 'G1-lower-wood'; Dir = 'mobile-component-review-lower-wood'; Apk = 'G1-component-review.apk'; Zip = 'G1-lower-wood-source-utf8.zip'; Minimum = 38 }
 )
 $reports = @()
 $resources = @{}
@@ -121,6 +122,23 @@ foreach ($name in $rootHashes.Keys) {
   if ($roots[$name] -ne $rootHashes[$name]) { throw "成熟侧根复验资产哈希不符 $name" }
 }
 
+$lower = $resources['G1-lower-wood']
+$lowerHashes = @{
+  'tree_fidelity_middle/tree_art.json' = '219233e7713f872e6cc03b5f68376e92a62041292cd6a92cbaf9ba1366822de8'
+  'tree_fidelity_middle/middle-current-root-plate-detail.png' = '06ddd4596a1a96f63c450b0ef7c12b0e62dd192c7f7b5a476c58d84d890f244b'
+  'tree_fidelity_candidate/tree_art.json' = '777ee919f2f39da06bd9dc875e8801979faea29af60e1ddb37810ead80c8ee6a'
+  'tree_fidelity_candidate/mature-lower-trunk-detail.png' = '159c81d7e3d8ebfc2bd0f21b13e06367176ffce04e4e9a2f2d791b159210312d'
+}
+$lowerChanged = @((@($roots.Keys) + @($lower.Keys)) | Sort-Object -Unique | Where-Object {
+  !$roots.ContainsKey($_) -or !$lower.ContainsKey($_) -or $roots[$_] -ne $lower[$_]
+})
+if (Compare-Object (@('AssetManifest.bin') + @($lowerHashes.Keys)) $lowerChanged) {
+  throw "两龄下部木纹复验包变更不符：$lowerChanged"
+}
+foreach ($name in $lowerHashes.Keys) {
+  if ($lower[$name] -ne $lowerHashes[$name]) { throw "两龄下部木纹复验资产哈希不符 $name" }
+}
+
 $webDir = Join-Path $base 'latest-reference-comparison-web/root-native-color-full-review'
 $rows = @(Get-Content -LiteralPath (Join-Path $webDir 'audit.json') -Raw | ConvertFrom-Json)
 $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -151,5 +169,5 @@ foreach ($row in $rows) {
 if (!$seen.SetEquals($requiredShots) -or $webAssets -lt $requiredShots.Count) {
   throw '桌面截图或资源记录不全'
 }
-[pscustomobject]@{ packages = $reports; g1Changed = $changed; middleChanged = $middleChanged; trunkChanged = $trunkChanged; rootsChanged = $rootsChanged; desktopShots = $rows.Count; desktopAssetResponses = $webAssets } |
+[pscustomobject]@{ packages = $reports; g1Changed = $changed; middleChanged = $middleChanged; trunkChanged = $trunkChanged; rootsChanged = $rootsChanged; lowerChanged = $lowerChanged; desktopShots = $rows.Count; desktopAssetResponses = $webAssets } |
   ConvertTo-Json -Depth 4
