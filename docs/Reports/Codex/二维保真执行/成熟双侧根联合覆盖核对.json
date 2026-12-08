@@ -1,0 +1,50 @@
+[
+  {
+    "w": 430,
+    "h": 932,
+    "scale": 0.6323529411764706,
+    "changed": 221844,
+    "bySide": [
+      147253,
+      74591
+    ],
+    "alphaPeak": 0,
+    "outside": 0,
+    "holes": 0,
+    "peak": 26,
+    "totalRoot": 126291,
+    "visibleRoot": 123161
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "scale": 1.6544117647058822,
+    "changed": 1421598,
+    "bySide": [
+      995386,
+      426212
+    ],
+    "alphaPeak": 0,
+    "outside": 0,
+    "holes": 0,
+    "peak": 31,
+    "totalRoot": 126291,
+    "visibleRoot": 113110
+  },
+  {
+    "w": 1600,
+    "h": 900,
+    "scale": 1.2448132780082988,
+    "changed": 894809,
+    "bySide": [
+      571055,
+      323754
+    ],
+    "alphaPeak": 0,
+    "outside": 0,
+    "holes": 0,
+    "peak": 28,
+    "totalRoot": 126291,
+    "visibleRoot": 126291
+  }
+]
