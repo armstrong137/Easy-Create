@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -164,6 +164,22 @@ test('阅读木纹选项复现成熟及中龄高清页与中龄配色复验资�
   for (const [name, expected] of Object.entries(packagedHashes)) {
     assert.equal(createHash('sha256').update(readFileSync(join(middleV3, name))).digest('hex'), expected, name);
   }
+  const masterPath = join(out, 'middle', 'master.png');
+  const variant = join(middleV3, 'tree_art.json');
+  const data = JSON.parse(readFileSync(variant));
+  for (const page of data.pages) {
+    if (page.id === data.sourceLayers.pageId || page.path in packagedHashes) continue;
+    copyFileSync(join(out, 'middle', page.path), join(middleV3, page.path));
+  }
+  assert.deepEqual(auditFidelityArt(variant, { masterPath }), { pages: 14, patches: 10, ports: 4, plaques: 4 });
+  const broken = structuredClone(data);
+  broken.patches.find(patch => patch.id === 'join-support').supportFramePoint[0] += 1;
+  writeFileSync(variant, JSON.stringify(broken));
+  assert.throws(() => auditFidelityArt(variant, { masterPath }), /阅读承托的两端坐标不符/);
+  const floating = structuredClone(data);
+  floating.patches.find(patch => patch.id === 'join-support').supportAxis[0] = 0;
+  writeFileSync(variant, JSON.stringify(floating));
+  assert.throws(() => auditFidelityArt(variant, { masterPath }), /阅读承托母端不在实体木质上/);
 });
 
 test('完整颜色根颈页复现已复拍候选并保留成熟其他资源', (t) => {

@@ -85,7 +85,10 @@ export function auditFidelityArt(input, { masterPath } = {}) {
   }
   const pages = byId(asset.pages, '纹理页');
   for (const page of pages.values()) {
-    const bytes = readFileSync(resolve(dirname(input), page.path));
+    const bytes = readFileSync(
+      masterPath && page.id === asset.sourceLayers?.pageId
+        ? masterPath : resolve(dirname(input), page.path),
+    );
     requireValid(createHash('sha256').update(bytes).digest('hex') === page.sha256, page.id + ' 纹理页哈希不符');
     page.image = PNG.sync.read(bytes);
     requireValid(page.image.width === page.width && page.image.height === page.height, page.id + ' 解码尺寸不符');
@@ -155,6 +158,7 @@ export function auditFidelityArt(input, { masterPath } = {}) {
     port.point = bindingPoint(patch, port, port.id);
   }
   const plaques = byId(asset.plaques, '枝牌');
+  const readingSupports = new Set();
   for (const plaque of plaques.values()) {
     const patch = patches.get(plaque.framePatchId);
     requireValid(patch && ports.has(plaque.supportPortId) && ['left', 'right'].includes(plaque.side), plaque.id + ' 框或承托绑定无效');
@@ -168,6 +172,8 @@ export function auditFidelityArt(input, { masterPath } = {}) {
         && Array.isArray(origin) && origin.length === 2 && origin.every(Number.isFinite)
         && Number.isFinite(scale) && scale > 0, plaque.id + ' 框角裁切无效');
     }
+    const hasReadingSupport = plaque.readingFramePageId != null || plaque.readingSupportPatchId != null;
+    requireValid(!hasReadingSupport || plaque.paperPatchId != null, plaque.id + ' 阅读承托缺少纸面裁切');
     if (plaque.paperPatchId != null) {
       const paper = patches.get(plaque.paperPatchId);
       requireValid(paper && paper.order < patch.order
@@ -185,6 +191,26 @@ export function auditFidelityArt(input, { masterPath } = {}) {
           && at(plaque.framePort, support.supportAxis.slice(2)), plaque.id + ' 枝牌实体接点不符');
       } else {
         requireValid(at(plaque.framePort, mother), plaque.id + ' 枝牌实体接点不符');
+      }
+      if (hasReadingSupport) {
+        const readingFrame = pages.get(plaque.readingFramePageId);
+        const baseFrame = pages.get(patch.pageId);
+        const support = patches.get(plaque.readingSupportPatchId);
+        requireValid(readingFrame && !detail.has(readingFrame.id) &&
+          readingFrame.width === baseFrame.width && readingFrame.height === baseFrame.height,
+        plaque.id + ' 阅读木框纹理尺寸或用途不符');
+        requireValid(support && support.order < paper.order && support.outsidePaperPatchId === paper.id &&
+          support.parentPortId === plaque.supportPortId && !readingSupports.has(support.id),
+        plaque.id + ' 阅读承托归属、裁切或层序无效');
+        readingSupports.add(support.id);
+        const [x, y, endX, endY] = support.supportAxis ?? [];
+        requireValid(support.supportAxis?.length === 4 && support.supportAxis.every(Number.isFinite) &&
+          Math.hypot(endX - x, endY - y) > 1e-6 && at(support.supportFramePoint, [endX, endY]),
+        plaque.id + ' 阅读承托的两端坐标不符');
+        const rootPage = pages.get(asset.sourceLayers?.pageId);
+        requireValid(rootPage && x >= 0 && y >= 0 && x < rootPage.width && y < rootPage.height &&
+          rootPage.image.data[(Math.floor(y) * rootPage.width + Math.floor(x)) * 4 + 3] >= 128,
+        plaque.id + ' 阅读承托母端不在实体木质上');
       }
     }
   }
