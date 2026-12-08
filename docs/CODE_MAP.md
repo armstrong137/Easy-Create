@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-08 20:24:47　对应提交：5dff832 之后的工作区状态
+> 生成时间：2026-12-08 20:26:06　对应提交：ac92f41 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     304
-  Nodes:     8,797
-  Edges:     29,024
-  DB Size:   37.07 MB
+  Files:     305
+  Nodes:     8,815
+  Edges:     29,069
+  DB Size:   37.13 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,908
-  function        1,898
-  constant        1,885
-  import          1,206
+  function        1,903
+  constant        1,892
+  import          1,211
   variable        999
   class           544
-  file            296
+  file            297
   enum_member     32
   type_alias      19
   enum            8
@@ -34,7 +34,7 @@ Nodes by Kind:
 
 Files by Language:
   dart            134
-  javascript      114
+  javascript      115
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (304 files):
+Project Structure (305 files):
 
 |-- .agents
 |   `-- skills
@@ -337,6 +337,7 @@ Project Structure (304 files):
 |       |   |-- build.mjs (javascript, 10 symbols)
 |       |   |-- canvaskit-path-compat.test.mjs (javascript, 10 symbols)
 |       |   |-- capture-authored-growth.mjs (javascript, 17 symbols)
+|       |   |-- capture-fidelity-android-shot.mjs (javascript, 18 symbols)
 |       |   |-- capture-fidelity-candidate-web.mjs (javascript, 67 symbols)
 |       |   |-- capture-fidelity-current-root-web.mjs (javascript, 56 symbols)
 |       |   |-- capture-fidelity-probe.mjs (javascript, 63 symbols)
