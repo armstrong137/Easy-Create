@@ -1,0 +1,162 @@
+[
+  {
+    "w": 360,
+    "h": 800,
+    "view": "overview",
+    "name": "360-overview-review.png",
+    "sha": "8554bf10a39bb610e94f0b981e2618789d1c68f067ca1e4587ea221238ca756b",
+    "loaded": 0,
+    "baselineSha": "8554bf10a39bb610e94f0b981e2618789d1c68f067ca1e4587ea221238ca756b",
+    "same": true
+  },
+  {
+    "w": 360,
+    "h": 800,
+    "view": "reading",
+    "name": "360-reading-review.png",
+    "sha": "71e5ab9a1df609c6637ba65c05485e456b575dc49d29fbb116bafbcc027fc5ed",
+    "loaded": 1,
+    "baselineSha": "e18f0cbc777ebc22c22becfb76e248386e46910100f7ea321c9336b2b98d767e",
+    "same": false
+  },
+  {
+    "w": 360,
+    "h": 800,
+    "view": "upper-chapter",
+    "name": "360-upper-chapter-review.png",
+    "sha": "807a93e3882669fcc1414ce9bbb8ac4c018d665272c6024347dcab651b7e8bd2",
+    "loaded": 1,
+    "baselineSha": "4c42a940b0938e763b2e98feed50ae25f2027b50019ec4487bbd50bda7f94647",
+    "same": false
+  },
+  {
+    "w": 360,
+    "h": 800,
+    "view": "upper-section",
+    "name": "360-upper-section-review.png",
+    "sha": "d296257ba2e5cb207bb192fe584eeba7253d229f22fcf0d7b46c2a8ea3f2f9c5",
+    "loaded": 1,
+    "baselineSha": "67770f2296ca3b0a72237923eca68c4306991b2c247a118cf1d55f274a67d456",
+    "same": false
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "view": "overview",
+    "name": "430-overview-review.png",
+    "sha": "52e79a04ccacd525e78370cf211951bb0ed05b30c6426ed10ce3f61b114847da",
+    "loaded": 0,
+    "baselineSha": "52e79a04ccacd525e78370cf211951bb0ed05b30c6426ed10ce3f61b114847da",
+    "same": true
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "view": "reading",
+    "name": "430-reading-review.png",
+    "sha": "49c2a79d5d5f0a3212cf74093406a5faace326495aa6f9f21edec2aee34fe96d",
+    "loaded": 1,
+    "baselineSha": "e9ee7bd75569b7e7b649b565cddb0da86056e24ce36423906085d88926a80d3f",
+    "same": false
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "view": "upper-chapter",
+    "name": "430-upper-chapter-review.png",
+    "sha": "4a5b5bff448505f5eae92e6bf8e083c1b3752b0ef1c2dab259862204d0576b51",
+    "loaded": 1,
+    "baselineSha": "93640ca47500c6eac8c49cefd4b17382daf8500a6e1467abd0749288b46f5c2a",
+    "same": false
+  },
+  {
+    "w": 430,
+    "h": 932,
+    "view": "upper-section",
+    "name": "430-upper-section-review.png",
+    "sha": "bf6e4d2f86b826b14887cefa228d462ca1201104654bff78535fa76a7b1204ed",
+    "loaded": 1,
+    "baselineSha": "0a2fd2011e841f18750d4bb0957bc7b7eaafacafc950439875f363a3a9b0182c",
+    "same": false
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "view": "overview",
+    "name": "900-overview-review.png",
+    "sha": "45285494a9a6e38de6392b814ab58b7a5ee4e6ae637f5dfb549ea8e3fb202ce3",
+    "loaded": 0,
+    "baselineSha": "45285494a9a6e38de6392b814ab58b7a5ee4e6ae637f5dfb549ea8e3fb202ce3",
+    "same": true
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "view": "reading",
+    "name": "900-reading-review.png",
+    "sha": "ee74f99eaec5228df558fe1fca20670af3a58c3e3f621cdb4e663860917368ae",
+    "loaded": 1,
+    "baselineSha": "a3efb319980159857c338f3cffa1855fc366905a523d244d1dc42649e224a4f0",
+    "same": false
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "view": "upper-chapter",
+    "name": "900-upper-chapter-review.png",
+    "sha": "d5da5b77415ea328525fc411862cffc43e1862dcc00b2ca7ebda115143e1f35b",
+    "loaded": 0,
+    "baselineSha": "d5da5b77415ea328525fc411862cffc43e1862dcc00b2ca7ebda115143e1f35b",
+    "same": true
+  },
+  {
+    "w": 900,
+    "h": 1280,
+    "view": "upper-section",
+    "name": "900-upper-section-review.png",
+    "sha": "0bf3e52275f8eaf18dcdfe7716a8941d753f4990d2b9c9ec7fb4b9af6560305a",
+    "loaded": 0,
+    "baselineSha": "0bf3e52275f8eaf18dcdfe7716a8941d753f4990d2b9c9ec7fb4b9af6560305a",
+    "same": true
+  },
+  {
+    "w": 932,
+    "h": 430,
+    "view": "overview",
+    "name": "932-overview-review.png",
+    "sha": "3d5dd5b94babfd2f5b9476d488a8e8a9630e5c121f75905e15eb815c42d3b091",
+    "loaded": 0,
+    "baselineSha": "3d5dd5b94babfd2f5b9476d488a8e8a9630e5c121f75905e15eb815c42d3b091",
+    "same": true
+  },
+  {
+    "w": 932,
+    "h": 430,
+    "view": "reading",
+    "name": "932-reading-review.png",
+    "sha": "f5b3c11eef5e68287946091caa5e0a37ba84f944ef728104078094e7964a90b4",
+    "loaded": 1,
+    "baselineSha": "8c0be83a2ac6ff4b686440722ead43a2b5f66b0de701a9c85f7da272daac7303",
+    "same": false
+  },
+  {
+    "w": 932,
+    "h": 430,
+    "view": "upper-chapter",
+    "name": "932-upper-chapter-review.png",
+    "sha": "cedf94d4e4e1e8335c569d1f30c5e11ec5f459f70ba0dea7df33e32855ce8faf",
+    "loaded": 0,
+    "baselineSha": "cedf94d4e4e1e8335c569d1f30c5e11ec5f459f70ba0dea7df33e32855ce8faf",
+    "same": true
+  },
+  {
+    "w": 932,
+    "h": 430,
+    "view": "upper-section",
+    "name": "932-upper-section-review.png",
+    "sha": "290318b430cd7937a4b40cace8c11925f2a51121689a694d9162975b1220b451",
+    "loaded": 0,
+    "baselineSha": "290318b430cd7937a4b40cace8c11925f2a51121689a694d9162975b1220b451",
+    "same": true
+  }
+]
