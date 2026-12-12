@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-12 18:30:17　对应提交：6781fda 之后的工作区状态
+> 生成时间：2026-12-12 18:37:50　对应提交：9aca6aa 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     334
-  Nodes:     9,225
-  Edges:     30,196
-  DB Size:   38.97 MB
+  Files:     335
+  Nodes:     9,236
+  Edges:     30,242
+  DB Size:   39.07 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        1,984
+  function        1,987
   constant        1,961
   method          1,960
-  import          1,363
+  import          1,370
   variable        1,010
   class           560
-  file            326
+  file            327
   enum_member     32
   type_alias      19
   enum            8
   namespace       2
 
 Files by Language:
-  dart            157
+  dart            158
   javascript      121
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (334 files):
+Project Structure (335 files):
 
 |-- .agents
 |   `-- skills
@@ -437,6 +437,7 @@ Project Structure (334 files):
 |       |-- fidelity_current_review_safe_area_test.dart (dart, 9 symbols)
 |       |-- fidelity_deep_reading_test.dart (dart, 21 symbols)
 |       |-- fidelity_deep_reading.dart (dart, 9 symbols)
+|       |-- fidelity_full_uv_test.dart (dart, 13 symbols)
 |       |-- fidelity_growth_test.dart (dart, 8 symbols)
 |       |-- fidelity_growth.dart (dart, 33 symbols)
 |       |-- fidelity_isolated_windows_test.dart (dart, 9 symbols)

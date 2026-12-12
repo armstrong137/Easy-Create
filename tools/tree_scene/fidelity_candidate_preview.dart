@@ -33,6 +33,9 @@ void main() {
         view: view,
         background: background,
         comparison: query['compare'],
+        bundledMasters: const bool.fromEnvironment(
+          'TREE_FIDELITY_BUNDLED_MASTERS',
+        ),
         controls:
             query['controls'] == 'on' ||
             const bool.fromEnvironment('TREE_FIDELITY_REVIEW_CONTROLS'),
@@ -53,6 +56,7 @@ class FidelityCandidatePreview extends StatefulWidget {
     this.view,
     this.background = const Color(0xFFF5EAD0),
     this.comparison,
+    this.bundledMasters = false,
     this.controls = false,
     this.debugOverlay = false,
     this.showRootGlow = false,
@@ -63,6 +67,7 @@ class FidelityCandidatePreview extends StatefulWidget {
   final FidelityReadingView? view;
   final Color background;
   final String? comparison;
+  final bool bundledMasters;
   final bool controls;
   final bool debugOverlay;
   final bool showRootGlow;
@@ -76,6 +81,7 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
   late String _age = widget.age;
   late FidelityReadingView? _view = widget.view;
   late Color _background = widget.background;
+  late String? _comparison = widget.comparison;
 
   Future<void> _selectShot() async {
     final shot =
@@ -86,6 +92,19 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
           builder: (context) => SimpleDialog(
             title: const Text('魔树复验镜头'),
             children: [
+              if (widget.bundledMasters)
+                for (final (mode, label) in [
+                  ('master', '母稿直绘'),
+                  ('layers', '分层树体'),
+                  (null, '完整场景'),
+                ])
+                  SimpleDialogOption(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      setState(() => _comparison = mode);
+                    },
+                    child: Text(label),
+                  ),
               for (final (age, name) in [
                 ('seedling', '幼苗'),
                 ('middle', '中龄'),
@@ -141,11 +160,17 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
       },
       readingView: _age == 'seedling' ? null : _view,
       backgroundColor: _background,
-      compareTree: widget.comparison != null,
+      compareTree: _comparison != null,
       debugOverlay: widget.debugOverlay,
       showRootGlow: widget.showRootGlow,
-      referenceAsset: widget.comparison == 'master'
+      referenceAsset: _comparison == 'master'
           ? switch (_age) {
+              'seedling' when widget.bundledMasters =>
+                'tree_fidelity_seedling/age-base.png',
+              'middle' when widget.bundledMasters =>
+                'tree_fidelity_middle/master.png',
+              'mature' when widget.bundledMasters =>
+                'tree_fidelity_candidate/master.png',
               'mature' => const String.fromEnvironment(
                 'TREE_FIDELITY_REFERENCE_ASSET',
                 defaultValue:

@@ -1699,3 +1699,16 @@ flutter test --no-pub --dart-define=EXPORT_FRAMES=true tools/tree_scene/fidelity
 2. 参考导出及移动预览都保留完整 1086×1448 UV。原构图中心和地线不动。单页幼苗在最终变换下高质量直绘，不再生成缩小的中间缓存。已核对两种导出的幼苗 pages、patches 一致，移动脚本中龄清单与修改前一致。原图文件未改。
 3. 运行 flutter test --no-pub tools/tree_scene/fidelity_seed_rest_test.dart。用 node tools/tree_scene/scripts/compare-fidelity-png.mjs build/qa/seed-rest/900-master.png build/qa/seed-rest/900-actual.png --out build/qa/seed-rest/diff900 复验，另换 1086、360、430。两侧使用同一平移和等比缩放，直绘侧独立按原稿坐标计算。drawImageRect 与变换后 drawImage 的浮点舍入有差异，禁止混作同条件。旧包作为负例保留。
 4. 6 项导出、38 项专项、改动 Dart 分析通过。全库单独重跑 367 通过、11 跳过、2 个既有失败。避免两条 Flutter 命令同时写测试缓存。下一步在新目录重建带章牌的三龄移动候选，复核阅读镜头实际补绘层和原稿差异，分开记录有意细节与误差。未更换正式入口，双端待测。
+
+## 2026-12-12 三龄同镜头复验
+
+[三龄树体](同镜头三龄全景.jpg) · [带牌全景](同镜头三龄带牌.jpg) · [六组阅读近景](同镜头六组阅读.jpg) · [分项统计](同镜头三龄分项.json) · [移动包哈希](同镜头移动包哈希.json)
+
+原对照全景垂直居中，组件实际按地线定位。360 宽幼苗和中龄仅这一模式与实际树体分别差 164267、380409 像素。原幼苗对照还将源图按构图画布直接绘制。现按 UV 和原位矩形反算原图投影，三龄共用地线，全景缓存改为高质量采样。分层内部原生拼接仍不做滤波。关闭补绘时不再建立多余图层。
+
+在 360×744、756×369、430×839，DPR3 采集无底预乘像素。每个尺寸含三龄全景及中龄、成熟各三种阅读镜头。rest 为母稿按相同接地条件绘制与分层之差，27 组均零。shadow 单列母稿加接地影的变化，成熟影页独立绘在 (0,1278) 后再绘母稿。overview 为全景模式与实际组件不带牌绘制之差，九组均零。plaques 是加牌变化量。detail 为阅读时带牌开关补绘的变化量，alpha 为最大透明度差。18 组均生效，alpha 差至多 1/255。配图用羊皮纸底缩略，不用于算误差。全景四窗可见，节名小，需切近景阅读。不能据此认定纸窗内所有像素、动画和实体设备都已通过。
+
+1. 保留 short-landscape 旧冻结工程。在仓库根执行 ./tools/tree_scene/scripts/stage-fidelity-full-uv.ps1，检查母稿及各页 SHA。新目录为 build/qa/fidelity-execution-baseline/mobile-component-review-full-uv/project。运行 flutter test --no-pub tools/tree_scene/fidelity_full_uv_test.dart，原始截图在 build/qa/full-uv-views。
+2. 在新工程用 flutter pub get 和 flutter build apk --release --dart-define=TREE_FIDELITY_REVIEW_CONTROLS=true --dart-define=TREE_FIDELITY_BUNDLED_MASTERS=true 构建。工程上级 G1-full-uv.apk 为独立复验用 release 构建、调试密钥签名，包名 com.easycreate.fidelity_g1candidate，与上版复验相同。签名 v2 和 38 项打包资源哈希通过。G1-full-uv-source.zip 是供 Mac 构建的 iOS 工程，90 个文件核对通过。解压后 flutter pub get，签名后 flutter run --release 加同一对定义。未在 iOS 编译，双端实机待测。
+3. 长按选择镜头，原位依次切换母稿直绘、分层树体和完整场景。成熟母稿不含接地影。记录原图和安全区，分别看纸窗、承托和根间负空间。现有图为 Flutter 桌面测试。后续补四窗内部像素与遮挡审计，检查批准参考、最大近景热图和素材准入清单，再决定 G1。正式入口未变。
+4. 改动 Dart 分析、40 项专项通过。全库 367 通过、11 跳过、2 项既有失败仍是实时 3D 单路径及旧替身安全边。

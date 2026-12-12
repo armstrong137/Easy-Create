@@ -3,6 +3,7 @@
 > 维护规则（用户规定）：软件开发架构或设计目标出现变化时，必须同步维护本文件，
 > 保证描述与最新代码一致。所有对话与代码注释使用中文。
 
+2026-12-12 全景直绘、分层和实际组件共用地线与高质量采样。独立预览启用 TREE_FIDELITY_BUNDLED_MASTERS 和 TREE_FIDELITY_REVIEW_CONTROLS 时长按切换母稿、分层和完整场景，不连接正式大纲。
 2026-12-12 单页幼苗 age-tree 完整 UV 在最终镜头直接采样，透明度边界仅用于构图。多层树仍按母稿像素合层。新导出和历史复验包分开记录。
 2026-12-12 IllustratedArtAsset.drawReading 允许独立预览传入上层章牌端口和同投影树后绘制回调。全龄试绘及深层枝条位于 tools/tree_scene/fidelity_late.dart、fidelity_deep_reading.dart，正式页面保持原路径。
 

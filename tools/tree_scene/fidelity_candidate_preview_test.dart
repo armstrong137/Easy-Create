@@ -119,6 +119,33 @@ void main() {
     expect(seedling.readingView, isNull);
   });
 
+  testWidgets('同一个阅读镜头可切换原稿、分层和完整场景', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: FidelityCandidatePreview(
+          age: 'middle',
+          view: FidelityReadingView.upperSection,
+          controls: true,
+          bundledMasters: true,
+        ),
+      ),
+    );
+    final scene = find.byType(IllustratedArtTree);
+    for (final label in ['母稿直绘', '分层树体', '完整场景']) {
+      await tester.longPress(scene);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      final tree = tester.widget<IllustratedArtTree>(scene);
+      expect(tree.readingView, FidelityReadingView.upperSection);
+      expect(tree.compareTree, label != '完整场景');
+      expect(
+        tree.referenceAsset,
+        label == '母稿直绘' ? 'tree_fidelity_middle/master.png' : null,
+      );
+    }
+  });
+
   testWidgets('转屏等待解码时保留上一份树体画笔', (tester) async {
     final texture = await tester.runAsync(() async {
       final recorder = ui.PictureRecorder();

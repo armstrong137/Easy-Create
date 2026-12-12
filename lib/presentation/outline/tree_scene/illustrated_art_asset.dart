@@ -594,9 +594,10 @@ class IllustratedArtAsset {
             groundY: _readingGroundY,
           );
     final origin = view == null
-        ? (ui.Offset(viewport.width, viewport.height) -
-                  ui.Offset(canvas.width, canvas.height) * camera.scale) /
-              2
+        ? ui.Offset(
+            (viewport.width - canvas.width * camera.scale) / 2,
+            overviewTop(viewport, camera.scale),
+          )
         : camera.origin;
     target.save();
     target.translate(origin.dx, origin.dy);
@@ -609,13 +610,21 @@ class IllustratedArtAsset {
         reading: view == null ? null : const {},
       );
     } else {
+      // 幼苗母稿尺寸与构图画布不同，按原始裁区反算整张母稿的投影。
+      if (_patches.length == 1 && _patches.single['id'] == 'age-tree') {
+        final xy = _points(_patches.single['restXY'] as List);
+        final uv = _points(_patches.single['uvXY'] as List);
+        target.translate(xy.first.dx, xy.first.dy);
+        target.scale(
+          (xy[2].dx - xy[0].dx) / (uv[2].dx - uv[0].dx),
+          (xy[2].dy - xy[0].dy) / (uv[2].dy - uv[0].dy),
+        );
+        target.translate(-uv.first.dx, -uv.first.dy);
+      }
       target.drawImage(
         master,
         ui.Offset.zero,
-        ui.Paint()
-          ..filterQuality = view == null
-              ? ui.FilterQuality.none
-              : ui.FilterQuality.high,
+        ui.Paint()..filterQuality = ui.FilterQuality.high,
       );
     }
     target.restore();
@@ -798,17 +807,15 @@ class IllustratedArtAsset {
     }
     final plaques = {for (final item in _plaques) item['framePatchId']: item};
     final byId = {for (final patch in _patches) patch['id']: patch};
-    var drawingTree = reading != null && _readingDetail.isNotEmpty;
+    var drawingTree =
+        showDetail && reading != null && _readingDetail.isNotEmpty;
     if (drawingTree) target.saveLayer(ui.Offset.zero & canvas, ui.Paint());
     final rest = _restComposite;
     if (rest != null) {
       target.drawImage(
         rest,
         ui.Offset.zero,
-        ui.Paint()
-          ..filterQuality = reading == null
-              ? ui.FilterQuality.none
-              : ui.FilterQuality.high,
+        ui.Paint()..filterQuality = ui.FilterQuality.high,
       );
     }
     for (final patch in _patches) {
@@ -816,8 +823,7 @@ class IllustratedArtAsset {
       final owner = _plaqueOwners[patch['id']];
       if (rest != null && owner == null) continue;
       if (drawingTree && owner != null) {
-        for (final tile
-            in showDetail ? _readingDetail : const <Map<String, dynamic>>[]) {
+        for (final tile in _readingDetail) {
           final image = _pages[tile['id']]!;
           target.drawImageRect(
             image,
