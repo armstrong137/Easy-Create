@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-12 08:23:14　对应提交：96de4bb 之后的工作区状态
+> 生成时间：2026-12-12 08:33:40　对应提交：bde26a8 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,29 +12,29 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     310
-  Nodes:     8,911
-  Edges:     29,271
-  DB Size:   37.46 MB
+  Files:     317
+  Nodes:     9,017
+  Edges:     29,538
+  DB Size:   37.84 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  constant        1,933
-  function        1,922
-  method          1,908
-  import          1,240
-  variable        1,001
-  class           544
-  file            302
+  constant        1,961
+  function        1,937
+  method          1,919
+  import          1,272
+  variable        1,010
+  class           548
+  file            309
   enum_member     32
   type_alias      19
   enum            8
   namespace       2
 
 Files by Language:
-  dart            135
-  javascript      119
+  dart            140
+  javascript      121
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (310 files):
+Project Structure (317 files):
 
 |-- .agents
 |   `-- skills
@@ -288,6 +288,7 @@ Project Structure (310 files):
 |   |   `-- voice_capture_test.dart (dart, 22 symbols)
 |   |-- tools
 |   |   `-- web_serve_test.dart (dart, 6 symbols)
+|   |-- fidelity_chapter_address_test.dart (dart, 7 symbols)
 |   `-- test_validate_magic_tree_visuals.py (python, 20 symbols)
 |-- tool
 |   |-- crop_sprite.dart (dart, 4 symbols)
@@ -318,6 +319,8 @@ Project Structure (310 files):
 |       |   |-- audit-cage-intervals.mjs (javascript, 38 symbols)
 |       |   |-- audit-cage-intervals.test.mjs (javascript, 7 symbols)
 |       |   |-- audit-core-deformation.mjs (javascript, 39 symbols)
+|       |   |-- audit-current-fidelity-landmarks.mjs (javascript, 14 symbols)
+|       |   |-- audit-current-fidelity-layers.mjs (javascript, 28 symbols)
 |       |   |-- audit-development-tree.mjs (javascript, 56 symbols)
 |       |   |-- audit-fidelity-age-landmarks.mjs (javascript, 14 symbols)
 |       |   |-- audit-fidelity-art.mjs (javascript, 14 symbols)
@@ -426,10 +429,14 @@ Project Structure (310 files):
 |       |-- fidelity_candidate_query_native.dart (dart, 2 symbols)
 |       |-- fidelity_candidate_query_web.dart (dart, 2 symbols)
 |       |-- fidelity_current_review_safe_area_test.dart (dart, 9 symbols)
+|       |-- fidelity_growth_test.dart (dart, 8 symbols)
+|       |-- fidelity_growth.dart (dart, 26 symbols)
 |       |-- fidelity_isolated_windows_test.dart (dart, 9 symbols)
 |       |-- fidelity_mesh_occlusion_test.dart (dart, 17 symbols)
 |       |-- fidelity_native_reading_detail_test.dart (dart, 23 symbols)
 |       |-- fidelity_preview.dart (dart, 29 symbols)
+|       |-- fidelity_reading_probe_test.dart (dart, 16 symbols)
+|       |-- fidelity_reading_probe.dart (dart, 14 symbols)
 |       |-- fidelity_reference_detail_test.dart (dart, 11 symbols)
 |       |-- fidelity_reference_rest_test.dart (dart, 10 symbols)
 |       |-- fidelity_transparent_candidate_test.dart (dart, 7 symbols)

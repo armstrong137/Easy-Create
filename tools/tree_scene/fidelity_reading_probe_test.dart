@@ -1,0 +1,213 @@
+import 'dart:ui' show PictureRecorder, ImageByteFormat;
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
+import 'fidelity_reading_probe.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    final bytes = await File(
+      'assets/fonts/LXGWWenKaiLite-Medium.ttf',
+    ).readAsBytes();
+    await (FontLoader(
+      'LXGWWenKai',
+    )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+  });
+  birthTest();
+  for (final age in ['middle', 'candidate']) {
+    testWidgets('两种方向逐窗双击并排除透明外角 $age', (tester) async {
+      const base =
+          'build/qa/fidelity-execution-baseline/mobile-component-review-short-landscape/project';
+      final hits = <String>[];
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      for (final view in FidelityReadingView.values) {
+        final asset = (await tester.runAsync(
+          () => IllustratedArtAsset.load(
+            '$base/tree_fidelity_$age/tree_art.json',
+            readingView: view,
+            readingViewport: const Size(360, 744),
+            read: (path) async =>
+                ByteData.sublistView(await File(path).readAsBytes()),
+          ),
+        ))!;
+        addTearDown(asset.dispose);
+        for (final size in [const Size(360, 744), const Size(756, 369)]) {
+          await tester.binding.setSurfaceSize(size);
+          await tester.pumpWidget(
+            FidelityReadingProbe(asset: asset, view: view, onOpen: hits.add),
+          );
+          final recorder = PictureRecorder();
+          final seats = asset.drawReading(Canvas(recorder), size, view: view);
+          recorder.endRecording().dispose();
+          expect(seats.length, view == FidelityReadingView.lowerPair ? 2 : 1);
+          for (final entry in seats.entries) {
+            final paper = entry.value.paper;
+            final inner = Rect.fromCenter(
+              center: paper.center,
+              width: paper.width * .55,
+              height: paper.height * .55,
+            );
+            Future<void> check(Offset p, bool inside) async {
+              hits.clear();
+              await tester.tapAt(p);
+              await tester.pump(const Duration(milliseconds: 80));
+              await tester.tapAt(p);
+              await tester.pump(const Duration(milliseconds: 350));
+              expect(
+                hits,
+                inside ? [entry.key] : <String>[],
+                reason: '$size ${entry.key} $p',
+              );
+            }
+
+            for (final p in [
+              paper.center,
+              inner.topLeft,
+              inner.topRight,
+              inner.bottomLeft,
+              inner.bottomRight,
+            ]) {
+              await check(p, true);
+            }
+            for (final p in [
+              paper.topLeft,
+              paper.topRight,
+              paper.bottomLeft,
+              paper.bottomRight,
+            ]) {
+              await check(Offset.lerp(p, paper.center, .005)!, false);
+            }
+          }
+        }
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
+  }
+}
+
+void birthTest() {
+  testWidgets('独立章牌出生时同帧裁剪，其他节牌不变', (tester) async {
+    const base =
+        'build/qa/fidelity-execution-baseline/mobile-component-review-short-landscape/project';
+    const size = Size(360, 744);
+    final asset = (await tester.runAsync(
+      () => IllustratedArtAsset.load(
+        '$base/tree_fidelity_middle/tree_art.json',
+        readingViewport: size,
+        read: (path) async =>
+            ByteData.sublistView(await File(path).readAsBytes()),
+      ),
+    ))!;
+    addTearDown(asset.dispose);
+    await tester.binding.setSurfaceSize(size);
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final opened = <String>[];
+    Future<void> show(String id) async {
+      await tester.pumpWidget(
+        FidelityReadingProbe(
+          asset: asset,
+          view: FidelityReadingView.lowerPair,
+          onOpen: opened.add,
+          labelIds: {'chapter-b': 'chapter30', 'section-b': id},
+          allIds: const {'chapter30', 'old', 'new'},
+        ),
+      );
+    }
+
+    final initial = PictureRecorder();
+    final center = asset
+        .drawReading(Canvas(initial), size)['section-b']!
+        .paper
+        .center;
+    initial.endRecording().dispose();
+    Future<void> tap() async {
+      await tester.tapAt(center);
+      await tester.pump(const Duration(milliseconds: 80));
+      await tester.tapAt(center);
+      await tester.pump(const Duration(milliseconds: 350));
+    }
+
+    await tester.pumpWidget(
+      FidelityReadingProbe(
+        asset: asset,
+        view: FidelityReadingView.lowerPair,
+        onOpen: opened.add,
+        labelIds: const {'chapter-b': 'chapter30', 'section-b': 'old'},
+        allIds: const {'chapter30', 'old'},
+      ),
+    );
+    await tap();
+    expect(opened, ['old']);
+    await show('new');
+    await tester.pump(const Duration(milliseconds: 350));
+    await tap();
+    expect(opened, ['old']);
+    await show('new');
+    await tester.pump(const Duration(milliseconds: 620));
+    await tap();
+    await show('old');
+    await tap();
+    await show('new');
+    await tap();
+    expect(opened, ['old', 'new', 'old', 'new']);
+    await tester.pumpWidget(const SizedBox.shrink());
+    final paths = <String, Path>{};
+    final frames = <int>[];
+    final strip = PictureRecorder();
+    final canvas = Canvas(strip)
+      ..drawColor(const Color(0xFFF5EAD0), BlendMode.src);
+    Rect? section;
+    for (final progress in [0.0, .25, .65, .8, 1.0]) {
+      final recorder = PictureRecorder();
+      final seats = asset.drawReading(
+        Canvas(recorder),
+        size,
+        paperPaths: paths,
+        growthProgress: {'chapter-b': progress},
+      );
+      final picture = recorder.endRecording();
+      final bytes = (await tester.runAsync(() async {
+        final image = await picture.toImage(360, 744);
+        final data = await image.toByteData();
+        image.dispose();
+        return data!.buffer.asUint8List();
+      }))!;
+      canvas.save();
+      canvas.clipRect(Offset.zero & size);
+      canvas.drawPicture(picture);
+      canvas.restore();
+      canvas.translate(size.width, 0);
+      picture.dispose();
+      frames.add(Object.hashAll(bytes));
+      section ??= paths['section-b']!.getBounds();
+      expect(paths['section-b']!.getBounds(), section);
+      final paper = seats['chapter-b']!.paper;
+      if (progress <= .65) {
+        expect(paths.containsKey('chapter-b'), false);
+      } else {
+        final path = paths['chapter-b']!;
+        expect(path.contains(paper.bottomCenter - const Offset(0, 30)), true);
+        expect(
+          path.contains(paper.topCenter + const Offset(0, 30)),
+          progress == 1,
+        );
+      }
+    }
+    final result = strip.endRecording();
+    if (const bool.fromEnvironment('EXPORT_FRAMES')) {
+      await tester.runAsync(() async {
+        final image = await result.toImage(1800, 744);
+        final png = await image.toByteData(format: ImageByteFormat.png);
+        image.dispose();
+        await File(
+          'build/qa/reading-birth.png',
+        ).writeAsBytes(png!.buffer.asUint8List());
+      });
+    }
+    result.dispose();
+    expect(frames.toSet(), hasLength(5));
+  });
+}

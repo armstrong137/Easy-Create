@@ -5,6 +5,8 @@
 
 ## 2026-11-05 当前调查与后续实施入口
 
+2026-12-12：真机先列待测，独立桌面任务并行。IllustratedArtAsset.drawReading 可按席位传入出生进度并输出同帧纸窗路径。fidelity_reading_probe.dart 在无数据库样件管理标签 ID 和双击，fidelity_growth.dart 只试验幼苗早期伸展。两者均未切入正式大纲，移动复验包仍为此前的静态版。
+
 2026-11-23：二维候选的资源加载与静态绘制已迁入大纲模块的 `illustrated_art_asset.dart` 与 `illustrated_art_tree.dart`，独立预览直接复用。正式大纲接入仍按执行计划门禁进行。
 
 用户要求查清渲染参考与测试画面的落差，并交付可接力执行的最终方案，明确魔树不必使用3D。本轮已核对正式与实验链路：造型重建、二次调色/光照、实验丢失深度和验证入口不一致是已证实问题；同源PNG在Windows Flutter原图/恒等UV网格测试中RGBA误差为0，不能据此替代实体手机验证。

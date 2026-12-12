@@ -1,0 +1,44 @@
+[
+  {
+    "age": "seedling",
+    "source": "seedling-short-root-candidate-v1",
+    "pages": 1,
+    "patches": 1,
+    "ports": 0,
+    "plaques": 0,
+    "visible": 319792,
+    "croppedTrace": 3181,
+    "croppedMaxAlpha": 7,
+    "missing": 0,
+    "duplicate": 0,
+    "changed": 0
+  },
+  {
+    "age": "middle",
+    "source": "middle-reference-bridge-v1",
+    "pages": 16,
+    "patches": 10,
+    "ports": 4,
+    "plaques": 4,
+    "visible": 350858,
+    "croppedTrace": 0,
+    "croppedMaxAlpha": 0,
+    "missing": 0,
+    "duplicate": 0,
+    "changed": 0
+  },
+  {
+    "age": "candidate",
+    "source": "mature-reference-cutout-v1",
+    "pages": 17,
+    "patches": 10,
+    "ports": 4,
+    "plaques": 4,
+    "visible": 682359,
+    "croppedTrace": 0,
+    "croppedMaxAlpha": 0,
+    "missing": 0,
+    "duplicate": 0,
+    "changed": 0
+  }
+]

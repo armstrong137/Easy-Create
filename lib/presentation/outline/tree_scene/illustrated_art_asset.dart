@@ -6,7 +6,13 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart' show kIsWasm, kIsWeb;
 import 'package:flutter/services.dart';
 
-typedef _ReadingPlacement = ({ui.Offset pivot, double scale, ui.Offset shift});
+typedef _ReadingPlacement = ({
+  ui.Offset pivot,
+  double scale,
+  ui.Offset shift,
+  double support,
+  ui.Rect? reveal,
+});
 
 enum FidelityReadingView { lowerPair, upperChapter, upperSection }
 
@@ -123,6 +129,8 @@ _manifestReading(
     placements: {
       for (final id in bounds.keys)
         id: (
+          support: 1,
+          reveal: null,
           pivot: pivots[id]!,
           scale: scales[id]! / projection,
           shift: anchors[id]! - pivots[id]!,
@@ -607,11 +615,14 @@ class IllustratedArtAsset {
   Map<String, ({ui.Rect frame, ui.Rect paper, double fontSize})> drawReading(
     ui.Canvas target,
     ui.Size viewport, {
+    Map<String, ui.Path>? paperPaths,
+    Map<String, double> growthProgress = const {},
     bool showDetail = true,
     FidelityReadingView view = FidelityReadingView.lowerPair,
     bool showRootGlow = false,
     bool debugOverlay = false,
   }) {
+    paperPaths?.clear();
     final manifest = _manifestReading(
       viewport,
       canvas,
@@ -664,11 +675,45 @@ class IllustratedArtAsset {
               projected.top.clamp(64, viewport.height - 64 - projected.height) -
                   projected.top,
             );
+      final progress = growthProgress[id] ?? 1.0;
+      final fraction = ((progress - .65) / .35).clamp(0.0, 1.0);
+      final reveal = progress >= 1
+          ? null
+          : ui.Rect.fromLTRB(
+              frame.left,
+              frame.bottom - frame.height * fraction,
+              frame.right,
+              frame.bottom,
+            );
       placements[id] = (
+        support: (progress / .65).clamp(0.0, 1.0),
+        reveal: reveal,
         pivot: pivot,
         scale: scale,
         shift: screenShift / projection,
       );
+      if (paperPaths != null && fraction > 0) {
+        // 复用纸窗裁剪轮廓，外接矩形包含透明框角。
+        final patch = _patches.singleWhere(
+          (item) => item['id'] == plaque['paperPatchId'],
+        );
+        final points = _points(patch['restXY'] as List);
+        // 纸窗是逐行取样的直角轮廓。水平裁线只截断竖边，避免数千段路径求交失败。
+        if (reveal == null || reveal.top < paper.bottom) {
+          final visible = <ui.Offset>[];
+          for (final point in points) {
+            final local = reveal == null
+                ? point
+                : ui.Offset(point.dx, math.max(point.dy, reveal.top));
+            visible.add(
+              origin +
+                  (pivot + (local - pivot) * scale) * projection +
+                  screenShift,
+            );
+          }
+          paperPaths[id] = ui.Path()..addPolygon(visible, true);
+        }
+      }
       sizes[id] = (
         frame: projected.shift(screenShift),
         paper: project(paper).shift(screenShift),
@@ -785,7 +830,8 @@ class IllustratedArtAsset {
                 (_points(point).single - placement.pivot) * placement.scale,
           _ => tip + placement.shift,
         };
-        final after = end - root;
+        if (placement.support == 0) continue;
+        final after = (end - root) * placement.support;
         final square = before.distanceSquared;
         final real = (after.dx * before.dx + after.dy * before.dy) / square;
         final imaginary =
@@ -848,6 +894,7 @@ class IllustratedArtAsset {
         target.translate(moved.dx, moved.dy);
         target.scale(placement.scale);
         target.translate(-pivot.dx, -pivot.dy);
+        if (placement.reveal case final clip?) target.clipRect(clip);
       }
       final clip = patch['frameClip'] as Map?;
       if (clip != null) {
@@ -904,7 +951,7 @@ class IllustratedArtAsset {
       shader.dispose();
       if (plaque != null) {
         final title = titles[plaque['id']];
-        if (title != null && title.isNotEmpty) {
+        if (placement?.reveal == null && title != null && title.isNotEmpty) {
           final paper = byId[plaque['paperPatchId']];
           final window = paper == null
               ? _boundPoints(plaque['paperBindings'] as List, xy, indices)

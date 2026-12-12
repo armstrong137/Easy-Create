@@ -1600,3 +1600,31 @@ node tools/tree_scene/scripts/export-fidelity-root-neck-residual.mjs "$qa/mobile
 [包核对](短横屏留边双端复验包核对.json) · [前后哈希](短横屏归档复拍.json) · [左旧右新](短横屏章框前后.png)。对照图从上到下为中龄双牌、中龄上章、成熟双牌、成熟上章。另两尺寸为 430×932 和 932×430。
 
 下一批使用 build/qa/fidelity-execution-baseline/mobile-component-review-short-landscape/ 中的 G1-component-review.apk 与 G1-short-landscape-source-utf8.zip。先按验收手册完成双端 G0 原图对照，再在同机记录真实安全区、DPR 和三龄全景、最大近景以及上述四镜。核对章框上下各留至少 64 逻辑像素、纸窗末行无遮挡、双牌挂接可辨和全景根冠完整。若缺边，先复算实际安全区内高度与框高，再核对相机缩放。若只有文字发糊，核对原始截图与实际解码尺寸。保留原始截图与设备信息，按手册逐项签核。
+
+### 2026-12-12 三龄并行验证记录
+
+沿用短横屏静态包的素材。阅读试验调用当前工作树的组件，旧 APK 和 ZIP 未包含本次交互代码。Android 和 iPhone 实体机均待测。
+
+1. [分层](短横屏三龄分层.json)与[观察点](短横屏三龄实体观察.json)。三龄清单核对 1、16、17 页。中龄 350858 和成熟 682359 个非透明像素在源坐标逐一比对，四层无缺失、重复或 RGBA 变化。幼苗 319792 个非透明像素中有 3181 个在裁区外，最高 alpha 7。只评价原位源像素，不能推断近景补绘和 GPU 输出。中龄、成熟母稿已变化，旧坐标作废。新 18 点与 12 条局部轴的 4442 个沿线样本检查 3×3 邻域，三龄各自最低 alpha 236、244、252。点位为人工观察，尚不能证明跨龄解剖归属。
+2. [幼苗早期伸展短片](幼苗早期伸展.mp4)。固定相机，原图固定 UV，五姿态，160 个三角形逐区间检查面积内部极值及反例，101 个状态检查根趾及杈点。151 个实绘状态覆盖树龄 0–0.18，原点经当前三角重心投影，根颈、左肩、左外、右上枝、左根、右根最低 alpha 分别为 253、253、250、253、250、249。每秒编码 30 帧，非实机性能。已存在枝叶同步伸展，尚无新枝和独立展叶。
+3. [中龄章牌五帧](中龄章牌展开五帧.png)。从左至右进度 0、.25、.65、.8、1。仅中龄左下章牌有独立承托页，前 65% 伸展，后 35% 木框及纸窗向上展开，文字最后绘制。其他原位枝牌只验证纸面展开，不能计为独立木枝长出。矩形负例在 360×744 的 (29.0,283.9) 错开章牌。改用实际纸窗和裁线后，中龄及成熟在 360×744 和 756×369 的四席各测中心、四个内点、四个透明角，共 144 组双击符合预期。独立组件以测试标签 ID 播放 1400ms，已有节、新节和历史返回均已验证。测试为 Flutter 指针事件，未写数据库。
+4. 地址回归锁定现有 OrganicTreeFrame 从 100 章增至 1000 章前百点稳定、千点唯一、990 个冠层地址、完整父链和十二处边界索引。尚未绑定新手绘冠层。全库 flutter test --no-pub test 得 365 通过、11 跳过、2 失败。从 bde26a8 导出大纲源码、pubspec、旧替身及两个测试独立复现。realtime_tree_single_path_test 禁止旧视口已有的 ShaderMask，tree_scene_asset_test 检查旧 age_5.webp 左边距实测 0，要求至少 22.5。未改断言和旧资产。
+
+#### 复跑
+
+先保留 build/qa/fidelity-execution-baseline/mobile-component-review-short-landscape/project。如缺失，在该目录恢复上节登记 ZIP 内三龄 tree_fidelity_* 目录，核对包哈希。不要以旧根颈版本替代。项目根目录 PowerShell 执行以下命令，最后一项本次 23 项通过。部分既有测试另依赖本地历史试件。
+
+```powershell
+node tools/tree_scene/scripts/audit-current-fidelity-layers.mjs
+node tools/tree_scene/scripts/audit-current-fidelity-landmarks.mjs
+$tests = Get-ChildItem tools/tree_scene/fidelity*test.dart | ForEach-Object FullName
+flutter test --no-pub -r expanded --dart-define=EXPORT_FRAMES=true @tests test/fidelity_chapter_address_test.dart
+```
+
+结果从 build/qa/reading-birth.png 和 build/qa/fidelity-execution-baseline/seedling-extension/000.png 至 150.png 读取。短片按 544×744、底色 #F5EAD0 合成，时间为帧号除以 30，年龄为帧号乘 0.0012。
+
+#### 继续实施
+
+- 先建立幼苗与中龄的共用接点表。逐段对照左肩、左外、右上和两前根的源像素与遮挡。当前右上枝延续只是假设，低右枝单独制作出生域。不能证明同一木体时先补齐隐藏枝面，再导出 UV 和父三角。禁止整树跨图淡化。
+- 以新的接点表替换早期网格试验的人工参数，按任务 4 做每段面积、出生前后、材质 alpha 与 0–1 全龄实绘。同步补齐其余承托页和真实文字布局，复用同帧纸窗路径，增加镜头补间、长标题、章节点映射与历史窗口验证。
+- 旧地址回归作为约束，按任务 5 将四象限绑定到新冠层实体模板。独立通过后再验证正式路径。设备子项待测，不能以桌面证据签核 G0—G5 或 A2。
