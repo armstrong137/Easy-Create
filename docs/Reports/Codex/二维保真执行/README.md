@@ -1690,3 +1690,12 @@ flutter test --no-pub --dart-define=EXPORT_FRAMES=true tools/tree_scene/fidelity
 3. 重跑全龄与枝牌，增加同场章牌出生和相机切换，按执行计划复核四图与短片。第二套仍拒绝即停止该造型。通过后方可接正式数据。真机两端待测。
 
 专项 37 项通过，改动 Dart 静态检查及源稿挂点、分层审计通过。全库 367 通过、11 跳过、2 个旧失败（旧版大纲 ShaderMask 限制、age_5.webp 安全边）。未改旧断言。
+
+## 2026-12-12 幼苗完整源稿采样
+
+[叶缘和误差图](幼苗叶缘前后与误差.png) 上排左为旧复验包，右为修复后，下排对应直绘误差。900×1280 DPR3，物理像素裁区 (1150,1650,400,460)。旧版有锯齿，右侧细叶脉更清晰。[四组新对照](幼苗完整采样对照.json) 逐像素相同。
+
+1. 旧包 mobile-component-review-short-landscape 的 UV 只覆盖 alpha≥8 的包围框，另损失 3181 个极淡像素。组件先把 1222 像素高的主体压至 810，再由镜头放大。以旧清单复测，原尺寸与 360、430、900 宽 DPR3 分别有 260281、85368、122142、534561 个预乘 RGBA 像素不同。仅扩大 UV 仍有大面积差异。
+2. 参考导出及移动预览都保留完整 1086×1448 UV。原构图中心和地线不动。单页幼苗在最终变换下高质量直绘，不再生成缩小的中间缓存。已核对两种导出的幼苗 pages、patches 一致，移动脚本中龄清单与修改前一致。原图文件未改。
+3. 运行 flutter test --no-pub tools/tree_scene/fidelity_seed_rest_test.dart。用 node tools/tree_scene/scripts/compare-fidelity-png.mjs build/qa/seed-rest/900-master.png build/qa/seed-rest/900-actual.png --out build/qa/seed-rest/diff900 复验，另换 1086、360、430。两侧使用同一平移和等比缩放，直绘侧独立按原稿坐标计算。drawImageRect 与变换后 drawImage 的浮点舍入有差异，禁止混作同条件。旧包作为负例保留。
+4. 6 项导出、38 项专项、改动 Dart 分析通过。全库单独重跑 367 通过、11 跳过、2 个既有失败。避免两条 Flutter 命令同时写测试缓存。下一步在新目录重建带章牌的三龄移动候选，复核阅读镜头实际补绘层和原稿差异，分开记录有意细节与误差。未更换正式入口，双端待测。

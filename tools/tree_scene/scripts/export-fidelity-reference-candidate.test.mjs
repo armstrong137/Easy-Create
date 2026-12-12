@@ -29,8 +29,11 @@ test('从仓库源稿重建三龄静态候选', (t) => {
   assert.deepEqual(auditFidelityArt(seedlingPath), {pages: 1, patches: 1, ports: 0, plaques: 0});
   const seedling = JSON.parse(readFileSync(seedlingPath));
   assert.equal(seedling.masterSha256, 'fc430a289c9bb45e7b96706df34084adb5e19e267462b36520a59ca22d4ed810');
-  assert.deepEqual(seedling.patches[0].uvXY, [130, 94, 917, 94, 917, 1316, 130, 1316]);
-  assert.equal(seedling.patches[0].restXY[5], 1178);
+  assert.deepEqual(seedling.patches[0].uvXY, [0, 0, 1086, 0, 1086, 1448, 0, 1448]);
+  const [x, y, right, , , bottom] = seedling.patches[0].restXY;
+  assert.equal(y + 1316 * 810 / 1222, 1178);
+  assert.equal(x + 523.5 * 810 / 1222, 627);
+  assert.ok(Math.abs((right - x) / 1086 - (bottom - y) / 1448) < 1e-12);
 });
 
 test('分层选项复现移动复验包的成熟纹理', (t) => {

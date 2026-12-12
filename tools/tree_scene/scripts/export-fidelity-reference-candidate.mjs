@@ -145,7 +145,8 @@ const ages = [0, .18, .42, .7, 1];
   const canvas = [1254, 1254];
   // 沿用移动复验包的幼苗画布和接地线。
   const origin = [canvas[0] / 2 - (l + r) * scale / 2, 1178 - b * scale];
-  const uvXY = [l, t, r, t, r, b, l, b];
+  // 透明度阈值仅决定构图。完整保留边界外的薄叶和根须。
+  const uvXY = [0, 0, seed.width, 0, seed.width, seed.height, 0, seed.height];
   const restXY = uvXY.map((value, i) => value * scale + origin[i % 2]);
   const dir = resolve(output, 'seedling');
   mkdirSync(dir, {recursive: true});

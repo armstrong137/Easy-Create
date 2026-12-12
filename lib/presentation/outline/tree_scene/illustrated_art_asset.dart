@@ -541,6 +541,13 @@ class IllustratedArtAsset {
   int get plaqueCount => _plaques.length;
 
   Future<void> _composeRest() async {
+    // 单页幼苗不需要合层，避免先缩到构图尺寸再由设备放大。
+    if (_patches.length == 1 &&
+        _patches.single['id'] == 'age-tree' &&
+        _plaques.isEmpty &&
+        (_patches.single['uvXY'] as List).take(2).every((n) => n == 0)) {
+      return;
+    }
     // 先在母稿像素网格合层，避免缩放时分别对透明分区边缘滤波。
     final recorder = ui.PictureRecorder();
     _draw(ui.Canvas(recorder), includePlaques: false, titles: const {});
@@ -861,6 +868,28 @@ class IllustratedArtAsset {
       final uv = _points(patch['uvXY'] as List);
       final indices = (patch['indices'] as List).cast<int>();
       final page = _pages[patch['pageId']]!;
+      if (patch['id'] == 'age-tree' &&
+          _patches.length == 1 &&
+          xy.length == 4 &&
+          _nativeRectangle(uv, uv, indices, page) &&
+          xy[1] == ui.Offset(xy[2].dx, xy[0].dy) &&
+          xy[3] == ui.Offset(xy[0].dx, xy[2].dy) &&
+          xy[2].dx > xy[0].dx &&
+          xy[2].dy > xy[0].dy) {
+        target.save();
+        target.translate(xy.first.dx, xy.first.dy);
+        target.scale(
+          (xy[2].dx - xy[0].dx) / page.width,
+          (xy[2].dy - xy[0].dy) / page.height,
+        );
+        target.drawImage(
+          page,
+          ui.Offset.zero,
+          ui.Paint()..filterQuality = ui.FilterQuality.high,
+        );
+        target.restore();
+        continue;
+      }
       if (plaque == null &&
           xy.length == 4 &&
           _nativeRectangle(xy, uv, indices, page)) {

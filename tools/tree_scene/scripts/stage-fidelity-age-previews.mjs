@@ -174,10 +174,13 @@ function buildAge(age, entry, visibleHeight, details = [], anchors = []) {
     });
   }
   const corners = ([l,t,r,b]) => [l,t,r,t,r,b,l,b];
+  const uvXY = corners(age === 'seedling'
+    ? [0, 0, entry.width, entry.height]
+    : [left, top, right, bottom]);
   const patches = [{
     id: 'age-tree', pageId: 'age-base', order: 0, parentPortId: null,
-    restXY: corners([left, top, right, bottom]).map(project),
-    uvXY: corners([left, top, right, bottom]), indices: [0,1,2,0,2,3],
+    restXY: uvXY.map(project),
+    uvXY, indices: [0,1,2,0,2,3],
   }];
   const plaques = [];
   const ports = [];

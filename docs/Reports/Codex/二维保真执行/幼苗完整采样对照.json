@@ -1,0 +1,46 @@
+[
+  {
+    "expectedSize": [
+      1086,
+      1448
+    ],
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0,
+    "rawContourError": 0,
+    "passed": true
+  },
+  {
+    "expectedSize": [
+      1080,
+      2232
+    ],
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0,
+    "rawContourError": 0,
+    "passed": true
+  },
+  {
+    "expectedSize": [
+      1290,
+      2796
+    ],
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0,
+    "rawContourError": 0,
+    "passed": true
+  },
+  {
+    "expectedSize": [
+      2700,
+      3840
+    ],
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0,
+    "rawContourError": 0,
+    "passed": true
+  }
+]
