@@ -29,10 +29,12 @@ $specs = @(
   @{ Id = 'G1-middle-trunk'; Dir = 'mobile-component-review-middle-v3-trunk'; Apk = 'G1-component-review.apk'; Zip = 'G1-middle-v3-trunk-source-utf8.zip'; Minimum = 34 },
   @{ Id = 'G1-mature-side-roots'; Dir = 'mobile-component-review-mature-side-roots'; Apk = 'G1-component-review.apk'; Zip = 'G1-mature-side-roots-source-utf8.zip'; Minimum = 36 },
   @{ Id = 'G1-lower-wood'; Dir = 'mobile-component-review-lower-wood'; Apk = 'G1-component-review.apk'; Zip = 'G1-lower-wood-source-utf8.zip'; Minimum = 38 },
-  @{ Id = 'G1-root-neck-half'; Dir = 'mobile-component-review-root-neck-half'; Apk = 'G1-component-review.apk'; Zip = 'G1-root-neck-half-source-utf8.zip'; Minimum = 38 }
+  @{ Id = 'G1-root-neck-half'; Dir = 'mobile-component-review-root-neck-half'; Apk = 'G1-component-review.apk'; Zip = 'G1-root-neck-half-source-utf8.zip'; Minimum = 38 },
+  @{ Id = 'G1-short-landscape'; Dir = 'mobile-component-review-short-landscape'; Apk = 'G1-component-review.apk'; Zip = 'G1-short-landscape-source-utf8.zip'; Minimum = 38 }
 )
 $reports = @()
 $resources = @{}
+$shortLandscapeInputs = @{}
 foreach ($spec in $specs) {
   $apkPath = Join-Path $base "$($spec.Dir)/$($spec.Apk)"
   $zipPath = Join-Path $base "$($spec.Dir)/$($spec.Zip)"
@@ -51,6 +53,10 @@ foreach ($spec in $specs) {
     }
     $apkAssets = Get-ZipHashes $apk $apkPrefix
     $source = Get-ZipHashes $ios
+    if ($spec.Id -in @('G1-root-neck-half', 'G1-short-landscape')) {
+      $arm64 = Get-ZipHashes $apk 'lib/arm64-v8a/'
+      $shortLandscapeInputs[$spec.Id] = @{ Source = $source; App = $arm64['libapp.so'] }
+    }
     $sourceCandidates = @($source.Keys | Where-Object {
       $_ -match '^tree_fidelity_[^/]+/|\.ttf$' -or ($_ -match '^assets/' -and $apkAssets.ContainsKey($_))
     })
@@ -153,6 +159,23 @@ foreach ($name in $halfHashes.Keys) {
   if ($half[$name] -ne $halfHashes[$name]) { throw "半强度根颈复验资产哈希不符 $name" }
 }
 
+$short = $resources['G1-short-landscape']
+$shortChanged = @((@($half.Keys) + @($short.Keys)) | Sort-Object -Unique | Where-Object {
+  !$half.ContainsKey($_) -or !$short.ContainsKey($_) -or $half[$_] -ne $short[$_]
+})
+if ($shortChanged.Count) { throw "短横屏复验包素材有变更：$shortChanged" }
+$oldSource = $shortLandscapeInputs['G1-root-neck-half'].Source
+$newSource = $shortLandscapeInputs['G1-short-landscape'].Source
+$sourceChanged = @((@($oldSource.Keys) + @($newSource.Keys)) | Sort-Object -Unique | Where-Object {
+  !$oldSource.ContainsKey($_) -or !$newSource.ContainsKey($_) -or $oldSource[$_] -ne $newSource[$_]
+})
+$shortComponent = 'lib/presentation/outline/tree_scene/illustrated_art_asset.dart'
+if ((Compare-Object @('README.md', $shortComponent) $sourceChanged) -or
+    $newSource[$shortComponent] -ne '701a9f7c46f033eb144ef8b6986fea2363f3bc5622d6be2a926c40b8aa65c50f' -or
+    $shortLandscapeInputs['G1-short-landscape'].App -eq $shortLandscapeInputs['G1-root-neck-half'].App) {
+  throw "短横屏复验源码或 Android 应用二进制不符：$sourceChanged"
+}
+
 $webDir = Join-Path $base 'latest-reference-comparison-web/root-native-color-full-review'
 $rows = @(Get-Content -LiteralPath (Join-Path $webDir 'audit.json') -Raw | ConvertFrom-Json)
 $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
@@ -183,5 +206,5 @@ foreach ($row in $rows) {
 if (!$seen.SetEquals($requiredShots) -or $webAssets -lt $requiredShots.Count) {
   throw '桌面截图或资源记录不全'
 }
-[pscustomobject]@{ packages = $reports; g1Changed = $changed; middleChanged = $middleChanged; trunkChanged = $trunkChanged; rootsChanged = $rootsChanged; lowerChanged = $lowerChanged; halfChanged = $halfChanged; desktopShots = $rows.Count; desktopAssetResponses = $webAssets } |
+[pscustomobject]@{ packages = $reports; g1Changed = $changed; middleChanged = $middleChanged; trunkChanged = $trunkChanged; rootsChanged = $rootsChanged; lowerChanged = $lowerChanged; halfChanged = $halfChanged; shortChanged = $shortChanged; shortSourceChanged = $sourceChanged; desktopShots = $rows.Count; desktopAssetResponses = $webAssets } |
   ConvertTo-Json -Depth 4
