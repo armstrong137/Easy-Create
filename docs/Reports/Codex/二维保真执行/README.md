@@ -1782,3 +1782,11 @@ flutter test --no-pub --dart-define=CANOPY_AUDIT=true tools/tree_scene/fidelity_
 
 执行 flutter test --no-pub --dart-define=EXPORT_FRAMES=true tools/tree_scene/fidelity_late_test.dart。原版第 220 帧右侧 456 行纵横伸展比 2.93，单改侧冠导致上部拉丝，撤销该试验。late_sections.json 重新布置顶部至侧冠的母稿接点，原图 20 个起点 alpha 均至少 240。共同舒展后，第 220 帧与 0.72 至 1 的全部关键姿态在 0 至 817 行左右外段纵横伸展比均不超过 2.5。该比例未覆盖出生到首个展开姿态的区间、剪切和中心木质变形。四宽成熟终点像素一致，六冠双向 16 帧微动通道差至多 1，未检出实体变洞。
 build/qa/late/unfold.mp4 为 301 帧实绘，220-check.jpg 左旧右新，roll.jpg 上旧下新。新叶团比外围原有叶片细密，下一步核对叶片尺度和中心遮挡。未签收整体视觉。按六冠流程构建 mobile-live-canopy/Live-canopy-unfold.apk 和 Live-canopy-unfold-source.zip，v2 签名、11 项资源及 62 个源包文件通过，见 unfold-verification.json。iOS 未编译，双端真机待测。
+
+### 2026-12-12 三龄静态复验从仓库重建
+
+[正视与承托对照](三龄复建正视与承托对照.png) 从左到右为批准正视、成熟全景、批准承托、成熟下双牌。两幅候选使用 430×839 DPR3 Flutter 透明输出，加羊皮底缩略展示。全景可见根间空隙与曲干，近景章框偏宽、底托到主干间露枝明显短于参考，尚未满足艺术准入。下一步对照 chapter-compact-support-v1 和已登记承托源片，在同镜头下核对底托长度、纸窗高度、实体挂点与近景采样。保留原始复验包作对照。
+
+1. 在项目根目录运行 node --test tools/tree_scene/scripts/export-fidelity-reference-candidate.test.mjs。7 项通过。新增独立临时目录复建测试，冻结三份 tree_art.json 的 SHA-256 并按清单审计纹理。先导出三龄完整分层，再叠加中龄承托与下干、成熟侧根、两龄高清根木、成熟半强度根颈。遗漏最后一步会得到 777ee919 开头的旧清单，本次复建为 3cc12ac9 开头。
+2. 执行 ./tools/tree_scene/scripts/stage-fidelity-full-uv.ps1。无需保留旧短横屏复验工程。默认目标供 flutter test --no-pub tools/tree_scene/fidelity_full_uv_test.dart tools/tree_scene/fidelity_paper_pixels_test.dart 使用，3 项通过。另用 -target build/qa/fidelity-execution-baseline/clean-full-uv/project 从空目录复验。依赖 Flutter SDK 和 tools/tree_scene 已安装的 Node 依赖。
+3. 进入新工程执行 flutter pub get --offline 及 flutter build apk --release --no-pub --dart-define=TREE_FIDELITY_REVIEW_CONTROLS=true --dart-define=TREE_FIDELITY_BUNDLED_MASTERS=true。调试密钥签名，v2 核验通过。APK SHA-256 为 DC0A25603D83D85AB0955FB9298BB844392AA7ECE75B90632B72D38067141264。逐文件比较旧复验工程三龄目录、assets 和字体与新工程、APK 的 assets/flutter_assets，中文文件名按 URI 编码，41 项相同。iOS 已生成工程，未编译，两端真机待测。此步骤未切换正式大纲。

@@ -1,22 +1,31 @@
+param([string]$target='build/qa/fidelity-execution-baseline/mobile-component-review-full-uv/project')
 $ErrorActionPreference='Stop'
-# 从冻结复验包继承两龄分层、补绘与平台壳，幼苗和组件使用当前工作树。
-$base='build/qa/fidelity-execution-baseline'
-$source="$base/mobile-component-review-short-landscape/project"
-$target="$base/mobile-component-review-full-uv/project"
 $scene='lib/presentation/outline/tree_scene'
 $art='assets/source/magic_tree/fidelity_v1'
+# 仅在空白平台目录生成 Flutter 外壳，复验包与正式应用使用不同的标识。
+if(!(Test-Path "$target/android") -and !(Test-Path "$target/ios")){
+ flutter create --no-pub --project-name novel_app --platforms android,ios $target
+ if($LASTEXITCODE){throw '平台工程生成失败'}
+}
+$android=Resolve-Path "$target/android/app/build.gradle.kts"
+$ios=Resolve-Path "$target/ios/Runner.xcodeproj/project.pbxproj"
+$gradle=[IO.File]::ReadAllText($android).Replace('applicationId = "com.example.novel_app"','applicationId = "com.easycreate.fidelity_g1candidate"')
+$xcode=[IO.File]::ReadAllText($ios).Replace('com.example.novelApp','com.easycreate.fidelityG1Candidate')
+if(!$gradle.Contains('applicationId = "com.easycreate.fidelity_g1candidate"') -or !$xcode.Contains('PRODUCT_BUNDLE_IDENTIFIER = com.easycreate.fidelityG1Candidate;')){throw '复验包标识不匹配'}
+[IO.File]::WriteAllText($android,$gradle)
+[IO.File]::WriteAllText($ios,$xcode)
 New-Item -Type Directory -Force "$target/$scene"|Out-Null
-foreach($item in 'android','ios','assets','tree_fidelity_candidate','tree_fidelity_middle','LXGWWenKaiLite-Medium.ttf','pubspec.yaml','pubspec.lock'){
- if($item -in 'ios','android' -and (Test-Path "$target/$item")){continue}
- Copy-Item "$source/$item" $target -Recurse -Force -Exclude '.gradle','.kotlin','ephemeral','build'
+Copy-Item "$PSScriptRoot/fidelity-full-uv.pubspec.yaml" "$target/pubspec.yaml"
+Copy-Item assets/fonts/LXGWWenKaiLite-Medium.ttf $target
+foreach($file in 'assets/source/magic_tree/references/树形正视图.png',"$art/raw/mature-master-v2.png","$art/raw/seedling-source-v2.png"){
+ New-Item -Type Directory -Force (Split-Path "$target/$file")|Out-Null
+ Copy-Item $file "$target/$file"
 }
 Copy-Item tools/tree_scene/fidelity_candidate_preview.dart "$target/lib/main.dart"
 Copy-Item tools/tree_scene/fidelity_candidate_query_*.dart "$target/lib"
 Copy-Item "$scene/illustrated_art_*.dart" "$target/$scene"
-node tools/tree_scene/scripts/export-fidelity-reference-candidate.mjs "$base/full-uv-export" --layered
-if ($LASTEXITCODE) {throw '导出失败'}
-New-Item -Type Directory -Force "$target/tree_fidelity_seedling"|Out-Null
-Copy-Item "$base/full-uv-export/seedling/*" "$target/tree_fidelity_seedling"
+node tools/tree_scene/scripts/export-fidelity-full-uv.mjs $target
+if ($LASTEXITCODE){throw "导出失败"}
 $ages=(Get-Content "$art/current_age_ports.json" -Encoding utf8 -Raw|ConvertFrom-Json).ages
 foreach($i in 0..2){
  $bundle=@('seedling','middle','candidate')[$i]

@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-12 23:45:02　对应提交：811e8db 之后的工作区状态
+> 生成时间：2026-12-12 23:51:01　对应提交：e74a69a 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     340
-  Nodes:     9,321
-  Edges:     30,470
-  DB Size:   39.57 MB
+  Files:     342
+  Nodes:     9,336
+  Edges:     30,516
+  DB Size:   39.65 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,000
-  constant        1,976
+  function        2,001
+  constant        1,983
   method          1,971
-  import          1,407
+  import          1,413
   variable        1,010
   class           564
-  file            332
+  file            333
   enum_member     32
   type_alias      19
   enum            8
@@ -34,12 +34,12 @@ Nodes by Kind:
 
 Files by Language:
   dart            162
-  javascript      122
+  javascript      123
   python          28
   kotlin          8
   xml             6
+  yaml            5
   properties      4
-  yaml            4
   swift           3
   typescript      2
   c               1
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (340 files):
+Project Structure (342 files):
 
 |-- .agents
 |   `-- skills
@@ -357,6 +357,7 @@ Project Structure (340 files):
 |       |   |-- compare-fidelity-png.test.mjs (javascript, 15 symbols)
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
 |       |   |-- export-fidelity-bright-root-candidate.mjs (javascript, 43 symbols)
+|       |   |-- export-fidelity-full-uv.mjs (javascript, 15 symbols)
 |       |   |-- export-fidelity-lower-wood-detail.mjs (javascript, 14 symbols)
 |       |   |-- export-fidelity-mature-side-roots.mjs (javascript, 20 symbols)
 |       |   |-- export-fidelity-middle-rear-canopy-detail.mjs (javascript, 54 symbols)
@@ -368,6 +369,7 @@ Project Structure (340 files):
 |       |   |-- export-fidelity-root-neck-residual.mjs (javascript, 21 symbols)
 |       |   |-- export-fidelity-static-candidate.mjs (javascript, 89 symbols)
 |       |   |-- extract-reference-wood-sections.mjs (javascript, 11 symbols)
+|       |   |-- fidelity-full-uv.pubspec.yaml (yaml, 0 symbols)
 |       |   |-- inspect-illustrated-atlas.mjs (javascript, 31 symbols)
 |       |   |-- prepare-live-crowns.mjs (javascript, 21 symbols)
 |       |   |-- probe-bough-deformation.mjs (javascript, 10 symbols)

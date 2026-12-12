@@ -220,3 +220,20 @@ test('完整颜色根颈页复现已复拍候选并保留成熟其他资源', (t
   candidateRoot.sha256 = baselineRoot.sha256;
   assert.deepEqual(candidate, baseline);
 });
+
+test('三龄复验工程仅用仓库输入复现全部纹理和冻结清单', (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'tree-full-uv-'));
+  t.after(() => rmSync(out, {recursive: true, force: true}));
+  execFileSync(process.execPath, [
+    fileURLToPath(new URL('export-fidelity-full-uv.mjs', import.meta.url)), out,
+  ], {cwd: out});
+  for (const [age, expected] of Object.entries({
+    seedling: 'c622e98dafb4745a11e1dff548dea7547f6dbfdb56b0487e671e11c92a436b1c',
+    middle: '219233e7713f872e6cc03b5f68376e92a62041292cd6a92cbaf9ba1366822de8',
+    candidate: '3cc12ac913fce179f571a640d7a65a866a1bbe11220455f975f9cded67e1adb8',
+  })) {
+    const file = join(out, 'tree_fidelity_' + age, 'tree_art.json');
+    assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'), expected, age);
+    auditFidelityArt(file);
+  }
+});
