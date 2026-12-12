@@ -27,6 +27,29 @@ void main() {
     ], plaque['ports']['chapter-b']['reading']);
     final tri = tree.rootTriangle;
     expect(tree.port(10), (tri.first + tri[1] + tri.last) / 3);
+    for (var i = 11; i <= 14; i++) {
+      final branch = tree.branch(i);
+      final port = tree.port(i);
+      expect((port - tree.firstAxes[i - 11].last).distance, lessThan(.001));
+      expect(branch.cell.contains(port), isTrue);
+      final steps = (branch.metric.length * 2).ceil();
+      for (var n = 0; n <= steps; n++) {
+        final p = branch.portAt(n / steps);
+        expect(
+          image.getPixel(p.dx.round(), p.dy.round()).a,
+          greaterThanOrEqualTo(248),
+          reason: '首层 $i 至挂点的木轴 $p 露空',
+        );
+      }
+      for (var y = -4; y <= 4; y++) {
+        for (var x = -4; x <= 4; x++) {
+          expect(
+            image.getPixel(port.dx.round() + x, port.dy.round() + y).a,
+            greaterThanOrEqualTo(248),
+          );
+        }
+      }
+    }
     for (var y = 620; y <= 644; y++) {
       final halfWidth = (644 - y) * 10 ~/ 24;
       for (var x = 500 - halfWidth; x <= 500 + halfWidth; x++) {

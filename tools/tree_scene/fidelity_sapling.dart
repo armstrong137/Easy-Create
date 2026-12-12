@@ -1,0 +1,197 @@
+import 'dart:ui';
+import 'fidelity_growth.dart';
+import 'fidelity_bough.dart';
+
+class SaplingGrowth {
+  SaplingGrowth(this.bridge, Map<String, dynamic> data)
+    : ages = (data['ages'] as List).cast<double>(),
+      coverY = [for (final row in data['cover']) row[0] as int],
+      cover = [for (final row in data['cover']) (row as List).cast<num>()],
+      rows = [for (final row in data['rows']) (row as List).cast<num>()];
+  final SeedlingBridge bridge;
+  final List<double> ages;
+  final List<int> coverY;
+  final List<List<num>> rows, cover;
+
+  // 木体接合后保留内层并跟随母体，避免半透明树皮下的色差在交接瞬间消失。
+  late final _inner = at(.42).young;
+  late final _innerEnd = _inner.positions
+      .map(
+        (point) =>
+            middleTrunkEnd.project(point.translate(0, 11)).translate(0, -11),
+      )
+      .toList();
+  late final middleTrunkEnd = middleTrunk(.7);
+  double get innerMinimumArea =>
+      minArea(_inner, GrowthMesh(_inner.uv, _innerEnd, _inner.indices));
+  void draw(Canvas canvas, double age, Image seed, Image middle, Image branch) {
+    if (age <= .18) {
+      final pose = seedlingPose(age);
+      canvas.save();
+      canvas.translate(544, 1325);
+      canvas.scale(810 / 1222 * 1088 / 1254);
+      canvas.translate(-523.5, -1316);
+      pose.draw(canvas, seed);
+      canvas.restore();
+    } else if (age <= .42) {
+      at(age).draw(canvas, seed, middle);
+    } else {
+      final trunk = middleTrunk(age);
+      canvas.save();
+      canvas.translate(0, -11);
+      trunk.branch?.draw(canvas, branch);
+      final t = (age - .42) / .28;
+      drawGrowthMesh(
+        canvas,
+        seed,
+        [
+          for (var i = 0; i < _innerEnd.length; i++)
+            Offset.lerp(_inner.positions[i], _innerEnd[i], t)!.translate(0, 11),
+        ],
+        _inner.uv,
+        _inner.indices,
+      );
+      trunk.draw(canvas, middle);
+      canvas.restore();
+    }
+  }
+
+  // 固定局部姿态，运行时只在线性区间内求当前坐标，便于审计每一对姿态之间的最小面积。
+  late final keys = ages.map(_pose).toList();
+
+  SaplingFrame at(double age) {
+    if (!age.isFinite || age < .18 || age > .42) throw RangeError.value(age);
+    final i = ages.indexWhere((k) => k >= age, 1) - 1;
+    final t = (age - ages[i]) / (ages[i + 1] - ages[i]);
+    final start = keys[i], end = keys[i + 1];
+    List<Offset> lerp(List<Offset> a, List<Offset> b) => [
+      for (var k = 0; k < a.length; k++) Offset.lerp(a[k], b[k], t)!,
+    ];
+    return SaplingFrame(
+      GrowthMesh(
+        start.young.uv,
+        lerp(start.young.positions, end.young.positions),
+        start.young.indices,
+      ),
+      start.uv,
+      lerp(start.xy, end.xy),
+      start.indices,
+    );
+  }
+
+  SaplingFrame _pose(double age) {
+    final young = bridge.at(age);
+    final t = (age - .18) / .24;
+    final uv = <Offset>[], xy = <Offset>[], indices = <int>[];
+    double unfold(double delay) {
+      final u = ((t - delay) / (1 - delay)).clamp(0.0, 1.0);
+      return u * u * (3 - 2 * u);
+    }
+
+    // 分叉和叶团延后舒展。接点两侧各自伸长，中间木质增厚，共享行边。
+    for (final row in rows) {
+      final [y, x, sx, sy, left, right] = row.map((e) => e.toDouble()).toList();
+      final port = young.project(Offset(sx, sy));
+      final center = Offset.lerp(port, Offset(x, y - 11), unfold(0))!;
+      final half = y > 800 ? 36.0 : 16.0;
+      final start = xy.length;
+      for (final edge in [0.0, x - half, x, x + half, 1088.0]) {
+        final dx = edge - x;
+        final core = dx.clamp(-half, half);
+        final spread = unfold(dx < 0 ? left : right);
+        final offset =
+            core * t + (dx - core) * (spread + .02 * t * (1 - spread));
+        uv.add(Offset(edge, y));
+        xy.add(center + Offset(offset, 0));
+      }
+      if (start > 0) {
+        for (var i = start - 5; i < start - 1; i++) {
+          indices.addAll([i, i + 1, i + 6, i, i + 6, i + 5]);
+        }
+      }
+    }
+    final width = young.uv.indexWhere((p) => p.dy > 0);
+    final positions = <Offset>[], seedUV = <Offset>[], triangles = <int>[];
+    // 按原三角对角线把每行分段，保留 .18 端点的精确投影。
+    void push(Offset p, Offset target, double targetCore) {
+      seedUV.add(p);
+      final old = young.project(p);
+      final flat = young.project(Offset(530, p.dy));
+      final aligned = Offset.lerp(
+        old,
+        Offset(old.dx, flat.dy),
+        (t / .40).clamp(0.0, 1.0),
+      )!;
+      final depth = unfold(.20);
+      final later = unfold(.64);
+      final axis = Offset.lerp(flat, target, later)!;
+      var x = target.dx;
+      for (var q = 7; q < xy.length; q += 5) {
+        final a = xy[q - 5], b = xy[q];
+        if (axis.dy >= a.dy && axis.dy <= b.dy) {
+          final at = Offset.lerp(a, b, (axis.dy - a.dy) / (b.dy - a.dy))!;
+          x = at.dx + target.dx - targetCore;
+          break;
+        }
+      }
+      x += (target.dx - x) * unfold(.85);
+      positions.add(
+        Offset(
+          aligned.dx + (x - aligned.dx) * depth,
+          aligned.dy + (target.dy - aligned.dy) * later,
+        ),
+      );
+    }
+
+    Offset target(int r, int c) {
+      final [_, axis, x, y, radius, edge] = cover[r]
+          .map((e) => e.toDouble())
+          .toList();
+      final dx = young.uv[c].dx - axis;
+      final core = dx.clamp(-60.0, 60.0);
+      return Offset(x + core * radius / 60 + (dx - core) * edge, y);
+    }
+
+    for (var r = 0; r < cover.length - 1; r++) {
+      final upper = young.uv.lastWhere((p) => p.dy <= coverY[r]).dy;
+      final lower = young.uv.firstWhere((p) => p.dy > coverY[r]).dy;
+      for (var col = 0; col < width - 1; col++) {
+        final first = positions.length;
+        for (final k in [r, r + 1]) {
+          final y = coverY[k].toDouble();
+          final f = (y - upper) / (lower - upper);
+          final left = Offset(young.uv[col].dx, y),
+              right = Offset(young.uv[col + 1].dx, y);
+          final a = target(k, col), b = target(k, col + 1);
+          final core = cover[k][2].toDouble();
+          push(left, a, core);
+          push(Offset.lerp(left, right, f)!, Offset.lerp(a, b, f)!, core);
+          push(right, b, core);
+        }
+        final i = first;
+        if (coverY[r] > upper) triangles.addAll([i, i + 1, i + 4]);
+        triangles.addAll([i, i + 4, i + 3, i + 1, i + 2, i + 5]);
+        if (coverY[r + 1] < lower) triangles.addAll([i + 1, i + 5, i + 4]);
+      }
+    }
+    return SaplingFrame(
+      GrowthMesh(seedUV, positions, triangles),
+      uv,
+      xy,
+      indices,
+    );
+  }
+}
+
+class SaplingFrame {
+  SaplingFrame(this.young, this.uv, this.xy, this.indices);
+  final GrowthMesh young;
+  final List<Offset> uv, xy;
+  final List<int> indices;
+
+  GrowthMesh get surface => GrowthMesh(uv, xy, indices);
+  void draw(Canvas canvas, Image seed, Image middle) {
+    young.draw(canvas, seed);
+    if (xy.first != xy[1]) drawGrowthMesh(canvas, middle, xy, uv, indices);
+  }
+}

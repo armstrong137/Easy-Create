@@ -1,0 +1,143 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui';
+import 'package:flutter_test/flutter_test.dart';
+import 'fidelity_canopy.dart';
+import 'fidelity_growth.dart';
+import 'fidelity_twigs.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('隔离实绘全部深层挂点，验证父链、实体纹理及阅读窗口提交', () async {
+    const root = 'assets/source/magic_tree/fidelity_v1';
+    final layout = jsonDecode(
+      await File('$root/art_layout.json').readAsString(),
+    );
+    final tree = FidelityCanopy(layout['matureChapterAddress']);
+    final source = layout['matureReferenceVisibleLayers']['sourceId'];
+    final codec = await instantiateImageCodec(
+      await File('$root/raw/$source.png').readAsBytes(),
+    );
+    final page = (await codec.getNextFrame()).image;
+    codec.dispose();
+    addTearDown(page.dispose);
+    final twigs = FidelityTwigs(tree, page);
+    expect(twigs.chain(10), isEmpty);
+    expect(twigs.chain(999), hasLength(4));
+    final edgeRecorder = PictureRecorder();
+    final edge = Canvas(edgeRecorder)
+      ..translate(80, 80)
+      ..scale(2);
+    final hit = tree.port(33);
+    edge.translate(-hit.dx, -hit.dy);
+    twigs.draw(edge, [33], extent: 34);
+    final edgePicture = edgeRecorder.endRecording();
+    final edgeFrame = await edgePicture.toImage(160, 160);
+    edgePicture.dispose();
+    final edgePixels = (await edgeFrame.toByteData())!;
+    edgeFrame.dispose();
+    var softened = 0;
+    for (var j = 3; j < edgePixels.lengthInBytes; j += 4) {
+      final a = edgePixels.getUint8(j);
+      if (a > 10 && a < 230) softened++;
+    }
+    expect(softened, greaterThan(30), reason: '细枝应有抗锯齿边缘');
+    final sheet = PictureRecorder();
+    final canvas = Canvas(sheet);
+    final reports = <Map<String, num>>[];
+    for (var i = 15; i < 1000; i++) {
+      final branch = tree.branch(i);
+      expect(twigs.mesh(i, 0), isNull);
+      for (final g in [.25, .5, .75, 1.0]) {
+        final mesh = twigs.mesh(i, g)!;
+        expect(minArea(mesh, mesh), greaterThan(0), reason: '索引 $i 生长 $g');
+        final base = (mesh.positions[0] + mesh.positions[1]) / 2;
+        expect((base - tree.port(branch.parent!)).distance, lessThan(.001));
+        final center = (mesh.positions[16] + mesh.positions[17]) / 2;
+        expect((center - branch.portAt(g)).distance, lessThan(.001));
+        if (g == 1) {
+          final origin = Offset((i % 32) * 32.0, (i ~/ 32) * 32.0);
+          canvas.save();
+          canvas.clipRect(origin & const Size.square(32));
+          canvas.translate(origin.dx + 16, origin.dy + 16);
+          canvas.scale(12);
+          canvas.translate(-center.dx, -center.dy);
+          twigs.drawBranch(canvas, mesh);
+          canvas.restore();
+        }
+      }
+    }
+    final picture = sheet.endRecording();
+    final image = await picture.toImage(1024, 1024);
+    picture.dispose();
+    final pixels = (await image.toByteData())!;
+    for (var i = 15; i < 1000; i++) {
+      final index = (i ~/ 32 * 32 + 16) * 1024 + i % 32 * 32 + 16;
+      final alpha = pixels.getUint8(index * 4 + 3);
+      reports.add({'index': i, 'alpha': alpha});
+      expect(alpha, greaterThanOrEqualTo(240), reason: '独立木质点 $i');
+    }
+    image.dispose();
+    final out = Directory('build/qa/current-assets')
+      ..createSync(recursive: true);
+    await File(
+      '${out.path}/twig-ports.json',
+    ).writeAsString(jsonEncode(reports));
+    final rec = PictureRecorder();
+    final compare = Canvas(rec)
+      ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+    for (final dx in [0.0, 544.0]) {
+      compare.save();
+      compare.translate(dx, 0);
+      compare.scale(.5);
+      if (dx != 0) twigs.draw(compare, [24, 33, 63, 97], extent: 1000);
+      compare.drawImage(
+        page,
+        Offset.zero,
+        Paint()..filterQuality = FilterQuality.high,
+      );
+      compare.restore();
+    }
+    final detail = PictureRecorder();
+    final lens = Canvas(detail)
+      ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+    for (var n = 0; n <= 4; n++) {
+      final g = n / 4;
+      lens.save();
+      lens.clipRect(Rect.fromLTWH(n * 320.0, 0, 320, 320));
+      lens.translate(n * 320.0 + 160, 160);
+      lens.scale(2);
+      final focus = tree.port(33);
+      lens.translate(-focus.dx, -focus.dy);
+      final drawn = twigs.draw(lens, [33, 33, 999], extent: 33 + g);
+      if (n == 0) {
+        expect(drawn, isEmpty);
+      } else {
+        expect(drawn.keys.toSet(), twigs.chain(33).toSet());
+        expect(drawn[33], tree.branch(33).portAt(g));
+      }
+      lens.drawImage(
+        page,
+        Offset.zero,
+        Paint()..filterQuality = FilterQuality.high,
+      );
+      lens.restore();
+    }
+    final detailPic = detail.endRecording();
+    final tiles = await detailPic.toImage(1600, 320);
+    detailPic.dispose();
+    final close = await tiles.toByteData(format: ImageByteFormat.png);
+    tiles.dispose();
+    await File(
+      '${out.path}/twig-detail.png',
+    ).writeAsBytes(close!.buffer.asUint8List());
+    final pair = rec.endRecording();
+    final frames = await pair.toImage(1088, 723);
+    pair.dispose();
+    final png = await frames.toByteData(format: ImageByteFormat.png);
+    frames.dispose();
+    await File(
+      '${out.path}/twig-compare.png',
+    ).writeAsBytes(png!.buffer.asUint8List());
+  });
+}

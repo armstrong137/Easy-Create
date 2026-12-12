@@ -1,23 +1,25 @@
 import 'dart:io';
+import 'dart:convert';
 import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'fidelity_bough.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  test('低右枝从中龄母体内出生，前景遮住基部，独立伸长及展叶', () async {
-    Future<Image> load(String name) async {
-      final codec = await instantiateImageCodec(
-        await File(
-          'assets/source/magic_tree/fidelity_v1/raw/$name.png',
-        ).readAsBytes(),
-      );
-      final image = (await codec.getNextFrame()).image;
-      codec.dispose();
-      addTearDown(image.dispose);
-      return image;
-    }
 
+  Future<Image> load(String name) async {
+    final codec = await instantiateImageCodec(
+      await File(
+        'assets/source/magic_tree/fidelity_v1/raw/$name.png',
+      ).readAsBytes(),
+    );
+    final image = (await codec.getNextFrame()).image;
+    codec.dispose();
+    addTearDown(image.dispose);
+    return image;
+  }
+
+  test('低右枝从中龄母体内出生，前景遮住基部，独立伸长及展叶', () async {
     final trunk = await load('middle-reference-bridge-v1');
     final twig = await load('young-low-right-bough-v1');
     expect([twig.width, twig.height], [1774, 887]);
@@ -85,5 +87,99 @@ void main() {
       'build/qa/bough-growth.png',
     ).writeAsBytes(data!.buffer.asUint8List());
     await File('build/qa/bough-counts.json').writeAsString(counts.toString());
+  });
+  test('中龄母干形变与低右枝共用当前三角，实际根部重叠', () async {
+    final trunk = await load('middle-reference-bridge-v1');
+    final twig = await load('young-low-right-bough-v1');
+    expect([trunk.width, trunk.height], [1088, 1445]);
+    final start = middleTrunk(.42), end = middleTrunk(.7);
+    expect(start.positions, start.uv);
+    expect(start.port, const Offset(480, 930));
+    expect((end.port - start.port).distance, greaterThan(20));
+    expect(start.minimumAreaTo(end), greaterThan(0));
+    final strip = PictureRecorder();
+    final preview = Canvas(strip)
+      ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+    final rows = <Map<String, Object>>[];
+    for (var i = 0; i <= 60; i++) {
+      final age = .42 + .28 * i / 60;
+      final mother = middleTrunk(age);
+      final port = mother.port;
+      final branch = mother.branch;
+      if (i > 0) {
+        expect((branch!.root - port).distance, lessThan(1e-6));
+        expect(
+          (mother.sourceAtPort(branch.root) - start.port).distance,
+          lessThan(1e-6),
+        );
+      }
+      Future<Image> render({bool parent = true, bool child = true}) async {
+        final rec = PictureRecorder();
+        final canvas = Canvas(rec)..translate(-380, -640);
+        if (child) branch?.draw(canvas, twig);
+        if (parent) mother.draw(canvas, trunk);
+        final pic = rec.endRecording();
+        final image = await pic.toImage(520, 400);
+        pic.dispose();
+        return image;
+      }
+
+      final parent = await render(child: false);
+      final child = await render(parent: false);
+      final p = (await parent.toByteData())!, c = (await child.toByteData())!;
+      parent.dispose();
+      child.dispose();
+      final cx = port.dx.floor() - 380, cy = port.dy.floor() - 640;
+      var shared = 0, visible = 0;
+      for (var y = 0; y < 400; y++) {
+        for (var x = 0; x < 520; x++) {
+          final idx = (y * 520 + x) * 4 + 3;
+          final a = p.getUint8(idx), b = c.getUint8(idx);
+          if ((cx - x).abs() <= 12 && (cy - y).abs() <= 12) {
+            expect(a, greaterThanOrEqualTo(240));
+            if (b >= 128) shared++;
+          }
+          if (a < 128 && b >= 128) visible++;
+        }
+      }
+      if (visible > 0) expect(shared, greaterThan(0), reason: 'age=$age');
+      rows.add({
+        'age': age,
+        'x': port.dx,
+        'y': port.dy,
+        'shared': shared,
+        'visible': visible,
+      });
+      if (i % 12 == 0) {
+        final frame = await render();
+        final dx = i ~/ 12 * 520.0;
+        preview.drawImage(frame, Offset(dx, 0), Paint());
+        preview.drawImageRect(
+          frame,
+          Rect.fromCenter(
+            center: Offset(cx.toDouble(), cy.toDouble()),
+            width: 130,
+            height: 80,
+          ),
+          Rect.fromLTWH(dx, 400, 520, 320),
+          Paint(),
+        );
+        frame.dispose();
+      }
+    }
+    expect(rows.first['visible'], 0);
+    expect(rows.last['visible'], greaterThan(0));
+    final out = Directory('build/qa')..createSync(recursive: true);
+    final pic = strip.endRecording();
+    final image = await pic.toImage(3120, 720);
+    pic.dispose();
+    final png = await image.toByteData(format: ImageByteFormat.png);
+    image.dispose();
+    await File(
+      '${out.path}/bough-moving-trunk.png',
+    ).writeAsBytes(png!.buffer.asUint8List());
+    await File(
+      '${out.path}/bough-moving-trunk.json',
+    ).writeAsString(jsonEncode(rows));
   });
 }

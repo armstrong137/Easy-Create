@@ -57,10 +57,16 @@ SeedlingPose seedlingPose(double age) {
   return SeedlingPose(uv, positions, indices);
 }
 
-class SeedlingPose {
+class GrowthMesh {
   final List<Offset> uv, positions;
   final List<int> indices;
-  SeedlingPose(this.uv, this.positions, this.indices);
+  GrowthMesh(this.uv, this.positions, this.indices);
+  void draw(Canvas canvas, Image texture) =>
+      drawGrowthMesh(canvas, texture, positions, uv, indices);
+}
+
+class SeedlingPose extends GrowthMesh {
+  SeedlingPose(super.uv, super.positions, super.indices);
 
   Offset get fork => project(const Offset(524, 740));
 
@@ -85,9 +91,6 @@ class SeedlingPose {
       i + _cols.length + 1: math.min(x, y),
     };
   }
-
-  void draw(Canvas canvas, Image texture) =>
-      drawGrowthMesh(canvas, texture, positions, uv, indices);
 }
 
 void drawGrowthMesh(
@@ -127,7 +130,7 @@ double minQuadratic(double from, double mid, double to) {
   return math.min(edge, from - b * b / (4 * a));
 }
 
-double minArea(SeedlingPose from, SeedlingPose to) {
+double minArea(GrowthMesh from, GrowthMesh to) {
   var result = double.infinity;
   for (var i = 0; i < from.indices.length; i += 3) {
     double area(double t) {

@@ -9,6 +9,8 @@ class FidelityCanopy {
   final List<Offset> trunkPorts, rootTriangle;
   final Offset rootStart;
   final List<String> domains;
+  final Map<String, (Offset, Offset)> strips;
+  final List<List<Offset>> firstAxes;
 
   static Offset _point(List xy) => Offset(xy[0].toDouble(), xy[1].toDouble());
   // 仅地址参与哈希，其他素材变更不影响既有章节定位。
@@ -23,6 +25,17 @@ class FidelityCanopy {
       trunkPorts = [for (final p in address['trunkPorts']) _point(p)],
       rootTriangle = [for (final p in address['rootTriangle']) _point(p)],
       rootStart = _point(address['rootStart']),
+      strips = {
+        for (final String key in address['domains'])
+          key: (
+            _point(address['strips'][key][0]),
+            _point(address['strips'][key][1]),
+          ),
+      },
+      firstAxes = [
+        for (final axis in address['firstAxes'])
+          [for (final p in axis) _point(p)],
+      ],
       domains = (address['domains'] as List).cast<String>() {
     if (address['masterSha256'] != masterSha256) {
       throw const FormatException('冠层地址与成熟稿不匹配');
@@ -65,6 +78,24 @@ class FidelityCanopy {
       box.width / 2,
       box.height / 2,
     );
+    final start = mother.portAt(1);
+    final radius = math.max(.8, mother.radius * .65);
+    if (parent == 10) {
+      // 首层按成熟稿实测木轴进入四域，向梢端续长四分之一使轴末挂点落在八成弧长。
+      final axis = firstAxes[quadrant];
+      final path = Path()..addPolygon([start, ...axis], false);
+      final length = path.computeMetrics().single.length;
+      final direction = axis.last - axis[axis.length - 2];
+      final tip = axis.last + direction * (length / 4 / direction.distance);
+      path.lineTo(tip.dx, tip.dy);
+      return FidelityCanopyBranch(
+        parent,
+        domains[quadrant],
+        cell,
+        radius,
+        path,
+      );
+    }
     final point =
         cell.center +
         Offset(
@@ -80,7 +111,6 @@ class FidelityCanopy {
           u * ellipse.width / 2 * math.sqrt(1 - v * v / 2),
           v * ellipse.height / 2 * math.sqrt(1 - u * u / 2),
         );
-    final start = mother.portAt(1);
     final delta = target - start;
     final bend = delta * .5 + Offset(0, -delta.distance * .08);
     // 二次曲线弧长不超过控制折线，按该上界等比收短过长的枝条。
@@ -94,13 +124,7 @@ class FidelityCanopy {
     final path = Path()
       ..moveTo(start.dx, start.dy)
       ..quadraticBezierTo(control.dx, control.dy, end.dx, end.dy);
-    return FidelityCanopyBranch(
-      parent,
-      domains[quadrant],
-      cell,
-      math.max(.8, mother.radius * .65),
-      path,
-    );
+    return FidelityCanopyBranch(parent, domains[quadrant], cell, radius, path);
   }
 }
 

@@ -5,6 +5,8 @@
 
 ## 2026-11-05 当前调查与后续实施入口
 
+2026-12-12：隔离试件 fidelity_sapling.dart 读取 sapling_sections.json，已串联幼苗、木体与冠部展开和动态母干低右枝至 .70。fidelity_twigs.dart 按成熟地址和当前窗口生成实体细枝。全龄、正式接入和真机均未通过。
+
 2026-12-12：接点表 current_age_ports.json 和 art_layout.json 的 matureChapterAddress 分别供跨龄试件与冠层地址读取。fidelity_growth.dart 已延伸到 .42 的接点试验，fidelity_bough.dart 另测低右枝。阅读标题支持按席位传入并按字素省略。正式入口未切换。
 
 2026-12-12：真机先列待测，独立桌面任务并行。IllustratedArtAsset.drawReading 可按席位传入出生进度并输出同帧纸窗路径。fidelity_reading_probe.dart 在无数据库样件管理标签 ID 和双击，fidelity_growth.dart 只试验幼苗早期伸展。两者均未切入正式大纲，移动复验包仍为此前的静态版。

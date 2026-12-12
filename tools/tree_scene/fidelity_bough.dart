@@ -58,3 +58,92 @@ class LowRightBough {
   void draw(Canvas canvas, Image image) =>
       drawGrowthMesh(canvas, image, positions, uv, indices);
 }
+
+// 中龄画布仅牵动低枝所在的四个控制点，四周和根盘保持原位。
+MiddleTrunk middleTrunk(double age) {
+  if (!age.isFinite || age < .42 || age > .7) throw RangeError.value(age);
+  const xs = [0, 320, 400, 560, 640, 1088], ys = [0, 700, 840, 990, 1080, 1445];
+  final uv = <Offset>[], positions = <Offset>[], indices = <int>[];
+  final t = (age - .42) / .28;
+  for (final y in ys) {
+    for (final x in xs) {
+      final i = uv.length;
+      final delta = switch ((x, y)) {
+        (400, 840) => const Offset(10, -32),
+        (560, 840) => const Offset(26, -32),
+        (400, 990) => const Offset(6, -16),
+        (560, 990) => const Offset(19, -16),
+        _ => Offset.zero,
+      };
+      uv.add(Offset(x.toDouble(), y.toDouble()));
+      positions.add(uv.last + delta * t);
+      if (x != xs.last && y != ys.last) {
+        final next = i + xs.length;
+        indices.addAll([i, i + 1, next + 1, i, next + 1, next]);
+      }
+    }
+  }
+  return MiddleTrunk._(age, uv, positions, indices);
+}
+
+class MiddleTrunk {
+  MiddleTrunk._(this.age, this.uv, this.positions, this.indices);
+  final double age;
+  final List<Offset> uv, positions;
+  final List<int> indices;
+
+  // 第25号三角形（从0起）由 (400,840)、(560,990)、(400,990) 构成。
+  Offset _vertex(List<Offset> points, int corner) =>
+      points[indices[25 * 3 + corner]];
+  Offset get port =>
+      _vertex(positions, 0) * .4 +
+      _vertex(positions, 1) * .5 +
+      _vertex(positions, 2) * .1;
+  LowRightBough? get branch => lowRightBough(age, port);
+
+  static double _cross(Offset a, Offset b) => a.dx * b.dy - a.dy * b.dx;
+  Offset project(Offset point) {
+    // 投影位于树皮背后的早生组织。当前网格的每个单元按左上至右下拆成两片。
+    for (var i = 0; i < indices.length; i += 3) {
+      final a = indices[i], b = indices[i + 1], c = indices[i + 2];
+      final ab = uv[b] - uv[a], ac = uv[c] - uv[a], ap = point - uv[a];
+      final area = _cross(ab, ac);
+      final u = _cross(ap, ac) / area, v = _cross(ab, ap) / area;
+      if (u >= 0 && v >= 0 && u + v <= 1) {
+        return positions[a] * (1 - u - v) + positions[b] * u + positions[c] * v;
+      }
+    }
+    throw RangeError('早生组织超出中龄画布');
+  }
+
+  Offset sourceAtPort(Offset p) {
+    final a = _vertex(positions, 0);
+    final b = _vertex(positions, 1) - a, c = _vertex(positions, 2) - a;
+    final u = _cross(p - a, c) / _cross(b, c),
+        v = _cross(b, p - a) / _cross(b, c);
+    if (u < 0 || v < 0 || u + v > 1) throw ArgumentError.value(p);
+    return _vertex(uv, 0) * (1 - u - v) +
+        _vertex(uv, 1) * u +
+        _vertex(uv, 2) * v;
+  }
+
+  double minimumAreaTo(MiddleTrunk end) {
+    var result = double.infinity;
+    for (var i = 0; i < indices.length; i += 3) {
+      double area(double t) {
+        Offset at(int j) {
+          final k = indices[i + j];
+          return Offset.lerp(positions[k], end.positions[k], t)!;
+        }
+
+        return _cross(at(1) - at(0), at(2) - at(0)) / 2;
+      }
+
+      result = math.min(result, minQuadratic(area(0), area(.5), area(1)));
+    }
+    return result;
+  }
+
+  void draw(Canvas canvas, Image texture) =>
+      drawGrowthMesh(canvas, texture, positions, uv, indices);
+}

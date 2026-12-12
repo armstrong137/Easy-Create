@@ -1,0 +1,196 @@
+import 'dart:typed_data';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui';
+import 'package:flutter_test/flutter_test.dart';
+import 'fidelity_growth.dart';
+import 'fidelity_sapling.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('幼苗木体与各冠局部发育，原位核对中龄前一帧', () async {
+    const dir = 'assets/source/magic_tree/fidelity_v1';
+    final ages =
+        jsonDecode(
+              await File('$dir/current_age_ports.json').readAsString(),
+            )['ages']
+            as List;
+    Future<Image> load(int k) async {
+      final codec = await instantiateImageCodec(
+        await File('$dir/${ages[k]['source']}').readAsBytes(),
+      );
+      final image = (await codec.getNextFrame()).image;
+      codec.dispose();
+      addTearDown(image.dispose);
+      return image;
+    }
+
+    final seed = await load(0), middle = await load(1);
+    List<Offset> points(int k) => [
+      for (final xy in ages[k]['points'])
+        Offset(xy[0].toDouble(), xy[1].toDouble()),
+    ];
+    final bridge = SeedlingBridge(points(0), [
+      for (final p in points(1)) p.translate(0, -11),
+    ]);
+    final scene = SaplingGrowth(
+      bridge,
+      jsonDecode(await File('$dir/sapling_sections.json').readAsString()),
+    );
+    final out = Directory('build/qa/sapling')..createSync(recursive: true);
+    final areas = <Map<String, num>>[];
+    for (var k = 1; k < scene.keys.length; k++) {
+      final a = scene.keys[k - 1], b = scene.keys[k];
+      expect(a.young.uv, b.young.uv);
+      expect(a.uv, b.uv);
+      final inner = minArea(a.young, b.young);
+      expect(inner, greaterThan(0));
+      final outer = minArea(a.surface, b.surface);
+      if (k == 1) {
+        // 出生首帧宽为零；线性插值下正行距和正增宽保证所有 t>0 面积为正。
+        for (var j = 0; j < a.xy.length; j += 5) {
+          for (var c = 1; c < 5; c++) {
+            expect(a.xy[j + c], a.xy[j]);
+            expect(b.xy[j + c].dx, greaterThan(b.xy[j + c - 1].dx));
+            expect(b.xy[j + c].dy, b.xy[j].dy);
+          }
+          if (j > 0) {
+            expect(a.xy[j].dy, greaterThan(a.xy[j - 5].dy));
+            expect(b.xy[j].dy, greaterThan(b.xy[j - 5].dy));
+          }
+        }
+      } else {
+        expect(outer, greaterThan(0));
+      }
+      areas.add({'to': scene.ages[k], 'inner': inner, 'outer': outer});
+    }
+    expect(scene.innerMinimumArea, greaterThan(0));
+    await File('${out.path}/areas.json').writeAsString(
+      jsonEncode({'intervals': areas, 'laterInner': scene.innerMinimumArea}),
+    );
+    final strip = PictureRecorder();
+    final preview = Canvas(strip)
+      ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+    final refRecorder = PictureRecorder();
+    (Canvas(refRecorder)..scale(.5)).drawImage(
+      middle,
+      const Offset(0, -11),
+      Paint()..filterQuality = FilterQuality.high,
+    );
+    final refPic = refRecorder.endRecording();
+    final ref = await refPic.toImage(544, 723);
+    refPic.dispose();
+    final rgba = (await ref.toByteData())!;
+    final rows = <Map<String, num>>[];
+    ByteData? last;
+    for (var i = 0; i <= 60; i++) {
+      final age = .18 + .24 * i / 60;
+      final rec = PictureRecorder();
+      final canvas = Canvas(rec)..scale(.5);
+      final frame = scene.at(age);
+      if (i > 0) expect(minArea(frame.surface, frame.surface), greaterThan(0));
+      expect(
+        minArea(frame.young, frame.young),
+        greaterThan(0),
+        reason: "第$i 帧",
+      );
+      frame.draw(canvas, seed, middle);
+      final pic = rec.endRecording();
+      final image = await pic.toImage(544, 723);
+      pic.dispose();
+      if (i % 12 == 0) {
+        preview.drawImage(image, Offset(i ~/ 12 * 544.0, 0), Paint());
+      }
+      final bytes = (await image.toByteData())!;
+
+      var union = 0, common = 0, extra = 0, delta = 0;
+      for (var j = 3; j < bytes.lengthInBytes; j += 4) {
+        final a = bytes.getUint8(j) >= 128, b = rgba.getUint8(j) >= 128;
+        if (a || b) union++;
+        if (a && b) common++;
+        if (a && !b) {
+          extra++;
+        }
+        if (last != null && a != (last.getUint8(j) >= 128)) delta++;
+      }
+      rows.add({
+        'age': age,
+        'iou': common / union,
+        'extra': extra,
+        'changed': delta,
+      });
+      last = bytes;
+      image.dispose();
+    }
+    preview.drawImage(ref, const Offset(3264, 0), Paint());
+    ref.dispose();
+    final p = strip.endRecording();
+    final contact = await p.toImage(3808, 723);
+    p.dispose();
+    final data = await contact.toByteData(format: ImageByteFormat.png);
+    contact.dispose();
+    await File(
+      '${out.path}/strip.png',
+    ).writeAsBytes(data!.buffer.asUint8List());
+    await File('${out.path}/rows.json').writeAsString(jsonEncode(rows));
+    expect(rows[59]['iou'], greaterThan(.97));
+    expect(rows.last['iou'], greaterThan(.999));
+    final twig = await instantiateImageCodec(
+      await File('$dir/raw/young-low-right-bough-v1.png').readAsBytes(),
+    );
+    final branch = (await twig.getNextFrame()).image;
+    twig.dispose();
+    addTearDown(branch.dispose);
+    Future<Image> render(double age) async {
+      final recording = PictureRecorder();
+      final canvas = Canvas(recording)..scale(.5);
+      scene.draw(canvas, age, seed, middle, branch);
+      final pic = recording.endRecording();
+      final image = await pic.toImage(544, 723);
+      pic.dispose();
+      return image;
+    }
+
+    final seams = <Map<String, num>>[];
+    for (final age in [.18, .42]) {
+      final left = await render(age - 1e-8);
+      final right = await render(age + 1e-8);
+      final a = (await left.toByteData())!, b = (await right.toByteData())!;
+      left.dispose();
+      right.dispose();
+      var changed = 0, maxDelta = 0, total = 0, mask = 0;
+      for (var k = 0; k < a.lengthInBytes; k++) {
+        final diff = (a.getUint8(k) - b.getUint8(k)).abs();
+        if (diff > 0) changed++;
+        if (diff > maxDelta) maxDelta = diff;
+        total += diff;
+        if (k % 4 == 3 && (a.getUint8(k) >= 128) != (b.getUint8(k) >= 128)) {
+          mask++;
+        }
+      }
+      seams.add({
+        'age': age,
+        'changedChannels': changed,
+        'maxDelta': maxDelta,
+        'meanAbs': total / a.lengthInBytes,
+        'maskDelta': mask,
+      });
+    }
+    await File('${out.path}/seams.json').writeAsString(jsonEncode(seams));
+    for (final row in seams) {
+      expect(row['maxDelta'], lessThanOrEqualTo(3));
+      expect(row['maskDelta'], lessThan(10));
+      expect(row['meanAbs'], lessThan(.05));
+    }
+    if (const bool.fromEnvironment('EXPORT_FRAMES')) {
+      for (var i = 0; i <= 210; i++) {
+        final image = await render(i / 300);
+        final png = await image.toByteData(format: ImageByteFormat.png);
+        image.dispose();
+        await File(
+          '${out.path}/${i.toString().padLeft(3, '0')}.png',
+        ).writeAsBytes(png!.buffer.asUint8List());
+      }
+    }
+  });
+}
