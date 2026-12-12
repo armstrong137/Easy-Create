@@ -5,6 +5,8 @@
 
 ## 2026-11-05 当前调查与后续实施入口
 
+2026-12-12：接点表 current_age_ports.json 和 art_layout.json 的 matureChapterAddress 分别供跨龄试件与冠层地址读取。fidelity_growth.dart 已延伸到 .42 的接点试验，fidelity_bough.dart 另测低右枝。阅读标题支持按席位传入并按字素省略。正式入口未切换。
+
 2026-12-12：真机先列待测，独立桌面任务并行。IllustratedArtAsset.drawReading 可按席位传入出生进度并输出同帧纸窗路径。fidelity_reading_probe.dart 在无数据库样件管理标签 ID 和双击，fidelity_growth.dart 只试验幼苗早期伸展。两者均未切入正式大纲，移动复验包仍为此前的静态版。
 
 2026-11-23：二维候选的资源加载与静态绘制已迁入大纲模块的 `illustrated_art_asset.dart` 与 `illustrated_art_tree.dart`，独立预览直接复用。正式大纲接入仍按执行计划门禁进行。

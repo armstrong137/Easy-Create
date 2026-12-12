@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-12 08:33:40　对应提交：bde26a8 之后的工作区状态
+> 生成时间：2026-12-12 12:22:14　对应提交：904b2c4 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     317
-  Nodes:     9,017
-  Edges:     29,538
-  DB Size:   37.84 MB
+  Files:     323
+  Nodes:     9,078
+  Edges:     29,703
+  DB Size:   38.14 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  constant        1,961
-  function        1,937
-  method          1,919
-  import          1,272
+  constant        1,959
+  function        1,951
+  method          1,930
+  import          1,300
   variable        1,010
-  class           548
-  file            309
+  class           552
+  file            315
   enum_member     32
   type_alias      19
   enum            8
   namespace       2
 
 Files by Language:
-  dart            140
+  dart            146
   javascript      121
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (317 files):
+Project Structure (323 files):
 
 |-- .agents
 |   `-- skills
@@ -175,7 +175,7 @@ Project Structure (317 files):
 |   |   |   `-- starfield.dart (dart, 31 symbols)
 |   |   |-- outline
 |   |   |   |-- tree_scene
-|   |   |   |   |-- illustrated_art_asset.dart (dart, 49 symbols)
+|   |   |   |   |-- illustrated_art_asset.dart (dart, 50 symbols)
 |   |   |   |   |-- illustrated_art_tree.dart (dart, 18 symbols)
 |   |   |   |   |-- illustrated_tree_camera_layout.dart (dart, 15 symbols)
 |   |   |   |   |-- illustrated_tree_growth.dart (dart, 7 symbols)
@@ -289,6 +289,7 @@ Project Structure (317 files):
 |   |-- tools
 |   |   `-- web_serve_test.dart (dart, 6 symbols)
 |   |-- fidelity_chapter_address_test.dart (dart, 7 symbols)
+|   |-- fidelity_chapter_art_test.dart (dart, 7 symbols)
 |   `-- test_validate_magic_tree_visuals.py (python, 20 symbols)
 |-- tool
 |   |-- crop_sprite.dart (dart, 4 symbols)
@@ -319,7 +320,7 @@ Project Structure (317 files):
 |       |   |-- audit-cage-intervals.mjs (javascript, 38 symbols)
 |       |   |-- audit-cage-intervals.test.mjs (javascript, 7 symbols)
 |       |   |-- audit-core-deformation.mjs (javascript, 39 symbols)
-|       |   |-- audit-current-fidelity-landmarks.mjs (javascript, 14 symbols)
+|       |   |-- audit-current-fidelity-landmarks.mjs (javascript, 11 symbols)
 |       |   |-- audit-current-fidelity-layers.mjs (javascript, 28 symbols)
 |       |   |-- audit-development-tree.mjs (javascript, 56 symbols)
 |       |   |-- audit-fidelity-age-landmarks.mjs (javascript, 14 symbols)
@@ -424,13 +425,17 @@ Project Structure (317 files):
 |       |   |-- quality-manager.test.js (javascript, 4 symbols)
 |       |   |-- startup-diagnostics.test.js (javascript, 4 symbols)
 |       |   `-- tree-growth.test.js (javascript, 5 symbols)
+|       |-- fidelity_bough_test.dart (dart, 10 symbols)
+|       |-- fidelity_bough.dart (dart, 9 symbols)
+|       |-- fidelity_bridge_test.dart (dart, 11 symbols)
 |       |-- fidelity_candidate_preview_test.dart (dart, 15 symbols)
 |       |-- fidelity_candidate_preview.dart (dart, 11 symbols)
 |       |-- fidelity_candidate_query_native.dart (dart, 2 symbols)
 |       |-- fidelity_candidate_query_web.dart (dart, 2 symbols)
+|       |-- fidelity_canopy.dart (dart, 12 symbols)
 |       |-- fidelity_current_review_safe_area_test.dart (dart, 9 symbols)
 |       |-- fidelity_growth_test.dart (dart, 8 symbols)
-|       |-- fidelity_growth.dart (dart, 26 symbols)
+|       |-- fidelity_growth.dart (dart, 32 symbols)
 |       |-- fidelity_isolated_windows_test.dart (dart, 9 symbols)
 |       |-- fidelity_mesh_occlusion_test.dart (dart, 17 symbols)
 |       |-- fidelity_native_reading_detail_test.dart (dart, 23 symbols)
@@ -439,6 +444,7 @@ Project Structure (317 files):
 |       |-- fidelity_reading_probe.dart (dart, 14 symbols)
 |       |-- fidelity_reference_detail_test.dart (dart, 11 symbols)
 |       |-- fidelity_reference_rest_test.dart (dart, 10 symbols)
+|       |-- fidelity_titles_test.dart (dart, 16 symbols)
 |       |-- fidelity_transparent_candidate_test.dart (dart, 7 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
 |       |-- seeded_outline_preview.dart (dart, 13 symbols)

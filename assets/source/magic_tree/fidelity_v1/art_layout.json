@@ -5632,5 +5632,81 @@
       "left-middle-crown",
       "right-front-crown"
     ]
+  },
+  "matureChapterAddress": {
+    "sha256": "bd7a86afdd70a60174b269d69a54812de7a96956d86a6389e102c6e4f502cd2d",
+    "masterSha256": "0c6dc9190b432bb350eed0718a3b4abc167039b13bc825b7aee3226dfd92267b",
+    "ellipse": [
+      134,
+      218,
+      886,
+      810
+    ],
+    "trunkPorts": [
+      [
+        464,
+        1104
+      ],
+      [
+        466,
+        1040
+      ],
+      [
+        457,
+        970
+      ],
+      [
+        430,
+        886
+      ],
+      [
+        478,
+        839
+      ],
+      [
+        506,
+        786
+      ],
+      [
+        507,
+        731
+      ],
+      [
+        489,
+        677
+      ],
+      [
+        474,
+        619
+      ],
+      [
+        456,
+        558
+      ]
+    ],
+    "rootTriangle": [
+      [
+        490,
+        620
+      ],
+      [
+        510,
+        620
+      ],
+      [
+        500,
+        644
+      ]
+    ],
+    "rootStart": [
+      500,
+      740
+    ],
+    "domains": [
+      "crownNW",
+      "crownNE",
+      "crownSW",
+      "crownSE"
+    ]
   }
 }

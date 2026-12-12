@@ -65,7 +65,10 @@ class SeedlingPose {
   Offset get fork => project(const Offset(524, 740));
 
   // 沿与绘制索引相同的左上至右下对角线选三角，重心权重取自原始 UV。
-  Offset project(Offset point) {
+  Offset project(Offset point) => _binding(
+    point,
+  ).entries.fold(Offset.zero, (sum, e) => sum + positions[e.key] * e.value);
+  Map<int, double> _binding(Offset point) {
     final column = _cols.indexWhere((v) => v >= point.dx, 1);
     final row = _rows.indexWhere((v) => v >= point.dy, 1);
     if (column < 0 || row < 0 || point.dx < 0 || point.dy < 0) {
@@ -76,31 +79,42 @@ class SeedlingPose {
     final y = (point.dy - _rows[row - 1]) / (_rows[row] - _rows[row - 1]);
     final i = (row - 1) * _cols.length + column - 1;
     final other = x > y ? i + 1 : i + _cols.length;
-    return positions[i] * (1 - math.max(x, y)) +
-        positions[other] * (x - y).abs() +
-        positions[i + _cols.length + 1] * math.min(x, y);
+    return {
+      i: 1 - math.max(x, y),
+      other: (x - y).abs(),
+      i + _cols.length + 1: math.min(x, y),
+    };
   }
 
-  void draw(Canvas canvas, Image texture) {
-    final mesh = Vertices(
-      VertexMode.triangles,
-      positions,
-      textureCoordinates: uv,
-      indices: indices,
-    );
-    final shader = ImageShader(
-      texture,
-      TileMode.clamp,
-      TileMode.clamp,
-      Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
-      filterQuality: FilterQuality.high,
-    );
-    try {
-      canvas.drawVertices(mesh, BlendMode.srcOver, Paint()..shader = shader);
-    } finally {
-      mesh.dispose();
-      shader.dispose();
-    }
+  void draw(Canvas canvas, Image texture) =>
+      drawGrowthMesh(canvas, texture, positions, uv, indices);
+}
+
+void drawGrowthMesh(
+  Canvas canvas,
+  Image texture,
+  List<Offset> positions,
+  List<Offset> uv,
+  List<int> indices,
+) {
+  final mesh = Vertices(
+    VertexMode.triangles,
+    positions,
+    textureCoordinates: uv,
+    indices: indices,
+  );
+  final shader = ImageShader(
+    texture,
+    TileMode.clamp,
+    TileMode.clamp,
+    Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
+    filterQuality: FilterQuality.high,
+  );
+  try {
+    canvas.drawVertices(mesh, BlendMode.srcOver, Paint()..shader = shader);
+  } finally {
+    mesh.dispose();
+    shader.dispose();
   }
 }
 
@@ -129,4 +143,57 @@ double minArea(SeedlingPose from, SeedlingPose to) {
     result = math.min(result, minQuadratic(area(0), area(.5), area(1)));
   }
   return result;
+}
+
+// 竖屏全景以成熟画布为世界坐标。中龄由实际地线平移后提供接点。
+class SeedlingBridge {
+  late final SeedlingPose _start;
+  late final List<Offset> _end;
+  SeedlingBridge(List<Offset> source, List<Offset> target) {
+    final seed = seedlingPose(.18);
+    _start = SeedlingPose(seed.uv, [
+      for (final p in seed.positions)
+        const Offset(544, 1325) +
+            (p - const Offset(523.5, 1316)) * (810 / 1222 * 1088 / 1254),
+    ], seed.indices);
+    // 逐截面设置树心、冠幅及纵向伸展，左外枝下弯，根盘保持地线。
+    const heights = [0, 370, 575, 693, 811, 890, 975, 1085, 1166, 1290, 1415];
+    const axis = [540, 530, 514, 490, 472, 465, 474, 511, 527, 533, 533];
+    const width = [.92, .94, .92, .78, .68, .78, .87, .9, .95, .89, .89];
+    // 右肩上扬，末段向外延伸；固定肩点，位移在相邻截面收束。
+    Offset rightBranch(int row, int x) {
+      if (x <= 575 || row == 0 || row >= 5) return Offset.zero;
+      final delta = x == 630 ? const Offset(29, -58) : const Offset(135, -91);
+      return delta * const [0.0, .4, 1.0, 1.0, .55][row];
+    }
+
+    _end = [
+      for (var row = 0; row < _rows.length; row++)
+        for (final x in _cols)
+          rightBranch(row, x) +
+              Offset(
+                axis[row] + (x - 530) * width[row],
+                heights[row] +
+                    (row == 2 || row == 3 ? 90.0 : 0.0) *
+                        ((490 - x) / 190).clamp(0, 1),
+              ),
+    ];
+    final rest = SeedlingPose(seed.uv, _end, seed.indices);
+    // 将剩余位移按同一三角的重心权重作最小平方修正。
+    for (var k = 0; k < source.length; k++) {
+      final weights = seed._binding(source[k]);
+      final squared = weights.values.fold(0.0, (sum, w) => sum + w * w);
+      final correction = (target[k] - rest.project(source[k])) / squared;
+      for (final e in weights.entries) {
+        _end[e.key] += correction * e.value;
+      }
+    }
+  }
+  SeedlingPose at(double age) {
+    if (!age.isFinite || age < .18 || age > .42) throw RangeError.value(age);
+    return SeedlingPose(_start.uv, [
+      for (var i = 0; i < _end.length; i++)
+        Offset.lerp(_start.positions[i], _end[i], (age - .18) / .24)!,
+    ], _start.indices);
+  }
 }

@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show kIsWasm, kIsWeb;
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show StringCharacters;
 
 typedef _ReadingPlacement = ({
   ui.Offset pivot,
@@ -616,6 +617,7 @@ class IllustratedArtAsset {
     ui.Canvas target,
     ui.Size viewport, {
     Map<String, ui.Path>? paperPaths,
+    Map<String, String> titles = const {},
     Map<String, double> growthProgress = const {},
     bool showDetail = true,
     FidelityReadingView view = FidelityReadingView.lowerPair,
@@ -643,10 +645,12 @@ class IllustratedArtAsset {
           );
     final sizes = <String, ({ui.Rect frame, ui.Rect paper, double fontSize})>{};
     final placements = <String, _ReadingPlacement>{};
-    final titles = _readingTitles(view);
+    final visibleTitles = _readingTitles(
+      view,
+    ).map((id, fallback) => MapEntry(id, titles[id] ?? fallback));
     for (final plaque in _plaques) {
       final id = plaque['id'] as String;
-      if (!titles.containsKey(id)) continue;
+      if (!visibleTitles.containsKey(id)) continue;
       ui.Rect bounds(String key) {
         final patch = _patches.singleWhere((item) => item['id'] == plaque[key]);
         return _patchBounds(patch);
@@ -725,7 +729,7 @@ class IllustratedArtAsset {
     target.scale(projection);
     _draw(
       target,
-      titles: titles,
+      titles: visibleTitles,
       reading: placements,
       readingFont: 19 / projection,
       showDetail: showDetail,
@@ -1041,7 +1045,7 @@ class IllustratedArtAsset {
     double? fixedFont,
   ) {
     final region = (ui.Path()..addPolygon(bounds, true)).getBounds();
-    final characters = title.runes.toList();
+    final characters = title.characters;
     final font =
         fixedFont ??
         math.min(
@@ -1050,9 +1054,17 @@ class IllustratedArtAsset {
         );
     if (font <= 0) return;
     var y = region.top + region.height * 0.18;
+    // 保持原有起笔位置和字号，末格留给省略号，组合字素整格排入。
+    final capacity = ((region.bottom - y) / (font * 1.2)).floor();
+    if (capacity < 1) return;
+    final visible = characters.take(capacity + 1).toList();
+    if (visible.length > capacity) {
+      visible.removeLast();
+      visible.last = '…';
+    }
     target.save();
     target.clipPath(ui.Path()..addPolygon(window, true));
-    for (final character in characters) {
+    for (final character in visible) {
       final line =
           (ui.ParagraphBuilder(
                   ui.ParagraphStyle(
@@ -1066,7 +1078,7 @@ class IllustratedArtAsset {
                     fontSize: font,
                   ),
                 )
-                ..addText(String.fromCharCode(character)))
+                ..addText(character))
               .build();
       line.layout(ui.ParagraphConstraints(width: region.width));
       target.drawParagraph(line, ui.Offset(region.left, y));
