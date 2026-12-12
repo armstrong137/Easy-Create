@@ -103,9 +103,15 @@ void main() {
       }
       final bytes = (await image.toByteData())!;
 
+      var left = 544, right = 0;
       var union = 0, common = 0, extra = 0, delta = 0;
       for (var j = 3; j < bytes.lengthInBytes; j += 4) {
         final a = bytes.getUint8(j) >= 128, b = rgba.getUint8(j) >= 128;
+        if (a) {
+          final x = (j ~/ 4) % 544;
+          if (x < left) left = x;
+          if (x > right) right = x;
+        }
         if (a || b) union++;
         if (a && b) common++;
         if (a && !b) {
@@ -115,6 +121,7 @@ void main() {
       }
       rows.add({
         'age': age,
+        'width': right - left + 1,
         'iou': common / union,
         'extra': extra,
         'changed': delta,
@@ -133,6 +140,28 @@ void main() {
       '${out.path}/strip.png',
     ).writeAsBytes(data!.buffer.asUint8List());
     await File('${out.path}/rows.json').writeAsString(jsonEncode(rows));
+    // 半尺寸轮廓允许两像素采样波动，禁止多帧连续缩冠。
+    var widest = 0;
+    for (var i = 1; i < rows.length; i++) {
+      // 同采样密度下不超过旧版最大轮廓变化量。
+      expect(
+        rows[i]["changed"],
+        lessThanOrEqualTo(11513),
+        reason: rows[i].toString(),
+      );
+      final previous = rows[i - 1]["width"]!.toInt();
+      if (previous > widest) widest = previous;
+      expect(
+        widest - rows[i]["width"]!,
+        lessThanOrEqualTo(2),
+        reason: rows[i].toString(),
+      );
+      expect(
+        (rows[i]['width']! - rows[i - 1]['width']!).abs(),
+        lessThanOrEqualTo(12),
+        reason: rows[i].toString(),
+      );
+    }
     expect(rows[59]['iou'], greaterThan(.97));
     expect(rows.last['iou'], greaterThan(.999));
     final twig = await instantiateImageCodec(

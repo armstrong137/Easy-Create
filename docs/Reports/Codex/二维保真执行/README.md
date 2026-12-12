@@ -1765,3 +1765,9 @@ flutter test --no-pub --dart-define=CANOPY_AUDIT=true tools/tree_scene/fidelity_
 按上节第 4 步加 LIVE_CROWN 复跑。对照 b5505c9 和本版的 build/qa/late/timing.json，各取绝对角度 8 的 16 帧。独立运行 imageUs 平均 248264 → 104948，recordUs 平均 330 → 432。合并回归会重写计时文件，避免据此推算真机帧率。
 旧版画面留在 build/qa/crown-before，按同名 PNG 预乘比较。0.42 和 1.0 每帧分别有 5 和 119 个通道变化超过 1，最大 6 和 7，其余帧最大 1。透明度 128 轮廓仅 0.95 每帧差 1 像素。新版微动对静止最大差 1 已设断言，原位误差零。继续检查幼龄冠形突变和低右枝。
 按第 2 步重新构建。独立包 Live-canopy-local.apk 通过 v2 签名核验，Live-canopy-local-source.zip 的 62 个文件及 APK 内 11 个树体资源逐项核对，哈希见同目录 local-verification.json。iOS 未编译，双端真机待测。
+
+### 2026-12-12 幼冠交接时序复验
+
+执行 flutter test --no-pub --dart-define=EXPORT_FRAMES=true tools/tree_scene/fidelity_sapling_test.dart。查看 build/qa/sapling/rows.json、areas.json、seams.json。0.18 到 0.42 步长 0.004，统计 alpha 至少 128 的整树外宽和相邻轮廓异或像素。此处最外缘为叶冠。旧版 287 缩到 187，最大单步差 16。仅延迟横向收束引起叶片拉丝，弃用。同步调整外枝与幼冠后轮廓变化峰值升到 13377，再用单调时间映射放缓交接，保留原有姿态次序和区间面积检查。
+最终最大回缩 1，最大单步宽差 6，异或峰值 10706。两处交界轮廓差均为零，最大通道差 1。末帧相对中龄原稿轮廓 IoU 0.9999835。211 帧以 30 fps 编码 handoff.mp4，handoff.jpg 为第 72 至 116 帧间隔四帧的局部对照。重点复核左侧幼枝末梢收拢和低右枝。未改正式入口。
+按六冠预览流程重新构建 mobile-live-canopy/Live-canopy-handoff.apk 和 Live-canopy-handoff-source.zip，见 handoff-verification.json，v2 签名、11 项树体资源与 62 项源码包文件核对通过。中间版 Live-canopy-sapling 不再用于复测。iOS 未编译，双端真机待测。

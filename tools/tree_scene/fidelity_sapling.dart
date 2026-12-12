@@ -77,6 +77,9 @@ class SaplingGrowth {
 
   SaplingFrame at(double age) {
     if (!age.isFinite || age < .18 || age > .42) throw RangeError.value(age);
+    // 中段新旧冠同步移动，给交接留出更长时间。映射导数至少 0.65，端点固定。
+    final u = (age - .18) / .24;
+    age += .24 * 1.4 * u * (1 - u) * (.5 - u);
     final i = ages.indexWhere((k) => k >= age, 1) - 1;
     final t = (age - ages[i]) / (ages[i + 1] - ages[i]);
     final start = keys[i], end = keys[i + 1];
@@ -116,7 +119,11 @@ class SaplingGrowth {
         final core = dx.clamp(-half, half);
         final base = unfold(dx < 0 ? left : right);
         final spread =
-            base + base * (1 - base) * .50 * ((800 - y) / 350).clamp(0.0, 1.0);
+            base +
+            base *
+                (1 - base) *
+                (1.82 - base) *
+                ((920 - y) / 200).clamp(0.0, 1.0);
         final offset =
             core * t + (dx - core) * (spread + .02 * t * (1 - spread));
         uv.add(Offset(edge, y));
@@ -140,7 +147,7 @@ class SaplingGrowth {
         Offset(old.dx, flat.dy),
         (t / .40).clamp(0.0, 1.0),
       )!;
-      final reach = ((t - .25) / .45).clamp(0.0, 1.0);
+      final reach = ((t - .45) / .40).clamp(0.0, 1.0);
       final handoff = reach * reach * (3 - 2 * reach);
 
       final depth =
