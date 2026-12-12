@@ -105,6 +105,19 @@ _manifestReading(
         return topLeft & (frame.size * scales[id]!);
       })
       .reduce((a, b) => a.expandToInclude(b));
+  // 双牌在最小投影下仍超宽时，给节牌和两个实体挂点留足空间。
+  if (view == FidelityReadingView.lowerPair && bounds.length == 2) {
+    const chapter = "chapter-b", section = "section-b";
+    final available =
+        viewport.width -
+        12 -
+        (anchors[section]!.dx - anchors[chapter]!.dx) * base -
+        (bounds[section]!.right - pivots[section]!.dx) * scales[section]!;
+    final reach = pivots[chapter]!.dx - bounds[chapter]!.left;
+    if (available > 0 && reach > 0) {
+      scales[chapter] = math.min(scales[chapter]!, available / reach);
+    }
+  }
   var projection = base * 2;
   var frame = envelope(projection);
   // 由大到小检查整树倍率，牌面始终锚定同一母枝。

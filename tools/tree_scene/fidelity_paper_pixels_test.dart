@@ -8,8 +8,17 @@ import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const root =
-      'build/qa/fidelity-execution-baseline/mobile-component-review-full-uv/project';
+  const longSupport = bool.fromEnvironment('LONG_SUPPORT');
+  const root = longSupport
+      ? 'build/qa/long-support'
+      : 'build/qa/fidelity-execution-baseline/mobile-component-review-full-uv/project';
+  String manifestFor(String age) {
+    final folder = longSupport
+        ? (age == "candidate" ? "mature" : "middle")
+        : "tree_fidelity_$age";
+    return "$root/$folder/tree_art.json";
+  }
+
   Future<ByteData> read(String path) async =>
       ByteData.sublistView(await File(path).readAsBytes());
   setUpAll(
@@ -19,7 +28,7 @@ void main() {
   );
   test('全景长标题保持四个字格，超长部分不再压缩整列字号', () async {
     final asset = await IllustratedArtAsset.load(
-      '$root/tree_fidelity_candidate/tree_art.json',
+      manifestFor('candidate'),
       read: read,
     );
     addTearDown(asset.dispose);
@@ -49,7 +58,9 @@ void main() {
     expect(delta, 0);
   });
   test('同帧四窗独立框、纸面、带树和文字逐像素核对', () async {
-    final out = Directory('build/qa/paper-pixels')..createSync(recursive: true);
+    final out = Directory(
+      longSupport ? 'build/qa/long-support-views' : 'build/qa/paper-pixels',
+    )..createSync(recursive: true);
     final rows = <Map<String, dynamic>>[];
     final blank = <(int, int), ByteData>{};
     Future<ByteData> transparent(int w, int h) async {
@@ -65,7 +76,7 @@ void main() {
     }
 
     for (final age in ['middle', 'candidate']) {
-      final manifest = '$root/tree_fidelity_$age/tree_art.json';
+      final manifest = manifestFor(age);
       final data = jsonDecode(await File(manifest).readAsString());
       final pages = {for (final page in data['pages']) page['path']: page};
       final papers = {
@@ -153,6 +164,12 @@ void main() {
               final pic = rec.endRecording();
               final img = await pic.toImage(width, height);
               pic.dispose();
+              if (longSupport && mode == "title") {
+                final png = await img.toByteData(format: ImageByteFormat.png);
+                await File(
+                  "${out.path}/$age-${size.width.toInt()}-${view?.name ?? "overview"}.png",
+                ).writeAsBytes(png!.buffer.asUint8List());
+              }
               final raw = (await img.toByteData())!;
               img.dispose();
               return raw;
@@ -173,6 +190,24 @@ void main() {
                 ? 2
                 : 1,
           );
+          if (view != null) {
+            for (final path in paths.values) {
+              expect(
+                path.getBounds().height,
+                greaterThanOrEqualTo(120),
+                reason: "$age $size $view",
+              );
+            }
+            for (var y = 0; y < height; y++) {
+              for (final x in [0, width - 1]) {
+                expect(
+                  frame.getUint8((y * width + x) * 4 + 3),
+                  lessThan(128),
+                  reason: "框体触边 $age $size $view $x $y",
+                );
+              }
+            }
+          }
           final maskRec = PictureRecorder();
           final maskCanvas = Canvas(maskRec)..scale(3);
           var index = 0;

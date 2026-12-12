@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 98,
+  "sourceVersionCount": 99,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -2806,6 +2806,34 @@
       "runtimeReady": false,
       "referencedImages": [
         "review-inputs/middle-current-root-plate-v1-reference.png"
+      ]
+    },
+    {
+      "id": "chapter-long-support-v1",
+      "path": "raw/chapter-long-support-v1.png",
+      "sha256": "884c8662832ad0cd86690096d78d042b9c2a56ed2c5fbc6b688fd9571f71f38d",
+      "bytes": 1052325,
+      "width": 1086,
+      "height": 1448,
+      "alpha": {
+        "zeroPixels": 1220012,
+        "alphaOnePixels": 15734,
+        "solidAtLeast240Pixels": 311207,
+        "total": 1572528,
+        "boundsAtAlpha8": [
+          19,
+          16,
+          1070,
+          1425
+        ]
+      },
+      "prompt": "raw/chapter-long-support-v1.prompt.txt",
+      "promptSha256": "99fe7d41e81f84635e3698f75aa5c8a9d336326c59e2b8319875f815187d06f2",
+      "status": "qa_candidate",
+      "role": "窄章框与长承托枝候选，纸窗残留须用环网格排除，未接入正式页面",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/chapter-long-support-v1-reference.png"
       ]
     }
   ],

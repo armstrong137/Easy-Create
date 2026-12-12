@@ -112,7 +112,9 @@ function frameGeometry(bytes, [seedX, seedY]) {
 }
 
 const frames = [
-  {side: 'left', bytes: input('chapter-compact-support-v1'), seed: [504, 687], join: [1022, 1040]},
+  process.argv.includes('--long-support')
+    ? {side: 'left', bytes: input('chapter-long-support-v1'), seed: [340, 507], join: [970, 1320]}
+    : {side: 'left', bytes: input('chapter-compact-support-v1'), seed: [504, 687], join: [1022, 1040]},
   {side: 'right', bytes: input('section-compact-support-v1'), seed: [698, 673], join: [153, 1016]},
 ].map(frame => ({...frame, ...frameGeometry(frame.bytes, frame.seed)}));
 function fadeUpperSupport(frame) {

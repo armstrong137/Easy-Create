@@ -237,3 +237,19 @@ test('三龄复验工程仅用仓库输入复现全部纹理和冻结清单', (t
     auditFidelityArt(file);
   }
 });
+
+test('长承托章框使用实像挂点和独立开孔网格', (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'tree-long-support-'));
+  t.after(() => rmSync(out, {recursive: true, force: true}));
+  execFileSync(process.execPath, [
+    fileURLToPath(new URL('export-fidelity-reference-candidate.mjs', import.meta.url)),
+    out, '--layered', '--middle-layers', '--long-support',
+  ]);
+  for (const age of ['mature', 'middle']) {
+    const file = join(out, age, 'tree_art.json');
+    auditFidelityArt(file);
+    const art = JSON.parse(readFileSync(file));
+    assert.equal(art.pages.find(page => page.id === 'left').width, 1086);
+    assert.ok(art.plaques[0].readingRingWidth / .2 >= 540);
+  }
+});
