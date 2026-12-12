@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-12 18:42:58　对应提交：758a991 之后的工作区状态
+> 生成时间：2026-12-12 18:50:50　对应提交：3535986 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,15 +13,15 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     336
-  Nodes:     9,249
-  Edges:     30,300
-  DB Size:   39.21 MB
+  Nodes:     9,250
+  Edges:     30,287
+  DB Size:   39.23 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        1,992
-  constant        1,961
+  function        1,989
+  constant        1,965
   method          1,960
   import          1,377
   variable        1,010
@@ -327,8 +327,8 @@ Project Structure (336 files):
 |       |   |-- audit-fidelity-art.mjs (javascript, 14 symbols)
 |       |   |-- audit-fidelity-art.test.mjs (javascript, 17 symbols)
 |       |   |-- audit-fidelity-combined-openings.mjs (javascript, 23 symbols)
-|       |   |-- audit-fidelity-hidden-layout.mjs (javascript, 15 symbols)
-|       |   |-- audit-fidelity-middle-canopy-joints.mjs (javascript, 29 symbols)
+|       |   |-- audit-fidelity-hidden-layout.mjs (javascript, 16 symbols)
+|       |   |-- audit-fidelity-middle-canopy-joints.mjs (javascript, 27 symbols)
 |       |   |-- audit-reference-apertures.mjs (javascript, 38 symbols)
 |       |   |-- audit-reference-sources.mjs (javascript, 15 symbols)
 |       |   |-- audit-root-collar-registration.mjs (javascript, 43 symbols)
@@ -441,7 +441,7 @@ Project Structure (336 files):
 |       |-- fidelity_growth_test.dart (dart, 8 symbols)
 |       |-- fidelity_growth.dart (dart, 33 symbols)
 |       |-- fidelity_isolated_windows_test.dart (dart, 9 symbols)
-|       |-- fidelity_late_test.dart (dart, 15 symbols)
+|       |-- fidelity_late_test.dart (dart, 19 symbols)
 |       |-- fidelity_late.dart (dart, 21 symbols)
 |       |-- fidelity_mesh_occlusion_test.dart (dart, 17 symbols)
 |       |-- fidelity_native_reading_detail_test.dart (dart, 23 symbols)

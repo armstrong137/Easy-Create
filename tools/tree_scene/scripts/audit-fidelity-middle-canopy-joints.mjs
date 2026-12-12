@@ -9,9 +9,15 @@ const root = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.me
 const read = name => readFileSync(new URL(name, root));
 const { sources } = JSON.parse(read('manifest.json'));
 const layout = JSON.parse(read('art_layout.json'));
-const visible = layout.middleReferenceVisibleLayers;
-const draft = layout.middleReferenceHiddenExtensionsDraft;
-const output = resolve(process.argv[2] ?? 'build/qa/fidelity-execution-baseline/middle-canopy-joint-audit');
+const mature = process.argv.includes('--mature');
+const age = mature ? 'mature' : 'middle';
+const visible = layout[age + 'ReferenceVisibleLayers'];
+const draft = layout[age + 'ReferenceHiddenExtensionsDraft'];
+const aligned = mature ? !process.argv.includes('--original') : process.argv.includes('--aligned');
+const radius = aligned ? draft.donorAlignment.radiusPx : 0;
+const output = resolve(process.argv.slice(2).find(a => !a.startsWith('--')) ??
+  'build/qa/fidelity-execution-baseline/' + age + '-canopy-joint-audit' +
+    (mature && !radius ? '-original' : !mature && radius ? '-aligned' : ''));
 const uri = bytes => 'data:image/png;base64,' + bytes.toString('base64');
 
 function readSource(id) {
@@ -35,7 +41,7 @@ const master = PNG.sync.read(readSource(draft.sourceId));
 const { width, height } = master;
 const pages = new Map();
 const layers = splitReferenceLayers(master, [], visible, (id, bytes) => pages.set(id, bytes));
-const settings = {
+const settings = mature ? {} : {
   'rear-crown': { crop: [380, 100, 290, 278], fixedRadius: 55, fullRadius: 145 },
   'right-front-crown': { crop: [730, 489, 250, 175], fixedRadius: 130, fullRadius: 190 },
 };
@@ -48,14 +54,16 @@ const regions = draft.regions.map(region => {
     for (let x = 0; x < png.width; x++) {
       const from = (y * png.width + x) * 4;
       const to = ((y + oy) * width + x + ox) * 4;
-      const portion = inside(region.activityOutline, x + ox + 0.5, y + oy + 0.5) ? active : fixed;
+      const edge = region.lowerEdge;
+      const limit = edge?.y[x + ox - edge.startX] ?? height;
+      const portion = y + oy < limit && inside(region.activityOutline, x + ox + 0.5, y + oy + 0.5) ? active : fixed;
       png.data.copy(portion.data, to, from, from + 4);
     }
   }
-  const [donor] = region.donors;
   return {
     id: region.id, pivot: region.pivot, active: uri(PNG.sync.write(active)), fixed: uri(PNG.sync.write(fixed)),
-    donor: uri(readSource(donor.sourceId)), rect: donor.referenceRect, offset: donor.offset,
+    align: draft.donorAlignment.regions.includes(region.id),
+    donors: region.donors.map(d => ({src: uri(readSource(d.sourceId)), rect: d.referenceRect, offset: d.offset})),
     warp: settings[region.id],
   };
 });
@@ -63,7 +71,7 @@ const regions = draft.regions.map(region => {
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   const tab = await browser.newPage();
-  const rows = await tab.evaluate(async ({ width, height, layers, regions, supplemental }) => {
+  const {rows, samples} = await tab.evaluate(async ({ width, height, layers, regions, supplemental, radius }) => {
     function context(w = width, h = height, readFrequently = true) {
       return Object.assign(document.createElement('canvas'), { width: w, height: h })
         .getContext('2d', { willReadFrequently: readFrequently });
@@ -84,9 +92,11 @@ try {
     const rest = rgba(reference);
     const inputs = await Promise.all(regions.map(async region => {
       const donorContext = context(width, height, false);
-      const [x, y, w, h] = region.rect;
-      const [dx, dy] = region.offset;
-      donorContext.drawImage(await decode(region.donor), x + dx, y + dy, w, h);
+      for (const donor of region.donors) {
+        const [x, y, w, h] = donor.rect;
+        const [dx, dy] = donor.offset;
+        donorContext.drawImage(await decode(donor.src), x + dx, y + dy, w, h);
+      }
       const active = await decode(region.active);
       const activeContext = context();
       activeContext.drawImage(active, 0, 0);
@@ -95,8 +105,27 @@ try {
     }));
     const rear = inputs.find(input => input.id === 'rear-crown');
     const extra = context(width, height, false);
-    extra.drawImage(await decode(supplemental), ...rear.rect);
+    if (supplemental) extra.drawImage(await decode(supplemental), ...rear.donors[0].rect);
     const extraData = rgba(extra);
+    // 只为实体内部的欠覆盖点找同一区域的邻近供体，固定在母稿 UV，不逐帧改变取样位置。
+    for (const input of inputs) {
+      if (!radius || !input.align) continue;
+      const original = input.donor;
+      const aligned = original.slice();
+      for (let at = 3; at < original.length; at += 4) {
+        if (input.pixels[at] < 8 || original[at] >= 248) continue;
+        let best = at, score = original[at];
+        for (let y = -radius; y <= radius; y++) for (let x = -radius; x <= radius; x++) {
+          const d = x * x + y * y;
+          if (d > radius * radius) continue;
+          const index = at + 4 * (y * width + x);
+          const weight = original[index] - d;
+          if (weight > score) { best = index; score = weight; }
+        }
+        aligned.set(original.subarray(best - 3, best + 1), at - 3);
+      }
+      input.donor = aligned;
+    }
 
     function warp(input, angle) {
       if (input.frames.has(angle)) return input.frames.get(angle);
@@ -159,7 +188,7 @@ try {
       return ctx;
     }
 
-    const result = [];
+    const result = [], samples = {};
     const values = [-8, -4, 0, 4, 8];
     for (const angles of values.flatMap(a => values.flatMap(b => values.map(c => [a, b, c])))) {
       const before = render(angles), moved = rgba(before);
@@ -174,7 +203,7 @@ try {
       combined.putImageData(under, 0, 0);
       combined.drawImage(before.canvas, 0, 0);
       const first = rgba(combined);
-      const [left, top, w, h] = rear.rect;
+      const [left, top, w, h] = rear.donors[0].rect;
       for (let y = top; y < top + h; y++) {
         for (let x = left; x < left + w; x++) {
           const at = (y * width + x) * 4 + 3;
@@ -186,7 +215,13 @@ try {
       combined.putImageData(under, 0, 0);
       combined.drawImage(before.canvas, 0, 0);
       const patched = rgba(combined);
+      // 诊断样帧只用于复核实际发育网格投影，不导入运行时。
+      if (angles.join() === '8,-8,4' || angles.join() === '-8,8,-8') {
+        samples[angles.join('_')] = combined.canvas.toDataURL();
+      }
       let rawLoss = 0, remaining = 0, internal = 0, filled = 0, restDiff = 0;
+      const gaps = inputs.map(() => 0);
+      const locations = [];
       const zero = angles.every(angle => angle === 0);
       for (let i = 0; i < width * height; i++) {
         const at = i * 4 + 3;
@@ -196,26 +231,34 @@ try {
         if (rest[at] < 248 || patched[at] >= 128) continue;
         remaining++;
         const x = i % width, y = Math.floor(i / width);
+        if (angles.filter(Boolean).length === 1) locations.push([x,y]);
         let edge = false;
         for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
           if (x + dx < 0 || x + dx >= width || y + dy < 0 || y + dy >= height ||
               rest[((y + dy) * width + x + dx) * 4 + 3] < 128) edge = true;
         }
         internal += !edge;
+        if (!edge) {
+          const owner = inputs.findIndex(input => input.pixels[at] >= 248);
+          if (owner >= 0) gaps[owner]++;
+        }
       }
-      result.push({ angles, rawLoss, remaining, internal, filled, restDiff });
+      result.push({ angles, rawLoss, remaining, internal, filled, restDiff, gaps, locations });
     }
-    return result;
+    return {rows: result, samples};
   }, {
-    width, height, regions,
+    width, height, regions, radius,
     layers: layers.layers.map(id => ({ id, origin: layers.offsets[id], src: uri(pages.get(id)) })),
-    supplemental: uri(readSource('middle-rear-hidden-branches-v2')),
+    supplemental: mature ? null : uri(readSource(draft.rearSupplement)),
   });
   mkdirSync(output, { recursive: true });
-  writeFileSync(resolve(output, 'audit.json'), JSON.stringify({ masterSha256: draft.masterSha256, rows }, null, 2) + '\n');
+  for (const [name, src] of Object.entries(samples)) {
+    writeFileSync(resolve(output, name + '.png'), Buffer.from(src.split(',')[1], 'base64'));
+  }
+  writeFileSync(resolve(output, 'audit.json'), JSON.stringify({ masterSha256: draft.masterSha256, radius, rows }, null, 2) + '\n');
   console.log({ poses: rows.length, maximumRemaining: Math.max(...rows.map(row => row.remaining)) });
   if (rows.length !== 125 || rows.some(row => row.remaining > 3 || row.internal || row.filled || row.restDiff)) {
-    throw Error('中龄冠层压力复核超出已归档结果');
+    throw Error(age + ' 冠层压力复核仍有内部缺口、轮廓超限或原位差异');
   }
 } finally {
   await browser.close();

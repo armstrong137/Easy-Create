@@ -33,6 +33,12 @@ for (const age of ['mature', 'middle']) {
   const inBounds = ([x, y]) =>
     Number.isInteger(x) && Number.isInteger(y) && x >= 0 && x < width && y >= 0 && y < height;
   const ids = new Set(draft.regions.map(region => region.id));
+  const alignment = draft.donorAlignment;
+  if (!Number.isInteger(alignment.radiusPx) || alignment.radiusPx <= 0 ||
+      !alignment.regions.length || !alignment.regions.every(id => ids.has(id))) {
+    throw Error('供体采样半径或目标冠层无效');
+  }
+  if (age === 'middle') source(draft.rearSupplement);
   if (ids.size !== draft.regions.length ||
       ids.size !== Object.keys(visible.visibleSource).length) throw Error('冠层草稿缺失或重复');
   for (const region of draft.regions) {

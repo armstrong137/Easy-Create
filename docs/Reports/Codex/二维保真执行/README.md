@@ -1723,3 +1723,28 @@ flutter test --no-pub --dart-define=EXPORT_FRAMES=true tools/tree_scene/fidelity
 2. 热图按中龄、成熟各下双牌、上章、上节顺序，430×839 DPR3。运行 node tools/tree_scene/scripts/compare-fidelity-png.mjs 传入 build/qa/full-uv-views 下对应两张 PNG 和 --out 输出目录。上排为 master（成熟用含影 ground）对 rest，六组全黑；下排为 plain 对 detail，补绘确有颜色变化，原始轮廓差至多 1 像素。下排有意差异不计作原位零差通过。四窗全景图只裁去展示留白，原尺寸原件见该目录的 scene 文件。
 3. 当前独立包位于上节同目录，使用 G1-paper.apk 和 G1-paper-source.zip。构建开关、操作方式和调试签名同上。Android v2 签名及 38 个资源哈希通过，iOS 工程 90 文件一致，未编译。旧包保留。42 项专项及 9 项资产审计测试通过，改动 Dart 静态检查通过。全库 367 通过、11 跳过、2 项既有失败同上。
 4. 三龄源像素核对通过，幼苗裁区外漏像素归零。audit-fidelity-hidden-layout.mjs 核对每龄三处供体坐标和哈希，不能证明运动露底已修复。下一步按中龄和成熟实际姿态核对六处隐藏延伸，重点复核后冠剩余缺口和成熟右前冠供体边缘，再判定统一素材准入。保留 G1 和 A2 未签过，正式应用不切换。
+
+## 2026-12-12 中龄与成熟六处树冠接合
+
+[四组压力数据](六冠压力对照.json) · [70 次投影](六冠网格投影.json) · [0.55 和 0.90 实绘](六冠网格实绘.png) · [左冠局部修前与修后](六冠左侧接合.png)
+
+以 current_age_ports 对应母稿为基准。中龄既有固定接头方案最差剩余 3，内部 0。成熟按活动轮廓和右前冠下沿划分，右前冠先木后叶，左中、后冠原供体按登记位置绘制后，最差仍有 254 个缺口，其中内部 147 个。成熟左中、后冠分别贡献 69 和 78 个。原位和原深透明区没有变化。
+
+仅在活动层原 alpha 至少 8 且供体 alpha 低于 248 的左中冠与后冠固定采样位置，优先取邻域中 alpha 减距离平方更大的样点。中龄半径 3、成熟 5，单位为母稿像素。补绘只在同帧覆盖下降时参与，复用原始供体，不改源 PNG。中龄后冠补枝仍走既有诊断分支。原位与深透明孔的新增覆盖均为零。成熟 125 组剩余缺口为零，中龄最多剩 (886,525)、(885,526) 两个真实孔边样点，不硬填边。poses 的列依次为左中、后、右前角度，未补绘损失、补后剩余、内部剩余、深透明区填入、原位通道差。缺口按原 alpha≥248、当前 alpha<128 判断，5×5 邻域原 alpha 均≥128 才算内部。
+
+在项目根目录执行以下 PowerShell。第三个命令是有意保留的失败对照，应生成 125 行并报告 254 个剩余缺口，再继续。各次命令写不同子目录。
+
+~~~powershell
+node tools/tree_scene/scripts/audit-fidelity-hidden-layout.mjs
+node tools/tree_scene/scripts/audit-fidelity-middle-canopy-joints.mjs
+node tools/tree_scene/scripts/audit-fidelity-middle-canopy-joints.mjs --mature --original
+node tools/tree_scene/scripts/audit-fidelity-middle-canopy-joints.mjs --aligned
+node tools/tree_scene/scripts/audit-fidelity-middle-canopy-joints.mjs --mature
+flutter test --no-pub --dart-define=CANOPY_AUDIT=true tools/tree_scene/fidelity_late_test.dart
+~~~
+
+两组压力方向 (8,-8,4) 和 (-8,8,-8) 在测试中分别作为诊断纹理投到 LateGrowth，比较同一树龄的原位、原供体和校准供体。0.30、0.36、0.42、0.55 及 0.70 至 1.00 每 0.01，共 70 帧。早期只补母稿阈值以下的点，在 Flutter 重采样后仍漏内部像素，因此复核了扩大邻域的方案。最终累计缺口 4009→0，内部 2706→0。图中 0.90 左冠截取 (134,592) 起 108×92 四倍显示，左旧右新。
+
+本轮未把预合成图片作为运行时成长素材，亦未把压力姿态当作正式生长姿态。下一步需将六处活动区、固定木肩、补绘与母体网格在独立组件实时合成，验证逐帧颜色稳定、原位不变及绘制成本，特别复核中龄右前冠孔边。先过艺术准入，不切换正式入口，不改上节移动包。Android、iPhone 待测。
+
+启用 CANOPY_AUDIT 后 42 项专项通过，改动 Dart 静态检查无问题。

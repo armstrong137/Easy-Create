@@ -15,9 +15,9 @@ void main() {
               await File('$dir/current_age_ports.json').readAsString(),
             )['ages']
             as List;
-    Future<Image> load(String name) async {
+    Future<Image> load(String name, {String root = dir}) async {
       final codec = await instantiateImageCodec(
-        await File('$dir/$name').readAsBytes(),
+        await File('$root/$name').readAsBytes(),
       );
       final image = (await codec.getNextFrame()).image;
       codec.dispose();
@@ -45,6 +45,85 @@ void main() {
       jsonDecode(await File('$dir/late_sections.json').readAsString()),
     );
     final out = Directory('build/qa/late')..createSync(recursive: true);
+    if (const bool.fromEnvironment('CANOPY_AUDIT')) {
+      const qa = 'build/qa/fidelity-execution-baseline';
+      final rows = <Map<String, dynamic>>[];
+      for (final pose in ['8_-8_4', '-8_8_-8']) {
+        Future<Image> sample(String age) => load('$pose.png', root: '$qa/$age');
+        final mid = await sample('middle-canopy-joint-audit');
+        final midFixed = await sample('middle-canopy-joint-audit-aligned');
+        final old = await sample('mature-canopy-joint-audit-original');
+        final fixed = await sample('mature-canopy-joint-audit');
+        for (final age in [
+          .3,
+          .36,
+          .42,
+          .55,
+          for (var i = 70; i <= 100; i++) i / 100,
+        ]) {
+          Future<List<int>> project(Image m, Image end, String tag) async {
+            final rec = PictureRecorder();
+            tree.draw(Canvas(rec), age, seed, m, branch, end);
+            final pic = rec.endRecording();
+            final img = await pic.toImage(1088, 1446);
+            pic.dispose();
+            if (age == .90 || age == .55) {
+              final png = await img.toByteData(format: ImageByteFormat.png);
+              await File(
+                '${out.path}/crown-$pose-$age-$tag.png',
+              ).writeAsBytes(png!.buffer.asUint8List());
+            }
+            final bytes = await img.toByteData();
+            img.dispose();
+            return bytes!.buffer.asUint8List();
+          }
+
+          final base = await project(middle, mature, 'rest');
+          final before = await project(mid, old, 'before');
+          final after = await project(midFixed, fixed, 'after');
+          var loss = 0, remaining = 0, inside = 0, prior = 0, regressed = 0;
+          final gaps = <List<int>>[];
+          for (var i = 3; i < base.length; i += 4) {
+            if (base[i] < 248) continue;
+            if (before[i] < 128) loss++;
+            if (after[i] < 128) remaining++;
+            if (after[i] < 128 && before[i] >= 128) regressed++;
+            if (before[i] >= 128 && after[i] >= 128) continue;
+            final p = i ~/ 4, x = p % 1088, y = p ~/ 1088;
+            if (x < 2 || x >= 1086 || y < 2 || y >= 1444) continue;
+            var solid = true;
+            for (var dy = -2; dy <= 2; dy++) {
+              for (var dx = -2; dx <= 2; dx++) {
+                if (base[i + 4 * (dx + dy * 1088)] < 128) solid = false;
+              }
+            }
+            if (solid && before[i] < 128) prior++;
+            if (solid && after[i] < 128) {
+              inside++;
+              gaps.add([x, y, base[i], after[i]]);
+            }
+          }
+          rows.add({
+            'pose': pose,
+            'age': age,
+            'before': loss,
+            'after': remaining,
+            'interiorBefore': prior,
+            'interiorAfter': inside,
+            if (gaps.isNotEmpty) 'gaps': gaps,
+            'regressed': regressed,
+          });
+        }
+      }
+      await File(
+        '${out.path}/crown-projection.json',
+      ).writeAsString(const JsonEncoder.withIndent('  ').convert(rows));
+      expect(rows.any((r) => r['interiorBefore'] > 0), isTrue);
+      for (final row in rows) {
+        expect(row['regressed'], 0, reason: row.toString());
+        expect(row['interiorAfter'], 0, reason: row.toString());
+      }
+    }
     Future<Image> render(
       double age, {
       bool ref = false,
