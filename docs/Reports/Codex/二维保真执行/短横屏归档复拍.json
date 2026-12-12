@@ -1,0 +1,203 @@
+[
+  {
+    "file": "756-369-seedling-overview.png",
+    "beforeSha": "c59da8db93d16be330295afc3a9a871999fc7d4f82e19d2dacf7f7c8080872d1",
+    "sha": "c59da8db93d16be330295afc3a9a871999fc7d4f82e19d2dacf7f7c8080872d1",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "756-369-middle-overview.png",
+    "beforeSha": "c5fefa2d88fb4eb30d6df9401cc4e57df336667442acca157e0770b9265f379f",
+    "sha": "c5fefa2d88fb4eb30d6df9401cc4e57df336667442acca157e0770b9265f379f",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "756-369-middle-reading.png",
+    "beforeSha": "dc4f582962c2f8116aebd88199003d873850db5463178f81e2edab4983d3c26b",
+    "sha": "6f4c5088cfd2f92b37173c46d08207899013eaf78065594f1e15fda6a1226043",
+    "same": false,
+    "diff": {
+      "pixels": 898206,
+      "peak": 248
+    }
+  },
+  {
+    "file": "756-369-middle-upper-chapter.png",
+    "beforeSha": "6aa0a9cceeaa1d433b2e2d942eac685ae4529c9ae362038b6aca43bc14271b8f",
+    "sha": "f17e5313615c087fe95c4aff9b6963d60a083e4add417f2f440f7fb2d2225681",
+    "same": false,
+    "diff": {
+      "pixels": 774663,
+      "peak": 247
+    }
+  },
+  {
+    "file": "756-369-middle-upper-section.png",
+    "beforeSha": "6d632f723402043e542cb392b1d140869a777a78cce54cc7ee26f69e2871daba",
+    "sha": "6d632f723402043e542cb392b1d140869a777a78cce54cc7ee26f69e2871daba",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "756-369-mature-overview.png",
+    "beforeSha": "06896b592fdafe80eac5c559953117984549d1be4fe25f1b00c34da92fdb4816",
+    "sha": "06896b592fdafe80eac5c559953117984549d1be4fe25f1b00c34da92fdb4816",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "756-369-mature-reading.png",
+    "beforeSha": "756bf0299ce41fb9e2fc8bf2135b7c04e77919a95468a0008fe1dc2871f8c2db",
+    "sha": "72df136cc38f5016d5ff2cefb03d684f04938ec8646b5bb3bdafca963128d74b",
+    "same": false,
+    "diff": {
+      "pixels": 1205838,
+      "peak": 248
+    }
+  },
+  {
+    "file": "756-369-mature-upper-chapter.png",
+    "beforeSha": "961bd279ebf3222f6984944a338b00eef63e3cf4d1fdb6c32bb671c768212e2b",
+    "sha": "9f59d0e9907ed62db93afdfa19468e95dc8026bf8b0fb4de4874e784971046b3",
+    "same": false,
+    "diff": {
+      "pixels": 1162063,
+      "peak": 251
+    }
+  },
+  {
+    "file": "756-369-mature-upper-section.png",
+    "beforeSha": "552fb51ff8db19483760272383f83cf0649359c8ea5a111443314e4b92ed416f",
+    "sha": "552fb51ff8db19483760272383f83cf0649359c8ea5a111443314e4b92ed416f",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "430-932-seedling-overview.png",
+    "beforeSha": "ae812f2c74952a24a5ba1ba8c18d09ba6b9bcba8b5a14eb2a7618fab91c56051",
+    "sha": "ae812f2c74952a24a5ba1ba8c18d09ba6b9bcba8b5a14eb2a7618fab91c56051",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "430-932-middle-overview.png",
+    "beforeSha": "52e79a04ccacd525e78370cf211951bb0ed05b30c6426ed10ce3f61b114847da",
+    "sha": "52e79a04ccacd525e78370cf211951bb0ed05b30c6426ed10ce3f61b114847da",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "430-932-middle-reading.png",
+    "beforeSha": "d501e35e380d4ee0a426978f0bf57552a0a99d0abb3383999573d3b1db4da934",
+    "sha": "d501e35e380d4ee0a426978f0bf57552a0a99d0abb3383999573d3b1db4da934",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "430-932-middle-upper-chapter.png",
+    "beforeSha": "4a5b5bff448505f5eae92e6bf8e083c1b3752b0ef1c2dab259862204d0576b51",
+    "sha": "4a5b5bff448505f5eae92e6bf8e083c1b3752b0ef1c2dab259862204d0576b51",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "430-932-middle-upper-section.png",
+    "beforeSha": "bf6e4d2f86b826b14887cefa228d462ca1201104654bff78535fa76a7b1204ed",
+    "sha": "bf6e4d2f86b826b14887cefa228d462ca1201104654bff78535fa76a7b1204ed",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "430-932-mature-overview.png",
+    "beforeSha": "5131caf6085771ecd25e6e61dca6a41738e9394319fc02f8bbc43a9387f4bc88",
+    "sha": "5131caf6085771ecd25e6e61dca6a41738e9394319fc02f8bbc43a9387f4bc88",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "430-932-mature-reading.png",
+    "beforeSha": "1a57114884ec4fee833ff2265b627ba6ad27110978ea2578ad3d8d7b671a5b01",
+    "sha": "1a57114884ec4fee833ff2265b627ba6ad27110978ea2578ad3d8d7b671a5b01",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "430-932-mature-upper-chapter.png",
+    "beforeSha": "98c45775ac50a3e31e4e5dd91b13a79b36af1f220eb8bf55904f0be3489727d3",
+    "sha": "98c45775ac50a3e31e4e5dd91b13a79b36af1f220eb8bf55904f0be3489727d3",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "430-932-mature-upper-section.png",
+    "beforeSha": "c3b52cb82d1664bf360f45a6cd9e1004ecc61f48d5bdb851334d143a4d80f925",
+    "sha": "c3b52cb82d1664bf360f45a6cd9e1004ecc61f48d5bdb851334d143a4d80f925",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "932-430-seedling-overview.png",
+    "beforeSha": "df7632ed1759459d30f90f33cf2f13ff90f934eda7285448ab4208a864d1a6dd",
+    "sha": "df7632ed1759459d30f90f33cf2f13ff90f934eda7285448ab4208a864d1a6dd",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "932-430-middle-overview.png",
+    "beforeSha": "3d5dd5b94babfd2f5b9476d488a8e8a9630e5c121f75905e15eb815c42d3b091",
+    "sha": "3d5dd5b94babfd2f5b9476d488a8e8a9630e5c121f75905e15eb815c42d3b091",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "932-430-middle-reading.png",
+    "beforeSha": "f5b3c11eef5e68287946091caa5e0a37ba84f944ef728104078094e7964a90b4",
+    "sha": "f5b3c11eef5e68287946091caa5e0a37ba84f944ef728104078094e7964a90b4",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "932-430-middle-upper-chapter.png",
+    "beforeSha": "cedf94d4e4e1e8335c569d1f30c5e11ec5f459f70ba0dea7df33e32855ce8faf",
+    "sha": "cedf94d4e4e1e8335c569d1f30c5e11ec5f459f70ba0dea7df33e32855ce8faf",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "932-430-middle-upper-section.png",
+    "beforeSha": "290318b430cd7937a4b40cace8c11925f2a51121689a694d9162975b1220b451",
+    "sha": "290318b430cd7937a4b40cace8c11925f2a51121689a694d9162975b1220b451",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "932-430-mature-overview.png",
+    "beforeSha": "abf9683f62c710198266d47ae8fdd64cbbba1c6ec9f6cd62831aec6a9542ac92",
+    "sha": "abf9683f62c710198266d47ae8fdd64cbbba1c6ec9f6cd62831aec6a9542ac92",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "932-430-mature-reading.png",
+    "beforeSha": "436ba53c2cb4936289efbd57e352adcad77b95b2c50f6ebd5bf9b8e288bcc2d9",
+    "sha": "436ba53c2cb4936289efbd57e352adcad77b95b2c50f6ebd5bf9b8e288bcc2d9",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "932-430-mature-upper-chapter.png",
+    "beforeSha": "9a5affc040511f00fb6ca908cbb74790d02c064b77d9ee36d66d4f0aec2a0aa4",
+    "sha": "9a5affc040511f00fb6ca908cbb74790d02c064b77d9ee36d66d4f0aec2a0aa4",
+    "same": true,
+    "diff": null
+  },
+  {
+    "file": "932-430-mature-upper-section.png",
+    "beforeSha": "4ae215579941f5352db6c9bf4214b5f1f9302fd223b88dc407e4e9e32f432016",
+    "sha": "4ae215579941f5352db6c9bf4214b5f1f9302fd223b88dc407e4e9e32f432016",
+    "same": true,
+    "diff": null
+  }
+]
