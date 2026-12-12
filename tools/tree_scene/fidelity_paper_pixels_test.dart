@@ -1,0 +1,253 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:ui';
+import 'package:flutter/services.dart' show ByteData, FontLoader;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const root =
+      'build/qa/fidelity-execution-baseline/mobile-component-review-full-uv/project';
+  Future<ByteData> read(String path) async =>
+      ByteData.sublistView(await File(path).readAsBytes());
+  setUpAll(
+    () => (FontLoader(
+      'LXGWWenKai',
+    )..addFont(read('$root/LXGWWenKaiLite-Medium.ttf'))).load(),
+  );
+  test('全景长标题保持四个字格，超长部分不再压缩整列字号', () async {
+    final asset = await IllustratedArtAsset.load(
+      '$root/tree_fidelity_candidate/tree_art.json',
+      read: read,
+    );
+    addTearDown(asset.dispose);
+    Future<ByteData> draw(String suffix) async {
+      final rec = PictureRecorder();
+      asset.draw(
+        Canvas(rec),
+        titles: {'chapter-a': '第一章$suffix', 'section-b': '第二节$suffix'},
+      );
+      final pic = rec.endRecording();
+      final img = await pic.toImage(1088, 1446);
+      pic.dispose();
+      final data = (await img.toByteData())!;
+      img.dispose();
+      return data;
+    }
+
+    final expected = await draw('…'),
+        long = await draw('树影下的故事' * 20),
+        short = await draw('');
+    var delta = 0, ellipsis = 0;
+    for (var i = 0; i < expected.lengthInBytes; i += 4) {
+      if (expected.getUint32(i) != long.getUint32(i)) delta++;
+      if (expected.getUint32(i) != short.getUint32(i)) ellipsis++;
+    }
+    expect(ellipsis, greaterThan(0));
+    expect(delta, 0);
+  });
+  test('同帧四窗独立框、纸面、带树和文字逐像素核对', () async {
+    final out = Directory('build/qa/paper-pixels')..createSync(recursive: true);
+    final rows = <Map<String, dynamic>>[];
+    final blank = <(int, int), ByteData>{};
+    Future<ByteData> transparent(int w, int h) async {
+      if (blank.containsKey((w, h))) return blank[(w, h)]!;
+      final rec = PictureRecorder();
+      Canvas(rec);
+      final pic = rec.endRecording();
+      final img = await pic.toImage(w, h);
+      pic.dispose();
+      final bytes = (await img.toByteData(format: ImageByteFormat.png))!;
+      img.dispose();
+      return blank[(w, h)] = bytes;
+    }
+
+    for (final age in ['middle', 'candidate']) {
+      final manifest = '$root/tree_fidelity_$age/tree_art.json';
+      final data = jsonDecode(await File(manifest).readAsString());
+      final pages = {for (final page in data['pages']) page['path']: page};
+      final papers = {
+        for (final plaque in data['plaques'])
+          plaque['id'] as String:
+              (data['patches'] as List).singleWhere(
+                    (p) => p['id'] == plaque['paperPatchId'],
+                  )['restXY']
+                  as List,
+      };
+      for (final size in [
+        const Size(360, 744),
+        const Size(756, 369),
+        const Size(430, 839),
+      ]) {
+        for (final view in [null, ...FidelityReadingView.values]) {
+          final width = (size.width * 3).round(),
+              height = (size.height * 3).round();
+          final paths = <String, Path>{};
+          Future<ByteData> capture(String mode) async {
+            final art = await IllustratedArtAsset.load(
+              manifest,
+              readingViewport: view == null ? null : size,
+              readingView: view ?? FidelityReadingView.lowerPair,
+              loadReadingDetail: mode == 'tree' || mode == 'title',
+              read: (path) async {
+                final page = pages[path.split('/').last];
+                if (page == null || mode == 'tree' || mode == 'title') {
+                  return read(path);
+                }
+                final keep = mode == 'paper'
+                    ? page['id'] == 'paper'
+                    : [
+                        'left',
+                        'left-upper-fade',
+                        'lower-left',
+                        'right',
+                        'join-support',
+                      ].contains(page['id']);
+                return keep
+                    ? read(path)
+                    : transparent(page['width'], page['height']);
+              },
+            );
+            try {
+              final rec = PictureRecorder();
+              final c = Canvas(rec)..scale(3);
+              final labels = {
+                for (final key in papers.keys)
+                  key: mode == 'title'
+                      ? (key.startsWith('chapter') ? '第一章' : '第一节')
+                      : '',
+              };
+              if (view == null) {
+                final scale = math.min(
+                  size.width / art.canvas.width,
+                  size.height / art.canvas.height,
+                );
+                final origin = Offset(
+                  (size.width - art.canvas.width * scale) / 2,
+                  art.overviewTop(size, scale),
+                );
+                c.translate(origin.dx, origin.dy);
+                c.scale(scale);
+                art.draw(c, titles: labels);
+                for (final entry in papers.entries) {
+                  final xy = entry.value;
+                  paths[entry.key] = Path()
+                    ..addPolygon([
+                      for (var i = 0; i < xy.length; i += 2)
+                        origin +
+                            Offset(xy[i].toDouble(), xy[i + 1].toDouble()) *
+                                scale,
+                    ], true);
+                }
+              } else {
+                art.drawReading(
+                  c,
+                  size,
+                  view: view,
+                  titles: labels,
+                  paperPaths: paths,
+                );
+              }
+              final pic = rec.endRecording();
+              final img = await pic.toImage(width, height);
+              pic.dispose();
+              final raw = (await img.toByteData())!;
+              img.dispose();
+              return raw;
+            } finally {
+              art.dispose();
+            }
+          }
+
+          final frame = await capture('frame'),
+              paper = await capture('paper'),
+              tree = await capture('tree'),
+              title = await capture('title');
+          expect(
+            paths.length,
+            view == null
+                ? 4
+                : view == FidelityReadingView.lowerPair
+                ? 2
+                : 1,
+          );
+          final maskRec = PictureRecorder();
+          final maskCanvas = Canvas(maskRec)..scale(3);
+          var index = 0;
+          for (final path in paths.values) {
+            maskCanvas.drawPath(
+              path,
+              Paint()
+                ..isAntiAlias = false
+                ..color = Color(0xff000000 | (++index)),
+            );
+          }
+          final maskPic = maskRec.endRecording();
+          final maskImg = await maskPic.toImage(width, height);
+          maskPic.dispose();
+          final mask = (await maskImg.toByteData())!;
+          maskImg.dispose();
+          final ids = paths.keys.toList();
+          final stats = [
+            for (final _ in ids)
+              {'pixels': 0, 'frame': 0, 'holes': 0, 'covered': 0, 'ink': 0},
+          ];
+          var escaped = 0, wood = 0;
+          for (var i = 0; i < width * height; i++) {
+            final j = 4 * i;
+            if (frame.getUint8(j + 3) >= 128) wood++;
+            final k = mask.getUint8(j + 2);
+            final ink = tree.getUint32(j) != title.getUint32(j);
+            if (k == 0) {
+              if (ink) escaped++;
+              continue;
+            }
+            final row = stats[k - 1];
+            if (ink) row['ink'] = row['ink']! + 1;
+            // 留出两物理像素的抗锯齿区，逐点核对剩余整个纸窗。
+            var inside = true;
+            for (var dy = -2; dy <= 2 && inside; dy++) {
+              for (var dx = -2; dx <= 2; dx++) {
+                if (mask.getUint8(j + 2 + 4 * (dy * width + dx)) != k) {
+                  inside = false;
+                  break;
+                }
+              }
+            }
+            if (!inside) continue;
+            row['pixels'] = row['pixels']! + 1;
+            if (frame.getUint8(j + 3) != 0) row['frame'] = row['frame']! + 1;
+            if (paper.getUint8(j + 3) != 255) row['holes'] = row['holes']! + 1;
+            if (paper.getUint32(j) != tree.getUint32(j)) {
+              row['covered'] = row['covered']! + 1;
+            }
+          }
+          expect(wood, greaterThan(1000));
+          for (var k = 0; k < ids.length; k++) {
+            rows.add({
+              'age': age,
+              'width': size.width,
+              'view': view?.name ?? 'overview',
+              'id': ids[k],
+              ...stats[k],
+              'escaped': escaped,
+            });
+          }
+        }
+      }
+    }
+    await File(
+      '${out.path}/results.json',
+    ).writeAsString(const JsonEncoder.withIndent('  ').convert(rows));
+    expect(rows, hasLength(48));
+    for (final row in rows) {
+      for (final key in ['frame', 'holes', 'covered', 'escaped']) {
+        expect(row[key], 0, reason: row.toString());
+      }
+      expect(row['pixels'], greaterThan(100), reason: row.toString());
+      expect(row['ink'], greaterThan(0), reason: row.toString());
+    }
+  }, timeout: const Timeout(Duration(minutes: 4)));
+}

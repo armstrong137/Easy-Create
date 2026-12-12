@@ -1090,21 +1090,27 @@ class IllustratedArtAsset {
   ) {
     final region = (ui.Path()..addPolygon(bounds, true)).getBounds();
     final characters = title.characters;
+    // 全景固定四个字格，长标题保留前三个字素与省略号。
+    const overviewCells = 4;
     final font =
         fixedFont ??
         math.min(
-          region.width * 0.15,
-          region.height / (characters.length * 1.2 + 1),
+          region.width * .42,
+          region.height * .8 / (overviewCells * 1.2),
         );
     if (font <= 0) return;
     var y = region.top + region.height * 0.18;
-    // 保持原有起笔位置和字号，末格留给省略号，组合字素整格排入。
-    final capacity = ((region.bottom - y) / (font * 1.2)).floor();
+    final capacity = fixedFont == null
+        ? overviewCells
+        : ((region.bottom - y) / (font * 1.2)).floor();
     if (capacity < 1) return;
     final visible = characters.take(capacity + 1).toList();
     if (visible.length > capacity) {
       visible.removeLast();
       visible.last = '…';
+    }
+    if (fixedFont == null) {
+      y = region.center.dy - visible.length * font * .6;
     }
     target.save();
     target.clipPath(ui.Path()..addPolygon(window, true));

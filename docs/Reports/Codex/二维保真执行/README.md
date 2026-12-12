@@ -1712,3 +1712,14 @@ flutter test --no-pub --dart-define=EXPORT_FRAMES=true tools/tree_scene/fidelity
 2. 在新工程用 flutter pub get 和 flutter build apk --release --dart-define=TREE_FIDELITY_REVIEW_CONTROLS=true --dart-define=TREE_FIDELITY_BUNDLED_MASTERS=true 构建。工程上级 G1-full-uv.apk 为独立复验用 release 构建、调试密钥签名，包名 com.easycreate.fidelity_g1candidate，与上版复验相同。签名 v2 和 38 项打包资源哈希通过。G1-full-uv-source.zip 是供 Mac 构建的 iOS 工程，90 个文件核对通过。解压后 flutter pub get，签名后 flutter run --release 加同一对定义。未在 iOS 编译，双端实机待测。
 3. 长按选择镜头，原位依次切换母稿直绘、分层树体和完整场景。成熟母稿不含接地影。记录原图和安全区，分别看纸窗、承托和根间负空间。现有图为 Flutter 桌面测试。后续补四窗内部像素与遮挡审计，检查批准参考、最大近景热图和素材准入清单，再决定 G1。正式入口未变。
 4. 改动 Dart 分析、40 项专项通过。全库 367 通过、11 跳过、2 项既有失败仍是实时 3D 单路径及旧替身安全边。
+
+## 2026-12-12 四窗逐像素与全景可读性
+
+[带牌全景裁区](四窗全景排版.png) · [48 窗实测](四窗逐像素.json) · [近景热图](四窗近景热图.png) · [误差分项](四窗近景误差.json) · [移动包校验](四窗移动包.json)
+
+全景按文字区域的 80% 高度排四格，宽度上限为文字区宽的 42%，整列居中。超过四个字素保留前三个及省略号。回归用长标题与显式省略形式对照，修复前 1584 像素不同，修复后相同。近景保持 19 逻辑像素。360 宽中龄上方节牌短标题的变化像素由 151 增至 659。实例为桌面 Flutter 实绘，未测手机阅读距离。
+
+1. 先按上节在项目根目录运行 ./tools/tree_scene/scripts/stage-fidelity-full-uv.ps1。执行 flutter test --no-pub tools/tree_scene/fidelity_paper_pixels_test.dart tools/tree_scene/fidelity_full_uv_test.dart。测试中仅将无关页替换为同尺寸透明测试页，保留原网格、投影和纸窗。独立框、独立纸面、带树无字、带树有字分别绘制。全景按四个纸面多边形，近景按实际命中路径，扣除两物理像素边缘后检查 5×5 邻域。每窗 frame、holes、covered 分别为框内残留、纸面非全不透明、加树后纸面变化，escaped 为整帧文字越窗。三种视口两龄共 48 处均为零。只证明当前静态位置和三个字的样例。额外长标题测试独立检查省略规则。
+2. 热图按中龄、成熟各下双牌、上章、上节顺序，430×839 DPR3。运行 node tools/tree_scene/scripts/compare-fidelity-png.mjs 传入 build/qa/full-uv-views 下对应两张 PNG 和 --out 输出目录。上排为 master（成熟用含影 ground）对 rest，六组全黑；下排为 plain 对 detail，补绘确有颜色变化，原始轮廓差至多 1 像素。下排有意差异不计作原位零差通过。四窗全景图只裁去展示留白，原尺寸原件见该目录的 scene 文件。
+3. 当前独立包位于上节同目录，使用 G1-paper.apk 和 G1-paper-source.zip。构建开关、操作方式和调试签名同上。Android v2 签名及 38 个资源哈希通过，iOS 工程 90 文件一致，未编译。旧包保留。42 项专项及 9 项资产审计测试通过，改动 Dart 静态检查通过。全库 367 通过、11 跳过、2 项既有失败同上。
+4. 三龄源像素核对通过，幼苗裁区外漏像素归零。audit-fidelity-hidden-layout.mjs 核对每龄三处供体坐标和哈希，不能证明运动露底已修复。下一步按中龄和成熟实际姿态核对六处隐藏延伸，重点复核后冠剩余缺口和成熟右前冠供体边缘，再判定统一素材准入。保留 G1 和 A2 未签过，正式应用不切换。

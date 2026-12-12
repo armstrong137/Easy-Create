@@ -1,0 +1,98 @@
+[
+  {
+    "actual": "build/qa/full-uv-views/middle-430-lowerPair-rest.png",
+    "rawContourError": 0,
+    "contourError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0
+  },
+  {
+    "actual": "build/qa/full-uv-views/middle-430-lowerPair-detail.png",
+    "rawContourError": 0,
+    "contourError": 0,
+    "maxError": 161,
+    "p99Error": 16,
+    "changedPixelRatio": 0.12505382007003538
+  },
+  {
+    "actual": "build/qa/full-uv-views/middle-430-upperChapter-rest.png",
+    "rawContourError": 0,
+    "contourError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0
+  },
+  {
+    "actual": "build/qa/full-uv-views/middle-430-upperChapter-detail.png",
+    "rawContourError": 1,
+    "contourError": 1,
+    "maxError": 183,
+    "p99Error": 16,
+    "changedPixelRatio": 0.07386762264662312
+  },
+  {
+    "actual": "build/qa/full-uv-views/middle-430-upperSection-rest.png",
+    "rawContourError": 0,
+    "contourError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0
+  },
+  {
+    "actual": "build/qa/full-uv-views/middle-430-upperSection-detail.png",
+    "rawContourError": 0,
+    "contourError": 0,
+    "maxError": 165,
+    "p99Error": 16,
+    "changedPixelRatio": 0.0746828542654138
+  },
+  {
+    "actual": "build/qa/full-uv-views/candidate-430-lowerPair-rest.png",
+    "rawContourError": 0,
+    "contourError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0
+  },
+  {
+    "actual": "build/qa/full-uv-views/candidate-430-lowerPair-detail.png",
+    "rawContourError": 0,
+    "contourError": 0,
+    "maxError": 27,
+    "p99Error": 16,
+    "changedPixelRatio": 0.22929043742858637
+  },
+  {
+    "actual": "build/qa/full-uv-views/candidate-430-upperChapter-rest.png",
+    "rawContourError": 0,
+    "contourError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0
+  },
+  {
+    "actual": "build/qa/full-uv-views/candidate-430-upperChapter-detail.png",
+    "rawContourError": 0,
+    "contourError": 0,
+    "maxError": 85,
+    "p99Error": 16,
+    "changedPixelRatio": 0.10009793866821891
+  },
+  {
+    "actual": "build/qa/full-uv-views/candidate-430-upperSection-rest.png",
+    "rawContourError": 0,
+    "contourError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0
+  },
+  {
+    "actual": "build/qa/full-uv-views/candidate-430-upperSection-detail.png",
+    "rawContourError": 0,
+    "contourError": 0,
+    "maxError": 128,
+    "p99Error": 16,
+    "changedPixelRatio": 0.09904586794294919
+  }
+]
