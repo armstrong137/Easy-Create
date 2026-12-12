@@ -41,8 +41,16 @@ class LateGrowth {
         final dx = edge - x;
         final core = dx.clamp(-r, r);
         final delay = dx < 0 ? left : right;
+        // 侧冠纵向跨度继承母枝，提前向两侧展开，根盘和冠顶保留原有时序。
+        final remaining = ((1 - t) * (1 + delay)).clamp(0.0, 1.0);
         final s = _ease((t - delay) / (1 - delay));
-        final spread = s + s * (1 - s) * (y < 900 ? .85 : .32);
+        final base = s + s * (1 - s) * (y < 900 ? .85 : .32);
+        final reach = 1 - remaining * remaining * remaining * remaining;
+        final spread =
+            base +
+            (reach - base) *
+                ((1080 - y) / 169).clamp(0.0, 1.0) *
+                ((y - 118) / 272).clamp(0.0, 1.0);
         final girth = _ease(t);
         uv.add(Offset(edge, y));
         xy.add(

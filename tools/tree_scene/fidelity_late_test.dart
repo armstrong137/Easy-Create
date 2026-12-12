@@ -249,6 +249,26 @@ void main() {
       return image;
     }
 
+    // 叶带两侧分别对照同一截面的纵向伸展，避免叶片被挤成细长竖条。
+    for (final age in [.78, .81, .84, .87, .90]) {
+      final mesh = tree.at(age).outer;
+      for (var j = 0; j < mesh.uv.length - 5; j += 5) {
+        if (mesh.uv[j].dy < 390 || mesh.uv[j].dy > 817) continue;
+        final rise =
+            (mesh.positions[j + 5].dy - mesh.positions[j].dy) /
+            (mesh.uv[j + 5].dy - mesh.uv[j].dy);
+        for (final c in [j, j + 3]) {
+          final width =
+              (mesh.positions[c + 1].dx - mesh.positions[c].dx) /
+              (mesh.uv[c + 1].dx - mesh.uv[c].dx);
+          expect(
+            rise / width,
+            lessThanOrEqualTo(2.5),
+            reason: '树龄 $age 截面 ${mesh.uv[c]}',
+          );
+        }
+      }
+    }
     final areas = <Map<String, num>>[];
     for (var k = 1; k < tree.frames.length; k++) {
       final a = tree.frames[k - 1], b = tree.frames[k];

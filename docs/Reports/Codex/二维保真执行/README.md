@@ -1771,3 +1771,9 @@ flutter test --no-pub --dart-define=CANOPY_AUDIT=true tools/tree_scene/fidelity_
 执行 flutter test --no-pub --dart-define=EXPORT_FRAMES=true tools/tree_scene/fidelity_sapling_test.dart。查看 build/qa/sapling/rows.json、areas.json、seams.json。0.18 到 0.42 步长 0.004，统计 alpha 至少 128 的整树外宽和相邻轮廓异或像素。此处最外缘为叶冠。旧版 287 缩到 187，最大单步差 16。仅延迟横向收束引起叶片拉丝，弃用。同步调整外枝与幼冠后轮廓变化峰值升到 13377，再用单调时间映射放缓交接，保留原有姿态次序和区间面积检查。
 最终最大回缩 1，最大单步宽差 6，异或峰值 10706。两处交界轮廓差均为零，最大通道差 1。末帧相对中龄原稿轮廓 IoU 0.9999835。211 帧以 30 fps 编码 handoff.mp4，handoff.jpg 为第 72 至 116 帧间隔四帧的局部对照。重点复核左侧幼枝末梢收拢和低右枝。未改正式入口。
 按六冠预览流程重新构建 mobile-live-canopy/Live-canopy-handoff.apk 和 Live-canopy-handoff-source.zip，见 handoff-verification.json，v2 签名、11 项树体资源与 62 项源码包文件核对通过。中间版 Live-canopy-sapling 不再用于复测。iOS 未编译，双端真机待测。
+
+### 2026-12-12 低右枝与侧冠复验
+
+运行 flutter test --no-pub --dart-define=EXPORT_FRAMES=true tools/tree_scene/fidelity_bough_test.dart tools/tree_scene/fidelity_late_test.dart。低枝源稿 1774×887，0.70 末姿等比系数从 0.205 调到 0.245。母干挂点右侧 60 至 99 列仅计未被母干遮挡且 alpha 至少 128 的像素，平均 18.85 → 24.475。按全画布宽 1088 等比折算 360 宽约 8.10，8 是此次局部回归目标，非手机验收结论。61 个母干姿态检查实体共享，末姿 25×25 区域重合 558 像素。见 build/qa/bough-moving-trunk.json、bough-match.jpg。
+侧冠纵向继承母枝跨度而横向展开滞后。左右分别检查 390 至 817 各行的纵横伸展比，0.78 右侧首个反例 2.629，提前伸展后 0.78、0.81、0.84、0.87、0.90 均不超过本轮诊断值 2.5。此检查不覆盖剪切或更早展开。build/qa/late/bough.mp4 为 301 帧实绘按 30 fps 编码，side-by-side.png 上排为低枝修正后、下排为另加侧冠修正，帧 210 至 270 每十帧。重点复查第 220 帧附近下垂，不能凭局部比例判定整体视觉。成熟原位四宽像素一致，六冠微动最大通道差 1。
+按六冠流程构建 mobile-live-canopy/Live-canopy-bough.apk 和 Live-canopy-bough-source.zip，核对 v2 签名、11 项资源和 62 项源包文件，哈希见 bough-verification.json。iOS 未编译，双端待测。

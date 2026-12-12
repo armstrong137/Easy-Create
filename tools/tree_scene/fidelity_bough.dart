@@ -7,6 +7,7 @@ LowRightBough? lowRightBough(double age, Offset port) {
   if (!age.isFinite || age < 0 || age > .7) throw RangeError.value(age);
   if (age <= .42) return null;
   final t = (age - .42) / .28;
+  const scale = .245;
   final extent = t * (2 - t);
   const xs = [0, 141, 400, 700, 820, 963, 1100, 1250, 1400, 1600, 1774];
   const ys = [0, 200, 400, 550, 675, 787, 887];
@@ -24,9 +25,9 @@ LowRightBough? lowRightBough(double age, Offset port) {
       vertices.add(
         port +
             Offset(
-              (x - 141) * .205 * extent,
-              (center - 787) * .205 * extent +
-                  (y - center) * .205 * girth +
+              (x - 141) * scale * extent,
+              (center - 787) * scale * extent +
+                  (y - center) * scale * girth +
                   42 * u * u * t * (1 - t),
             ),
       );

@@ -130,6 +130,7 @@ void main() {
       parent.dispose();
       child.dispose();
       final cx = port.dx.floor() - 380, cy = port.dy.floor() - 640;
+      var shaft = 0;
       var shared = 0, visible = 0;
       for (var y = 0; y < 400; y++) {
         for (var x = 0; x < 520; x++) {
@@ -139,7 +140,10 @@ void main() {
             expect(a, greaterThanOrEqualTo(240));
             if (b >= 128) shared++;
           }
-          if (a < 128 && b >= 128) visible++;
+          if (a < 128 && b >= 128) {
+            visible++;
+            if (x >= cx + 60 && x < cx + 100) shaft++;
+          }
         }
       }
       if (visible > 0) expect(shared, greaterThan(0), reason: 'age=$age');
@@ -149,6 +153,7 @@ void main() {
         'y': port.dy,
         'shared': shared,
         'visible': visible,
+        'shaft': shaft / 40,
       });
       if (i % 12 == 0) {
         final frame = await render();
@@ -167,6 +172,8 @@ void main() {
         frame.dispose();
       }
     }
+    // 360 宽全景中，母干外的承重段平均至少保留 8 个逻辑像素。
+    expect(rows.last['shaft'] as double, greaterThanOrEqualTo(8 * 1088 / 360));
     expect(rows.first['visible'], 0);
     expect(rows.last['visible'], greaterThan(0));
     final out = Directory('build/qa')..createSync(recursive: true);
