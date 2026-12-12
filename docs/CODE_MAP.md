@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-12 12:41:51　对应提交：70482ab 之后的工作区状态
+> 生成时间：2026-12-12 18:24:21　对应提交：83dd614 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     328
-  Nodes:     9,148
-  Edges:     29,948
-  DB Size:   38.52 MB
+  Files:     333
+  Nodes:     9,216
+  Edges:     30,172
+  DB Size:   38.85 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        1,966
-  constant        1,959
-  method          1,949
-  import          1,326
+  function        1,982
+  constant        1,961
+  method          1,960
+  import          1,357
   variable        1,010
-  class           557
-  file            320
+  class           560
+  file            325
   enum_member     32
   type_alias      19
   enum            8
   namespace       2
 
 Files by Language:
-  dart            151
+  dart            156
   javascript      121
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (328 files):
+Project Structure (333 files):
 
 |-- .agents
 |   `-- skills
@@ -435,9 +435,13 @@ Project Structure (328 files):
 |       |-- fidelity_canopy_visibility_test.dart (dart, 9 symbols)
 |       |-- fidelity_canopy.dart (dart, 12 symbols)
 |       |-- fidelity_current_review_safe_area_test.dart (dart, 9 symbols)
+|       |-- fidelity_deep_reading_test.dart (dart, 21 symbols)
+|       |-- fidelity_deep_reading.dart (dart, 9 symbols)
 |       |-- fidelity_growth_test.dart (dart, 8 symbols)
 |       |-- fidelity_growth.dart (dart, 33 symbols)
 |       |-- fidelity_isolated_windows_test.dart (dart, 9 symbols)
+|       |-- fidelity_late_test.dart (dart, 15 symbols)
+|       |-- fidelity_late.dart (dart, 21 symbols)
 |       |-- fidelity_mesh_occlusion_test.dart (dart, 17 symbols)
 |       |-- fidelity_native_reading_detail_test.dart (dart, 23 symbols)
 |       |-- fidelity_preview.dart (dart, 29 symbols)
@@ -445,8 +449,9 @@ Project Structure (328 files):
 |       |-- fidelity_reading_probe.dart (dart, 14 symbols)
 |       |-- fidelity_reference_detail_test.dart (dart, 11 symbols)
 |       |-- fidelity_reference_rest_test.dart (dart, 10 symbols)
+|       |-- fidelity_sapling_crown_test.dart (dart, 14 symbols)
 |       |-- fidelity_sapling_test.dart (dart, 15 symbols)
-|       |-- fidelity_sapling.dart (dart, 20 symbols)
+|       |-- fidelity_sapling.dart (dart, 21 symbols)
 |       |-- fidelity_titles_test.dart (dart, 16 symbols)
 |       |-- fidelity_transparent_candidate_test.dart (dart, 7 symbols)
 |       |-- fidelity_twigs_test.dart (dart, 9 symbols)

@@ -1,0 +1,166 @@
+import 'dart:ui';
+import 'fidelity_bough.dart';
+import 'fidelity_growth.dart';
+import 'fidelity_sapling.dart';
+
+class LateGrowth {
+  LateGrowth(this.early, Map<String, dynamic> data)
+    : ages = (data['ages'] as List).cast<double>(),
+      rows = [for (final row in data['rows']) (row as List).cast<num>()],
+      branchAxis = [
+        for (final p in data['branch'])
+          Offset(p[0].toDouble(), p[1].toDouble()),
+      ];
+  final SaplingGrowth early;
+  final List<double> ages;
+  final List<List<num>> rows;
+  final List<Offset> branchAxis;
+  MiddleTrunk get trunk => early.middleTrunkEnd;
+  static const shift = Offset(0, -11);
+  late final poses = ages.map(_pose).toList();
+
+  static double _ease(double t) {
+    final u = t.clamp(0.0, 1.0);
+    return u * u * (3 - 2 * u);
+  }
+
+  GrowthMesh _pose(double age) {
+    final t = ((age - .7) / .3).clamp(0.0, 1.0);
+    final uv = <Offset>[], xy = <Offset>[], tri = <int>[];
+    for (final row in rows) {
+      final [y, x, u, v, r, left, right] = row
+          .map((n) => n.toDouble())
+          .toList();
+      final source = trunk.project(Offset(u, v)) + shift;
+      // 顶冠从中龄分叉内部展开，纵向升幅与横向展枝同步，避免幼态长出垂直叶带。
+      final rise = y <= 706 ? _ease((t - .05) / .95) : _ease(t);
+      final center = Offset.lerp(source, Offset(x, y), rise)!;
+      final first = xy.length;
+      for (final edge in [0.0, x - r, x, x + r, 1088.0]) {
+        final dx = edge - x;
+        final core = dx.clamp(-r, r);
+        final delay = dx < 0 ? left : right;
+        final s = _ease((t - delay) / (1 - delay));
+        final spread = s + s * (1 - s) * (y < 900 ? .85 : .32);
+        final girth = _ease(t);
+        uv.add(Offset(edge, y));
+        xy.add(
+          center +
+              Offset(
+                core * girth +
+                    (dx - core) * (spread + .04 * girth * (1 - spread)),
+                0,
+              ),
+        );
+      }
+      for (var j = first - 5; j >= 0 && j < first - 1; j++) {
+        tri.addAll([j, j + 1, j + 6, j, j + 6, j + 5]);
+      }
+    }
+    return GrowthMesh(uv, xy, tri);
+  }
+
+  late final frames = poses
+      .asMap()
+      .entries
+      .map((e) => _frame(e.value, ages[e.key]))
+      .toList();
+
+  LateFrame _frame(GrowthMesh outer, double age) {
+    final root =
+        outer.positions[rows.indexWhere(
+                  (row) => row[0] == branchAxis.first.dy,
+                ) *
+                5 +
+            2];
+    final t = (age - .7) / .3;
+    final origin = trunk.port + shift;
+    final inside = _ease((t - .40) / .55);
+    // 老组织沿现有木轴被包入新皮，保证原母干三角的重心始终等于低枝根部。
+    Offset inner(Offset p) {
+      final d = p - origin;
+      return root +
+          Offset.lerp(
+            d,
+            Offset(d.dx * .075 + d.dy * .065, d.dy * .62),
+            inside,
+          )!;
+    }
+
+    final b = trunk.branch!;
+    final tips = <Offset>[];
+    for (var i = 0; i < b.positions.length; i++) {
+      final col = i % branchAxis.length;
+      final d = b.positions[i] - trunk.port;
+      final aim = col == 0
+          ? const Offset(-10, 0)
+          : branchAxis[col == branchAxis.length - 1 ? col : col - 1] -
+                branchAxis.first;
+      final depth = b.uv[i].dy - 787;
+      tips.add(root + Offset.lerp(d, aim + Offset(0, depth * .01), _ease(t))!);
+    }
+    final under = early.innerEnd;
+    return LateFrame(
+      outer,
+      GrowthMesh(trunk.uv, [
+        for (final p in trunk.positions) inner(p + shift),
+      ], trunk.indices),
+      GrowthMesh(under.uv, under.positions.map(inner).toList(), under.indices),
+      GrowthMesh(b.uv, tips, b.indices),
+    );
+  }
+
+  LateFrame at(double age) {
+    if (!age.isFinite || age < .7 || age > 1) throw RangeError.value(age);
+    final i = ages.indexWhere((a) => a >= age, 1) - 1;
+    final a = frames[i], b = frames[i + 1];
+    final t = (age - ages[i]) / (ages[i + 1] - ages[i]);
+    GrowthMesh between(GrowthMesh from, GrowthMesh to) => GrowthMesh(from.uv, [
+      for (var k = 0; k < from.positions.length; k++)
+        Offset.lerp(from.positions[k], to.positions[k], t)!,
+    ], from.indices);
+    return LateFrame(
+      between(a.outer, b.outer),
+      between(a.wood, b.wood),
+      between(a.inner, b.inner),
+      between(a.twig, b.twig),
+    );
+  }
+
+  void draw(
+    Canvas canvas,
+    double age,
+    Image seed,
+    Image middle,
+    Image branch,
+    Image mature,
+  ) {
+    if (age <= .7) {
+      early.draw(canvas, age, seed, middle, branch);
+      return;
+    }
+    final f = at(age);
+    if (age == 1) {
+      // 原位几何和纹素均恒等时走原图直绘，消除三角形边缘舍入差。
+      canvas.drawImage(
+        mature,
+        Offset.zero,
+        Paint()..filterQuality = FilterQuality.high,
+      );
+      return;
+    }
+    f.twig.draw(canvas, branch);
+    f.inner.draw(canvas, seed);
+    f.wood.draw(canvas, middle);
+    f.outer.draw(canvas, mature);
+  }
+}
+
+class LateFrame {
+  LateFrame(this.outer, this.wood, this.inner, this.twig);
+  final GrowthMesh outer, wood, inner, twig;
+  Offset get port {
+    Offset vertex(int corner) => wood.positions[wood.indices[25 * 3 + corner]];
+    return vertex(0) * .4 + vertex(1) * .5 + vertex(2) * .1;
+  }
+}

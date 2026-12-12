@@ -46,6 +46,7 @@ _manifestReading(
   List<Map<String, dynamic>> patches,
   List<Map<String, dynamic>> plaques, {
   double? groundY,
+  ui.Offset? upperChapterPort,
 }) {
   final titles = _readingTitles(view);
   final visible = plaques.where((plaque) => titles.containsKey(plaque['id']));
@@ -75,9 +76,9 @@ _manifestReading(
       w.toDouble(),
       h.toDouble(),
     );
-    anchors[id] = IllustratedArtAsset._points(
-      plaque['readingPort'] as List,
-    ).single;
+    anchors[id] = id == 'chapter-a' && upperChapterPort != null
+        ? upperChapterPort
+        : IllustratedArtAsset._points(plaque['readingPort'] as List).single;
     pivots[id] = IllustratedArtAsset._points(
       plaque['framePort'] as List,
     ).single;
@@ -619,6 +620,8 @@ class IllustratedArtAsset {
     Map<String, ui.Path>? paperPaths,
     Map<String, String> titles = const {},
     Map<String, double> growthProgress = const {},
+    ui.Offset? upperChapterPort,
+    void Function(ui.Canvas)? drawBehindTree,
     bool showDetail = true,
     FidelityReadingView view = FidelityReadingView.lowerPair,
     bool showRootGlow = false,
@@ -632,6 +635,7 @@ class IllustratedArtAsset {
       _patches,
       _plaques,
       groundY: _readingGroundY,
+      upperChapterPort: upperChapterPort,
     );
     final (scale: projection, :origin) = manifest != null
         ? (scale: manifest.scale, origin: manifest.origin)
@@ -727,6 +731,11 @@ class IllustratedArtAsset {
     target.save();
     target.translate(origin.dx, origin.dy);
     target.scale(projection);
+    if (drawBehindTree != null) {
+      target.save();
+      drawBehindTree(target);
+      target.restore();
+    }
     _draw(
       target,
       titles: visibleTitles,

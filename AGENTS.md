@@ -3,6 +3,8 @@
 > 维护规则（用户规定）：软件开发架构或设计目标出现变化时，必须同步维护本文件，
 > 保证描述与最新代码一致。所有对话与代码注释使用中文。
 
+2026-12-12 IllustratedArtAsset.drawReading 允许独立预览传入上层章牌端口和同投影树后绘制回调。全龄试绘及深层枝条位于 tools/tree_scene/fidelity_late.dart、fidelity_deep_reading.dart，正式页面保持原路径。
+
 ## 2026-11-05 当前调查与后续实施入口
 
 2026-12-12：隔离试件 fidelity_sapling.dart 读取 sapling_sections.json，已串联幼苗、木体与冠部展开和动态母干低右枝至 .70。fidelity_twigs.dart 按成熟地址和当前窗口生成实体细枝。全龄、正式接入和真机均未通过。

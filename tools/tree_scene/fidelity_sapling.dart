@@ -22,6 +22,7 @@ class SaplingGrowth {
       )
       .toList();
   late final middleTrunkEnd = middleTrunk(.7);
+  GrowthMesh get innerEnd => GrowthMesh(_inner.uv, _innerEnd, _inner.indices);
   double get innerMinimumArea =>
       minArea(_inner, GrowthMesh(_inner.uv, _innerEnd, _inner.indices));
   void draw(Canvas canvas, double age, Image seed, Image middle, Image branch) {
@@ -98,7 +99,9 @@ class SaplingGrowth {
       for (final edge in [0.0, x - half, x, x + half, 1088.0]) {
         final dx = edge - x;
         final core = dx.clamp(-half, half);
-        final spread = unfold(dx < 0 ? left : right);
+        final base = unfold(dx < 0 ? left : right);
+        final spread =
+            base + base * (1 - base) * .50 * ((800 - y) / 350).clamp(0.0, 1.0);
         final offset =
             core * t + (dx - core) * (spread + .02 * t * (1 - spread));
         uv.add(Offset(edge, y));
@@ -122,9 +125,30 @@ class SaplingGrowth {
         Offset(old.dx, flat.dy),
         (t / .40).clamp(0.0, 1.0),
       )!;
-      final depth = unfold(.20);
-      final later = unfold(.64);
-      final axis = Offset.lerp(flat, target, later)!;
+      final reach = ((t - .25) / .45).clamp(0.0, 1.0);
+      final handoff = reach * reach * (3 - 2 * reach);
+
+      final depth =
+          unfold(.20) +
+          (handoff - unfold(.20)) * ((900 - p.dy) / 120).clamp(0.0, 1.0);
+      final later =
+          unfold(.64) +
+          (handoff - unfold(.64)) * ((850 - p.dy) / 70).clamp(0.0, 1.0);
+      final k = (p.dy / 650).clamp(0.0, 1.0);
+      final top = switch (p.dy) {
+        680 => xy[22],
+        700 => xy[27],
+        720 => xy[32],
+        750 => xy[37],
+        780 => xy[42],
+        _ => Offset.lerp(xy[7], xy[17], .15 + .85 * k)!,
+      };
+      final tucked = Offset.lerp(
+        target,
+        top,
+        (1 - unfold(.69)) * ((850 - p.dy) / 70).clamp(0.0, 1.0),
+      )!;
+      final axis = Offset.lerp(flat, tucked, later)!;
       var x = target.dx;
       for (var q = 7; q < xy.length; q += 5) {
         final a = xy[q - 5], b = xy[q];
@@ -138,7 +162,7 @@ class SaplingGrowth {
       positions.add(
         Offset(
           aligned.dx + (x - aligned.dx) * depth,
-          aligned.dy + (target.dy - aligned.dy) * later,
+          aligned.dy + (tucked.dy - aligned.dy) * later,
         ),
       );
     }
