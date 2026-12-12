@@ -11,6 +11,17 @@ class LiveCrown {
   ) : _shader = program.fragmentShader() {
     final tile = meta['tile'] as int;
     final slots = meta['slots'] as List;
+    for (final slot in slots) {
+      final origin = slot['origin'];
+      _tiles.add(
+        Rect.fromLTWH(
+          origin[0].toDouble(),
+          origin[1].toDouble(),
+          tile.toDouble(),
+          tile.toDouble(),
+        ),
+      );
+    }
     final params = <num>[
       source.width,
       source.height,
@@ -26,13 +37,66 @@ class LiveCrown {
   }
 
   final FragmentShader _shader;
-  FragmentShader? pose(double left, double rear, double right) {
+  final _tiles = <Rect>[];
+  LiveCrown? pose(double left, double rear, double right) {
     // 原位直接复用原来的图像采样，避免归一化 UV 反算的舍入差。
     if (left == 0 && rear == 0 && right == 0) return null;
-    return _shader
+    _shader
       ..setFloat(21, left * math.pi / 180)
       ..setFloat(22, rear * math.pi / 180)
       ..setFloat(23, right * math.pi / 180);
+    return this;
+  }
+
+  // 在每个三角形的仿射映射内，交集外接矩形的四角足以给出保守投影范围。
+  List<Rect> project(List<Offset> uv, List<Offset> xy, List<int> indices) {
+    final bounds = List<Rect?>.filled(_tiles.length, null);
+    for (var i = 0; i < indices.length; i += 3) {
+      final a = indices[i], b = indices[i + 1], c = indices[i + 2];
+      final box = Rect.fromPoints(
+        uv[a],
+        uv[b],
+      ).expandToInclude(Rect.fromPoints(uv[c], uv[c]));
+      final u = uv[b] - uv[a], v = uv[c] - uv[a];
+      final det = u.dx * v.dy - u.dy * v.dx;
+      if (det == 0) continue;
+      Offset point(Offset p) {
+        final d = p - uv[a];
+        return xy[a] +
+            (xy[b] - xy[a]) * ((d.dx * v.dy - d.dy * v.dx) / det) +
+            (xy[c] - xy[a]) * ((u.dx * d.dy - u.dy * d.dx) / det);
+      }
+
+      for (var k = 0; k < _tiles.length; k++) {
+        final r = box.intersect(_tiles[k]);
+        if (r.isEmpty) continue;
+        final area = Rect.fromPoints(point(r.topLeft), point(r.bottomRight))
+            .expandToInclude(
+              Rect.fromPoints(point(r.topRight), point(r.bottomLeft)),
+            );
+        bounds[k] = bounds[k]?.expandToInclude(area) ?? area;
+      }
+    }
+    return bounds.whereType<Rect>().toList();
+  }
+
+  // 已绘区域从余下的画布扣除，避免重叠矩形把透明叶缘重复绘制。
+  void draw(
+    Canvas canvas,
+    void Function(FragmentShader?) paint, {
+    List<Rect>? areas,
+  }) {
+    canvas.save();
+    for (final box in areas ?? _tiles) {
+      final region = box.inflate(1);
+      canvas.save();
+      canvas.clipRect(region, doAntiAlias: false);
+      paint(_shader);
+      canvas.restore();
+      canvas.clipRect(region, clipOp: ClipOp.difference, doAntiAlias: false);
+    }
+    paint(null);
+    canvas.restore();
   }
 
   void dispose() => _shader.dispose();

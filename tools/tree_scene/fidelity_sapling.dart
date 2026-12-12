@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'fidelity_live_crown.dart';
 import 'fidelity_growth.dart';
 import 'fidelity_bough.dart';
 
@@ -31,7 +32,7 @@ class SaplingGrowth {
     Image seed,
     Image middle,
     Image branch, {
-    FragmentShader? crown,
+    LiveCrown? crown,
   }) {
     if (age <= .18) {
       final pose = seedlingPose(age);
@@ -228,7 +229,7 @@ class SaplingFrame {
   final List<int> indices;
 
   GrowthMesh get surface => GrowthMesh(uv, xy, indices);
-  void draw(Canvas canvas, Image seed, Image middle, {FragmentShader? crown}) {
+  void draw(Canvas canvas, Image seed, Image middle, {LiveCrown? crown}) {
     young.draw(canvas, seed);
     if (xy.first != xy[1]) {
       drawGrowthMesh(canvas, middle, xy, uv, indices, crown: crown);

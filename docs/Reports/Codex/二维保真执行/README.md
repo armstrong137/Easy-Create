@@ -1759,3 +1759,9 @@ flutter test --no-pub --dart-define=CANOPY_AUDIT=true tools/tree_scene/fidelity_
 4. 在仓库执行 flutter test --no-pub --dart-define=LIVE_CROWN=true --dart-define=CANOPY_AUDIT=true tools/tree_scene/fidelity_late_test.dart。八龄正反方向，原位差零，alpha 从至少 248 降至不足 128 的计数为零。微动 0.00001 度与静止比最大差 7，成熟时 119 个通道差超过 1，仍需处理。桌面离屏 1088×1446，recordUs 为指令记录，imageUs 为等待 toImage，不能换算手机帧率。后者数百毫秒，整树着色开销仍需优化。
 5. 执行 flutter test --no-pub --dart-define=LIVE_VIDEO=true tools/tree_scene/fidelity_live_preview_test.dart。421 个不同 PNG 来自测试时钟 14 秒，30 帧编码，视频裁去测试字体无法显示的工具栏，叠加时间和帧号。交互检查覆盖拖动、暂停、重播、展枝与静止、转屏。幼龄冠形急变和低右枝偏细仍可见。不能据此签收整体视觉。
 合并回归 405 通过、11 跳过、3 失败。其中新增双重诊断超过测试框架默认 30 秒，单项超时改为两分钟后保留全部断言复测 23 秒通过。另两项为历史 ShaderMask 与旧树安全边。改动 Dart 分析通过。
+
+### 2026-12-12 六冠局部着色复验
+
+按上节第 4 步加 LIVE_CROWN 复跑。对照 b5505c9 和本版的 build/qa/late/timing.json，各取绝对角度 8 的 16 帧。独立运行 imageUs 平均 248264 → 104948，recordUs 平均 330 → 432。合并回归会重写计时文件，避免据此推算真机帧率。
+旧版画面留在 build/qa/crown-before，按同名 PNG 预乘比较。0.42 和 1.0 每帧分别有 5 和 119 个通道变化超过 1，最大 6 和 7，其余帧最大 1。透明度 128 轮廓仅 0.95 每帧差 1 像素。新版微动对静止最大差 1 已设断言，原位误差零。继续检查幼龄冠形突变和低右枝。
+按第 2 步重新构建。独立包 Live-canopy-local.apk 通过 v2 签名核验，Live-canopy-local-source.zip 的 62 个文件及 APK 内 11 个树体资源逐项核对，哈希见同目录 local-verification.json。iOS 未编译，双端真机待测。

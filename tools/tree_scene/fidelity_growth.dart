@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
+import 'fidelity_live_crown.dart';
 
 // 仅覆盖幼苗到首次伸展。所有坐标均在幼苗源稿内，不复用成熟树轮廓。
 const seedlingAges = [0.0, .04, .09, .14, .18];
@@ -61,7 +62,7 @@ class GrowthMesh {
   final List<Offset> uv, positions;
   final List<int> indices;
   GrowthMesh(this.uv, this.positions, this.indices);
-  void draw(Canvas canvas, Image texture, {FragmentShader? crown}) =>
+  void draw(Canvas canvas, Image texture, {LiveCrown? crown}) =>
       drawGrowthMesh(canvas, texture, positions, uv, indices, crown: crown);
 }
 
@@ -99,7 +100,7 @@ void drawGrowthMesh(
   List<Offset> positions,
   List<Offset> uv,
   List<int> indices, {
-  FragmentShader? crown,
+  LiveCrown? crown,
 }) {
   final mesh = Vertices(
     VertexMode.triangles,
@@ -107,20 +108,27 @@ void drawGrowthMesh(
     textureCoordinates: uv,
     indices: indices,
   );
-  final shader =
-      crown ??
-      ImageShader(
-        texture,
-        TileMode.clamp,
-        TileMode.clamp,
-        Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
-        filterQuality: FilterQuality.high,
-      );
+  final shader = ImageShader(
+    texture,
+    TileMode.clamp,
+    TileMode.clamp,
+    Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
+    filterQuality: FilterQuality.high,
+  );
+  void paint(FragmentShader? local) => canvas.drawVertices(
+    mesh,
+    BlendMode.srcOver,
+    Paint()..shader = local ?? shader,
+  );
   try {
-    canvas.drawVertices(mesh, BlendMode.srcOver, Paint()..shader = shader);
+    if (crown == null) {
+      paint(null);
+    } else {
+      crown.draw(canvas, paint, areas: crown.project(uv, positions, indices));
+    }
   } finally {
     mesh.dispose();
-    if (crown == null) shader.dispose();
+    shader.dispose();
   }
 }
 

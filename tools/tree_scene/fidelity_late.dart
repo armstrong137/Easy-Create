@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'fidelity_live_crown.dart';
 import 'fidelity_bough.dart';
 import 'fidelity_growth.dart';
 import 'fidelity_sapling.dart';
@@ -134,8 +135,8 @@ class LateGrowth {
     Image middle,
     Image branch,
     Image mature, {
-    FragmentShader? middleCrown,
-    FragmentShader? matureCrown,
+    LiveCrown? middleCrown,
+    LiveCrown? matureCrown,
   }) {
     if (age <= .7) {
       early.draw(canvas, age, seed, middle, branch, crown: middleCrown);
@@ -143,19 +144,28 @@ class LateGrowth {
     }
     final f = at(age);
     if (age == 1) {
-      if (matureCrown != null) {
-        canvas.drawRect(
-          Offset.zero & Size(mature.width.toDouble(), mature.height.toDouble()),
-          Paint()..shader = matureCrown,
+      void paint(FragmentShader? local) {
+        if (local != null) {
+          canvas.drawRect(
+            Offset.zero &
+                Size(mature.width.toDouble(), mature.height.toDouble()),
+            Paint()..shader = local,
+          );
+          return;
+        }
+        // 原位几何和纹素均恒等时走原图直绘，消除三角形边缘舍入差。
+        canvas.drawImage(
+          mature,
+          Offset.zero,
+          Paint()..filterQuality = FilterQuality.high,
         );
-        return;
       }
-      // 原位几何和纹素均恒等时走原图直绘，消除三角形边缘舍入差。
-      canvas.drawImage(
-        mature,
-        Offset.zero,
-        Paint()..filterQuality = FilterQuality.high,
-      );
+
+      if (matureCrown == null) {
+        paint(null);
+      } else {
+        matureCrown.draw(canvas, paint);
+      }
       return;
     }
     f.twig.draw(canvas, branch);

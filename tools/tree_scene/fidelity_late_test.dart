@@ -140,6 +140,7 @@ void main() {
       await File('${out.path}/live.json').writeAsString(jsonEncode(results));
       for (final row in results) {
         expect(row['peak'], 0, reason: row.toString());
+        expect(row['nearPeak'], lessThanOrEqualTo(1), reason: row.toString());
         expect(row['changed'], greaterThan(100), reason: row.toString());
         expect(row['holes'], lessThanOrEqualTo(3), reason: row.toString());
       }

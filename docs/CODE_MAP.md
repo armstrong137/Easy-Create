@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-12 23:22:22　对应提交：ed507e6 之后的工作区状态
+> 生成时间：2026-12-12 23:30:47　对应提交：b5505c9 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,17 +13,17 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     340
-  Nodes:     9,313
-  Edges:     30,429
-  DB Size:   39.48 MB
+  Nodes:     9,321
+  Edges:     30,467
+  DB Size:   39.54 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        1,997
+  function        2,000
   constant        1,976
-  method          1,969
-  import          1,404
+  method          1,971
+  import          1,407
   variable        1,010
   class           564
   file            332
@@ -440,11 +440,11 @@ Project Structure (340 files):
 |       |-- fidelity_deep_reading.dart (dart, 9 symbols)
 |       |-- fidelity_full_uv_test.dart (dart, 13 symbols)
 |       |-- fidelity_growth_test.dart (dart, 8 symbols)
-|       |-- fidelity_growth.dart (dart, 33 symbols)
+|       |-- fidelity_growth.dart (dart, 36 symbols)
 |       |-- fidelity_isolated_windows_test.dart (dart, 9 symbols)
 |       |-- fidelity_late_test.dart (dart, 24 symbols)
-|       |-- fidelity_late.dart (dart, 21 symbols)
-|       |-- fidelity_live_crown.dart (dart, 6 symbols)
+|       |-- fidelity_late.dart (dart, 24 symbols)
+|       |-- fidelity_live_crown.dart (dart, 10 symbols)
 |       |-- fidelity_live_preview_test.dart (dart, 10 symbols)
 |       |-- fidelity_live_preview.dart (dart, 25 symbols)
 |       |-- fidelity_mesh_occlusion_test.dart (dart, 17 symbols)
@@ -457,7 +457,7 @@ Project Structure (340 files):
 |       |-- fidelity_reference_rest_test.dart (dart, 10 symbols)
 |       |-- fidelity_sapling_crown_test.dart (dart, 14 symbols)
 |       |-- fidelity_sapling_test.dart (dart, 15 symbols)
-|       |-- fidelity_sapling.dart (dart, 21 symbols)
+|       |-- fidelity_sapling.dart (dart, 22 symbols)
 |       |-- fidelity_seed_rest_test.dart (dart, 10 symbols)
 |       |-- fidelity_titles_test.dart (dart, 16 symbols)
 |       |-- fidelity_transparent_candidate_test.dart (dart, 7 symbols)
