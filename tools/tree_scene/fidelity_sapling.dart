@@ -25,7 +25,14 @@ class SaplingGrowth {
   GrowthMesh get innerEnd => GrowthMesh(_inner.uv, _innerEnd, _inner.indices);
   double get innerMinimumArea =>
       minArea(_inner, GrowthMesh(_inner.uv, _innerEnd, _inner.indices));
-  void draw(Canvas canvas, double age, Image seed, Image middle, Image branch) {
+  void draw(
+    Canvas canvas,
+    double age,
+    Image seed,
+    Image middle,
+    Image branch, {
+    FragmentShader? crown,
+  }) {
     if (age <= .18) {
       final pose = seedlingPose(age);
       canvas.save();
@@ -35,7 +42,7 @@ class SaplingGrowth {
       pose.draw(canvas, seed);
       canvas.restore();
     } else if (age <= .42) {
-      at(age).draw(canvas, seed, middle);
+      at(age).draw(canvas, seed, middle, crown: crown);
     } else {
       final trunk = middleTrunk(age);
       canvas.save();
@@ -52,7 +59,14 @@ class SaplingGrowth {
         _inner.uv,
         _inner.indices,
       );
-      trunk.draw(canvas, middle);
+      drawGrowthMesh(
+        canvas,
+        middle,
+        trunk.positions,
+        trunk.uv,
+        trunk.indices,
+        crown: crown,
+      );
       canvas.restore();
     }
   }
@@ -214,8 +228,10 @@ class SaplingFrame {
   final List<int> indices;
 
   GrowthMesh get surface => GrowthMesh(uv, xy, indices);
-  void draw(Canvas canvas, Image seed, Image middle) {
+  void draw(Canvas canvas, Image seed, Image middle, {FragmentShader? crown}) {
     young.draw(canvas, seed);
-    if (xy.first != xy[1]) drawGrowthMesh(canvas, middle, xy, uv, indices);
+    if (xy.first != xy[1]) {
+      drawGrowthMesh(canvas, middle, xy, uv, indices, crown: crown);
+    }
   }
 }

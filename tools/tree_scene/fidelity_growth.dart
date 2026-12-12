@@ -61,8 +61,8 @@ class GrowthMesh {
   final List<Offset> uv, positions;
   final List<int> indices;
   GrowthMesh(this.uv, this.positions, this.indices);
-  void draw(Canvas canvas, Image texture) =>
-      drawGrowthMesh(canvas, texture, positions, uv, indices);
+  void draw(Canvas canvas, Image texture, {FragmentShader? crown}) =>
+      drawGrowthMesh(canvas, texture, positions, uv, indices, crown: crown);
 }
 
 class SeedlingPose extends GrowthMesh {
@@ -98,26 +98,29 @@ void drawGrowthMesh(
   Image texture,
   List<Offset> positions,
   List<Offset> uv,
-  List<int> indices,
-) {
+  List<int> indices, {
+  FragmentShader? crown,
+}) {
   final mesh = Vertices(
     VertexMode.triangles,
     positions,
     textureCoordinates: uv,
     indices: indices,
   );
-  final shader = ImageShader(
-    texture,
-    TileMode.clamp,
-    TileMode.clamp,
-    Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
-    filterQuality: FilterQuality.high,
-  );
+  final shader =
+      crown ??
+      ImageShader(
+        texture,
+        TileMode.clamp,
+        TileMode.clamp,
+        Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
+        filterQuality: FilterQuality.high,
+      );
   try {
     canvas.drawVertices(mesh, BlendMode.srcOver, Paint()..shader = shader);
   } finally {
     mesh.dispose();
-    shader.dispose();
+    if (crown == null) shader.dispose();
   }
 }
 

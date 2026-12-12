@@ -71,7 +71,7 @@ const regions = draft.regions.map(region => {
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   const tab = await browser.newPage();
-  const {rows, samples} = await tab.evaluate(async ({ width, height, layers, regions, supplemental, radius }) => {
+  const {rows, samples, atlas} = await tab.evaluate(async ({ width, height, layers, regions, supplemental, radius }) => {
     function context(w = width, h = height, readFrequently = true) {
       return Object.assign(document.createElement('canvas'), { width: w, height: h })
         .getContext('2d', { willReadFrequently: readFrequently });
@@ -126,6 +126,49 @@ try {
       }
       input.donor = aligned;
     }
+
+    // 每行一个局部冠域，四列依次为活动叶、后景、前景、配准供体。图集与角度无关。
+    const tile = 320;
+    const sheet = context(4 * tile, inputs.length * tile);
+    const slots = inputs.map((input, i) => {
+      const xs = [], ys = [];
+      for (let p = 0; p < width * height; p++) {
+        if (!input.pixels[p * 4 + 3]) continue;
+        xs.push(p % width);
+        ys.push(Math.floor(p / width));
+      }
+      const start = (points, size) => Math.max(0, Math.min(size - tile,
+        Math.floor((Math.min(...points) + Math.max(...points) - tile) / 2)));
+      const x = start(xs, width), y = start(ys, height);
+      const targetY = i * tile;
+      function place(image, col, ox = 0, oy = 0) {
+        sheet.save();
+        sheet.beginPath();
+        sheet.rect(col * tile, targetY, tile, tile);
+        sheet.clip();
+        sheet.drawImage(image, col * tile + ox - x, targetY + oy - y);
+        sheet.restore();
+      }
+      place(input.active, 0);
+      let col = 1;
+      for (const page of pages) {
+        if (page.id === input.id) {
+          place(input.fixed, col);
+          col = 2;
+        } else place(page.image, col, ...page.origin);
+      }
+      const donor = sheet.createImageData(tile, tile);
+      for (let j = 0; j < tile * tile; j++) {
+        const at = ((y + Math.floor(j / tile)) * width + x + j % tile) * 4;
+        const src = input === rear && extraData[at + 3] > input.donor[at + 3] &&
+          input.donor[at + 3] < 128 ? extraData : input.donor;
+        donor.data.set(src.subarray(at, at + 4), j * 4);
+      }
+      sheet.putImageData(donor, 3 * tile, targetY);
+      return {id: input.id, origin: [x,y], pivot: input.pivot,
+        radii: input.warp ? [input.warp.fixedRadius, input.warp.fullRadius] : [0, 1]};
+    });
+    const atlas = {tile, slots, png: sheet.canvas.toDataURL()};
 
     function warp(input, angle) {
       if (input.frames.has(angle)) return input.frames.get(angle);
@@ -245,13 +288,16 @@ try {
       }
       result.push({ angles, rawLoss, remaining, internal, filled, restDiff, gaps, locations });
     }
-    return {rows: result, samples};
+    return {rows: result, samples, atlas};
   }, {
     width, height, regions, radius,
     layers: layers.layers.map(id => ({ id, origin: layers.offsets[id], src: uri(pages.get(id)) })),
     supplemental: mature ? null : uri(readSource(draft.rearSupplement)),
   });
   mkdirSync(output, { recursive: true });
+  const {png, ...meta} = atlas;
+  writeFileSync(resolve(output, 'canopy.png'), Buffer.from(png.split(',')[1], 'base64'));
+  writeFileSync(resolve(output, 'canopy.json'), JSON.stringify({...meta, masterSha256: draft.masterSha256}, null, 2));
   for (const [name, src] of Object.entries(samples)) {
     writeFileSync(resolve(output, name + '.png'), Buffer.from(src.split(',')[1], 'base64'));
   }

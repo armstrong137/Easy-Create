@@ -98,6 +98,7 @@ flutter:
 
   # 3D 星球 / 动态宇宙 fragment shader
   shaders:
+    - shaders/fidelity_canopy.frag
     - shaders/planet.frag
     - shaders/nebula.frag
 

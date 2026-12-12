@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-12 18:50:50　对应提交：3535986 之后的工作区状态
+> 生成时间：2026-12-12 23:22:22　对应提交：ed507e6 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,29 +12,29 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     336
-  Nodes:     9,250
-  Edges:     30,287
-  DB Size:   39.23 MB
+  Files:     340
+  Nodes:     9,313
+  Edges:     30,429
+  DB Size:   39.48 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        1,989
-  constant        1,965
-  method          1,960
-  import          1,377
+  function        1,997
+  constant        1,976
+  method          1,969
+  import          1,404
   variable        1,010
-  class           560
-  file            328
+  class           564
+  file            332
   enum_member     32
   type_alias      19
   enum            8
   namespace       2
 
 Files by Language:
-  dart            159
-  javascript      121
+  dart            162
+  javascript      122
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (336 files):
+Project Structure (340 files):
 
 |-- .agents
 |   `-- skills
@@ -369,6 +369,7 @@ Project Structure (336 files):
 |       |   |-- export-fidelity-static-candidate.mjs (javascript, 89 symbols)
 |       |   |-- extract-reference-wood-sections.mjs (javascript, 11 symbols)
 |       |   |-- inspect-illustrated-atlas.mjs (javascript, 31 symbols)
+|       |   |-- prepare-live-crowns.mjs (javascript, 21 symbols)
 |       |   |-- probe-bough-deformation.mjs (javascript, 10 symbols)
 |       |   |-- probe-continuous-wood-field.mjs (javascript, 20 symbols)
 |       |   |-- probe-depth-collar.mjs (javascript, 19 symbols)
@@ -441,8 +442,11 @@ Project Structure (336 files):
 |       |-- fidelity_growth_test.dart (dart, 8 symbols)
 |       |-- fidelity_growth.dart (dart, 33 symbols)
 |       |-- fidelity_isolated_windows_test.dart (dart, 9 symbols)
-|       |-- fidelity_late_test.dart (dart, 19 symbols)
+|       |-- fidelity_late_test.dart (dart, 24 symbols)
 |       |-- fidelity_late.dart (dart, 21 symbols)
+|       |-- fidelity_live_crown.dart (dart, 6 symbols)
+|       |-- fidelity_live_preview_test.dart (dart, 10 symbols)
+|       |-- fidelity_live_preview.dart (dart, 25 symbols)
 |       |-- fidelity_mesh_occlusion_test.dart (dart, 17 symbols)
 |       |-- fidelity_native_reading_detail_test.dart (dart, 23 symbols)
 |       |-- fidelity_paper_pixels_test.dart (dart, 17 symbols)

@@ -1748,3 +1748,14 @@ flutter test --no-pub --dart-define=CANOPY_AUDIT=true tools/tree_scene/fidelity_
 本轮未把预合成图片作为运行时成长素材，亦未把压力姿态当作正式生长姿态。下一步需将六处活动区、固定木肩、补绘与母体网格在独立组件实时合成，验证逐帧颜色稳定、原位不变及绘制成本，特别复核中龄右前冠孔边。先过艺术准入，不切换正式入口，不改上节移动包。Android、iPhone 待测。
 
 启用 CANOPY_AUDIT 后 42 项专项通过，改动 Dart 静态检查无问题。
+
+## 2026-12-12 六冠实时独立预览
+
+[全龄录像](六冠实时网格生长.mp4) · [抽帧](六冠实时抽帧.jpg) · [角度检查](六冠实时角度.json) · [离屏计时](六冠实时计时.json) · [包哈希](六冠实时包.json)
+
+1. 运行 node tools/tree_scene/scripts/prepare-live-crowns.mjs --fresh，四组同时生成。强制重跑墙钟 12521 毫秒，相同输入再执行去掉 --fresh 的命令 106 毫秒。复用前核对源码、母稿、供体、清单分区、依赖锁、Node 版本、Chrome 和输出哈希。改动成熟图集 JSON 后只有该组重绘并恢复原哈希。复用速度仅代表重复准备，整体十倍未证实。
+2. 保留 mobile-component-review-full-uv/project 的平台外壳，项目根目录执行 ./tools/tree_scene/scripts/stage-live-canopy.ps1。新工程为 build/qa/fidelity-execution-baseline/mobile-live-canopy/project。进入该目录执行 flutter pub get 和 flutter build apk --release。上级 Live-canopy.apk 是独立测试用调试密钥签名包，Android v2 验证通过，核对 11 个资源及编译着色器存在。Live-canopy-source.zip 核对 62 个文件，Mac 上仍需编译签名。两端真机均待测。
+3. 每龄静态图集 1280×960，三行左中、后、右前，四列活动叶、固定后景、固定前景、配准供体。中龄后冠补枝在图集生成时按缺失程度择取。树体网格使用当前三角 UV，按当帧角度反采样。无姿态序列贴图。零角度沿用原生路径。此独立预览只检查树体，未含章牌和数据库，不替换正式入口。
+4. 在仓库执行 flutter test --no-pub --dart-define=LIVE_CROWN=true --dart-define=CANOPY_AUDIT=true tools/tree_scene/fidelity_late_test.dart。八龄正反方向，原位差零，alpha 从至少 248 降至不足 128 的计数为零。微动 0.00001 度与静止比最大差 7，成熟时 119 个通道差超过 1，仍需处理。桌面离屏 1088×1446，recordUs 为指令记录，imageUs 为等待 toImage，不能换算手机帧率。后者数百毫秒，整树着色开销仍需优化。
+5. 执行 flutter test --no-pub --dart-define=LIVE_VIDEO=true tools/tree_scene/fidelity_live_preview_test.dart。421 个不同 PNG 来自测试时钟 14 秒，30 帧编码，视频裁去测试字体无法显示的工具栏，叠加时间和帧号。交互检查覆盖拖动、暂停、重播、展枝与静止、转屏。幼龄冠形急变和低右枝偏细仍可见。不能据此签收整体视觉。
+合并回归 405 通过、11 跳过、3 失败。其中新增双重诊断超过测试框架默认 30 秒，单项超时改为两分钟后保留全部断言复测 23 秒通过。另两项为历史 ShaderMask 与旧树安全边。改动 Dart 分析通过。

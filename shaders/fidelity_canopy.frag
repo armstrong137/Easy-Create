@@ -1,0 +1,59 @@
+#version 460 core
+precision highp float;
+#include <flutter/runtime_effect.glsl>
+
+uniform vec2 uSize;
+uniform float uTile;
+uniform vec4 uLeft;
+uniform vec4 uRear;
+uniform vec4 uRight;
+uniform vec2 uLeftRadii;
+uniform vec2 uRearRadii;
+uniform vec2 uRightRadii;
+uniform vec3 uAngles;
+uniform sampler2D uSource;
+uniform sampler2D uAtlas;
+out vec4 fragColor;
+
+// 网格局部坐标等于母稿 UV。图集三行，逐行保存活动叶、后景、前景和补绘。
+vec4 sampleTile(vec2 p, float col, float row) {
+  vec2 uv = clamp(p, vec2(0.5), vec2(uTile - 0.5)) / uTile;
+  return texture(uAtlas, (uv + vec2(col, row)) / vec2(4.0, 3.0));
+}
+
+bool containsPoint(vec2 p) {
+  return min(p.x,p.y) >= 0.0 && max(p.x,p.y) < uTile;
+}
+
+void main() {
+  vec2 p = FlutterFragCoord().xy;
+  vec4 rest = texture(uSource, p / uSize);
+  vec4 slot = uLeft;
+  vec2 radii = uLeftRadii;
+  float angle = uAngles.x;
+  float row = 0.0;
+  if (containsPoint(p-uRear.xy)) {
+    slot=uRear; radii=uRearRadii; angle=uAngles.y; row=1.0;
+  } else if (containsPoint(p-uRight.xy)) {
+    slot=uRight; radii=uRightRadii; angle=uAngles.z; row=2.0;
+  }
+  vec2 local = p-slot.xy;
+  if (angle == 0.0 || !containsPoint(local)) {
+    fragColor=rest;
+    return;
+  }
+  vec2 d = p-slot.zw;
+  float theta = angle * smoothstep(radii.x, radii.y, length(d));
+  vec2 back = cos(theta)*d + sin(theta)*vec2(d.y,-d.x);
+  vec2 at = back + slot.zw-slot.xy;
+  vec4 activeLeaf = sampleTile(at,0.0,row);
+  vec4 fixedBack = sampleTile(local,1.0,row);
+  vec4 front = sampleTile(local,2.0,row);
+  vec4 moved = activeLeaf + fixedBack*(1.0-activeLeaf.a);
+  moved = front + moved*(1.0-front.a);
+  // 预乘补绘放在后方，最终只贡献缺失的覆盖量。原始透空不填充。
+  float deficit = max(rest.a-moved.a,0.0) * smoothstep(7.0/255.0,8.0/255.0,rest.a);
+  // 运动不足半个纹素时逐步引入分层采样，避免静止边界突然改换插值核。
+  fragColor = mix(rest, moved + deficit*sampleTile(local,3.0,row),
+                  smoothstep(0.0,0.5,length(back-d)));
+}

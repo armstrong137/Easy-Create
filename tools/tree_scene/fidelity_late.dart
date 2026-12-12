@@ -133,14 +133,23 @@ class LateGrowth {
     Image seed,
     Image middle,
     Image branch,
-    Image mature,
-  ) {
+    Image mature, {
+    FragmentShader? middleCrown,
+    FragmentShader? matureCrown,
+  }) {
     if (age <= .7) {
-      early.draw(canvas, age, seed, middle, branch);
+      early.draw(canvas, age, seed, middle, branch, crown: middleCrown);
       return;
     }
     final f = at(age);
     if (age == 1) {
+      if (matureCrown != null) {
+        canvas.drawRect(
+          Offset.zero & Size(mature.width.toDouble(), mature.height.toDouble()),
+          Paint()..shader = matureCrown,
+        );
+        return;
+      }
       // 原位几何和纹素均恒等时走原图直绘，消除三角形边缘舍入差。
       canvas.drawImage(
         mature,
@@ -151,8 +160,8 @@ class LateGrowth {
     }
     f.twig.draw(canvas, branch);
     f.inner.draw(canvas, seed);
-    f.wood.draw(canvas, middle);
-    f.outer.draw(canvas, mature);
+    f.wood.draw(canvas, middle, crown: middleCrown);
+    f.outer.draw(canvas, mature, crown: matureCrown);
   }
 }
 

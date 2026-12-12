@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fidelity_growth.dart';
 import 'fidelity_sapling.dart';
 import 'fidelity_late.dart';
+import 'fidelity_live_crown.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -45,6 +46,104 @@ void main() {
       jsonDecode(await File('$dir/late_sections.json').readAsString()),
     );
     final out = Directory('build/qa/late')..createSync(recursive: true);
+    if (const bool.fromEnvironment('LIVE_CROWN')) {
+      final program = await FragmentProgram.fromAsset(
+        'shaders/fidelity_canopy.frag',
+      );
+      Future<LiveCrown> crown(String name, Image source) async {
+        final root = 'build/qa/fidelity-execution-baseline/$name';
+        final atlas = await load('canopy.png', root: root);
+        final meta = jsonDecode(await File('$root/canopy.json').readAsString());
+        final result = LiveCrown(program, source, atlas, meta);
+        addTearDown(result.dispose);
+        return result;
+      }
+
+      final m = await crown('middle-canopy-joint-audit-aligned', middle);
+      final f = await crown('mature-canopy-joint-audit', mature);
+      final results = <Map<String, num>>[];
+      final timings = <Map<String, num>>[];
+      for (final age in [.42, .55, .70, .78, .85, .9, .95, 1.0]) {
+        Future<List<int>> capture(double? angle) async {
+          final rec = PictureRecorder();
+          final watch = Stopwatch()..start();
+          tree.draw(
+            Canvas(rec),
+            age,
+            seed,
+            middle,
+            branch,
+            mature,
+            middleCrown: angle == null
+                ? null
+                : m.pose(angle, -angle, angle / 2),
+            matureCrown: angle == null
+                ? null
+                : f.pose(angle, -angle, angle / 2),
+          );
+          final pic = rec.endRecording();
+          final record = watch.elapsedMicroseconds;
+          final image = await pic.toImage(1088, 1446);
+          final raster = watch.elapsedMicroseconds - record;
+          pic.dispose();
+          final bytes = (await image.toByteData())!;
+          if (angle == 8 || angle == -8) {
+            final png = await image.toByteData(format: ImageByteFormat.png);
+            await File(
+              '${out.path}/live-$age-$angle.png',
+            ).writeAsBytes(png!.buffer.asUint8List());
+          }
+          image.dispose();
+          timings.add({
+            'age': age,
+            'angle': angle ?? 0,
+            'recordUs': record,
+            'imageUs': raster,
+          });
+          return bytes.buffer.asUint8List();
+        }
+
+        final ref = await capture(null),
+            rest = await capture(0),
+            near = await capture(.00001);
+        for (final angle in [-8.0, 8.0]) {
+          final moved = await capture(angle);
+          var diff = 0,
+              changed = 0,
+              holes = 0,
+              peak = 0,
+              nearPeak = 0,
+              nearDiff = 0;
+          for (var i = 0; i < ref.length; i++) {
+            final delta = (rest[i] - ref[i]).abs();
+            if (delta > peak) peak = delta;
+            final step = (near[i] - rest[i]).abs();
+            if (step > nearPeak) nearPeak = step;
+            if (step > 1) nearDiff++;
+            if (delta > 0) diff++;
+            if (moved[i] != rest[i]) changed++;
+            if (i % 4 == 3 && rest[i] >= 248 && moved[i] < 128) holes++;
+          }
+          results.add({
+            'age': age,
+            'angle': angle,
+            'nearPeak': nearPeak,
+            'nearDiff': nearDiff,
+            'diff': diff,
+            'peak': peak,
+            'changed': changed,
+            'holes': holes,
+          });
+        }
+      }
+      await File('${out.path}/timing.json').writeAsString(jsonEncode(timings));
+      await File('${out.path}/live.json').writeAsString(jsonEncode(results));
+      for (final row in results) {
+        expect(row['peak'], 0, reason: row.toString());
+        expect(row['changed'], greaterThan(100), reason: row.toString());
+        expect(row['holes'], lessThanOrEqualTo(3), reason: row.toString());
+      }
+    }
     if (const bool.fromEnvironment('CANOPY_AUDIT')) {
       const qa = 'build/qa/fidelity-execution-baseline';
       final rows = <Map<String, dynamic>>[];
@@ -280,5 +379,5 @@ void main() {
       }
     }
     expect(rows.last['iou'], equals(1));
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }
