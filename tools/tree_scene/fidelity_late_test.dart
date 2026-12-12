@@ -249,11 +249,22 @@ void main() {
       return image;
     }
 
-    // 叶带两侧分别对照同一截面的纵向伸展，避免叶片被挤成细长竖条。
-    for (final age in [.78, .81, .84, .87, .90]) {
+    // 每个出生点都必须落在中龄母稿实像内。
+    final skin = (await middle.toByteData())!;
+    for (final row in tree.rows) {
+      final pixel = row[3].toInt() * middle.width + row[2].toInt();
+      expect(
+        skin.getUint8(pixel * 4 + 3),
+        greaterThanOrEqualTo(240),
+        reason: row.toString(),
+      );
+    }
+    // 区间内高、宽均线性且为正，比例极值在端点。另保留第 220 帧反例。
+
+    for (final age in [...tree.ages.skip(1), 220 / 300]) {
       final mesh = tree.at(age).outer;
       for (var j = 0; j < mesh.uv.length - 5; j += 5) {
-        if (mesh.uv[j].dy < 390 || mesh.uv[j].dy > 817) continue;
+        if (mesh.uv[j].dy > 817) continue;
         final rise =
             (mesh.positions[j + 5].dy - mesh.positions[j].dy) /
             (mesh.uv[j + 5].dy - mesh.uv[j].dy);

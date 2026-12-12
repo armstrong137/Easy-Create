@@ -1777,3 +1777,8 @@ flutter test --no-pub --dart-define=CANOPY_AUDIT=true tools/tree_scene/fidelity_
 运行 flutter test --no-pub --dart-define=EXPORT_FRAMES=true tools/tree_scene/fidelity_bough_test.dart tools/tree_scene/fidelity_late_test.dart。低枝源稿 1774×887，0.70 末姿等比系数从 0.205 调到 0.245。母干挂点右侧 60 至 99 列仅计未被母干遮挡且 alpha 至少 128 的像素，平均 18.85 → 24.475。按全画布宽 1088 等比折算 360 宽约 8.10，8 是此次局部回归目标，非手机验收结论。61 个母干姿态检查实体共享，末姿 25×25 区域重合 558 像素。见 build/qa/bough-moving-trunk.json、bough-match.jpg。
 侧冠纵向继承母枝跨度而横向展开滞后。左右分别检查 390 至 817 各行的纵横伸展比，0.78 右侧首个反例 2.629，提前伸展后 0.78、0.81、0.84、0.87、0.90 均不超过本轮诊断值 2.5。此检查不覆盖剪切或更早展开。build/qa/late/bough.mp4 为 301 帧实绘按 30 fps 编码，side-by-side.png 上排为低枝修正后、下排为另加侧冠修正，帧 210 至 270 每十帧。重点复查第 220 帧附近下垂，不能凭局部比例判定整体视觉。成熟原位四宽像素一致，六冠微动最大通道差 1。
 按六冠流程构建 mobile-live-canopy/Live-canopy-bough.apk 和 Live-canopy-bough-source.zip，核对 v2 签名、11 项资源和 62 项源包文件，哈希见 bough-verification.json。iOS 未编译，双端待测。
+
+### 2026-12-12 顶冠与侧冠共同展开
+
+执行 flutter test --no-pub --dart-define=EXPORT_FRAMES=true tools/tree_scene/fidelity_late_test.dart。原版第 220 帧右侧 456 行纵横伸展比 2.93，单改侧冠导致上部拉丝，撤销该试验。late_sections.json 重新布置顶部至侧冠的母稿接点，原图 20 个起点 alpha 均至少 240。共同舒展后，第 220 帧与 0.72 至 1 的全部关键姿态在 0 至 817 行左右外段纵横伸展比均不超过 2.5。该比例未覆盖出生到首个展开姿态的区间、剪切和中心木质变形。四宽成熟终点像素一致，六冠双向 16 帧微动通道差至多 1，未检出实体变洞。
+build/qa/late/unfold.mp4 为 301 帧实绘，220-check.jpg 左旧右新，roll.jpg 上旧下新。新叶团比外围原有叶片细密，下一步核对叶片尺度和中心遮挡。未签收整体视觉。按六冠流程构建 mobile-live-canopy/Live-canopy-unfold.apk 和 Live-canopy-unfold-source.zip，v2 签名、11 项资源及 62 个源包文件通过，见 unfold-verification.json。iOS 未编译，双端真机待测。

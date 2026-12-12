@@ -34,23 +34,22 @@ class LateGrowth {
           .toList();
       final source = trunk.project(Offset(u, v)) + shift;
       // 顶冠从中龄分叉内部展开，纵向升幅与横向展枝同步，避免幼态长出垂直叶带。
-      final rise = y <= 706 ? _ease((t - .05) / .95) : _ease(t);
+      final rise = y <= 911 ? 1 - (1 - t) * (1 - t) * (1 - t) : _ease(t);
       final center = Offset.lerp(source, Offset(x, y), rise)!;
       final first = xy.length;
       for (final edge in [0.0, x - r, x, x + r, 1088.0]) {
         final dx = edge - x;
         final core = dx.clamp(-r, r);
         final delay = dx < 0 ? left : right;
-        // 侧冠纵向跨度继承母枝，提前向两侧展开，根盘和冠顶保留原有时序。
+        // 冠顶和侧枝先舒展，向下过渡到根盘原有时序。
         final remaining = ((1 - t) * (1 + delay)).clamp(0.0, 1.0);
         final s = _ease((t - delay) / (1 - delay));
         final base = s + s * (1 - s) * (y < 900 ? .85 : .32);
-        final reach = 1 - remaining * remaining * remaining * remaining;
+        final reach =
+            1 - remaining * remaining * remaining * remaining * remaining;
         final spread =
-            base +
-            (reach - base) *
-                ((1080 - y) / 169).clamp(0.0, 1.0) *
-                ((y - 118) / 272).clamp(0.0, 1.0);
+            base + (reach - base) * ((1080 - y) / 169).clamp(0.0, 1.0);
+
         final girth = _ease(t);
         uv.add(Offset(edge, y));
         xy.add(
