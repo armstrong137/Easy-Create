@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 127,
+  "sourceVersionCount": 130,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -3611,6 +3611,90 @@
       "promptSha256": "86076ed957e17decf10fed8f3f9ea37a359a5bf032521319ac177a9763ad1f9f",
       "status": "qa_candidate",
       "role": "当前成熟母稿右上冠局部高清候选，母稿目标矩形 [632,224,246,246]",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-reference-cutout-v1.png"
+      ]
+    },
+    {
+      "id": "mature-west-canopy-v1",
+      "path": "raw/mature-west-canopy-v1.png",
+      "sha256": "433f53388701ca3acdacbcac988f64dc5c4e722fdfc2f1ed9d8700ee024eac6a",
+      "bytes": 3144064,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 260858,
+        "alphaOnePixels": 22197,
+        "solidAtLeast240Pixels": 1197035,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1253,
+          1253
+        ]
+      },
+      "prompt": "raw/mature-west-canopy-v1.prompt.txt",
+      "promptSha256": "9d2995271d4b9a0eca52238c1d5284dc2d414969eb4a561f9446381cbcf0d81a",
+      "status": "qa_candidate",
+      "role": "当前成熟母稿左上冠局部高清候选，母稿目标矩形 [212,224,246,246]",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-reference-cutout-v1.png"
+      ]
+    },
+    {
+      "id": "mature-mid-canopy-v1",
+      "path": "raw/mature-mid-canopy-v1.png",
+      "sha256": "d5c2d069627e1309a5fa2366dec68bdf91266d904f7039d5f06aaa4754eda2fd",
+      "bytes": 3645569,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 54370,
+        "alphaOnePixels": 11207,
+        "solidAtLeast240Pixels": 1456219,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1253,
+          1253
+        ]
+      },
+      "prompt": "raw/mature-mid-canopy-v1.prompt.txt",
+      "promptSha256": "af4f7ae8fe04f9110a6cc9c2d9229a88d8d57c63aa3b66de302fe55468247260",
+      "status": "qa_candidate",
+      "role": "当前成熟母稿中上冠局部高清候选，母稿目标矩形 [422,224,246,246]",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-reference-cutout-v1.png"
+      ]
+    },
+    {
+      "id": "mature-top-canopy-v1",
+      "path": "raw/mature-top-canopy-v1.png",
+      "sha256": "daf658c365c514503a34f893543f09cab075423ecc383d12dd99771aea54e1b6",
+      "bytes": 2156167,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 692809,
+        "alphaOnePixels": 11997,
+        "solidAtLeast240Pixels": 826917,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          294,
+          1253,
+          1253
+        ]
+      },
+      "prompt": "raw/mature-top-canopy-v1.prompt.txt",
+      "promptSha256": "5594e57f97274f2bb894673a6b9bdce4099de3163d6b624262253226e031c470",
+      "status": "qa_candidate",
+      "role": "当前成熟母稿冠顶局部高清候选，母稿目标矩形 [422,14,246,246]",
       "runtimeReady": false,
       "referencedImages": [
         "raw/mature-reference-cutout-v1.png"
