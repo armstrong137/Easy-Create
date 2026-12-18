@@ -437,6 +437,73 @@ void main() {
             await saveFrame(rec, 'age', i, 1088, 1446);
           }
         }
+        expect(pages.crown, isNotNull);
+        final transitions = <List<int>>[];
+        for (final tick in [
+          210,
+          213,
+          216,
+          222,
+          228,
+          234,
+          240,
+          241,
+          242,
+          243,
+          246,
+          252,
+          258,
+          264,
+          270,
+          273,
+          300,
+        ]) {
+          final age = tick / 300;
+          Future<ByteData> draw(int mode) async {
+            final rec = PictureRecorder();
+            final canvas = Canvas(rec);
+            if (mode == 0) {
+              BookGrowthPainter(
+                pages,
+                age,
+              ).paint(canvas, const Size(1088, 1446));
+            } else if (mode == 1) {
+              pages.reading(age).draw(canvas);
+            } else {
+              pages.drawGround(canvas, age);
+              pages.tree.draw(
+                canvas,
+                age,
+                pages.seed,
+                pages.middle,
+                pages.branch,
+                pages.master,
+              );
+            }
+            final pic = rec.endRecording();
+            final frame = await pic.toImage(1088, 1446);
+            pic.dispose();
+            final data = (await frame.toByteData())!;
+            frame.dispose();
+            return data;
+          }
+
+          final growth = await draw(0),
+              reading = await draw(1),
+              old = await draw(2);
+          var drift = 0, changed = 0;
+          for (var i = 0; i < growth.lengthInBytes; i += 4) {
+            if (growth.getUint32(i) != reading.getUint32(i)) drift++;
+            if (growth.getUint32(i) != old.getUint32(i)) changed++;
+          }
+          transitions.add([tick, drift, changed]);
+          expect(drift, 0, reason: '第 $tick 帧生长和阅读不一致');
+          if (tick == 222) expect(changed, greaterThan(0));
+          if (tick >= 273) expect(changed, 0);
+        }
+        File(
+          '$output/body-switch.json',
+        ).writeAsStringSync(jsonEncode(transitions));
         final roots = <List<int>>[];
         for (var i = 0; i <= 20; i++) {
           final rec = PictureRecorder();
@@ -810,7 +877,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('树龄 ${i * 10}%'), findsOneWidget);
       capture(i);
-      if (i == 1 || i == 2 || i == 3 || i == 4 || i == 7) {
+      if (i == 1 || i == 2 || i == 3 || i == 4 || i == 7 || i == 8 || i == 9) {
         await tester.tap(find.text('进入阅读'));
         await tester.pumpAndSettle();
         expect(current().titles['chapter-b'], '第${(i + 1) ~/ 2}章');

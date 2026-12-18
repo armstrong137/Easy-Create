@@ -26,6 +26,9 @@ foreach($name in 'canopy','growth','sapling','late','bough','book_growth','live_
 }
 Copy-Item pubspec.lock,assets/fonts/LXGWWenKaiLite-Medium.ttf $target
 $spec=(Get-Content pubspec.yaml -Raw -Encoding utf8).Split("  assets:")[0]
+$spec+="  shaders:`n    - shaders/fidelity_canopy.frag`n"
+New-Item -ItemType Directory -Force "$target/shaders"|Out-Null
+Copy-Item shaders/fidelity_canopy.frag "$target/shaders"
 $spec+="  assets:`n    - tree_fidelity_candidate/`n  fonts:`n    - family: LXGWWenKai`n      fonts:`n        - asset: LXGWWenKaiLite-Medium.ttf"
 Set-Content "$target/pubspec.yaml" $spec -Encoding utf8
 node tools/tree_scene/scripts/export-fidelity-full-uv.mjs "$review/export" $mode
@@ -54,6 +57,10 @@ foreach($i in 0,1){
  Copy-Item $file "$target/$bundle/$name.png"
 }
 Copy-Item "$art/raw/young-low-right-bough-v1.png" "$target/$bundle/branch.png"
+node tools/tree_scene/scripts/prepare-live-crowns.mjs
+if($LASTEXITCODE){throw '冠层图集复核失败'}
+Copy-Item "$base/mature-canopy-joint-audit/canopy.png","$base/mature-canopy-joint-audit/canopy.json" "$target/$bundle"
+Copy-Item "$art/raw/mature-bare-candidate-v1.png" "$target/$bundle/bare.png"
 Copy-Item tools/tree_scene/fidelity_review_app.dart "$target/lib/main.dart"
 Push-Location $target
 try{

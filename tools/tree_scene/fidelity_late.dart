@@ -66,7 +66,10 @@ class LateGrowth {
             (1 - reach) * reach * advance;
 
         // 冠内木轴随侧枝一起展宽，避免叶簇展开后中央木纹仍压成竖线。
-        final trunkWidth = _ease(t);
+        // 主干在旧木轴收束之前展宽，避免近景新皮被压成细带。
+        final trunkWidth =
+            _ease(t) +
+            (1 - _ease(t)) * _ease(t / .5) * .78 * _ease((y - 765) / 146);
         final girth =
             trunkWidth +
             (rise - trunkWidth) * ((500 - y) / 200).clamp(0.0, 1.0);

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
 import 'fidelity_growth.dart';
 import 'fidelity_late.dart';
+import 'fidelity_live_crown.dart';
 import 'fidelity_sapling.dart';
 
 /// 成熟母稿由阅读场景持有，生长书另载幼树、枝条与接地阴影。
@@ -16,8 +17,13 @@ class BookGrowth {
     this.middle,
     this.branch,
     this.master,
-    this.shadow,
-  );
+    this.shadow, {
+    this.crown,
+    this.atlas,
+    this.bare,
+  });
+  final LiveCrown? crown;
+  final ui.Image? atlas, bare;
   final LateGrowth tree;
   final ui.Image seed, middle, branch, master, shadow;
   static Future<BookGrowth> load(
@@ -37,11 +43,52 @@ class BookGrowth {
       await data('sapling_sections'),
     );
     final tree = LateGrowth(early, await data('late_sections'));
+    final meta = await data('canopy');
+    final program = await ui.FragmentProgram.fromAsset(
+      'shaders/fidelity_canopy.frag',
+    );
     final pages = await Future.wait(
-      ['seed', 'middle', 'branch', 'ground-contact'].map(image),
+      [
+        'seed',
+        'middle',
+        'branch',
+        'ground-contact',
+        'canopy',
+        'bare',
+      ].map(image),
       cleanUp: (page) => page.dispose(),
     );
-    return BookGrowth(tree, pages[0], pages[1], pages[2], master, pages[3]);
+    try {
+      final crown = LiveCrown(program, master, pages[4], meta, bare: pages[5]);
+      return BookGrowth(
+        tree,
+        pages[0],
+        pages[1],
+        pages[2],
+        master,
+        pages[3],
+        crown: crown,
+        atlas: pages[4],
+        bare: pages[5],
+      );
+    } catch (_) {
+      for (final page in pages) {
+        page.dispose();
+      }
+      rethrow;
+    }
+  }
+
+  void drawBody(Canvas canvas, double age) {
+    tree.draw(
+      canvas,
+      age,
+      seed,
+      middle,
+      branch,
+      master,
+      matureCrown: crown?.pose(0, 0, 0, age: age),
+    );
   }
 
   void drawGround(Canvas canvas, double age) {
@@ -124,7 +171,7 @@ class BookGrowth {
         if (sapling != null) {
           sapling.draw(canvas, seed, middle);
         } else {
-          tree.draw(canvas, age, seed, middle, branch, master);
+          drawBody(canvas, age);
         }
       },
       ports: {
@@ -146,6 +193,9 @@ class BookGrowth {
   }
 
   void dispose() {
+    crown?.dispose();
+    atlas?.dispose();
+    bare?.dispose();
     seed.dispose();
     middle.dispose();
     branch.dispose();
@@ -168,14 +218,7 @@ class BookGrowthPainter extends CustomPainter {
     );
     canvas.scale(scale);
     assets.drawGround(canvas, age);
-    assets.tree.draw(
-      canvas,
-      age,
-      assets.seed,
-      assets.middle,
-      assets.branch,
-      assets.master,
-    );
+    assets.drawBody(canvas, age);
     canvas.restore();
   }
 
