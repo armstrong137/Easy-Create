@@ -93,6 +93,7 @@ _manifestReading(
   ui.Offset? upperChapterPort,
   Map<String, ui.Offset>? currentPorts,
   bool four = false,
+  bool supportStudy = false,
 }) {
   // 同时容纳上下两排时优先完整构图，保留每块牌的原定阅读尺寸。
   if (!four &&
@@ -114,6 +115,7 @@ _manifestReading(
       groundY: groundY,
       currentPorts: currentPorts,
       four: true,
+      supportStudy: supportStudy,
     );
     if (full != null) return full;
   }
@@ -159,7 +161,10 @@ _manifestReading(
     final preferredScale =
         plaque['side'] == 'left' &&
             (plaque['branchStudy'] != true || plaque['wideChapter'] == true)
-        ? _readingFrameWidth(viewport) / ringWidth
+        ? (supportStudy && four && plaque['wideChapter'] == true
+                  ? 108.0
+                  : _readingFrameWidth(viewport)) /
+              ringWidth
         : 122 / _patchBounds(paper).height;
     final availableHeight = viewport.height - 128;
     if (four && preferredScale * bounds[id]!.height > availableHeight) {
@@ -188,7 +193,10 @@ _manifestReading(
     final right = rects['section-b']!;
     final leftWidth = math.max(lower.width, upper.width);
     final rightWidth = math.max(right.width, rects['section-a']!.width);
-    final gap = math.min(120.0, viewport.width - leftWidth - rightWidth - 12);
+    final gap = math.min(
+      supportStudy ? 176.0 : 120.0,
+      viewport.width - leftWidth - rightWidth - 12,
+    );
     if (gap < 8 || lower.height + upper.height + 16 > viewport.height - 128) {
       return null;
     }
@@ -201,8 +209,9 @@ _manifestReading(
     }
 
     move('chapter-a', lower.center.dx, lower.top - 16);
-    move('section-b', edge, lower.bottom);
-    move('section-a', edge, lower.bottom - right.height - 16);
+    final offsetY = supportStudy ? viewport.height * .12 : 0.0;
+    move('section-b', edge, lower.bottom + offsetY);
+    move('section-a', edge, lower.bottom + offsetY - right.height - 16);
     final frame = envelope(projection);
     if (frame.height > viewport.height - 128) return null;
     return (
@@ -1082,6 +1091,8 @@ class IllustratedArtAsset {
     FidelityReadingView view = FidelityReadingView.lowerPair,
     bool showRootGlow = false,
     bool debugOverlay = false,
+    // 仅供同章承托构图对照，默认保留计划规定的章框宽度。
+    bool supportStudy = false,
   }) {
     paperPaths?.clear();
     final manifest = _manifestReading(
@@ -1093,6 +1104,7 @@ class IllustratedArtAsset {
       groundY: _readingGroundY,
       upperChapterPort: upperChapterPort,
       currentPorts: drawCurrentTree?.ports,
+      supportStudy: supportStudy,
     );
     var (scale: projection, origin: cameraOrigin) = manifest != null
         ? (scale: manifest.scale, origin: manifest.origin)
@@ -1308,7 +1320,10 @@ class IllustratedArtAsset {
         final overflow =
             origin.dy + ground * projection - (viewport.height - 16);
         rise = math.min(
-          top - 64,
+          top -
+              (supportStudy && widePair
+                  ? math.max(64.0, viewport.height * .16)
+                  : 64),
           math.max(0.0, single ? overflow.ceilToDouble() : overflow),
         );
         final growth = solo ? 0.0 : growthProgress['chapter-b'] ?? 1.0;
@@ -1360,21 +1375,21 @@ class IllustratedArtAsset {
         slide = widePair && !solo
             ? math.max(0.0, sizes['chapter-b']!.fontSize - reach) * maturity
             : 0.0;
-        if (usesWideChapters && (overflow > rise || slide > 0)) {
+        // 构图对照只平移树体，节框的接点和渐隐遮罩仍在原木纹处。
+        final pan =
+            slide + (supportStudy && widePair ? viewport.width * .10 : 0);
+        if (usesWideChapters && (overflow > rise || pan > 0)) {
           // 高清章框以原倍率抬高树体，反向补偿牌面，接枝从原木轴延伸到新接点。
           // 继承单章的整像素地线，随换排消除舍入差，避免树体瞬移。
           final rounding = firstPair && drawCurrentTree != null && growth < .65
               ? (overflow.ceilToDouble() - overflow) * (1 - growth / .65)
               : 0.0;
           final lift = math.max(0.0, overflow - rise) + rounding;
-          origin = origin.translate(slide, -lift);
+          origin = origin.translate(pan, -lift);
           placements.updateAll(
             (_, seat) => (
               pivot: seat.pivot,
-              shift: seat.shift.translate(
-                -slide / projection,
-                lift / projection,
-              ),
+              shift: seat.shift.translate(-pan / projection, lift / projection),
               scale: seat.scale,
               support: seat.support,
               reveal: seat.reveal,

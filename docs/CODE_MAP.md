@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-19 04:07:05　对应提交：9acfda07 之后的工作区状态
+> 生成时间：2026-12-19 04:12:03　对应提交：13744d8f 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     360
-  Nodes:     9,866
-  Edges:     33,017
-  DB Size:   43.98 MB
+  Files:     361
+  Nodes:     9,880
+  Edges:     33,060
+  DB Size:   44.06 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,149
+  function        2,153
   constant        2,082
   method          2,019
-  import          1,601
+  import          1,610
   variable        1,020
   class           577
-  file            351
+  file            352
   enum_member     35
   type_alias      21
   enum            9
   namespace       2
 
 Files by Language:
-  dart            177
+  dart            178
   javascript      126
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (360 files):
+Project Structure (361 files):
 
 |-- .agents
 |   `-- skills
@@ -448,6 +448,7 @@ Project Structure (360 files):
 |       |-- fidelity_candidate_query_web.dart (dart, 2 symbols)
 |       |-- fidelity_canopy_visibility_test.dart (dart, 9 symbols)
 |       |-- fidelity_canopy.dart (dart, 12 symbols)
+|       |-- fidelity_composition_test.dart (dart, 17 symbols)
 |       |-- fidelity_current_review_safe_area_test.dart (dart, 9 symbols)
 |       |-- fidelity_deep_reading_test.dart (dart, 21 symbols)
 |       |-- fidelity_deep_reading.dart (dart, 9 symbols)
