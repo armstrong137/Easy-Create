@@ -8,11 +8,25 @@ import 'fidelity_growth.dart';
 class FidelityTwigs {
   FidelityTwigs(this.tree, this.page, {this.supportSheet});
   final Image? supportSheet;
+  Image? _filtered;
   final _levels = <Image>[];
 
   // 每次减半取相邻四点均值，避免直接把长枝跳采到很小的尺寸。
   Future<void> prepareSupports() async {
     var image = supportSheet!;
+    // 右下托枝末段沿木轴压缩更强，保留原尺寸，分别预滤轴向和横截面。
+    final rec = PictureRecorder();
+    Canvas(rec).drawImage(
+      image,
+      Offset.zero,
+      Paint()..imageFilter = ImageFilter.blur(sigmaX: .65, sigmaY: .35),
+    );
+    final pic = rec.endRecording();
+    try {
+      _filtered = await pic.toImage(image.width, 388);
+    } finally {
+      pic.dispose();
+    }
     for (var i = 0; i < 3; i++) {
       final w = (image.width / 2).ceil(), h = (image.height / 2).ceil();
       final rec = PictureRecorder();
@@ -36,6 +50,8 @@ class FidelityTwigs {
       level.dispose();
     }
     _levels.clear();
+    _filtered?.dispose();
+    _filtered = null;
   }
 
   final FidelityCanopy tree;
@@ -157,7 +173,10 @@ class FidelityTwigs {
         );
         // 按完整枝轴的设备投影选层，出生时不随揭开长度跳档。
         final span = delta.distance.clamp(75.0, double.infinity) / pixel;
-        var texture = sheet;
+        // 根颈到梢端占原稿 1995 像素。只在下弯且整体缩小时使用，避免改动其他枝向。
+        final descending =
+            !slot.startsWith('chapter-') && delta.dx > 0 && delta.dy > 0;
+        var texture = descending && span < 1995 ? _filtered ?? sheet : sheet;
         var scale = 1.0;
         for (final level in _levels) {
           if (level.width < span * 1.2) break;
@@ -165,8 +184,8 @@ class FidelityTwigs {
           scale *= .5;
         }
         void drawSupport(Canvas target) {
-          if (texture == sheet) {
-            mesh.draw(target, sheet);
+          if (scale == 1) {
+            mesh.draw(target, texture);
             return;
           }
           drawGrowthMesh(target, texture, mesh.positions, [
