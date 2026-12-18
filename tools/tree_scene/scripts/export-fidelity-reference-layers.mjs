@@ -193,6 +193,16 @@ export function rebaseRootDetail(base, tile, [x0, y0, w, h]) {
   }
 }
 
+// 本版母稿的橄榄色叶片、金色光脉和深阴影不承接供体木纹。边界渐变只作用于新增亮度。
+function barkWeight([r, g, b]) {
+  const ramp = v => Math.max(0, Math.min(1, v));
+  const leaf = ramp((g - b - 28) / 12) * ramp((20 - (r - g)) / 8);
+  // 金纹核心沿用下段主干 glowMask 的颜色判定。
+  const glow = ramp(Math.min(r - 180, g - 105, r - b - 85, g - b - 40) / 12 + 1);
+  const light = ramp((Math.max(r, g, b) - 16) / 16);
+  return light * (1 - Math.max(leaf, glow));
+}
+
 // 只把两份源图共有实体上的原生细纹加入阅读页。
 export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'reading-trunk-detail', woodBand = null, coherent = false) {
   const [x0, y0, sourceWidth, sourceHeight] = rect;
@@ -287,8 +297,9 @@ export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'r
       const residual = Math.max(-16, Math.min(16, detail));
       if (coherent) {
         const rgb = cubicRGB(base, xs[x], ys[y]);
+        const grainDelta = residual * barkWeight(rgb);
         for (let ch = 0; ch < 3; ch++) {
-          tile.data[i + ch] = Math.round(Math.min(255, Math.max(0, rgb[ch] + residual)));
+          tile.data[i + ch] = Math.round(Math.min(255, Math.max(0, rgb[ch] + grainDelta)));
         }
       } else {
         for (let ch = 0; ch < 3; ch++) {

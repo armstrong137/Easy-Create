@@ -433,6 +433,25 @@ test('高清页底色与高质量母稿使用相同的双三次采样，透明�
   assert.equal(dark[3], 255);
 });
 
+test('高清木纹保留叶色、金纹和深阴影，树皮仍有新亮纹', () => {
+  const base = new PNG({width: 96, height: 96});
+  const donor = new PNG({width: 96, height: 96});
+  for (let i = 0; i < 96 * 96; i++) {
+    const v = Math.abs(i % 96 - 48) <= 3 ? 180 : 100;
+    donor.data.set([v, v, v, 255], i * 4);
+  }
+  for (const [rgb, step] of [
+    [[158, 148, 41], 0], [[241, 180, 42], 0], [[12, 8, 4], 0], [[153, 129, 87], 16],
+  ]) {
+    base.data.fill(Buffer.from([...rgb, 255]));
+    let tile;
+    readingTrunkDetail(base, donor, [0, 0, 96, 96], [96, 96],
+      (_, bytes) => { tile = PNG.sync.read(bytes); }, 'reading-trunk-detail', null, true);
+    const k = (48 * 96 + 48) * 4;
+    assert.deepEqual([...tile.data.subarray(k, k + 4)], [...rgb.map(v => v + step), 255]);
+  }
+});
+
 test('高清木纹只补足同方向缺少的起伏，保留平坦处的新脊线', () => {
   const base = new PNG({width: 96, height: 96});
   const donor = new PNG({width: 96, height: 96});
