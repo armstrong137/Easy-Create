@@ -1,0 +1,68 @@
+diff --git a/assets/source/magic_tree/fidelity_v1/late_sections.json b/assets/source/magic_tree/fidelity_v1/late_sections.json
+index f07a316..5a9031e 100644
+--- a/assets/source/magic_tree/fidelity_v1/late_sections.json
++++ b/assets/source/magic_tree/fidelity_v1/late_sections.json
+@@ -2,18 +2,18 @@
+   "description":"成熟截面。依次为成熟纵坐标、干轴横坐标、母稿中龄木体内点横纵坐标、木质半宽、左冠及右冠展开延迟。",
+   "ages":[0.70,0.72,0.75,0.78,0.81,0.84,0.87,0.90,0.93,0.96,0.98,0.99,1.0],
+   "rows":[
+-    [0,505,520,560,12,0.005,0.01],
+-    [118,505,550,610,16,0.005,0.01],
+-    [240,505,555,660,25,0.005,0.01],
+-    [315,510,548,690,34,0.005,0.01],
+-    [390,509,540,720,45,0.005,0.01],
+-    [456,504,522,747,51,0.005,0.01],
+-    [510,500,505,770,58,0.005,0.01],
+-    [580,499,492,796,67,0.005,0.01],
+-    [640,498,480,820,69,0.005,0.01],
+-    [706,510,475,845,73,0.005,0.01],
+-    [765,510,475,870,82,0.005,0.01],
+-    [817,476,475,892,93,0.005,0.01],
++    [0,505,533,275,12,0.005,0.01],
++    [118,505,541,350,16,0.005,0.01],
++    [240,505,501,425,25,0.005,0.01],
++    [315,510,467,475,34,0.005,0.01],
++    [390,509,472,520,45,0.005,0.01],
++    [456,504,515,560,51,0.005,0.01],
++    [510,500,539,600,58,0.005,0.01],
++    [580,499,559,650,67,0.005,0.01],
++    [640,498,552,700,69,0.005,0.01],
++    [706,510,525,755,73,0.005,0.01],
++    [765,510,492,815,82,0.005,0.01],
++    [817,476,475,860,93,0.005,0.01],
+     [911,542,480,930,103,0.005,0.01],
+     [980,489,482,972,114,0.13,0.12],
+     [1050,485,525,1050,116,0.16,0.14],
+diff --git a/tools/tree_scene/fidelity_late.dart b/tools/tree_scene/fidelity_late.dart
+index a03c92a..a428ab7 100644
+--- a/tools/tree_scene/fidelity_late.dart
++++ b/tools/tree_scene/fidelity_late.dart
+@@ -55,8 +55,12 @@ class LateGrowth {
+         final remaining = ((1 - t) * (1 + delay)).clamp(0.0, 1.0);
+         final s = _ease((t - delay) / (1 - delay));
+         final base = s + s * (1 - s) * (y < 900 ? .85 : .32);
++        // 新冠沿中龄分叉分布后，早期横向展幅须跟上截面高差。
++        final square = remaining * remaining;
++        final fourth = square * square;
++        final fifth = fourth * remaining;
+         final reach =
+-            1 - remaining * remaining * remaining * remaining * remaining;
++            1 - fifth + fifth * (1 - fifth) * (1 - _ease((t - .07) / .13));
+         final spread =
+             base + (reach - base) * ((1080 - y) / 169).clamp(0.0, 1.0);
+
+diff --git a/tools/tree_scene/fidelity_late_test.dart b/tools/tree_scene/fidelity_late_test.dart
+index afe1e5a..82706ee 100644
+--- a/tools/tree_scene/fidelity_late_test.dart
++++ b/tools/tree_scene/fidelity_late_test.dart
+@@ -259,6 +259,10 @@ void main() {
+         reason: row.toString(),
+       );
+     }
++    // 新后冠中心从中龄顶部分叉展开，不应落在中干弯道。
++    final start = tree.at(.72).outer;
++    final rear = start.positions[start.uv.indexOf(const Offset(505, 240))];
++    expect(rear.dy, lessThan(420), reason: '后冠集中出现在中干');
+     // 区间内高、宽均线性且为正，比例极值在端点。另保留第 220 帧反例。
+
+     for (final age in [...tree.ages.skip(1), 220 / 300]) {
