@@ -97,6 +97,24 @@ void main() {
     expect(start.port, const Offset(480, 930));
     expect((end.port - start.port).distance, greaterThan(20));
     expect(start.minimumAreaTo(end), greaterThan(0));
+    // 冠顶抽高，两侧枝梢沿不同方向外展，根盘保持原地。
+    const apex = Offset(550, 180),
+        left = Offset(230, 700),
+        right = Offset(867, 525);
+    var previous = start;
+    for (final age in [.5, .6, .7]) {
+      final pose = middleTrunk(age);
+      expect(pose.project(apex).dy, lessThan(previous.project(apex).dy - 8));
+      expect(pose.project(left).dx, lessThan(previous.project(left).dx - 6));
+      expect(
+        pose.project(right).dx,
+        greaterThan(previous.project(right).dx + 6),
+      );
+      for (final root in [const Offset(477, 1279), const Offset(589, 1278)]) {
+        expect((pose.project(root) - root).distance, lessThan(.001));
+      }
+      previous = pose;
+    }
     final strip = PictureRecorder();
     final preview = Canvas(strip)
       ..drawColor(const Color(0xfff5ead0), BlendMode.src);

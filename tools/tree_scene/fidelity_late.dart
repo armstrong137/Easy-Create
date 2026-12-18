@@ -186,7 +186,8 @@ class LateFrame {
   LateFrame(this.outer, this.wood, this.inner, this.twig);
   final GrowthMesh outer, wood, inner, twig;
   Offset get port {
-    Offset vertex(int corner) => wood.positions[wood.indices[25 * 3 + corner]];
+    Offset vertex(int corner) =>
+        wood.positions[wood.indices[MiddleTrunk.portTriangle * 3 + corner]];
     return vertex(0) * .4 + vertex(1) * .5 + vertex(2) * .1;
   }
 }

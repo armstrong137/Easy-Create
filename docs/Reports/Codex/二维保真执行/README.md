@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 中龄展冠与木体接头
+
+独立复验 V4 的中龄网格从 .42 至 .70 同步抬冠、展枝、增粗，根盘固定。后段沿用同一母干三角定位低右枝。301 帧离线扫描发现 .70 至 .90 冠顶回落 20 像素，待修。正式入口未切换，A2 未过，双端真机待测。在 build/qa/fidelity-execution-baseline/live-review 下保留 G1-live-middle-v4.apk 和同名 -source.zip。签名 v2、31 项资源及 177 项源码包文件已核验，摘要见 live-middle-v4-verified.json。mid-pair.png 上旧下新，依次为 .4、.5、.6、.7。360、430、900、1088 宽成熟帧与母稿一致。用 flutter test --no-pub --dart-define=EXPORT_FRAMES=true tools/tree_scene/fidelity_late_test.dart 重采。544×723 下按 alpha≥128 统计，第 126、210、270、300 帧冠顶 y 为 63、33、53、45。短片为等步长树龄采样。
+
 ### 2026-12-18 空书至成熟复验
 
 独立复验新增空白生长书。FidelityLiveOutline 按订阅中的章、节总数除以 10 封顶，1400ms 补间驱动 BookGrowthPainter 和 LateGrowth。成熟后手动进入阅读，原 30 章示例书保留。正式入口未切换，G1、A2 未通过，双端真机待测。沿用下方独立工程命令。build/qa/fidelity-execution-baseline/live-review/G1-live-book-v3.apk 和同名 -source.zip 使用原复验包标识，进程重启重置。点右上生长书，交替新增章、节各五次，逐次观察起点、中间帧与终点，满龄后点进入阅读，再点示例书。14 文件 31 项桌面检查通过，[校验记录](live-book-v3-verified.json) 覆盖 31 个应用资源和 177 个工程文件。[实绘](book-growth.png) 从左至右逐行显示 0 到 10 个节点，末格留空。40% 到 70% 主干及冠部变化不足，幼龄尚无交互枝牌，成熟阅读切换、真机帧耗及视觉仍待验。

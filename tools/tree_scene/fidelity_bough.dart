@@ -60,18 +60,35 @@ class LowRightBough {
       drawGrowthMesh(canvas, image, positions, uv, indices);
 }
 
-// 中龄画布仅牵动低枝所在的四个控制点，四周和根盘保持原位。
+// 叶团跟随各自枝轴舒展，根盘和地线保持原位。
 MiddleTrunk middleTrunk(double age) {
   if (!age.isFinite || age < .42 || age > .7) throw RangeError.value(age);
-  const xs = [0, 320, 400, 560, 640, 1088], ys = [0, 700, 840, 990, 1080, 1445];
+  const xs = [0, 320, 400, 560, 640, 1088],
+      ys = [0, 405, 700, 840, 990, 1080, 1445];
   final uv = <Offset>[], positions = <Offset>[], indices = <int>[];
   final t = (age - .42) / .28;
   for (final y in ys) {
     for (final x in xs) {
       final i = uv.length;
       final delta = switch ((x, y)) {
-        (400, 840) => const Offset(10, -32),
-        (560, 840) => const Offset(26, -32),
+        // 上冠向上抽高，左次冠与右肩各自展开。
+        (0, 0) || (320, 0) => const Offset(-56, -58),
+        (400, 0) => const Offset(-29, -66),
+        (560, 0) => const Offset(4, -68),
+        (_, 0) => const Offset(38, -61),
+        (0, 405) || (320, 405) => const Offset(-52, -39),
+        (400, 405) => const Offset(-23, -44),
+        (560, 405) => const Offset(9, -46),
+        (640, 405) => const Offset(35, -49),
+        (1088, 405) => const Offset(67, -58),
+        (0, 700) || (320, 700) => const Offset(-49, -24),
+        (400, 700) => const Offset(-18, -27),
+        (560, 700) => const Offset(17, -36),
+        (640, 700) => const Offset(31, -33),
+        (1088, 700) => const Offset(57, -45),
+        (0, 840) || (320, 840) => const Offset(-40, -16),
+        (400, 840) => const Offset(-7, -32),
+        (560, 840) => const Offset(38, -32),
         (400, 990) => const Offset(6, -16),
         (560, 990) => const Offset(19, -16),
         _ => Offset.zero,
@@ -93,9 +110,10 @@ class MiddleTrunk {
   final List<Offset> uv, positions;
   final List<int> indices;
 
-  // 第25号三角形（从0起）由 (400,840)、(560,990)、(400,990) 构成。
+  // 低枝母体三角由 (400,840)、(560,990)、(400,990) 构成。
+  static const portTriangle = 35;
   Offset _vertex(List<Offset> points, int corner) =>
-      points[indices[25 * 3 + corner]];
+      points[indices[portTriangle * 3 + corner]];
   Offset get port =>
       _vertex(positions, 0) * .4 +
       _vertex(positions, 1) * .5 +
