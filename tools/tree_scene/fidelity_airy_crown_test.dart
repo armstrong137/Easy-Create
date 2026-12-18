@@ -18,109 +18,53 @@ void main() {
       return image;
     }
 
-    final master = await load('$root/master.png');
     final airy = await load(
       'assets/source/magic_tree/fidelity_v1/raw/mature-left-airy-v1.png',
     );
-    final rec = PictureRecorder();
-    final c = Canvas(rec);
-    final cut = Path()
-      ..addPolygon(const [
-        Offset(165, 560),
-        Offset(188, 587),
-        Offset(183, 603),
-        Offset(190, 618),
-        Offset(178, 639),
-        Offset(191, 655),
-        Offset(207, 672),
-        Offset(226, 679),
-        Offset(253, 683),
-        Offset(278, 696),
-        Offset(301, 691),
-        Offset(322, 687),
-        Offset(355, 692),
-        Offset(416, 677),
-        Offset(424, 653),
-        Offset(415, 615),
-        Offset(376, 579),
-        Offset(345, 570),
-        Offset(327, 585),
-        Offset(313, 590),
-        Offset(306, 596),
-        Offset(310, 601),
-        Offset(296, 608),
-        Offset(286, 603),
-        Offset(280, 613),
-        Offset(269, 618),
-        Offset(263, 612),
-        Offset(255, 613),
-        Offset(251, 604),
-        Offset(245, 612),
-        Offset(229, 608),
-        Offset(225, 599),
-        Offset(211, 599),
-        Offset(219, 591),
-        Offset(204, 577),
-        Offset(191, 551),
-      ], true);
-    c.save();
-    c.clipPath(
-      cut
-        ..fillType = PathFillType.evenOdd
-        ..addRect(const Rect.fromLTWH(0, 0, 1088, 1445)),
-    );
-    c.drawImage(master, Offset.zero, Paint());
-    c.restore();
-    c.drawImageRect(
+    // 在相同姿态和遮挡下，单独比较缩到母稿密度和原图直采。
+    final lowRecorder = PictureRecorder();
+    Canvas(lowRecorder).drawImageRect(
       airy,
-      Rect.fromLTWH(0, 0, airy.width.toDouble(), airy.height.toDouble()),
-      Rect.fromLTWH(53, 525, 370, 370 * airy.height / airy.width),
+      Offset.zero & Size(airy.width.toDouble(), airy.height.toDouble()),
+      const Rect.fromLTWH(0, 0, 426, 213),
       Paint()..filterQuality = FilterQuality.high,
     );
-    c.save();
-    c.clipPath(
-      Path()..addPolygon(const [
-        Offset(215, 675),
-        Offset(250, 687),
-        Offset(265, 697),
-        Offset(288, 701),
-        Offset(310, 691),
-        Offset(360, 692),
-        Offset(360, 765),
-        Offset(215, 765),
-      ], true),
-    );
-    c.drawImage(master, Offset.zero, Paint());
-    c.restore();
-    final pic = rec.endRecording();
-    final image = await pic.toImage(master.width, master.height);
-    pic.dispose();
-    final png = await image.toByteData(format: ImageByteFormat.png);
-    image.dispose();
+    final lowPicture = lowRecorder.endRecording();
+    final low = await lowPicture.toImage(426, 213);
+    lowPicture.dispose();
+    addTearDown(low.dispose);
+    final lowBytes = await low.toByteData(format: ImageByteFormat.png);
     Future<ByteData> read(String path) async =>
         ByteData.sublistView(await File(path).readAsBytes());
     await (FontLoader(
       'LXGWWenKai',
     )..addFont(read('$root/../LXGWWenKaiLite-Medium.ttf'))).load();
-    final file = '$root/tree_branches.json';
+    const file = '$root/tree_airy.json';
     final scene = jsonDecode(await File(file).readAsString());
-    final layers = scene.remove('sourceLayers');
-    scene['pages'].removeWhere(
-      (p) => (layers['layers'] as List).contains(p['id']),
+    final page = (scene['pages'] as List).singleWhere(
+      (p) => p['id'] == 'mature-left-airy-v1',
     );
-    for (final size in [const Size(360, 744), const Size(430, 839)]) {
+    page['width'] = low.width;
+    page['height'] = low.height;
+    for (final size in [
+      const Size(360, 744),
+      const Size(430, 839),
+      const Size(900, 1280),
+    ]) {
       late Rect region;
       final windows = <String, Path>{};
-      Future<ByteData> render(bool replace) async {
+      Future<ByteData> render(bool replace, {bool reduced = false}) async {
         final art = await IllustratedArtAsset.load(
-          file,
+          replace ? file : '$root/tree_branches.json',
           readingViewport: size,
           loadReadingDetail: true,
           read: (path) async {
-            if (path == file) {
+            if (reduced && path == file) {
               return ByteData.sublistView(utf8.encode(jsonEncode(scene)));
             }
-            if (replace && path.endsWith('/master.png')) return png!;
+            if (reduced && path.endsWith('/mature-left-airy-v1.png')) {
+              return lowBytes!;
+            }
             return read(path);
           },
         );
@@ -131,8 +75,9 @@ void main() {
           size,
           paperPaths: windows,
           drawBehindTree: (c) {
+            expect(c.getTransform()[0] * 425, lessThanOrEqualTo(airy.width));
             final patch = Path()
-              ..addRect(const Rect.fromLTRB(53, 525, 424, 766));
+              ..addRect(const Rect.fromLTRB(3, 497, 437, 766));
             region = patch.transform(c.getTransform()).getBounds().inflate(6);
           },
           activePlaques: const {'chapter-b', 'section-b'},
@@ -145,16 +90,47 @@ void main() {
         );
         picture.dispose();
         art.dispose();
-        final bytes = await shot.toByteData(format: ImageByteFormat.png);
-        await File(
-          'build/qa/airy-${size.width.toInt()}-$replace.png',
-        ).writeAsBytes(bytes!.buffer.asUint8List());
+        if (!reduced) {
+          final bytes = await shot.toByteData(format: ImageByteFormat.png);
+          await File(
+            'build/qa/airy-${size.width.toInt()}-$replace.png',
+          ).writeAsBytes(bytes!.buffer.asUint8List());
+        }
         final pixels = await shot.toByteData();
         shot.dispose();
         return pixels!;
       }
 
       final before = await render(false), after = await render(true);
+      final reduced = await render(true, reduced: true);
+      var samples = 0, directEnergy = 0, reducedEnergy = 0;
+      for (var i = 4; i < after.lengthInBytes; i += 4) {
+        if ((i ~/ 4) % (size.width * 3).round() == 0) continue;
+        if (after.getUint32(i) == reduced.getUint32(i)) continue;
+        if (after.getUint8(i + 3) < 250 ||
+            reduced.getUint8(i + 3) < 250 ||
+            after.getUint8(i - 1) < 250 ||
+            reduced.getUint8(i - 1) < 250) {
+          continue;
+        }
+        // 统计两图均为实体的相邻像素亮度变化，排除轮廓和透明背景。
+        int energy(ByteData data) {
+          int luma(int j) =>
+              (data.getUint8(j) * 54 +
+                  data.getUint8(j + 1) * 183 +
+                  data.getUint8(j + 2) * 19) ~/
+              256;
+          final delta = luma(i) - luma(i - 4);
+          return delta * delta;
+        }
+
+        samples++;
+        directEnergy += energy(after);
+        reducedEnergy += energy(reduced);
+      }
+      stdout.writeln('$size 实体样本 $samples 原图 $directEnergy 预缩 $reducedEnergy');
+      expect(samples, greaterThan(0));
+      expect(directEnergy, greaterThan(reducedEnergy));
       var clear = 0, added = 0;
       for (var i = 3; i < before.lengthInBytes; i += 4) {
         if (before.getUint32(i - 3) == after.getUint32(i - 3)) continue;

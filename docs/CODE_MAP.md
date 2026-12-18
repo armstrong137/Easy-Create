@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 17:30:59　对应提交：2876d20 之后的工作区状态
+> 生成时间：2026-12-18 17:36:43　对应提交：d455a27 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,17 +13,17 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     343
-  Nodes:     9,386
-  Edges:     30,739
-  DB Size:   40.40 MB
+  Nodes:     9,395
+  Edges:     30,765
+  DB Size:   40.46 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  constant        2,013
-  function        2,010
+  constant        2,019
+  function        2,012
   method          1,972
-  import          1,422
+  import          1,423
   variable        1,010
   class           564
   file            334
@@ -357,7 +357,7 @@ Project Structure (343 files):
 |       |   |-- compare-fidelity-png.test.mjs (javascript, 15 symbols)
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
 |       |   |-- export-fidelity-bright-root-candidate.mjs (javascript, 43 symbols)
-|       |   |-- export-fidelity-full-uv.mjs (javascript, 40 symbols)
+|       |   |-- export-fidelity-full-uv.mjs (javascript, 47 symbols)
 |       |   |-- export-fidelity-lower-wood-detail.mjs (javascript, 14 symbols)
 |       |   |-- export-fidelity-mature-side-roots.mjs (javascript, 20 symbols)
 |       |   |-- export-fidelity-middle-rear-canopy-detail.mjs (javascript, 54 symbols)
@@ -428,7 +428,7 @@ Project Structure (343 files):
 |       |   |-- quality-manager.test.js (javascript, 4 symbols)
 |       |   |-- startup-diagnostics.test.js (javascript, 4 symbols)
 |       |   `-- tree-growth.test.js (javascript, 5 symbols)
-|       |-- fidelity_airy_crown_test.dart (dart, 14 symbols)
+|       |-- fidelity_airy_crown_test.dart (dart, 20 symbols)
 |       |-- fidelity_bough_test.dart (dart, 13 symbols)
 |       |-- fidelity_bough.dart (dart, 26 symbols)
 |       |-- fidelity_bridge_test.dart (dart, 11 symbols)

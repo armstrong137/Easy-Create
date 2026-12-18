@@ -1013,6 +1013,15 @@ class IllustratedArtAsset {
       if (drawingTree && owner != null) {
         for (final tile in _readingDetail) {
           final image = _pages[tile['id']]!;
+          final cut = tile['crownCut'] as List?;
+          if (cut != null) {
+            // 在树体独立层开出枝间空隙，前方枝肩遮住新枝根部。
+            final path = ui.Path()
+              ..addPolygon([
+                for (final point in cut) _points(point as List).single,
+              ], true);
+            target.drawPath(path, ui.Paint()..blendMode = ui.BlendMode.clear);
+          }
           target.drawImageRect(
             image,
             ui.Rect.fromLTWH(
@@ -1023,8 +1032,12 @@ class IllustratedArtAsset {
             ),
             _detailRect(tile),
             ui.Paint()
-              ..blendMode = ui.BlendMode.srcATop
-              ..filterQuality = ui.FilterQuality.low,
+              ..blendMode = cut == null
+                  ? ui.BlendMode.srcATop
+                  : ui.BlendMode.dstOver
+              ..filterQuality = cut == null
+                  ? ui.FilterQuality.low
+                  : ui.FilterQuality.high,
           );
         }
         // 母干亮纹只叠在高清阅读层，原位和无补绘对照保持原样。

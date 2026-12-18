@@ -86,6 +86,7 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
   late Color _background = widget.background;
   late String? _comparison = widget.comparison;
   bool _branches = false;
+  bool _airy = false;
 
   Future<void> _selectShot() async {
     final shot =
@@ -107,11 +108,23 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
                     Navigator.pop(context);
                     setState(() {
                       _branches = !_branches;
+                      _airy = false;
                       _view = FidelityReadingView.lowerPair;
                       _comparison = null;
                     });
                   },
                   child: Text(_branches ? '恢复标准阅读' : '承托构图对照'),
+                ),
+              if (_branches && _age == 'mature')
+                SimpleDialogOption(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    setState(() {
+                      _airy = !_airy;
+                      _comparison = null;
+                    });
+                  },
+                  child: Text(_airy ? '恢复原冠' : '左冠疏枝对照'),
                 ),
               if (widget.bundledMasters)
                 for (final (mode, label) in [
@@ -168,6 +181,7 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
     if (!mounted || shot == null) return;
     setState(() {
       _branches = shot.branches;
+      if (!_branches) _airy = false;
       _age = shot.age;
       _view = shot.view;
       _background = shot.background;
@@ -176,7 +190,11 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
 
   @override
   Widget build(BuildContext context) {
-    final file = _branches ? 'tree_branches.json' : 'tree_art.json';
+    final file = _airy
+        ? 'tree_airy.json'
+        : _branches
+        ? 'tree_branches.json'
+        : 'tree_art.json';
     final tree = IllustratedArtTree(
       manifest: switch (_age) {
         'seedling' => 'tree_fidelity_seedling/tree_art.json',

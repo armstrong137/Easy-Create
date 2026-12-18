@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -129,6 +130,24 @@ try {
       const studyFile = join(dir, 'tree_branches.json');
       writeFileSync(studyFile, JSON.stringify(scene));
       auditFidelityArt(studyFile);
+      if (age === 'mature') {
+        // 只在独立疏冠清单中定义左冠遮挡，原位和承托基线不改动。
+        const source = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
+        const id = 'mature-left-airy-v1';
+        const record = JSON.parse(readFileSync(new URL('manifest.json', source))).sources.find(p => p.id === id);
+        const bytes = readFileSync(new URL(record.path, source));
+        if (createHash('sha256').update(bytes).digest('hex') !== record.sha256) throw Error('疏冠源稿哈希不符');
+        const {width, height} = PNG.sync.read(bytes);
+        const path = id + '.png';
+        writeFileSync(join(dir, path), bytes);
+        scene.pages.push({id, path, width, height, sha256: record.sha256});
+        scene.readingDetail.push({id, rect: [3, 511, 425, 425 * height / width],
+          covered: record.alpha.total - record.alpha.zeroPixels,
+          crownCut: [[165,560],[188,587],[183,603],[190,618],[178,639],[191,655],[207,672],[226,679],[253,683],[278,696],[301,691],[322,687],[355,692],[416,677],[424,653],[415,615],[376,579],[345,570],[317,580],[305,588],[301,598],[298,600],[294,598],[294,591],[288,593],[285,591],[288,586],[294,582],[285,581],[277,584],[272,582],[269,575],[262,577],[258,575],[261,566],[252,556],[240,550],[224,549],[191,551]]});
+        const airyFile = join(dir, 'tree_airy.json');
+        writeFileSync(airyFile, JSON.stringify(scene));
+        auditFidelityArt(airyFile);
+      }
     }
   }
   for (const age of ['seedling', 'middle', 'candidate']) {
