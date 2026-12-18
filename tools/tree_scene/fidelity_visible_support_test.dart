@@ -60,37 +60,55 @@ void main() {
     ]) {
       // 相邻章节双向移镜，每段含起止帧。使用真实席位重新计算屏幕命中。
       var clipped = 0, worst = 0.0;
-      for (var from = 1; from <= 10; from++) {
-        for (final to in [from - 1, from + 1]) {
-          if (to < 1 || to > 9) continue;
+      for (var from = 1; from <= 29; from++) {
+        for (final to in [
+          from - 1,
+          from + 1,
+          if (from == 28 || from == 29) from,
+        ]) {
+          if (to < 1 || to > 29) continue;
+          final deep = to >= 10;
+          final start = from == to
+              ? Offset.lerp(canopy.port(28), canopy.port(29), .45)!
+              : canopy.port(from);
           for (var tick = 0; tick <= 8; tick++) {
             final rec = PictureRecorder();
             final paths = <String, Path>{};
             final c = Canvas(rec);
             final capture =
-                size.width == 430 && from == 4 && to == 3 && tick % 4 == 0;
+                size.width == 430 &&
+                ((from == 4 && to == 3) || (from == 9 && to == 10)) &&
+                tick % 4 == 0;
             if (capture) art.drawParchment(c, size, 1);
             final seats = art.drawReading(
               c,
               size,
               chapterPort: canopy.port(to),
+              onlyAssigned: true,
               titles: {
-                'chapter-a': '第$to章',
+                if (!deep) 'chapter-a': '第$to章',
                 'chapter-b': '第${to + 1}章',
                 'section-a': '第一节',
                 'section-b': '第二节',
               },
-              cameraPort: Offset.lerp(
-                canopy.port(from),
-                canopy.port(to),
-                tick / 8,
-              ),
-              drawBranches: (c, ports, _) => twigs.drawSupports(
-                c,
-                ports,
-                upperRoot: canopy.port(to - 1),
-                lowerRoot: canopy.port(to),
-              ),
+              cameraPort: Offset.lerp(start, canopy.port(to), tick / 8),
+              drawBranches: (c, ports, matrix) {
+                if (deep) {
+                  expect(
+                    (ports['chapter-b']! - canopy.port(to)).distance,
+                    lessThan(.001),
+                  );
+                  twigs.draw(c, [to], extent: 30, pixel: 1 / matrix[0]);
+                  twigs.drawSupports(c, ports);
+                  return;
+                }
+                twigs.drawSupports(
+                  c,
+                  ports,
+                  upperRoot: canopy.port(to - 1),
+                  lowerRoot: canopy.port(to),
+                );
+              },
               paperPaths: paths,
             );
             final picture = rec.endRecording();
@@ -101,12 +119,12 @@ void main() {
               );
               final png = await image.toByteData(format: ImageByteFormat.png);
               File(
-                '$out/pan-$tick.png',
+                deep ? '$out/pan-deep-$tick.png' : '$out/pan-$tick.png',
               ).writeAsBytesSync(png!.buffer.asUint8List());
               image.dispose();
             }
             picture.dispose();
-            expect(seats, hasLength(4));
+            expect(seats, hasLength(deep ? 3 : 4));
             var overflow = 0.0;
             for (final e in seats.entries) {
               final r = e.value.frame;

@@ -1355,8 +1355,31 @@ class IllustratedArtAsset {
           }
         }
       }
-      if (rise > 0) {
-        final shift = ui.Offset(0, -rise);
+      var shift = ui.Offset(0, -math.max(0.0, rise));
+      if (usesWideChapters &&
+          manifest?.placements.length == 4 &&
+          drawBranches != null &&
+          drawCurrentTree == null &&
+          chapterPort != null &&
+          sizes.containsKey('chapter-b') &&
+          !sizes.containsKey('chapter-a')) {
+        // 冠层单章固定在实体枝端，按整组框界限制镜头，保留可用的平移行程。
+        final bounds = sizes.values
+            .map((s) => s.frame)
+            .reduce((a, b) => a.expandToInclude(b));
+        shift = ui.Offset(
+          bounds.width <= viewport.width
+              ? shift.dx.clamp(-bounds.left, viewport.width - bounds.right)
+              : shift.dx,
+          bounds.height <= viewport.height - 128
+              ? shift.dy.clamp(
+                  64 - bounds.top,
+                  viewport.height - 64 - bounds.bottom,
+                )
+              : shift.dy,
+        );
+      }
+      if (shift != ui.Offset.zero) {
         origin += shift;
         paperPaths?.updateAll((_, path) => path.shift(shift));
         sizes.updateAll(
