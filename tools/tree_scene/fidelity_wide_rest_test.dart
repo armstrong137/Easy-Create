@@ -31,8 +31,9 @@ void main() {
     expect(art.usesWideChapters, isTrue);
     await art.prepareReadingFrames();
     Future<Image> load(String id) async {
+      final path = id.endsWith('.png') ? id : '$id.png';
       final codec = await instantiateImageCodec(
-        await File('$root/$id.png').readAsBytes(),
+        await File('$root/$path').readAsBytes(),
       );
       final img = (await codec.getNextFrame()).image;
       codec.dispose();
@@ -63,7 +64,11 @@ void main() {
     for (final tile in manifest['readingDetail']) {
       final [x, y, w, h] = (tile['rect'] as List).cast<num>();
       tiles.add((
-        await load(tile['id']),
+        await load(
+          (manifest['pages'] as List).singleWhere(
+            (p) => p['id'] == tile['id'],
+          )['path'],
+        ),
         Rect.fromLTWH(x.toDouble(), y.toDouble(), w.toDouble(), h.toDouble()),
       ));
     }

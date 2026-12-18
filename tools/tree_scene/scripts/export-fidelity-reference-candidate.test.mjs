@@ -389,3 +389,33 @@ test('高清木纹只进入倾斜木缘内部并在边界渐入', () => {
   assert.equal(alpha(48, 48), 255);
   assert.equal(tile.data[(48 * 96 + 48) * 4], 64);
 });
+
+test('高清主干排除交替颗粒并保留连续木纹与原遮罩', () => {
+  const base = new PNG({width: 96, height: 96});
+  const donor = new PNG({width: 96, height: 96});
+  for (let i = 0; i < 96 * 96; i++) {
+    base.data.set([80, 80, 80, 255], i * 4);
+    const value = (i % 2 ? 160 : 80) + (Math.abs(i % 96 - 60) < 4 ? 50 : 0);
+    donor.data.set([value, value, value, 255], i * 4);
+  }
+  function render(coherent) {
+    let result;
+    readingTrunkDetail(base, donor, [0, 0, 96, 96], [96, 96],
+      (_, bytes) => { result = PNG.sync.read(bytes).data; }, 'reading-trunk-detail', null, coherent);
+    return result;
+  }
+  const original = render(false), filtered = render(true);
+  const index = x => (48 * 96 + x) * 4;
+  assert.notEqual(original[index(32)], original[index(33)]);
+  assert.equal(filtered[index(32)], 80);
+  assert.equal(filtered[index(33)], 80);
+  assert.ok(filtered[index(60)] > 90);
+  // 相邻透明像素不在九点覆盖检测位置，其隐藏颜色不能渗入可见木纹。
+  donor.data.set([0, 0, 0, 0], index(33));
+  const dark = render(true);
+  donor.data.set([255, 255, 255, 0], index(33));
+  const light = render(true);
+  assert.equal(dark[index(32) + 3], 255);
+  assert.deepEqual(dark, light);
+  for (let i = 3; i < original.length; i += 4) assert.equal(filtered[i], original[i]);
+});

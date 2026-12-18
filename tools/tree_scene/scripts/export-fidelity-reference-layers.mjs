@@ -131,14 +131,34 @@ export function matureGroundContact({width, data}) {
 }
 
 // 只把两份源图共有实体上的原生细纹加入阅读页。
-export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'reading-trunk-detail', woodBand = null) {
+export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'reading-trunk-detail', woodBand = null, coherent = false) {
   const [x0, y0, sourceWidth, sourceHeight] = rect;
   const {width, height} = donor;
   if (width < minimumSize[0] || height < minimumSize[1]) {
     throw Error('主干高清供体原生尺寸低于阅读预算');
   }
   const tile = new PNG({width, height});
-  const luma = k => donor.data[k] * .2126 + donor.data[k + 1] * .7152 + donor.data[k + 2] * .0722;
+  const rawLuma = k => donor.data[k] * .2126 + donor.data[k + 1] * .7152 + donor.data[k + 2] * .0722;
+  // 仅对高清主干供体的亮度做两次二项滤波，九点残差不再放大隔像素颗粒。
+  // 透明邻域不参与，母稿采样、木缘和覆盖率保持原样。
+  let grain;
+  if (coherent) {
+    grain = Float32Array.from({length: width * height}, (_, i) => rawLuma(i * 4));
+    const temp = new Float32Array(grain.length);
+    for (let pass = 0; pass < 2; pass++) {
+      for (const step of [1, width]) {
+        const src = step === 1 ? grain : temp, dst = step === 1 ? temp : grain;
+        dst.set(src);
+        for (let y = 1; y < height - 1; y++) for (let x = 1; x < width - 1; x++) {
+          const i = y * width + x;
+          if (donor.data[(i - step) * 4 + 3] >= 248 && donor.data[(i + step) * 4 + 3] >= 248) {
+            dst[i] = (src[i - step] + 2 * src[i] + src[i + step]) / 4;
+          }
+        }
+      }
+    }
+  }
+  const luma = coherent ? k => grain[k / 4] : rawLuma;
   const baseSample = (x, y, ch) => sample(base,
     x0 + (x + .5) * sourceWidth / width - .5,
     y0 + (y + .5) * sourceHeight / height - .5, ch);

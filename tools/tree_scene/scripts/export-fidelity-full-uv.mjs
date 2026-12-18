@@ -138,6 +138,17 @@ try {
       if (wide && age === 'mature') {
         const source = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
         const records = JSON.parse(readFileSync(new URL('manifest.json', source))).sources;
+        // 冻结清单核验完成后，只为高清四牌另写主干页，标准页继续使用原哈希。
+        const trunk = scene.readingDetail.find(t => t.id === 'reading-trunk-detail');
+        const page = scene.pages.find(p => p.id === trunk.id);
+        const record = records.find(p => p.id === 'mature-reading-trunk-donor-v1');
+        const bytes = readFileSync(new URL(record.path, source));
+        if (createHash('sha256').update(bytes).digest('hex') !== record.sha256) throw Error('主干供体哈希不符');
+        readingTrunkDetail(body, PNG.sync.read(bytes), trunk.rect, [page.width, page.height], (_, data) => {
+          page.path = 'wide-trunk.png';
+          page.sha256 = createHash('sha256').update(data).digest('hex');
+          writeFileSync(join(dir, page.path), data);
+        }, trunk.id, null, true);
         function addGrain(id, rect, minimum, band) {
           const record = records.find(p => p.id === 'mature-' + id + '-v1');
           const bytes = readFileSync(new URL(record.path, source));
