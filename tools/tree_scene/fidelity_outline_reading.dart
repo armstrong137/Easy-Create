@@ -5,7 +5,7 @@ import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.
 import 'fidelity_reading_probe.dart';
 
 /// 用正式仓库的大纲快照驱动独立阅读镜头，焦点切换不改变出生记录。
-class FidelityOutlineReading extends StatelessWidget {
+class FidelityOutlineReading extends StatefulWidget {
   const FidelityOutlineReading({
     super.key,
     required this.asset,
@@ -28,13 +28,16 @@ class FidelityOutlineReading extends StatelessWidget {
   final ValueChanged<String>? onSelect;
 
   @override
-  Widget build(BuildContext context) {
-    final all = {
-      for (final item in outline) ...{
-        'chapter:${item.chapter.id}',
-        for (final section in item.sections) 'section:${section.id}',
-      },
-    };
+  State<FidelityOutlineReading> createState() => _OutlineReadingState();
+
+  Set<String> _ids() => {
+    for (final item in outline) ...{
+      'chapter:${item.chapter.id}',
+      for (final section in item.sections) 'section:${section.id}',
+    },
+  };
+
+  Widget _reading(Set<String> all) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final paired = asset.hasFourReadingSeats(
@@ -43,6 +46,7 @@ class FidelityOutlineReading extends StatelessWidget {
         );
         final seats = <String, String>{}, titles = <String, String>{};
         final active = <String>{};
+        var lowerChapter = -1;
         T bind<T>(
           String kind,
           List<T> items,
@@ -65,8 +69,10 @@ class FidelityOutlineReading extends StatelessWidget {
             final start = index == 0 ? 0 : index - 1;
             put('a', items[start]);
             put('b', items[start + 1]);
+            if (kind == 'chapter') lowerChapter = start + 1;
           } else {
             put('b', items[index]);
+            if (kind == 'chapter') lowerChapter = index;
           }
           return items[index];
         }
@@ -89,13 +95,8 @@ class FidelityOutlineReading extends StatelessWidget {
             );
           }
         }
-        final focused = seats['chapter-b'];
-        final index = twigs == null
-            ? -1
-            : outline.indexWhere(
-                (item) => 'chapter:${item.chapter.id}' == focused,
-              );
         final branches = twigs;
+        final index = branches == null ? -1 : lowerChapter;
         final port = index >= 10 ? branches!.tree.port(index) : null;
         Widget reading(Offset? camera, double extent) => FidelityReadingProbe(
           chapterPort: index < 10
@@ -140,4 +141,18 @@ class FidelityOutlineReading extends StatelessWidget {
       },
     );
   }
+}
+
+class _OutlineReadingState extends State<FidelityOutlineReading> {
+  // 仓库变更会发布新快照。镜头补间和历史滑动只需重绑可见席位。
+  late Set<String> ids = widget._ids();
+
+  @override
+  void didUpdateWidget(FidelityOutlineReading oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.outline, widget.outline)) ids = widget._ids();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget._reading(ids);
 }

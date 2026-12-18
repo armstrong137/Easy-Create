@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 千章历史与编号
+
+独立复验 V12 同批新增共用出生时间轴，历史复用同一大纲快照的 ID，竖排长编号分组显示，高位枝牌镜头减少顶部露空。桌面分批追加至千章，追加 900 章的待执行帧回调从 902 降至 3，逐章回滑 999 次及 15 次双击核对 ID 通过。13 项测试通过。未验证逐次创建千章或真机帧率。正式入口未切换，G1、A2 未过，Android 和 iPhone 待测。复跑 flutter test --no-pub tools/tree_scene/fidelity_live_outline_test.dart，核对 scale-window.json 和 scale-history.png（10、11、100、1000 章）。build/qa/fidelity-execution-baseline/live-review/G1-live-scale-v12.apk 仍为 30 章独立入口，签名 v2 验证通过，包与源码摘要见 live-scale-v12-verified.json。
+
 ### 2026-12-18 一体式托枝出生与成熟树新增节
 
 独立复验 V11 修复一体式枝牌前 65% 无托枝的问题。IllustratedArtAsset 用 supportVein 接框点划分托枝和框身，托枝固定在母枝挂点伸展，纸窗与热区随后同步展开，标题在完成后显示。正式入口未切换，G2、A2 未通过，双端真机待测。此前分离式枝牌测试未覆盖复验包。新回归先在 chapter-a 进度 .25 复现 0 可见像素。运行 flutter test --no-pub tools/tree_scene/fidelity_review_app_test.dart 重采。live-plaque-birth.png 依次为上下章牌及上下节牌，列为 0、25%、65%、80%、100%，隔离母树后各行像素面积严格递增。chapter30-section-birth.png 取内存库第 30 章新增第 4 节后的组件参数，按 0、350、910、1120、1400 毫秒重绘，检测章挂点、像素差异和纸窗上下命中。9 项相关回归及静态分析通过。live-review/G1-live-birth-v11.apk 与同名 -source.zip 核验见 live-birth-v11-verified.json。未证明正式数据持久化、全龄实体接合与真机性能。

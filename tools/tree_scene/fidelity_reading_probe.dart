@@ -41,38 +41,45 @@ class FidelityReadingProbe extends StatefulWidget {
 
 class _ProbeState extends State<FidelityReadingProbe>
     with TickerProviderStateMixin {
-  final active = <String, AnimationController>{};
+  final active = <AnimationController, Set<String>>{};
   @override
   void didUpdateWidget(FidelityReadingProbe oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (identical(widget.allIds, oldWidget.allIds)) return;
-    for (final id in active.keys.toList()) {
-      if (!widget.allIds.contains(id)) active.remove(id)!.dispose();
-    }
-    // 全集新增才播放，切换历史窗口不会重播。
-    for (final id in widget.allIds.difference(oldWidget.allIds)) {
-      final controller = AnimationController(
-        vsync: this,
-        duration: const Duration(milliseconds: 1400),
-      );
-      active[id] = controller;
-      controller.addListener(() => setState(() {}));
-      controller.forward().whenCompleteOrCancel(() {
-        if (active[id] == controller && controller.isCompleted) {
-          active.remove(id);
-          controller.dispose();
-        }
-      });
-    }
+    active.removeWhere((controller, ids) {
+      ids.retainAll(widget.allIds);
+      if (ids.isNotEmpty) return false;
+      controller.dispose();
+      return true;
+    });
+    // 同一快照新增的牌同帧出生。后续批次独立计时，历史切换不重播。
+    final added = widget.allIds.difference(oldWidget.allIds);
+    if (added.isEmpty) return;
+    final controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    );
+    active[controller] = added;
+    controller.addListener(() => setState(() {}));
+    controller.forward().whenComplete(() {
+      if (active.remove(controller) != null) controller.dispose();
+    });
   }
 
   @override
   void dispose() {
-    for (final c in active.values) {
+    for (final c in active.keys) {
       c.dispose();
     }
     active.clear();
     super.dispose();
+  }
+
+  double progressFor(String id) {
+    for (final batch in active.entries) {
+      if (batch.value.contains(id)) return batch.key.value;
+    }
+    return 1;
   }
 
   @override
@@ -80,7 +87,7 @@ class _ProbeState extends State<FidelityReadingProbe>
     final branches = widget.drawBranches;
     final progress = {
       for (final entry in widget.labelIds.entries)
-        entry.key: active[entry.value]?.value ?? 1.0,
+        entry.key: progressFor(entry.value),
     };
     // 深层节牌先伸出接枝，再在同一出生周期内展开框纸。
     final supports = <String, double>{};

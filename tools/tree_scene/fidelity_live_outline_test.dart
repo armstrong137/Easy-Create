@@ -18,6 +18,8 @@ import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_tree.dart';
 import 'package:novel_app/presentation/section/section_page.dart';
 import 'fidelity_live_outline.dart';
+import 'fidelity_outline_reading.dart';
+import 'fidelity_reading_probe.dart';
 
 void main() {
   testWidgets('实时订阅、切章、进入正式小节改名并返回原焦点', (tester) async {
@@ -501,6 +503,147 @@ void main() {
     await pending.up();
     await tester.pumpAndSettle();
     expect(surface().titles['chapter-b'], '第29章');
+    // 保持同一 SQLite 订阅批量追加，验证规模增长不会让每个后台章节占用一个帧回调。
+    Future<void> append(int first, int last) async {
+      await db.batch((batch) {
+        batch.insertAll(db.chapters, [
+          for (var i = first; i <= last; i++)
+            ChaptersCompanion.insert(
+              novelId: novel.id,
+              title: '第$i章',
+              sortOrder: i + 1,
+            ),
+        ]);
+      });
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(surface().titles['chapter-b'], '第$last章');
+    }
+
+    await append(30, 100);
+    await tester.pumpAndSettle();
+    expect(surface().chapterPort, tree.port(99));
+    final original = List.generate(100, tree.port);
+    await append(101, 1000);
+    final callbacks = tester.binding.transientCallbackCount;
+    expect(callbacks, lessThan(10), reason: '同一批新增 900 章只需共用一条出生时间轴');
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(surface().progress['chapter-b'], closeTo(.25, .025));
+    await tester.pumpAndSettle();
+    expect(surface().chapterPort, tree.port(999));
+    expect(List.generate(100, tree.port), original);
+    await swipe(left, down);
+    expect(surface().titles['chapter-b'], '第999章');
+    expect(surface().chapterPort, tree.port(998));
+    expect(surface().progress['chapter-b'], 1);
+    await swipe(left, up);
+    expect(surface().chapterPort, tree.port(999));
+    expect(surface().progress['chapter-b'], 1);
+    final snapshot = tester
+        .widget<FidelityOutlineReading>(find.byType(FidelityOutlineReading))
+        .outline;
+    expect(snapshot, hasLength(1000));
+    Set<String> ids() => tester
+        .widget<FidelityReadingProbe>(find.byType(FidelityReadingProbe))
+        .allIds;
+    final stableIds = ids();
+    final checked = <int>[];
+    Future<void> verifyWindow(int number) async {
+      final current = surface();
+      final rec = PictureRecorder();
+      final canvas = Canvas(rec)
+        ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+      final paths = <String, Path>{};
+      final seats = art.drawReading(
+        canvas,
+        size,
+        chapterPort: current.chapterPort,
+        cameraPort: current.cameraPort,
+        onlyAssigned: true,
+        titles: current.titles,
+        paperPaths: paths,
+        activePlaques: current.activePlaques,
+        drawBranches: current.drawBranches,
+      );
+      final pic = rec.endRecording();
+      if ([10, 11, 100, 1000].contains(number)) {
+        await tester.runAsync(() async {
+          final img = await pic.toImage(430, 839);
+          final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+          await File(
+            'build/qa/window-$number.png',
+          ).writeAsBytes(bytes!.buffer.asUint8List());
+          img.dispose();
+        });
+      }
+      pic.dispose();
+      final slot = number == 1 ? 'chapter-a' : 'chapter-b';
+      if (number == 100 || number == 1000) {
+        expect(
+          seats[slot]!.frame.top,
+          inInclusiveRange(64.0, size.height * .35),
+          reason: '冠层近景顶部留白过大',
+        );
+      }
+      final p = seats[slot]!.paper.center;
+      expect(paths[slot]!.contains(p), isTrue);
+      final before = requests.length;
+      await tester.tapAt(p);
+      await tester.pump(const Duration(milliseconds: 80));
+      await tester.tapAt(p);
+      await tester.pumpAndSettle();
+      expect(requests.length, before + 1);
+      expect(requests.last, snapshot[number - 1].chapter.id);
+      checked.add(number);
+    }
+
+    await verifyWindow(1000);
+    for (var n = 999; n >= 1; n--) {
+      await tester.dragFrom(left, down);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 340));
+      await tester.pump();
+      final current = surface();
+      expect(identical(ids(), stableIds), isTrue, reason: '历史窗口不应重建千章 ID 集合');
+      final slot = n == 1 ? 'chapter-a' : 'chapter-b';
+      expect(
+        current.titles[slot],
+        snapshot[n - 1].chapter.title,
+        reason: '历史第 $n 章',
+      );
+      expect(current.activePlaques, contains(slot));
+      expect(current.progress.values, everyElement(1.0));
+      if (n > 10) {
+        expect(current.chapterPort, tree.port(n - 1));
+        expect(current.cameraPort, current.chapterPort);
+      }
+      if (const [
+        999,
+        501,
+        500,
+        352,
+        351,
+        100,
+        96,
+        95,
+        32,
+        31,
+        30,
+        11,
+        10,
+        1,
+      ].contains(n)) {
+        await verifyWindow(n);
+      }
+    }
+    File('build/qa/scale-window.json').writeAsStringSync(
+      jsonEncode({
+        'chapters': snapshot.length,
+        'callbacks': callbacks,
+        'historySteps': 999,
+        'doubleTaps': checked,
+      }),
+    );
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   });

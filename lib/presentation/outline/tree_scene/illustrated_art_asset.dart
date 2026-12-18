@@ -976,7 +976,7 @@ class IllustratedArtAsset {
     final cameraDelta = cameraPort == null || seat == null
         ? delta
         : cameraPort - (seat.pivot + seat.shift);
-    final origin = cameraOrigin - cameraDelta * projection;
+    var origin = cameraOrigin - cameraDelta * projection;
     final sizes = <String, ({ui.Rect frame, ui.Rect paper, double fontSize})>{};
     final placements = <String, _ReadingPlacement>{};
     final defaults = manifest?.placements.length == 4
@@ -1092,6 +1092,26 @@ class IllustratedArtAsset {
         paper: project(paper).shift(screenShift),
         fontSize: 19,
       );
+    }
+    // 高处枝梢沿用主干镜头时画布上方会露空。只平移镜头，并为最高的牌保留安全区。
+    if (chapterPort != null && origin.dy > 0 && sizes.isNotEmpty) {
+      final top = sizes.values.map((item) => item.frame.top).reduce(math.min);
+      final rise = math.min(
+        origin.dy,
+        top - math.max(64.0, viewport.height * .33),
+      );
+      if (rise > 0) {
+        final shift = ui.Offset(0, -rise);
+        origin += shift;
+        paperPaths?.updateAll((_, path) => path.shift(shift));
+        sizes.updateAll(
+          (_, item) => (
+            frame: item.frame.shift(shift),
+            paper: item.paper.shift(shift),
+            fontSize: item.fontSize,
+          ),
+        );
+      }
     }
     target.save();
     if (overview > 0) {
@@ -1779,7 +1799,16 @@ class IllustratedArtAsset {
         ? overviewCells
         : (region.height * .82 / (font * 1.2)).floor();
     if (capacity < 1) return;
-    final visible = characters.take(capacity + 1).toList();
+    // 竖排编号不足一字一行时用纵中横排两位数字，避免相邻章节被省略成同一标题。
+    final number = RegExp(r'^第([0-9]{3,4})([章节])$').firstMatch(title);
+    final visible = number != null && title.length > capacity && capacity >= 4
+        ? [
+            '第',
+            number[1]!.substring(0, number[1]!.length - 2),
+            number[1]!.substring(number[1]!.length - 2),
+            number[2]!,
+          ]
+        : characters.take(capacity + 1).toList();
     if (visible.length > capacity) {
       visible.removeLast();
       visible.last = '…';

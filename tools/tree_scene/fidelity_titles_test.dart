@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/services.dart' show FontLoader;
@@ -46,6 +47,12 @@ void main() {
       return bytes!.buffer.asUint8List();
     }
 
+    for (final slot in ['chapter-b', 'section-b']) {
+      final unit = slot == 'chapter-b' ? '章' : '节';
+      final first = await render({slot: '第1000$unit'});
+      final next = await render({slot: '第1001$unit'});
+      expect(listEquals(first, next), isFalse, reason: '$slot 千位编号末位不可省略');
+    }
     final defaults = await render({});
     expect(
       await render({'chapter-b': '第二章', 'section-b': '第二节', 'section-a': '隐藏'}),
