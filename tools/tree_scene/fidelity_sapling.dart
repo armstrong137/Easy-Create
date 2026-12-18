@@ -165,10 +165,12 @@ class SaplingGrowth {
         780 => xy[42],
         _ => Offset.lerp(xy[7], xy[17], .15 + .85 * k)!,
       };
+      // 旧冠收束后对齐完整木心截面，避免跨过弯曲枝轴形成竖纹。
+      final settle = ((age - .38) / .02).clamp(0.0, 1.0);
       final tucked = Offset.lerp(
         target,
         top,
-        (1 - unfold(.69)) * ((850 - p.dy) / 70).clamp(0.0, 1.0),
+        (1 - unfold(.69)) * (1 - settle) * ((850 - p.dy) / 70).clamp(0.0, 1.0),
       )!;
       final axis = Offset.lerp(flat, tucked, later)!;
       var x = target.dx;
@@ -177,6 +179,16 @@ class SaplingGrowth {
         if (axis.dy >= a.dy && axis.dy <= b.dy) {
           final at = Offset.lerp(a, b, (axis.dy - a.dy) / (b.dy - a.dy))!;
           x = at.dx + target.dx - targetCore;
+          break;
+        }
+      }
+      if (age >= .38 && axis.dy < 850) {
+        for (var i = 1; i < cover.length; i++) {
+          final a = cover[i - 1], b = cover[i];
+          if (axis.dy < a[3] || axis.dy > b[3]) continue;
+          final u = (axis.dy - a[3]) / (b[3] - a[3]);
+          final center = a[2] + (b[2] - a[2]) * u;
+          x = center + target.dx - targetCore;
           break;
         }
       }

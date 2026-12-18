@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 幼苗木轴收束与节牌挂点
+
+独立复验 V8 在幼苗收束时沿木心截面移动，增加三个中间姿态，分开校准上下节牌挂点。树龄 .40 上枝检查区的旧层外露从 1162 降到 20 像素。第 1 至 9 个节点的可用挂点通过透明度回归。正式入口未切换，A2 未过，双端真机待测。wood-compare.png 左旧右新，固定第 4 节点阅读镜头，单独比较木轴修正。early-preview-v8.png 含节牌校准。wood-leakage-v8.json 从 .390 到 .420 每 .001 记录母稿区域 (360,300,320,500) 幼苗 alpha≥128 且中龄 alpha<128 的像素数。运行 flutter test --no-pub tools/tree_scene/fidelity_sapling_test.dart tools/tree_scene/fidelity_review_app_test.dart 可复查两层和 32 个可用挂点中心 alpha≥200。9 项相关回归及静态分析通过。live-review/G1-live-joints-v8.apk 与同名 -source.zip 核验见 live-joints-v8-verified.json。单点有覆盖不保证整段托枝接入木体，需继续查节点间连续接合及托枝色差。
+
 ### 2026-12-18 幼树章节阅读
 
 独立复验 V7 生长书首章即可进入阅读和返回生长。CurrentReadingTree 提供当前树龄绘制与试验挂点，四牌判断、排版和纸窗命中共用同一投影。挂点按木轴样本插值，尚未完成全龄实体接合验收。正式入口未切换，A2 未过，双端真机待测。运行 flutter test --no-pub tools/tree_scene/fidelity_review_app_test.dart tools/tree_scene/fidelity_outline_reading_test.dart tools/tree_scene/fidelity_reading_probe_test.dart tools/tree_scene/fidelity_late_test.dart 共 6 项通过，静态分析通过。early-preview.png 为 430×839 离线阅读画面缩图，依次 1、2、4、7 节点。实点首节核对 SectionPage ID，双章滑动检查激活牌，返回生长核对树龄。early-read-4.png 上枝右侧有竖向细纹，幼态托枝与主干粗细色差仍需复核。独立包 live-review/G1-live-reading-v7.apk 与同名 -source.zip 核验见 live-reading-v7-verified.json。打开生长书，新增章后待展开，进入阅读，新增节并点击纸窗，返回生长核对节点数。进程退出后复验数据清空。

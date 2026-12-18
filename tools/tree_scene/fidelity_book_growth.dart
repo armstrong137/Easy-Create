@@ -41,6 +41,32 @@ class BookGrowth {
   CurrentReadingTree reading(double age) {
     const lower = [540, 540, 510, 480, 505, 515, 520, 525, 535, 465, 445];
     const upper = [540, 540, 545, 490, 490, 495, 505, 520, 490, 470, 460];
+    const lowerSection = [
+      540,
+      540,
+      524,
+      486,
+      522,
+      535,
+      545,
+      555,
+      562,
+      535,
+      530,
+    ];
+    const upperSection = [
+      540,
+      540,
+      554,
+      506,
+      545,
+      550,
+      556,
+      570,
+      560,
+      540,
+      530,
+    ];
     final step = age * 10;
     final i = step.floor().clamp(0, 9);
     double axis(List<int> x) => x[i] + (x[i + 1] - x[i]) * (step - i);
@@ -51,12 +77,9 @@ class BookGrowth {
       draw: (canvas) => tree.draw(canvas, age, seed, middle, branch, master),
       ports: {
         'chapter-b': Offset(x - 35 * width, 1000),
-        'section-b': Offset(
-          x + 15 + 12 * width + 70 * ((age - .8) / .2).clamp(0.0, 1.0),
-          975,
-        ),
+        'section-b': Offset(axis(lowerSection), 975),
         'chapter-a': Offset(shoulder, 535),
-        'section-a': Offset(shoulder + 70, 555),
+        'section-a': Offset(axis(upperSection), 555),
       },
     );
   }

@@ -144,6 +144,43 @@ void main() {
     }
 
     capture(0);
+    final pages =
+        (tester
+                    .widget<CustomPaint>(
+                      find.byWidgetPredicate(
+                        (w) =>
+                            w is CustomPaint && w.painter is BookGrowthPainter,
+                      ),
+                    )
+                    .painter
+                as BookGrowthPainter)
+            .assets;
+    await tester.runAsync(() async {
+      for (var count = 1; count < 10; count++) {
+        final tree = pages.reading(count / 10);
+        final rec = PictureRecorder();
+        tree.draw(Canvas(rec));
+        final picture = rec.endRecording();
+        final image = await picture.toImage(1088, 1446);
+        picture.dispose();
+        final bytes = (await image.toByteData())!;
+        image.dispose();
+        for (final entry in tree.ports.entries) {
+          // 一章才能新增节，两节才能占用上节牌。
+          if (count < 2 && entry.key != 'chapter-b') continue;
+          if (count < 3 && entry.key == 'section-a') continue;
+          final p = entry.value;
+          final alpha = bytes.getUint8(
+            (p.dy.round() * 1088 + p.dx.round()) * 4 + 3,
+          );
+          expect(
+            alpha,
+            greaterThanOrEqualTo(200),
+            reason: '节点 $count 挂点 ${entry.key}',
+          );
+        }
+      }
+    });
     for (var i = 1; i <= 10; i++) {
       await tester.tap(find.text(i.isOdd ? '新增章' : '新增节'));
       await tester.pump();

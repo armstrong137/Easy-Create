@@ -38,6 +38,43 @@ void main() {
       jsonDecode(await File('$dir/sapling_sections.json').readAsString()),
     );
     final out = Directory('build/qa/sapling')..createSync(recursive: true);
+    // 上枝交接时分别实绘两层，检查幼苗是否从新树皮外露出。
+    final leakage = <int>[];
+    for (var k = 390; k <= 420; k++) {
+      final age = k / 1000;
+      final frame = scene.at(age);
+      Future<ByteData> render(GrowthMesh mesh, Image source) async {
+        final recorder = PictureRecorder();
+        mesh.draw(Canvas(recorder)..translate(-360, -300), source);
+        final picture = recorder.endRecording();
+        final image = await picture.toImage(320, 500);
+        picture.dispose();
+        final bytes = (await image.toByteData())!;
+        image.dispose();
+        return bytes;
+      }
+
+      final inner = await render(frame.young, seed);
+      final outer = await render(frame.surface, middle);
+      var exposed = 0;
+      for (var j = 3; j < inner.lengthInBytes; j += 4) {
+        if (inner.getUint8(j) >= 128 && outer.getUint8(j) < 128) exposed++;
+      }
+      if (leakage.isNotEmpty) {
+        expect(
+          exposed,
+          lessThanOrEqualTo(leakage.last + 10),
+          reason: '树龄 $age 旧层重新穿出',
+        );
+      }
+      if (age >= .40) {
+        expect(exposed, lessThanOrEqualTo(32), reason: '树龄 $age 枝间残留');
+      }
+      leakage.add(exposed);
+    }
+    await File(
+      'build/qa/sapling/leakage.json',
+    ).writeAsString(jsonEncode(leakage));
     final areas = <Map<String, num>>[];
     for (var k = 1; k < scene.keys.length; k++) {
       final a = scene.keys[k - 1], b = scene.keys[k];
