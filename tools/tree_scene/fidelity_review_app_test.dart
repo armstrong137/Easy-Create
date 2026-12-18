@@ -397,6 +397,8 @@ void main() {
           Size(756, 369),
         ]) {
           Offset? last;
+          Rect? initialFrame, initialPaper;
+          ByteData? before;
           for (var tick = -1; tick <= 50; tick++) {
             final g = tick < 0 ? 0.0 : tick / 50;
             final pose = pages.reading(.2 + .1 * g);
@@ -416,6 +418,7 @@ void main() {
               drawBranches: (canvas, ports, _) => twigs.drawSupports(
                 canvas,
                 ports,
+                progress: {if (upper) 'chapter-b': (g / .65).clamp(0.0, 1.0)},
                 lowerRoot: twigs.tree.port(upper ? 1 : 0),
                 upperRoot: upper ? twigs.tree.port(0) : null,
                 attachment: 0,
@@ -440,6 +443,15 @@ void main() {
                 view.width.toInt(),
                 view.height.toInt(),
               );
+              if (tick == -1) before = await img.toByteData();
+              if (tick == 0) {
+                final after = (await img.toByteData())!;
+                var changed = 0;
+                for (var i = 0; i < after.lengthInBytes; i += 4) {
+                  if (before!.getUint32(i) != after.getUint32(i)) changed++;
+                }
+                expect(changed, 0, reason: '$view 换排起点像素');
+              }
               final bytes = await img.toByteData(
                 format: ui.ImageByteFormat.png,
               );
@@ -450,6 +462,24 @@ void main() {
             }
             picture.dispose();
             final box = boxes[id]!;
+            initialFrame ??= box.frame;
+            initialPaper ??= box.paper;
+            if (pair) {
+              for (final (rect, old) in [
+                (box.frame, initialFrame),
+                (box.paper, initialPaper),
+              ]) {
+                expect(
+                  rect.height,
+                  closeTo(old.height, .001),
+                  reason: '$view $tick',
+                );
+                expect(rect.width, closeTo(old.width, .001));
+                if (tick == 0) {
+                  expect((rect.center - old.center).distance, lessThan(.001));
+                }
+              }
+            }
             final delta = last == null
                 ? 0.0
                 : (box.paper.center - last).distance;

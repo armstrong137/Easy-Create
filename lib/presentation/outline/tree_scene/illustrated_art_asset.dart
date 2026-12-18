@@ -1075,6 +1075,20 @@ class IllustratedArtAsset {
         if (!onlyAssigned || titles.containsKey(id))
           id: titles[id] ?? defaults[id]!,
     };
+    // 单章先用首章将要移入的上排原画，业务席位仍为下章。
+    final solo =
+        usesWideChapters &&
+        manifest?.placements.length == 4 &&
+        drawCurrentTree != null &&
+        _readingGroundY != null &&
+        visibleTitles.containsKey('chapter-b') &&
+        !visibleTitles.containsKey('chapter-a');
+    if (solo) {
+      visibleTitles['chapter-a'] = visibleTitles['chapter-b']!;
+      if (activePlaques.contains('chapter-b')) {
+        activePlaques = {...activePlaques, 'chapter-a'};
+      }
+    }
     for (final plaque in _plaques) {
       final id = plaque['id'] as String;
       if (!visibleTitles.containsKey(id)) continue;
@@ -1129,7 +1143,8 @@ class IllustratedArtAsset {
           screenShift = screenShift.translate(0, (gap - 16) * blend);
         }
       }
-      final progress = growthProgress[id] ?? 1.0;
+      final progress =
+          growthProgress[solo && id == 'chapter-a' ? 'chapter-b' : id] ?? 1.0;
       final fraction = ((progress - .65) / .35).clamp(0.0, 1.0);
       // 一体式框的托枝与纸窗共用纹理，从托枝接框处向上展开。
       ui.Offset? joint;
@@ -1191,7 +1206,9 @@ class IllustratedArtAsset {
         chapterPort ??
         (usesWideChapters && seat != null ? seat.pivot + seat.shift : null);
     if (focus != null && sizes.isNotEmpty) {
-      final top = sizes.values.map((item) => item.frame.top).reduce(math.min);
+      final top = solo
+          ? sizes['chapter-b']!.frame.top
+          : sizes.values.map((item) => item.frame.top).reduce(math.min);
       var rise = math.min(
         origin.dy,
         top - math.max(64.0, viewport.height * .33),
@@ -1200,7 +1217,7 @@ class IllustratedArtAsset {
       final single =
           usesWideChapters &&
           drawCurrentTree != null &&
-          !sizes.containsKey('chapter-a');
+          (solo || !sizes.containsKey('chapter-a'));
       if (ground != null &&
           ground > focus.dy &&
           (single || sizes.containsKey('chapter-a')) &&
@@ -1212,8 +1229,9 @@ class IllustratedArtAsset {
           top - 64,
           math.max(0.0, single ? overflow.ceilToDouble() : overflow),
         );
-        final growth = growthProgress['chapter-b'] ?? 1.0;
-        if (!single && firstPair && growth < .65 && drawCurrentTree != null) {
+        final growth = solo ? 0.0 : growthProgress['chapter-b'] ?? 1.0;
+        if (solo ||
+            (!single && firstPair && growth < .65 && drawCurrentTree != null)) {
           // 第二章纸窗展开前，第一章从原单章中心移入上排。命中路径跟随同一位置。
           const id = 'chapter-a';
           final upper = sizes[id]!, lower = sizes['chapter-b']!;
@@ -1243,9 +1261,22 @@ class IllustratedArtAsset {
             paperPaths![id] = path.shift(offset);
           }
         }
+        if (solo) {
+          placements.remove('chapter-b');
+          visibleTitles.remove('chapter-b');
+          sizes['chapter-b'] = sizes.remove('chapter-a')!;
+          paperPaths?.remove('chapter-b');
+          if (paperPaths?.remove('chapter-a') case final path?) {
+            paperPaths!['chapter-b'] = path;
+          }
+        }
         if (usesWideChapters && overflow > rise) {
           // 高清章框以原倍率抬高树体，反向补偿牌面，接枝从原木轴延伸到新接点。
-          final lift = overflow - rise;
+          // 继承单章的整像素地线，随换排消除舍入差，避免树体瞬移。
+          final rounding = firstPair && drawCurrentTree != null && growth < .65
+              ? (overflow.ceilToDouble() - overflow) * (1 - growth / .65)
+              : 0.0;
+          final lift = overflow - rise + rounding;
           origin = origin.translate(0, -lift);
           placements.updateAll(
             (_, seat) => (
@@ -1353,7 +1384,12 @@ class IllustratedArtAsset {
       reading: placements,
       drawCurrentTree: drawCurrentTree,
       devicePixelRatio: devicePixelRatio,
-      drawBranches: drawBranches,
+      drawBranches: solo && drawBranches != null
+          ? (c, ports, matrix) {
+              ports['chapter-b'] = ports.remove('chapter-a')!;
+              drawBranches(c, ports, matrix);
+            }
+          : drawBranches,
       readingProjection: projection,
       showDetail: showDetail && overview < 1,
       overview: overview,

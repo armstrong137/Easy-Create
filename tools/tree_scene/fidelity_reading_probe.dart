@@ -93,6 +93,10 @@ class _ProbeState extends State<FidelityReadingProbe>
     // 深层节牌先伸出接枝，再在同一出生周期内展开框纸。
     final supports = <String, double>{};
     if (branches != null) {
+      final g = progress['chapter-b'];
+      if (widget.firstPair && g != null) {
+        supports['chapter-b'] = (g / .65).clamp(0.0, 1.0);
+      }
       for (final slot in ['section-a', 'section-b']) {
         final g = progress[slot];
         if (g == null) continue;
