@@ -1,4 +1,5 @@
 import 'fidelity_twigs.dart';
+import 'package:novel_app/data/providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:novel_app/presentation/outline/tree_scene/tree_scene_gestures.dart';
@@ -30,6 +31,7 @@ class _LiveState extends ConsumerState<FidelityLiveOutline> {
   final gestures = TreeSceneGestures();
   int? chapter;
   bool overview = false;
+  bool creating = false;
   final sections = <int, int>{};
   @override
   void didUpdateWidget(FidelityLiveOutline oldWidget) {
@@ -89,6 +91,33 @@ class _LiveState extends ConsumerState<FidelityLiveOutline> {
               );
             }
 
+            Future<void> create({required bool section}) async {
+              if (creating || (section && current == null)) return;
+              final novel = widget.novelId;
+              final repository = ref.read(novelRepositoryProvider);
+              setState(() => creating = true);
+              try {
+                if (section) {
+                  final parent = current!.chapter.id;
+                  final added = await repository.createSection(
+                    chapterId: parent,
+                  );
+                  if (!mounted || widget.novelId != novel) return;
+                  chapter = parent;
+                  sections[parent] = added.id;
+                } else {
+                  final added = await repository.createChapter(
+                    novelId: novel,
+                    title: '第${outline.length + 1}章',
+                  );
+                  if (!mounted || widget.novelId != novel) return;
+                  chapter = added.id;
+                }
+              } finally {
+                if (mounted) setState(() => creating = false);
+              }
+            }
+
             void move() {
               final owner = gestures.owner;
               final direction = gestures.end();
@@ -142,6 +171,24 @@ class _LiveState extends ConsumerState<FidelityLiveOutline> {
                       onSelect: select,
                       onOpen: (id) => select(id, twice: true),
                     ),
+                    for (final section in [false, true])
+                      Positioned(
+                        bottom: 16,
+                        left: section ? null : 8,
+                        right: section ? 8 : null,
+                        child: Material(
+                          color: Colors.transparent,
+                          child: TextButton(
+                            onPressed: creating || (section && current == null)
+                                ? null
+                                : () => create(section: section),
+                            child: Text(
+                              section ? '新增节' : '新增章',
+                              style: const TextStyle(color: Color(0xff50351d)),
+                            ),
+                          ),
+                        ),
+                      ),
                     Positioned(
                       bottom: 16,
                       left: 0,

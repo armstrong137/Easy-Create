@@ -134,7 +134,7 @@ class FidelityTwigs {
   }) {
     final active = {
       for (final i in visible)
-        if (i < extent) ...chain(i),
+        if (i <= extent) ...chain(i).where((branch) => branch < extent),
     };
     final ports = <int, Offset>{};
     for (final i in active) {

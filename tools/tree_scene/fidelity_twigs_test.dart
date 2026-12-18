@@ -111,7 +111,9 @@ void main() {
       lens.translate(-focus.dx, -focus.dy);
       final drawn = twigs.draw(lens, [33, 33, 999], extent: 33 + g);
       if (n == 0) {
-        expect(drawn, isEmpty);
+        // 目标枝尚未长出时，已有母枝仍应存在，未来窗口 999 不得提前提交。
+        expect(drawn.keys.toSet(), twigs.chain(33).skip(1).toSet());
+        expect(drawn.containsKey(33), isFalse);
       } else {
         expect(drawn.keys.toSet(), twigs.chain(33).toSet());
         expect(drawn[33], tree.branch(33).portAt(g));

@@ -1,5 +1,9 @@
 # DevelopmentPlan.md — 开发计划与进度
 
+### 2026-12-18 冠层新增枝节复验
+
+独立实时复验包新增章、节按钮。冠层枝轴按章数在 800ms 内伸展，牌面沿用按 ID 独立计时的 1400ms 出生动画。零进度保留已有母枝，历史切换不重播。仅成熟树局部发育，正式入口未切换，G1、A2 未通过，双端真机待测。
+
 ### 2026-12-18 实时阅读独立复验包
 
 独立实时复验入口 tools/tree_scene/fidelity_review_app.dart 使用内存 SQLite，30 章各 3 节，每节一张可编辑卡，进程重启重置。应用标识 com.easycreate.fidelity_live。正式入口未切换，G1、A2 未通过，Android 和 iPhone 真机待测。

@@ -92,16 +92,18 @@ class FidelityOutlineReading extends StatelessWidget {
               );
         final branches = twigs;
         final port = index >= 10 ? branches!.tree.port(index) : null;
-        Widget reading(Offset? camera) => FidelityReadingProbe(
-          chapterPort: port,
+        Widget reading(Offset? camera, double extent) => FidelityReadingProbe(
+          chapterPort: index < 10
+              ? null
+              : branches!.tree
+                    .branch(index)
+                    .portAt((extent - index).clamp(0.0, 1.0)),
           cameraPort: camera,
           overview: overview,
           drawBranches: index < 10
               ? null
               : (canvas, ports, supports) {
-                  branches!.draw(canvas, [
-                    index,
-                  ], extent: outline.length.toDouble());
+                  branches!.draw(canvas, [index], extent: extent);
                   branches.drawSupports(canvas, ports, progress: supports);
                 },
           asset: asset,
@@ -115,12 +117,19 @@ class FidelityOutlineReading extends StatelessWidget {
           activePlaques: active,
         );
         final target = port ?? asset.readingChapterPort;
-        if (branches == null || target == null) return reading(null);
-        return TweenAnimationBuilder<Offset>(
-          tween: Tween<Offset>(end: target),
-          duration: const Duration(milliseconds: 320),
-          curve: Curves.easeInOut,
-          builder: (_, camera, _) => reading(camera),
+        if (branches == null || target == null) {
+          return reading(null, outline.length.toDouble());
+        }
+        // 数量仅驱动枝轴，翻页只改变镜头，纸牌仍按各自 ID 独立出生。
+        return TweenAnimationBuilder<double>(
+          tween: Tween<double>(end: outline.length.toDouble()),
+          duration: const Duration(milliseconds: 800),
+          builder: (_, extent, _) => TweenAnimationBuilder<Offset>(
+            tween: Tween<Offset>(end: target),
+            duration: const Duration(milliseconds: 320),
+            curve: Curves.easeInOut,
+            builder: (_, camera, _) => reading(camera, extent),
+          ),
         );
       },
     );
