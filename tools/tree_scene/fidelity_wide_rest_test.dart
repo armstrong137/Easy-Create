@@ -129,7 +129,7 @@ void main() {
     }
     expect(covered, greaterThan(1200));
     // 直接读取原图与十张高清页，裸树和四牌共用该对照。调用方已隔离树层。
-    void drawSource(Canvas c) {
+    void drawSource(Canvas c, [FilterQuality? quality]) {
       c.drawImage(
         master,
         Offset.zero,
@@ -142,11 +142,87 @@ void main() {
           rect,
           Paint()
             ..blendMode = BlendMode.srcATop
-            ..filterQuality = FilterQuality.low,
+            ..filterQuality =
+                quality ??
+                (c.getTransform()[0] >= 1.9
+                    ? FilterQuality.medium
+                    : FilterQuality.low),
         );
       }
     }
 
+    // 独立四倍实绘逐格求均值，验证原始双线性采样与产品组件的缩小误差。
+    const side = 112;
+    final samples = <String, List<double>>{};
+
+    for (final (x, y) in const [
+      (543, 547),
+      (540, 672),
+      (376, 496),
+      (736, 547),
+      (535, 795),
+      (655, 811),
+      (541, 913),
+      (517, 1127),
+      (350, 1200),
+      (715, 1185),
+    ]) {
+      for (final z in [1.985294, 2.371324, 4.963235]) {
+        Future<Uint8List> draw(int scale, FilterQuality? q) async {
+          final rec = PictureRecorder();
+          final c = Canvas(rec)
+            ..scale(scale.toDouble())
+            ..translate(side / 2 + .3, side / 2 + .7)
+            ..scale(z)
+            ..translate(-x.toDouble(), -y.toDouble());
+          if (q == null) {
+            art.drawReadingTree(c);
+          } else {
+            c.saveLayer(Offset.zero & art.canvas, Paint());
+            drawSource(c, q);
+            c.restore();
+          }
+          final pic = rec.endRecording();
+          final result = await pic.toImage(side * scale, side * scale);
+          final bytes = (await result.toByteData())!.buffer.asUint8List();
+          result.dispose();
+          pic.dispose();
+          return bytes;
+        }
+
+        final ref = await draw(4, FilterQuality.low);
+        final low = await draw(1, FilterQuality.low);
+        final actual = await draw(1, null);
+        final errors = [0.0, 0.0];
+        for (var y = 0; y < side; y++) {
+          for (var x = 0; x < side; x++) {
+            final k = 4 * (y * side + x);
+            for (var c = 0; c < 3; c++) {
+              var total = 0;
+              for (var j = 0; j < 4; j++) {
+                for (var i = 0; i < 4; i++) {
+                  total += ref[((4 * y + j) * 4 * side + 4 * x + i) * 4 + c];
+                }
+              }
+              errors[0] += (low[k + c] - total / 16).abs();
+              errors[1] += (actual[k + c] - total / 16).abs();
+            }
+          }
+        }
+        samples['$x,$y@$z'] = [for (final e in errors) e / (side * side * 3)];
+        if (z < 3) {
+          expect(errors.last, lessThan(errors.first), reason: '$x,$y@$z');
+        } else {
+          expect(
+            errors.last,
+            lessThanOrEqualTo(errors.first),
+            reason: '$x,$y@$z',
+          );
+        }
+      }
+    }
+
+    File('$out/sampling.json').writeAsStringSync(jsonEncode(samples));
     final report = <String, Object>{};
     Future<void> check(String key, Size size, int dpr, double? zoom) async {
       final w = (size.width * dpr).round(), h = (size.height * dpr).round();
@@ -268,7 +344,10 @@ void main() {
             c.drawImage(
               master,
               Offset.zero,
-              Paint()..filterQuality = FilterQuality.high,
+              Paint()
+                ..filterQuality = camera == null
+                    ? FilterQuality.none
+                    : FilterQuality.high,
             );
           } else {
             art.draw(c, includePlaques: false);

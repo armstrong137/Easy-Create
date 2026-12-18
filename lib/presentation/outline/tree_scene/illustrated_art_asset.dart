@@ -1730,10 +1730,18 @@ class IllustratedArtAsset {
       drawCurrentTree.draw(target);
       target.restore();
     } else if (rest != null) {
+      // 原位像素核对时直接复制合层，双三次核即使在像素中心也会混入邻色。
+      final native =
+          !includePlaques &&
+          reading == null &&
+          Matrix4.fromFloat64List(target.getTransform()).isIdentity();
       target.drawImage(
         rest,
         ui.Offset.zero,
-        ui.Paint()..filterQuality = ui.FilterQuality.high,
+        ui.Paint()
+          ..filterQuality = native
+              ? ui.FilterQuality.none
+              : ui.FilterQuality.high,
       );
     }
     for (final patch in _patches) {
@@ -1741,6 +1749,10 @@ class IllustratedArtAsset {
       final owner = _plaqueOwners[patch['id']];
       if ((rest != null || drawCurrentTree != null) && owner == null) continue;
       if (drawingTree && owner != null) {
+        // 母稿投影低于近两倍时，多级缩小会把相邻树皮明暗混入原来的亮纹。
+        final prefilter =
+            usesWideChapters &&
+            target.getTransform()[0].abs() * devicePixelRatio >= 1.9;
         for (final tile in _readingDetail) {
           final image = _pages[tile['id']]!;
           if (tile['soilSource'] case final List band) {
@@ -1777,9 +1789,12 @@ class IllustratedArtAsset {
               ..blendMode = cut == null
                   ? ui.BlendMode.srcATop
                   : ui.BlendMode.dstOver
-              ..filterQuality = cut == null
-                  ? ui.FilterQuality.low
-                  : ui.FilterQuality.high,
+              // 高清木纹在手机上常缩小三倍，按目标密度预滤，避免跳采细纹。
+              ..filterQuality = cut != null
+                  ? ui.FilterQuality.high
+                  : prefilter
+                  ? ui.FilterQuality.medium
+                  : ui.FilterQuality.low,
           );
         }
         // 母干亮纹只叠在高清阅读层，原位和无补绘对照保持原样。
