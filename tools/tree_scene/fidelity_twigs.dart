@@ -264,6 +264,8 @@ class FidelityTwigs {
       if (lowerChapter && chapterBend > 0) tip.dx + 12,
       2172,
     ];
+    // 上节末端短距离收窄。横向分段避免跨整张纹理的三角对角线拉歪木纹。
+    final strips = upperSection ? 12 : 1;
     for (final cut in cuts) {
       final x = cut.clamp(0.0, limit);
       final t = (x - neck.dx) / (tip.dx - neck.dx);
@@ -274,15 +276,21 @@ class FidelityTwigs {
       final arch = Offset(1.5 * t * remaining / (1 + remaining.abs() / 40), 0);
       final axisShift = Offset.lerp(normal * curve, arch, chapterBend)!;
       // 上节的细梢在接框前单独展宽，母枝和末端收回到原画截面。
+      final taper = ((1 - t) / .18).clamp(0.0, 1.0);
       final shoulder = upperSection
-          ? ((t - .48) / .3).clamp(0.0, 1.0) * ((1 - t) / .06).clamp(0.0, 1.0)
+          ? ((t - .48) / .3).clamp(0.0, 1.0) * taper * taper * (3 - 2 * taper)
           : 0.0;
       // 下章框尾接入的是粗木，在最后四分之一段沿木轴逐渐增粗，端点和原稿坐标不动。
       final collar = lowerChapter
           ? chapterBend * ((t - .75) * 4).clamp(0.0, 1.0)
           : 0.0;
-      final j = xy.length;
-      for (final y in [0.0, 386.0]) {
+      for (var row = 0; row <= strips; row++) {
+        final y = 386.0 * row / strips;
+        final j = xy.length;
+        if (j > strips && row > 0) {
+          final prev = j - strips - 1;
+          indices.addAll([prev - 1, j - 1, j, prev - 1, j, prev]);
+        }
         uv.add(Offset(x, y));
         xy.add(
           root +
@@ -295,7 +303,6 @@ class FidelityTwigs {
                       (tip.dx - neck.dx)),
         );
       }
-      if (j > 0) indices.addAll([j - 2, j, j + 1, j - 2, j + 1, j - 1]);
       if (cut >= limit) break;
     }
     return GrowthMesh(uv, xy, indices);

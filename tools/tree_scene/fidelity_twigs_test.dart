@@ -160,6 +160,23 @@ void main() {
 
     await compareSampling(joined, support);
     await compareSampling(candidate, matched);
+    // 在每个网格单元中点，对角线插值应接近相邻截面的中点，避免木纹被扯出锯齿。
+    final upper = joined.supportMesh(
+      Offset.zero,
+      const Offset(120, 420),
+      1,
+      left: false,
+      upperSection: true,
+    );
+    var skew = 0.0;
+    final xy = upper.positions, triangles = upper.indices;
+    for (var i = 0; i < triangles.length; i += 6) {
+      final a = xy[triangles[i]], b = xy[triangles[i + 1]];
+      final c = xy[triangles[i + 2]], d = xy[triangles[i + 5]];
+      final error = (a + c - b - d).distance / 4;
+      if (error > skew) skew = error;
+    }
+    expect(skew, lessThan(.5), reason: '上节接枝对角线偏移');
     // 第十章实测地址。原稿 x=2080 的木心截面有 47 个实体像素。
     double tipWidth(bool lower) {
       final xy = joined
