@@ -35,6 +35,13 @@ class FidelityTwigs {
     final bend = (left ? -1 : 1) * (-delta.dy / delta.distance).clamp(0.0, 1.0);
     final uv = <Offset>[], xy = <Offset>[], indices = <int>[];
     final girth = (210 / delta.distance).clamp(1.0, 2.8);
+    // 接入右下横托时梢端收平，近竖直时限制弯曲量，避免末段截面翻折。
+    final settle = !left && delta.dx > 0 && delta.dy > 0
+        ? Offset(
+            -delta.dy.clamp(0.0, delta.dx * .5),
+            (delta.dy * .88).clamp(0.0, delta.dx * 2),
+          )
+        : Offset.zero;
     final limit = 2172 * growth;
     final cuts = <double>[
       0,
@@ -52,6 +59,7 @@ class FidelityTwigs {
         xy.add(
           root +
               delta * t +
+              settle * (t * (1 - t)) +
               normal * (curve + girth * (y - axis) / (tip.dx - neck.dx)),
         );
       }

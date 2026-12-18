@@ -117,8 +117,19 @@ void main() {
         },
         activePlaques: {'chapter-b', 'section-b'},
         drawBranches: (c, ports, _) {
-          expect((ports['chapter-b']! - tree.port(4)).distance, lessThan(.001));
-          twigs.drawSupports(c, ports, upperRoot: tree.port(3));
+          final delta = ports['chapter-b']! - tree.port(4);
+          expect(delta.dy.abs(), lessThan(.001));
+          if (size.width == 900) {
+            expect(delta.dx, lessThan(-50));
+          } else {
+            expect(delta.dx.abs(), lessThan(.001));
+          }
+          twigs.drawSupports(
+            c,
+            ports,
+            upperRoot: tree.port(3),
+            lowerRoot: tree.port(4),
+          );
         },
       );
       final pic = rec.endRecording();
@@ -147,6 +158,7 @@ void main() {
             c,
             ports,
             upperRoot: tree.port(3),
+            lowerRoot: tree.port(4),
             attachment: blend,
             growingRoots: young.ports,
           ),

@@ -95,6 +95,12 @@ void main() {
             ),
           );
           expect(seats, hasLength(4));
+          if (zoom == 0 && size.width == 900) {
+            final gap =
+                seats['section-b']!.frame.left -
+                seats['chapter-b']!.frame.right;
+            expect(gap, greaterThan(300), reason: '宽屏托枝应利用两侧留白');
+          }
           if (mode == 'scene' && zoom == 0 && dpr == 3) {
             // 独立导出真实命中区域，供纸面变化越界检查使用。
             final mask = PictureRecorder();

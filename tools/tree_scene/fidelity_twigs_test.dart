@@ -33,6 +33,8 @@ void main() {
       ('chapter-a', const Offset(214, 65)),
       ('section-a', const Offset(306, 190)),
       ('section-b', const Offset(293, 537)),
+      ('section-a', const Offset(330, 620)),
+      ('section-b', const Offset(242, 620)),
     ]) {
       for (final growth in [.01, .25, .5, .75, 1.0]) {
         final mesh = joined.supportMesh(

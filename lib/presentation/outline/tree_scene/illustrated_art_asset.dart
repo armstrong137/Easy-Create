@@ -1120,6 +1120,18 @@ class IllustratedArtAsset {
               projected.top.clamp(64, viewport.height - 64 - projected.height) -
                   projected.top,
             );
+      // 双章有独立接枝时，两列各取宽屏新增留白的四分之一。深层单章仍锁在母枝。
+      if (usesWideChapters &&
+          drawBranches != null &&
+          manifest?.placements.length == 4 &&
+          visibleTitles.containsKey('chapter-a') &&
+          visibleTitles.containsKey('chapter-b')) {
+        final reach = ((viewport.width - 430) / 4).clamp(0.0, 120.0);
+        screenShift = screenShift.translate(
+          plaque['side'] == 'left' ? -reach : reach,
+          0,
+        );
+      }
       // 动态托枝允许上牌靠近下牌，按含托枝的框界收紧间距。
       final lowerId = id == 'chapter-a' ? 'chapter-b' : 'section-b';
       if (chapterPort != null &&
