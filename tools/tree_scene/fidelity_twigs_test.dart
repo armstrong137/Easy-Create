@@ -178,6 +178,7 @@ void main() {
           growth,
           left: slot.startsWith('chapter-'),
           chapterBend: lower ? 1 : 0,
+          upperSection: slot == 'section-a',
         );
         expect(minArea(mesh, mesh), greaterThan(0));
         expect(mesh.uv.last.dx, closeTo(2172 * growth, .001));

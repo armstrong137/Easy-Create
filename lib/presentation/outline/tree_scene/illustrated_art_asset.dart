@@ -1208,6 +1208,22 @@ class IllustratedArtAsset {
           screenShift = screenShift.translate(0, (gap - 16) * blend);
         }
       }
+      if (widePair &&
+          id == 'section-a' &&
+          visibleTitles.containsKey('section-b')) {
+        // 批准图中两节中心距约为两章的七成。只用右列上方余量，保持下节接头和两章原位。
+        double height(String key) =>
+            manifest!.frameBounds[key]!.height *
+            manifest.placements[key]!.scale *
+            projection;
+        final chapters = (height('chapter-a') + height('chapter-b')) / 2 + 16;
+        final sections = (height('section-a') + height('section-b')) / 2 + 16;
+        final lift = math.max(0.0, chapters * .7 - sections);
+        final enter = firstPair
+            ? ((growthProgress['chapter-b'] ?? 1) / .65).clamp(0.0, 1.0)
+            : 1.0;
+        screenShift = screenShift.translate(0, -lift * enter);
+      }
       final progress =
           growthProgress[solo && id == 'chapter-a' ? 'chapter-b' : id] ?? 1.0;
       final fraction = ((progress - .65) / .35).clamp(0.0, 1.0);

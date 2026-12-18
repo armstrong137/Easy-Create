@@ -156,6 +156,7 @@ class FidelityTwigs {
     double growth, {
     required bool left,
     double chapterBend = 0,
+    bool upperSection = false,
   }) {
     const neck = Offset(85, 287), tip = Offset(2080, 88);
     final delta = end - root;
@@ -185,6 +186,10 @@ class FidelityTwigs {
       final remaining = delta.dy.abs() * (1 - t);
       final arch = Offset(1.5 * t * remaining / (1 + remaining.abs() / 40), 0);
       final axisShift = Offset.lerp(normal * curve, arch, chapterBend)!;
+      // 上节的细梢在接框前单独展宽，母枝和末端收回到原画截面。
+      final shoulder = upperSection
+          ? ((t - .48) / .3).clamp(0.0, 1.0) * ((1 - t) / .06).clamp(0.0, 1.0)
+          : 0.0;
       final j = xy.length;
       for (final y in [0.0, 386.0]) {
         uv.add(Offset(x, y));
@@ -193,7 +198,10 @@ class FidelityTwigs {
               delta * t +
               settle * (t * (1 - t)) +
               axisShift +
-              normal * (girth * (y - axis) / (tip.dx - neck.dx)),
+              normal *
+                  (girth *
+                      (y - axis + shoulder * (y - axis - 18)) /
+                      (tip.dx - neck.dx)),
         );
       }
       if (j > 0) indices.addAll([j - 2, j, j + 1, j - 2, j + 1, j - 1]);
@@ -246,6 +254,7 @@ class FidelityTwigs {
           end,
           growth,
           left: slot.startsWith('chapter-'),
+          upperSection: slot == 'section-a' && upperRoot != null,
           chapterBend: slot.startsWith('chapter-') && lowerRoot != null
               ? attachment
               : 0,

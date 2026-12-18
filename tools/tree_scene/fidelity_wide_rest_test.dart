@@ -155,6 +155,9 @@ void main() {
           final seats = art.drawReading(
             c,
             size,
+            drawCurrentTree: mode == 'transparent-support'
+                ? (age: 1.0, ports: const <String, Offset>{}, draw: (_) {})
+                : null,
             overview: zoom!,
             chapterPort: canopy.port(9),
             showDetail:
@@ -181,7 +184,7 @@ void main() {
               lowerRoot: canopy.port(9),
             ),
           );
-          if (mode == 'parchment') {
+          if (mode == 'parchment' || mode == 'transparent-support') {
             for (final entry in paths.entries) {
               windows[entry.key] = entry.value.getBounds();
             }
@@ -265,12 +268,23 @@ void main() {
           picture.dispose();
           final pixels = (await wood.toByteData())!.buffer.asUint32List();
           wood.dispose();
-          for (final (left, top) in [(2000, 1692), (2025, 2256)]) {
+          // 上节抬升后框尾与树肩重叠。隔离树体，保留同帧四牌与托枝，沿纸窗中心移动检测区。
+          final upper = await render('transparent-support');
+          final topA = (windows['section-a']!.center.dy * dpr + 231).round();
+          for (final (left, top, layer) in [
+            (2000, topA, upper),
+            (2025, 2256, data),
+          ]) {
             for (var x = left; x < left + 12; x++) {
               expect(data[(top - 18) * w + x] >> 24, greaterThanOrEqualTo(200));
+              expect(
+                layer[(top - 18) * w + x] >> 24,
+                greaterThanOrEqualTo(200),
+                reason: '$x,$top',
+              );
               for (var y = top; y < top + 5; y++) {
                 expect(
-                  data[y * w + x] >> 24,
+                  layer[y * w + x] >> 24,
                   pixels[y * w + x] >> 24,
                   reason: '托枝下方残留 $x,$y',
                 );

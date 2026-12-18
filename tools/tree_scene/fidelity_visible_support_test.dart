@@ -189,7 +189,7 @@ void main() {
           final rec = PictureRecorder();
           final c = Canvas(rec);
           art.drawParchment(c, size, 1);
-          art.drawReading(
+          final seats = art.drawReading(
             c,
             size,
             chapterPort: canopy.port(index),
@@ -230,6 +230,20 @@ void main() {
               );
             },
           );
+          if (!deep && omit == null) {
+            final a = seats['chapter-a']!, b = seats['chapter-b']!;
+            final top = seats['section-a']!, bottom = seats['section-b']!;
+            final ratio =
+                (bottom.paper.center.dy - top.paper.center.dy) /
+                (b.paper.center.dy - a.paper.center.dy);
+            expect(ratio, closeTo(.70, .05), reason: key);
+            expect(b.frame.top - a.frame.bottom, greaterThanOrEqualTo(15.99));
+            expect(
+              bottom.frame.top - top.frame.bottom,
+              greaterThanOrEqualTo(15.99),
+            );
+            row['spacingRatio'] = ratio;
+          }
           final picture = rec.endRecording();
           final image = await picture.toImage(
             size.width.toInt(),
@@ -268,6 +282,10 @@ void main() {
             }
           }
           expect(count, greaterThan(0), reason: '$key $slot 托枝全部遮挡');
+          if (slot == 'section-a' && key == '430-10') {
+            // 上节上移后不能比原位 V74 露出的实体托枝更少。
+            expect(count, greaterThanOrEqualTo(248));
+          }
           row[slot] = count;
         }
         visible[key] = row;
