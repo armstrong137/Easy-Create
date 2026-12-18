@@ -1,11 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'fidelity_growth.dart';
 import 'fidelity_sapling.dart';
 import 'fidelity_late.dart';
 import 'fidelity_live_crown.dart';
+import 'fidelity_canopy.dart';
+import 'fidelity_twigs.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -105,6 +108,124 @@ void main() {
       '${out.path}/crown-bindings.json',
     ).writeAsStringSync(jsonEncode(bindings));
     File('${out.path}/crown-tracks.json').writeAsStringSync(jsonEncode(tracks));
+    if (const bool.fromEnvironment('CROWN_JOINTS')) {
+      final sheet = await load('raw/plaque-support-sheet-v1.png');
+      final twigs = FidelityTwigs(
+        FidelityCanopy(layout['matureChapterAddress']),
+        mature,
+        supportSheet: sheet,
+      );
+      final report = <List<int>>[];
+      final folder = Directory('${out.path}/joints')
+        ..createSync(recursive: true);
+      for (var tick = 210; tick <= 300; tick++) {
+        final age = tick / 300;
+        final recorder = PictureRecorder();
+        final canvas = Canvas(recorder);
+        tree.draw(canvas, age, seed, middle, branch, mature);
+        final body = recorder.endRecording();
+        final treeImage = await body.toImage(1088, 1000);
+        final pixels = (await treeImage.toByteData())!;
+        treeImage.dispose();
+        final combined = PictureRecorder();
+        final target = Canvas(combined)
+          ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+        final row = [tick];
+        for (final id in [
+          'left-middle-crown',
+          'rear-crown',
+          'right-front-crown',
+        ]) {
+          Offset anchor(String part) {
+            final p = tracks['$part/$id']![tick - 210];
+            return Offset(p[1].toDouble(), p[2].toDouble());
+          }
+
+          final root = anchor('middle'), tip = anchor('mature');
+          if (tick ==
+              const {
+                'left-middle-crown': 242,
+                'rear-crown': 235,
+                'right-front-crown': 272,
+              }[id]) {
+            final f = tree.at(age);
+            Future<ByteData> drawLayer(GrowthMesh mesh, Image texture) async {
+              final rec = PictureRecorder();
+              mesh.draw(Canvas(rec), texture);
+              final picture = rec.endRecording();
+              final image = await picture.toImage(1088, 1000);
+              picture.dispose();
+              final data = (await image.toByteData())!;
+              image.dispose();
+              return data;
+            }
+
+            final old = await drawLayer(f.wood, middle);
+            final next = await drawLayer(f.outer, mature);
+            final route = _jointRoute(old, next, root, tip);
+            File(
+              '${folder.path}/$id.json',
+            ).writeAsStringSync(jsonEncode(route));
+            expect(route, isNotEmpty, reason: id);
+            final split = route.indexWhere((p) => p[2] == 1);
+            final travel = <List<num>>[];
+            for (var step = -12; step <= 12; step++) {
+              final frame = tree.at((tick + step) / 300);
+              final before = step < 0;
+              final index = before
+                  ? ((split - 1) * (step + 12) / 12).round()
+                  : split + ((route.length - split - 1) * step / 12).round();
+              final at = route[index];
+              final point = Offset(at[0] + .5, at[1] + .5);
+              final mesh = before ? frame.wood : frame.outer;
+              final moved = _carryPoint(before ? f.wood : f.outer, mesh, point);
+              final layer = await drawLayer(mesh, before ? middle : mature);
+              final alpha = layer.getUint8(
+                (moved.dy.floor() * 1088 + moved.dx.floor()) * 4 + 3,
+              );
+              travel.add([tick + step, moved.dx, moved.dy, alpha]);
+            }
+            File(
+              '${folder.path}/$id-motion.json',
+            ).writeAsStringSync(jsonEncode(travel));
+            for (final sample in travel) {
+              expect(
+                sample.last,
+                greaterThanOrEqualTo(200),
+                reason: '$id $sample',
+              );
+            }
+          }
+          final mesh = twigs.supportMesh(root, tip, 1, left: tip.dx < root.dx);
+          expect(minArea(mesh, mesh), greaterThan(0), reason: '$tick $id');
+          final rec = PictureRecorder();
+          mesh.draw(Canvas(rec), sheet);
+          final limb = rec.endRecording();
+          target.drawPicture(limb);
+          final image = await limb.toImage(1088, 1000);
+          limb.dispose();
+          final data = (await image.toByteData())!;
+          image.dispose();
+          var visible = 0;
+          for (var i = 3; i < data.lengthInBytes; i += 4) {
+            if (data.getUint8(i) >= 128 && pixels.getUint8(i) < 128) visible++;
+          }
+          row.add(visible);
+        }
+        report.add(row);
+        target.drawPicture(body);
+        body.dispose();
+        final pic = combined.endRecording();
+        final frame = await pic.toImage(1088, 1000);
+        pic.dispose();
+        final bytes = await frame.toByteData(format: ImageByteFormat.png);
+        frame.dispose();
+        await File(
+          '${folder.path}/$tick.png',
+        ).writeAsBytes(bytes!.buffer.asUint8List());
+      }
+      File('${folder.path}/visible.json').writeAsStringSync(jsonEncode(report));
+    }
     if (const bool.fromEnvironment('LIVE_CROWN')) {
       final program = await FragmentProgram.fromAsset(
         'shaders/fidelity_canopy.frag',
@@ -522,4 +643,73 @@ void main() {
     }
     expect(rows.last['iou'], equals(1));
   }, timeout: const Timeout(Duration(minutes: 2)));
+}
+
+// 将交接帧的路径按三角重心带回实际采样帧，避免把屏幕位置当作固定木纹。
+Offset _carryPoint(GrowthMesh rest, GrowthMesh current, Offset point) {
+  double cross(Offset a, Offset b) => a.dx * b.dy - a.dy * b.dx;
+  for (var i = 0; i < rest.indices.length; i += 3) {
+    final a = rest.indices[i], b = rest.indices[i + 1], c = rest.indices[i + 2];
+    final origin = rest.positions[a];
+    final u = rest.positions[b] - origin, v = rest.positions[c] - origin;
+    final det = cross(u, v);
+    if (det == 0) continue;
+    final s = cross(point - origin, v) / det,
+        t = cross(u, point - origin) / det;
+    if (s >= 0 && t >= 0 && s + t <= 1) {
+      return current.positions[a] * (1 - s - t) +
+          current.positions[b] * s +
+          current.positions[c] * t;
+    }
+  }
+  throw StateError('交接点超出网格 $point');
+}
+
+// 从两端沿各自实体寻找最短四邻域路径，仅允许在共同不透明处由旧层进入新层。
+List<List<int>> _jointRoute(
+  ByteData old,
+  ByteData next,
+  Offset root,
+  Offset tip,
+) {
+  const w = 1088, n = w * 1000;
+  int at(Offset p) => p.dy.floor() * w + p.dx.floor();
+  final start = at(root), end = at(tip) + n;
+  final parent = Int32List(n * 2), queue = Int32List(n * 2);
+  parent[start] = -1;
+  queue[0] = start;
+  var count = 1;
+  bool solid(int p) {
+    final data = p < n ? old : next;
+    final i = (p % n) * 4 + 3;
+    // 沿实体内侧行走，为跨帧采样留一像素余量。
+    if (p % w == 0 || p % w == w - 1 || p % n < w || p % n >= n - w)
+      return false;
+    for (final d in const [0, -4, 4, -4 * w, 4 * w]) {
+      if (data.getUint8(i + d) < 200) return false;
+    }
+    return true;
+  }
+
+  if (!solid(start) || !solid(end)) return [];
+  for (var i = 0; i < count && parent[end] == 0; i++) {
+    final p = queue[i], x = p % w, y = (p % n) ~/ w;
+    void visit(int q) {
+      if (parent[q] != 0 || !solid(q)) return;
+      parent[q] = p + 1;
+      queue[count++] = q;
+    }
+
+    if (p < n) visit(p + n);
+    if (x > 0) visit(p - 1);
+    if (x < w - 1) visit(p + 1);
+    if (y > 0) visit(p - w);
+    if (y < 999) visit(p + w);
+  }
+  if (parent[end] == 0) return [];
+  final path = <List<int>>[];
+  for (var p = end; p >= 0; p = parent[p] - 1) {
+    path.add([p % w, (p % n) ~/ w, p ~/ n]);
+  }
+  return path.reversed.toList();
 }
