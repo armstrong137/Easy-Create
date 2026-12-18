@@ -121,9 +121,14 @@ class FidelityOutlineReading extends StatefulWidget {
           overview: overview,
           drawBranches: index < 10 && port == null
               ? null
-              : (canvas, ports, supports) {
+              : (canvas, ports, supports, pixel) {
                   if (index >= 10) {
-                    branches!.draw(canvas, [index], extent: extent);
+                    branches!.draw(
+                      canvas,
+                      [index],
+                      extent: extent,
+                      pixel: pixel,
+                    );
                   }
                   branches!.drawSupports(
                     canvas,

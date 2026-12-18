@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 同帧接枝指令复用
+
+独立复验 V20 后冠分层在树体坐标中录制当帧接枝指令，两个互补裁区复用同一份指令，设备投影单独用于抗锯齿。16 窗回调合计从 32 次降至 16 次，15 张 PNG 和两份像素统计与 V19 哈希相同。25 项回归通过。仍需两次裁区绘制，真机耗时未测。正式入口未切换，G1、A2 未过。复跑 flutter test --no-pub tools/tree_scene/fidelity_live_outline_test.dart tools/tree_scene/fidelity_review_app_test.dart。live-once-v20 下 comparison.json 对照 build/qa 下同名输出，branch-calls 两份记录按章号统计单次场景绘制的接枝回调次数。独立包 build/qa/fidelity-execution-baseline/live-review/G1-live-once-v20.apk。
+
 ### 2026-12-18 成熟后冠分层
 
 独立复验 V19 读取同母稿 matureReferenceVisibleLayers 后冠分区，成熟阅读接枝在后冠前、其余树体后绘制。16 窗中 7 窗发生变化，未越出后冠与枝条遮罩。第 501 章五个发育阶段与前后绘对照共 3 像素 RGB 相差 1–2 级，alpha 一致。25 项回归通过。后冠可见时接枝回调执行两次，真机成本和整体视觉待验，正式入口未切换，G1、A2 未过。复跑 flutter test --no-pub tools/tree_scene/fidelity_live_outline_test.dart tools/tree_scene/fidelity_review_app_test.dart。live-rear-v19 下 rear-v19.png 为第 501 章旧版、新版、第 10 章新版。branch-visibility.json 第四列为后冠外差异，第六列为后冠内差异。rear-growth.json 依次为进度分子（分母 4）、前绘像素、后绘像素、RGB 微差、超差。独立包 build/qa/fidelity-execution-baseline/live-review/G1-live-rear-v19.apk。

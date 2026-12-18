@@ -318,7 +318,7 @@ class IllustratedReadingSurface extends StatefulWidget {
   final Offset? chapterPort, cameraPort;
   final CurrentReadingTree? drawCurrentTree;
   final double overview;
-  final void Function(Canvas, Map<String, Offset>)? drawBranches;
+  final ReadingBranches? drawBranches;
   final Map<String, String> titles;
   final bool showRootGlow, debugOverlay;
   final Set<String> activePlaques;

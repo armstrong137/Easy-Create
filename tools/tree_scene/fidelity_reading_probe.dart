@@ -32,7 +32,7 @@ class FidelityReadingProbe extends StatefulWidget {
   final Offset? chapterPort, cameraPort;
   final CurrentReadingTree? drawCurrentTree;
   final bool overview;
-  final void Function(Canvas, Map<String, Offset>, Map<String, double>)?
+  final void Function(Canvas, Map<String, Offset>, Map<String, double>, double)?
   drawBranches;
   final Set<String> activePlaques;
   @override
@@ -120,7 +120,12 @@ class _ProbeState extends State<FidelityReadingProbe>
         overview: zoom,
         drawBranches: branches == null
             ? null
-            : (canvas, ports) => branches(canvas, ports, supports),
+            : (canvas, ports, matrix) => branches(
+                canvas,
+                ports,
+                supports,
+                1 / Offset(matrix[0], matrix[1]).distance,
+              ),
         activePlaques: widget.activePlaques,
         view: widget.view,
         onSelect: widget.onSelect == null

@@ -7,6 +7,10 @@ import 'package:flutter/foundation.dart' show kIsWasm, kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show StringCharacters;
 
+// 录制时画布处于树体坐标系，抗锯齿和像素核对使用实际设备投影。
+typedef ReadingBranches =
+    void Function(ui.Canvas, Map<String, ui.Offset>, Float64List);
+
 typedef CurrentReadingTree = ({
   void Function(ui.Canvas) draw,
   double age,
@@ -969,7 +973,7 @@ class IllustratedArtAsset {
     double overview = 0,
     CurrentReadingTree? drawCurrentTree,
     double devicePixelRatio = 1,
-    void Function(ui.Canvas, Map<String, ui.Offset>)? drawBranches,
+    ReadingBranches? drawBranches,
     void Function(ui.Canvas)? drawBehindTree,
     bool showDetail = true,
     FidelityReadingView view = FidelityReadingView.lowerPair,
@@ -1276,7 +1280,7 @@ class IllustratedArtAsset {
     Map<String, _ReadingPlacement>? reading,
     CurrentReadingTree? drawCurrentTree,
     double devicePixelRatio = 1,
-    void Function(ui.Canvas, Map<String, ui.Offset>)? drawBranches,
+    ReadingBranches? drawBranches,
     double? readingFont,
     bool showDetail = false,
     double overview = 0,
@@ -1303,7 +1307,7 @@ class IllustratedArtAsset {
     final byId = {for (final patch in _patches) patch['id']: patch};
     // 沿导出时的后冠分区分两次裁剪，母稿始终只采样一次。
     final rear = drawCurrentTree == null ? _rearCrown : null;
-    Map<String, ui.Offset>? frontPorts;
+    ui.Picture? branchPicture;
     if (drawBranches != null && reading != null) {
       ui.Offset contact(String id, _ReadingPlacement seat) {
         final port = seat.pivot + seat.shift;
@@ -1322,8 +1326,13 @@ class IllustratedArtAsset {
         for (final e in reading.entries) e.key: contact(e.key, e.value),
       };
       if (rear != null &&
+          _plaqueOwners.isNotEmpty &&
           rear.getBounds().overlaps(target.getLocalClipBounds())) {
-        frontPorts = joints;
+        // 回调使用设备投影计算抗锯齿宽度。记录一次，在两个互补裁区复用同帧指令。
+        final matrix = target.getTransform();
+        final recorder = ui.PictureRecorder();
+        drawBranches(ui.Canvas(recorder), joints, matrix);
+        branchPicture = recorder.endRecording();
         target.save();
         target.clipPath(
           ui.Path.from(rear)
@@ -1331,9 +1340,11 @@ class IllustratedArtAsset {
             ..addRect(target.getLocalClipBounds()),
           doAntiAlias: false,
         );
+        target.drawPicture(branchPicture);
+        target.restore();
+      } else {
+        drawBranches(target, joints, target.getTransform());
       }
-      drawBranches(target, joints);
-      if (frontPorts != null) target.restore();
     }
     var drawingTree =
         drawCurrentTree == null &&
@@ -1436,12 +1447,13 @@ class IllustratedArtAsset {
         target.restore();
         drawingTree = false;
       }
-      if (frontPorts != null && owner != null) {
+      if (branchPicture != null && owner != null) {
         target.save();
         target.clipPath(rear!, doAntiAlias: false);
-        drawBranches!(target, frontPorts);
+        target.drawPicture(branchPicture);
         target.restore();
-        frontPorts = null;
+        branchPicture.dispose();
+        branchPicture = null;
       }
       final placement = reading?[owner];
       if (reading != null && owner != null && placement == null) continue;

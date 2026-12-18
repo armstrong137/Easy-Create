@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 20:20:31　对应提交：cc92f5e 之后的工作区状态
+> 生成时间：2026-12-18 20:26:07　对应提交：2030eb2 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,8 +13,8 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     352
-  Nodes:     9,600
-  Edges:     31,742
+  Nodes:     9,601
+  Edges:     31,746
   DB Size:   41.98 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
@@ -28,7 +28,7 @@ Nodes by Kind:
   class           574
   file            343
   enum_member     32
-  type_alias      20
+  type_alias      21
   enum            8
   namespace       2
 
@@ -175,7 +175,7 @@ Project Structure (352 files):
 |   |   |   `-- starfield.dart (dart, 31 symbols)
 |   |   |-- outline
 |   |   |   |-- tree_scene
-|   |   |   |   |-- illustrated_art_asset.dart (dart, 68 symbols)
+|   |   |   |   |-- illustrated_art_asset.dart (dart, 69 symbols)
 |   |   |   |   |-- illustrated_art_tree.dart (dart, 27 symbols)
 |   |   |   |   |-- illustrated_tree_camera_layout.dart (dart, 15 symbols)
 |   |   |   |   |-- illustrated_tree_growth.dart (dart, 7 symbols)

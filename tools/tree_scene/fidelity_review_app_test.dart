@@ -93,8 +93,7 @@ void main() {
           titles: live.titles,
           onlyAssigned: true,
           drawCurrentTree: (age: 1.0, ports: const {}, draw: (_) {}),
-          drawBranches: (c, ports) {
-            final m = c.getTransform();
+          drawBranches: (_, ports, m) {
             for (final e in ports.entries) {
               contacts[e.key] = Offset(
                 m[12] + m[0] * e.value.dx,

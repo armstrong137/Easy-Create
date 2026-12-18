@@ -100,8 +100,8 @@ void main() {
         Future<ByteData> sample(int order) async {
           final rec = PictureRecorder();
           final c = Canvas(rec)..scale(2);
-          void branch(Canvas canvas) {
-            twigs.draw(canvas, [500], extent: 500 + g);
+          void branch(Canvas canvas, [double? pixel]) {
+            twigs.draw(canvas, [500], extent: 500 + g, pixel: pixel);
           }
 
           late Float64List matrix;
@@ -116,7 +116,10 @@ void main() {
                 matrix = canvas.getTransform();
               }
             },
-            drawBranches: order == 1 ? (canvas, _) => branch(canvas) : null,
+            drawBranches: order == 1
+                ? (canvas, _, m) =>
+                      branch(canvas, 1 / Offset(m[0], m[1]).distance)
+                : null,
           );
           if (order == 2) {
             c.scale(.5);
@@ -193,7 +196,7 @@ void main() {
             final m = canvas.getTransform();
             ground = m[13] + m[5] * groundY;
           },
-          drawBranches: (_, ports) =>
+          drawBranches: (_, ports, _) =>
               expect((ports['chapter-b']! - port).distance, lessThan(.001)),
         );
         recording.endRecording().dispose();
@@ -406,10 +409,10 @@ void main() {
       onlyAssigned: true,
       paperPaths: paths,
       activePlaques: scene.activePlaques,
-      drawBranches: (target, ports) {
+      drawBranches: (target, ports, matrix) {
         expect((ports['chapter-b']! - tree.port(29)).distance, lessThan(.0001));
         expect(ports.keys, unorderedEquals(scene.titles.keys));
-        scene.drawBranches!(target, ports);
+        scene.drawBranches!(target, ports, matrix);
       },
     );
     for (final entry in frames.entries) {
@@ -434,9 +437,14 @@ void main() {
           titles: scene.titles,
           onlyAssigned: true,
           paperPaths: hit,
-          drawBranches: (target, ports) {
+          drawBranches: (target, ports, matrix) {
             expect((ports['chapter-b']! - point).distance, lessThan(.001));
-            twigs.draw(target, [index], extent: 1000);
+            twigs.draw(
+              target,
+              [index],
+              extent: 1000,
+              pixel: 1 / Offset(matrix[0], matrix[1]).distance,
+            );
             twigs.drawSupports(target, ports);
           },
         );
@@ -632,7 +640,7 @@ void main() {
       onlyAssigned: true,
       titles: surface().titles,
       paperPaths: movingPaths,
-      drawBranches: (_, ports) {
+      drawBranches: (_, ports, _) {
         expect((ports['chapter-b']! - tree.port(28)).distance, lessThan(.001));
       },
     );
@@ -731,6 +739,7 @@ void main() {
     final stableIds = ids();
     final checked = <int>[];
     final visibility = <List<int>>[];
+    final branchCalls = <int, int>{};
     Future<void> verifyWindow(int number) async {
       final current = surface();
       final rec = PictureRecorder();
@@ -769,12 +778,13 @@ void main() {
           onlyAssigned: true,
           titles: current.titles,
           activePlaques: current.activePlaques,
-          drawBranches: (target, ports) {
+          drawBranches: (target, ports, matrix) {
+            branchCalls[number] = (branchCalls[number] ?? 0) + 1;
             if (rear != null) return;
-            rear = polygon.transform(target.getTransform());
+            rear = polygon.transform(matrix);
             joints = ports;
-            branchCanvas.transform(target.getTransform());
-            current.drawBranches!(branchCanvas, ports);
+            branchCanvas.transform(matrix);
+            current.drawBranches!(branchCanvas, ports, matrix);
           },
         );
         Future<ByteData> pixels(ui.Picture picture) async {
@@ -806,7 +816,8 @@ void main() {
           onlyAssigned: true,
           titles: current.titles,
           activePlaques: current.activePlaques,
-          drawBehindTree: (canvas) => current.drawBranches!(canvas, joints),
+          drawBehindTree: (canvas) =>
+              current.drawBranches!(canvas, joints, canvas.getTransform()),
         );
         final expected = await pixels(expectedRec.endRecording());
         final base = await pixels(basePic);
@@ -909,6 +920,11 @@ void main() {
     File(
       'build/qa/branch-visibility.json',
     ).writeAsStringSync(jsonEncode(visibility));
+    File('build/qa/branch-calls.json').writeAsStringSync(
+      jsonEncode(branchCalls.map((k, v) => MapEntry(k.toString(), v))),
+    );
+    expect(branchCalls, hasLength(16));
+    expect(branchCalls.values, everyElement(1));
     expect(visibility, hasLength(16));
     for (final row in visibility) {
       if ([1, 5, 10, 1000].contains(row.first)) {

@@ -130,7 +130,7 @@ class FidelityTwigs {
     return GrowthMesh(uv, xy, indices);
   }
 
-  void drawBranch(Canvas canvas, GrowthMesh surface) {
+  void drawBranch(Canvas canvas, GrowthMesh surface, {double? pixel}) {
     // 网格边缘没有抗锯齿。向外多铺一个设备像素，用实际轮廓裁出覆盖率。
     final xy = surface.positions;
     // 极短末梢的八成挂点距端面不足一个像素，按末端截面半径收圆。
@@ -144,8 +144,10 @@ class FidelityTwigs {
       outline.lineTo(xy[i].dx, xy[i].dy);
     }
     outline.close();
-    final matrix = canvas.getTransform();
-    final pixel = 1 / Offset(matrix[0], matrix[1]).distance;
+    if (pixel == null) {
+      final matrix = canvas.getTransform();
+      pixel = 1 / Offset(matrix[0], matrix[1]).distance;
+    }
     final extended = <Offset>[];
     for (var i = 0; i < xy.length; i += 2) {
       final span = xy[i + 1] - xy[i];
@@ -165,6 +167,7 @@ class FidelityTwigs {
     Canvas canvas,
     Iterable<int> visible, {
     required double extent,
+    double? pixel,
   }) {
     final active = {
       for (final i in visible)
@@ -173,7 +176,7 @@ class FidelityTwigs {
     final ports = <int, Offset>{};
     for (final i in active) {
       final progress = (extent - i).clamp(0.0, 1.0);
-      drawBranch(canvas, mesh(i, progress)!);
+      drawBranch(canvas, mesh(i, progress)!, pixel: pixel);
       ports[i] = tree.branch(i).portAt(progress);
     }
     return ports;
