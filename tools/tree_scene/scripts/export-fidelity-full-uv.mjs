@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 import { PNG } from 'pngjs';
+import { readingTrunkDetail } from './export-fidelity-reference-layers.mjs';
 
 const wide = process.argv[3] === '--wide-chapters';
 const paired = wide || process.argv[3] === '--paired-support';
@@ -134,6 +135,23 @@ try {
         }
         return {...attach(p, studyPorts[i]), branchStudy: true, trunkVein};
       });
+      if (wide && age === 'mature') {
+        const source = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
+        const records = JSON.parse(readFileSync(new URL('manifest.json', source))).sources;
+        const record = records.find(p => p.id === 'mature-low-right-grain-v1');
+        const bytes = readFileSync(new URL(record.path, source));
+        if (createHash('sha256').update(bytes).digest('hex') !== record.sha256) throw Error('低右枝木纹哈希不符');
+        const donor = PNG.sync.read(bytes);
+        // 母稿局部截面依次为横坐标、木体上缘、木体下缘。按最高 4.97 倍投影留足采样。
+        const band = [[0,107,180],[38,78,180],[76,64,158],[109,50,131],[150,29,105],
+          [174,20,74],[203,13,56],[231,20,40],[270,0,24]];
+        scene.readingDetail.push(readingTrunkDetail(body, donor, [545,720,270,180], [1342,895], (id, data) => {
+          const path = id + '.png';
+          writeFileSync(join(dir, path), data);
+          scene.pages.push({id, path, width: donor.width, height: donor.height,
+            sha256: createHash('sha256').update(data).digest('hex')});
+        }, 'low-right-grain', band));
+      }
       const studyFile = join(dir, 'tree_branches.json');
       writeFileSync(studyFile, JSON.stringify(scene));
       auditFidelityArt(studyFile);

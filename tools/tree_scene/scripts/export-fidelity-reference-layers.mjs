@@ -131,7 +131,7 @@ export function matureGroundContact({width, data}) {
 }
 
 // 只把两份源图共有实体上的原生细纹加入阅读页。
-export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'reading-trunk-detail') {
+export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'reading-trunk-detail', woodBand = null) {
   const [x0, y0, sourceWidth, sourceHeight] = rect;
   const {width, height} = donor;
   if (width < minimumSize[0] || height < minimumSize[1]) {
@@ -148,7 +148,17 @@ export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'r
       if (baseSample(x, y, 3) < 248) continue;
       const edge = Math.min(x * sourceWidth / width, y * sourceHeight / height,
         (width - 1 - x) * sourceWidth / width, (height - 1 - y) * sourceHeight / height);
-      const q = Math.max(0, Math.min(1, (edge - 2) / 16));
+      let q = Math.max(0, Math.min(1, (edge - 2) / 16));
+      if (woodBand) {
+        // 在母稿上下木缘内渐入，排除供体背景、叶片和偏离原轴的细枝。
+        const u = (x + .5) * sourceWidth / width, v = (y + .5) * sourceHeight / height;
+        const i = woodBand.findIndex(p => p[0] >= u);
+        if (i <= 0) continue;
+        const [a, top, bottom] = woodBand[i - 1], [b, nextTop, nextBottom] = woodBand[i];
+        const t = (u - a) / (b - a);
+        q = Math.min(q, (v - top - t * (nextTop - top)) / 9, (bottom + t * (nextBottom - bottom) - v) / 9);
+        if (q <= 0) continue;
+      }
       if (q === 0) continue;
       const i = (y * width + x) * 4;
       let low = 0;

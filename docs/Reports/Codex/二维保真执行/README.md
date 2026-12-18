@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 成熟右下主枝木纹 V27
+
+V27 高清近景在成熟右下主枝内部加入第八张木纹页，保留母稿轮廓。13 组实绘及入口交互、12 项导出测试通过。360、430、900 宽 DPR3 近景补绘最大通道差 26、27、29，透明底最大 alpha 差 1。右下木纹可见，背景细枝仍偏软。正式入口未切换，G1、A2 未过，双端真机待测。复跑沿用 V26 命令，包名 G1-wide-v27.apk，签名和 28 个资源已核对。wide-v27/branch27.png 左 V26 右 V27。branch.json 比较两版同镜头羊皮底近景，430 和 900 宽分别变化 57390 和 337419 像素，按新页非零 alpha 外扩一个纹素核对，范围外零变化。此项仅验证采样范围。
+
 ### 高清近景保留母稿轮廓 V26
 
 V26 高清复验沿用母稿冠层和根盘，保留七块高清木纹。疏冠开口、碎土仍在独立导出目录。13 组原位树体零差。近景羊皮底四牌开关补绘，三视口 DPR3 最大通道差 26、27、28，超过 32 的像素均为零；透明底最大 alpha 差 1，轮廓位移 1、1、0 物理像素。不是完整近景零差。入口交互及矩阵复验通过，27 个包内资源和签名已核对。G1 和 A2 仍待整体视觉评审，正式入口未切换，双端真机待测。复跑 tools/tree_scene/scripts/stage-fidelity-live-outline.ps1 -WideChapters，运行 flutter test --no-pub --dart-define=WIDE_CHAPTERS=true tools/tree_scene/fidelity_review_app_test.dart 和 flutter test --no-pub tools/tree_scene/fidelity_wide_rest_test.dart。新工程 build/qa/fidelity-execution-baseline/wide-rest-review/project，APK 在上一级 G1-wide-v26.apk。包内兼容文件名 tree_soil.json 对应导出的 tree_branches.json。wide-v26/compare.png 左 V25 右 V26。report.json 分别记录羊皮底色差和透明底 alpha；contours.json 取 compare-fidelity-png.mjs 对 transparent-base 和 transparent-scene 的轮廓结果，仅轮廓指标，不表示补绘 RGB 满足原位标准。七页像素密度每母稿像素 5.35 至 5.98，最高投影 4.96，未覆盖区域不能据此认定清晰度合格。

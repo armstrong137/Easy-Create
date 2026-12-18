@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 
+import { readingTrunkDetail } from './export-fidelity-reference-layers.mjs';
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 
 test('从仓库源稿重建三龄静态候选', (t) => {
@@ -364,4 +365,27 @@ test('双牌按席位分配长短承托，保留两块原生高清框和纸窗',
       assert.ok(plaque.readingRingWidth / .2 >= 540);
     }
   }
+});
+
+test('高清木纹只进入倾斜木缘内部并在边界渐入', () => {
+  const base = new PNG({width: 96, height: 96});
+  const donor = new PNG({width: 96, height: 96});
+  for (let i = 0; i < 96 * 96; i++) {
+    base.data.set([80, 80, 80, 255], i * 4);
+    const value = i % 2 ? 200 : 40;
+    donor.data.set([value, value, value, 255], i * 4);
+  }
+  let tile;
+  readingTrunkDetail(base, donor, [0, 0, 96, 96], [96, 96],
+    (_, bytes) => { tile = PNG.sync.read(bytes); }, 'grain', [[0, 15, 55], [96, 39, 79]]);
+  const alpha = (x, y) => tile.data[(y * 96 + x) * 4 + 3];
+  for (let x = 0; x < 96; x++) {
+    for (let y = 0; y < 96; y++) {
+      const v = y + .5 - (x + .5) / 4;
+      if (v <= 15 || v >= 55) assert.equal(alpha(x, y), 0);
+    }
+  }
+  assert.ok(alpha(48, 30) > 0 && alpha(48, 30) < 255);
+  assert.equal(alpha(48, 48), 255);
+  assert.equal(tile.data[(48 * 96 + 48) * 4], 64);
 });
