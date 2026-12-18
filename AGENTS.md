@@ -1,5 +1,9 @@
 # AGENTS.md — 项目设计目标与开发架构
 
+### 2026-12-18 实时订阅和全文编辑回程
+
+独立组件 tools/tree_scene/fidelity_live_outline.dart 订阅正式 outlineProvider。单击章牌切换焦点，双击章牌回传改名 ID，节牌进入 SectionPage。席位替换取消旧手势，订阅已更新而画面未刷新时拒绝旧点击。正式大纲入口和已发复验 APK 未切换，G1、A2 未通过，双端真机待测。
+
 ### 2026-12-18 仓库大纲与阅读纸窗
 
 tools/tree_scene/fidelity_outline_reading.dart 在独立阅读组件中按正式仓库快照、当前焦点和实际可容纳席位绑定章、节标题与 ID。onlyAssigned 只绘制已分配的牌，双击回传 chapter:ID 或 section:ID。正式大纲和既有 APK 未切换，G1、A2 未通过，双端真机待测。

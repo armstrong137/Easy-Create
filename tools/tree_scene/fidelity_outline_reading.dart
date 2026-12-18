@@ -10,6 +10,7 @@ class FidelityOutlineReading extends StatelessWidget {
     required this.asset,
     required this.outline,
     required this.onOpen,
+    this.onSelect,
     this.chapterId,
     this.sectionId,
   });
@@ -17,6 +18,7 @@ class FidelityOutlineReading extends StatelessWidget {
   final List<OutlineChapter> outline;
   final int? chapterId, sectionId;
   final ValueChanged<String> onOpen;
+  final ValueChanged<String>? onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +86,7 @@ class FidelityOutlineReading extends StatelessWidget {
           titlesById: titles,
           allIds: all,
           onOpen: onOpen,
+          onSelect: onSelect,
           onlyAssigned: true,
           activePlaques: active,
         );

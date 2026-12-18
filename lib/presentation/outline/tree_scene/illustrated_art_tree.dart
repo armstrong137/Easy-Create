@@ -296,6 +296,7 @@ class IllustratedReadingSurface extends StatelessWidget {
     required this.asset,
     required this.view,
     required this.onOpen,
+    this.onSelect,
     this.progress = const {},
     this.onlyAssigned = false,
     this.titles = const {},
@@ -306,6 +307,7 @@ class IllustratedReadingSurface extends StatelessWidget {
   final IllustratedArtAsset asset;
   final FidelityReadingView view;
   final ValueChanged<String> onOpen;
+  final ValueChanged<String>? onSelect;
   final Map<String, double> progress;
   final bool onlyAssigned;
   final Map<String, String> titles;
@@ -316,6 +318,13 @@ class IllustratedReadingSurface extends StatelessWidget {
     final painter = _ReadingPainter(this);
     String? pending;
     return GestureDetector(
+      onTapUp: onSelect == null
+          ? null
+          : (details) {
+              if (painter.paperAt(details.localPosition) case final id?) {
+                onSelect!(id);
+              }
+            },
       onDoubleTapDown: (details) =>
           pending = painter.paperAt(details.localPosition),
       onDoubleTap: () {

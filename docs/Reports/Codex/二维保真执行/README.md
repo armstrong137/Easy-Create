@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 实时订阅和全文编辑回程
+
+独立组件 tools/tree_scene/fidelity_live_outline.dart 订阅正式 outlineProvider。单击章牌切换焦点，双击章牌回传改名 ID，节牌进入 SectionPage。席位替换取消旧手势，订阅已更新而画面未刷新时拒绝旧点击。正式大纲入口和已发复验 APK 未切换，G1、A2 未通过，双端真机待测。先运行 tools/tree_scene/scripts/stage-fidelity-full-uv.ps1 -PairedSupport，再运行 flutter test --no-pub tools/tree_scene/fidelity_live_outline_test.dart。内存 SQLite 中切换两章，单击节牌进入正式小节页改名，打开主卡修改全文、返回并直接回读数据库，检查标题和焦点。双击另一节只入栈一次。分别在等待单击确认期间删除节和章，均未打开失效记录。五个测试文件共 16 项通过。章改名仅验证回调 ID 和仓库改名推送，未接正式对话框。
+
 ### 2026-12-18 仓库大纲与阅读纸窗
 
 tools/tree_scene/fidelity_outline_reading.dart 在独立阅读组件中按正式仓库快照、当前焦点和实际可容纳席位绑定章、节标题与 ID。onlyAssigned 只绘制已分配的牌，双击回传 chapter:ID 或 section:ID。正式大纲和既有 APK 未切换，G1、A2 未通过，双端真机待测。先运行 tools/tree_scene/scripts/stage-fidelity-full-uv.ps1 -PairedSupport，再运行 flutter test --no-pub tools/tree_scene/fidelity_outline_reading_test.dart。内存 SQLite 经 NovelRepository 写入和 watchOutline 读取，使用成熟碎土阅读资源测试空席、改名、删除、聚焦、转屏、30 章新增节和历史返回。24 项综合检查通过，补齐焦点高亮后复跑 15 项交互检查通过。测试手动传入各次快照，未覆盖正式订阅、编辑器跳转、真实树龄或深层挂点。
