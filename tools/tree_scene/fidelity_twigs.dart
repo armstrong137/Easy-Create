@@ -27,6 +27,7 @@ class FidelityTwigs {
     Canvas canvas,
     Map<String, Offset> ports, {
     Map<String, double> progress = const {},
+    double attachment = 1,
     Offset? upperRoot,
     Offset? sectionRoot,
   }) {
@@ -38,12 +39,14 @@ class FidelityTwigs {
       'section-a',
       'section-b',
     ]) {
-      final root = slot == 'chapter-a' ? upperRoot! : sectionRoot ?? lower;
+      final anchor = slot == 'chapter-a' ? upperRoot! : sectionRoot ?? lower;
       final end = ports[slot];
       if (end == null) continue;
       final growth = progress[slot] ?? 1;
       if (growth <= 0) continue;
+      final root = Offset.lerp(end, anchor, attachment)!;
       final delta = end - root;
+      if (delta.distance < .001) continue;
       if (supportSheet case final sheet?) {
         // 上半幅的根颈与梢端取自实体像素，保留原比例和木纹。
         const neck = Offset(85, 287), tip = Offset(2080, 88);

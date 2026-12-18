@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 成熟阅读过渡
+
+独立复验 V14 阅读页最后一段生长连续交接成熟挂点、托枝与镜头。430×839 第五章新增第一节，32ms 采样，三块纸窗中心相邻采样最大单轴位移由末段 107.06 降至全段 1.43 以内，成熟后实点 ID 正确。13 项回归通过。近景根盘部分出画，其他比例和年龄组合仍待复查，正式入口未切换，G1、A2 未过，双端真机待测。复跑 flutter test --no-pub tools/tree_scene/fidelity_review_app_test.dart，maturity-before.json 记录修前后半段，maturity.json 记录修后 49 次采样，每行依次为树龄、上章、下章和下节纸窗中心 x/y，展开前为布局中心。maturity-after.png 每 12 次采样取一帧。build/qa/fidelity-execution-baseline/live-review/G1-live-maturity-v14.apk 的摘要见 live-maturity-v14-verified.json。
+
 ### 2026-12-18 主干章节定位
 
 独立复验 V13 成熟树前十章使用 trunkPorts。双章以下牌定位镜头，上牌由上一章端口伸出，节牌从选中章延伸。幼龄沿用当前树龄路径。桌面千章回滑 999 次和 16 次双击核对 ID，13 项测试通过。第九章托枝仍偏直，接头与跨龄过渡待复验，正式入口未切换，G1、A2 未过，双端真机待测。复跑 flutter test --no-pub tools/tree_scene/fidelity_live_outline_test.dart，核对 trunk-window.json 和 trunk-history.png（1、5、10 章）。build/qa/fidelity-execution-baseline/live-review/G1-live-trunk-v13.apk 为 30 章独立入口，摘要见 live-trunk-v13-verified.json。

@@ -325,15 +325,83 @@ void main() {
       await File('build/qa/port-track.json').writeAsString(jsonEncode(rows));
     });
     for (var i = 1; i <= 10; i++) {
-      if (i == 3 || i == 4) {
+      if (i == 3 || i == 4 || i == 10) {
         await tester.tap(find.text('进入阅读'));
         await tester.pumpAndSettle();
       }
       await tester.tap(find.text(i.isOdd ? '新增章' : '新增节'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 16));
-      await tester.pump(const Duration(milliseconds: 700));
-      if (i == 3 || i == 4) {
+      if (i != 10) {
+        await tester.pump(const Duration(milliseconds: 700));
+      }
+      if (i == 10) {
+        final track = <List<double>>[];
+        final record = PictureRecorder();
+        final strip = Canvas(record)
+          ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+        for (var step = 0; step <= 48; step++) {
+          final live = current();
+          strip.save();
+          strip.translate((step ~/ 12) * size.width, 0);
+          strip.clipRect(step % 12 == 0 ? Offset.zero & size : Rect.zero);
+          final boxes = live.asset.drawReading(
+            strip,
+            size,
+            titles: live.titles,
+            onlyAssigned: true,
+            drawCurrentTree: live.drawCurrentTree,
+            chapterPort: live.chapterPort,
+            cameraPort: live.cameraPort,
+            drawBranches: live.drawBranches,
+            growthProgress: live.progress,
+          );
+          strip.restore();
+          final row = [
+            live.drawCurrentTree?.age ?? 1.0,
+            for (final key in ['chapter-a', 'chapter-b', 'section-b']) ...[
+              boxes[key]!.paper.center.dx,
+              boxes[key]!.paper.center.dy,
+            ],
+          ];
+          track.add(row);
+          await tester.pump(const Duration(milliseconds: 32));
+        }
+        final result = record.endRecording();
+        await tester.runAsync(() async {
+          await File('build/qa/maturity.json').writeAsString(jsonEncode(track));
+          final image = await result.toImage(2150, 839);
+          await File('build/qa/maturity.png').writeAsBytes(
+            (await image.toByteData(
+              format: ui.ImageByteFormat.png,
+            ))!.buffer.asUint8List(),
+          );
+          image.dispose();
+        });
+        result.dispose();
+        expect(track.first.first, closeTo(.9, .003));
+        expect(track.last.first, 1);
+        final assigned = tester
+            .widget<FidelityReadingProbe>(find.byType(FidelityReadingProbe))
+            .labelIds['section-b'];
+        await tester.tapAt(Offset(track.last[5], track.last[6]));
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pumpAndSettle();
+        final section = tester.widget<SectionPage>(find.byType(SectionPage));
+        expect('section:${section.sectionId}', assigned);
+        Navigator.of(tester.element(find.byType(SectionPage))).pop();
+        await tester.pumpAndSettle();
+        for (var j = 1; j < track.length; j++) {
+          for (var k = 1; k < track[j].length; k++) {
+            expect(
+              (track[j][k] - track[j - 1][k]).abs(),
+              lessThan(12),
+              reason: '成熟过渡第 $j 帧坐标 $k',
+            );
+          }
+        }
+        await tester.tap(find.text('返回生长'));
+      } else if (i == 3 || i == 4) {
         final moving = current();
         final slot = i == 3 ? 'chapter-b' : 'section-b';
         expect(moving.progress[slot], closeTo(.5, .03));

@@ -909,6 +909,21 @@ class IllustratedArtAsset {
     return null;
   }
 
+  // 最后一段生长把幼树的四个席位连续交给成熟母稿。
+  CurrentReadingTree matureSeats(CurrentReadingTree tree, double t) => (
+    age: tree.age,
+    draw: tree.draw,
+    ports: {
+      for (final p in _plaques)
+        if (p['readingPort'] case final List point)
+          p['id'] as String: ui.Offset.lerp(
+            tree.ports[p['id']],
+            _points(point).single,
+            t,
+          )!,
+    },
+  );
+
   bool hasFourReadingSeats(
     ui.Size viewport, {
     CurrentReadingTree? currentTree,
@@ -1034,7 +1049,12 @@ class IllustratedArtAsset {
                         lower.scale) *
                 projection;
         final gap = top - projected.bottom - screenShift.dy;
-        if (gap > 16) screenShift = screenShift.translate(0, gap - 16);
+        final blend = drawCurrentTree == null
+            ? 1.0
+            : ((drawCurrentTree.age - .9) * 10).clamp(0.0, 1.0);
+        if (gap > 16) {
+          screenShift = screenShift.translate(0, (gap - 16) * blend);
+        }
       }
       final progress = growthProgress[id] ?? 1.0;
       final fraction = ((progress - .65) / .35).clamp(0.0, 1.0);
@@ -1247,6 +1267,7 @@ class IllustratedArtAsset {
         ui.Paint()..filterQuality = ui.FilterQuality.high,
       );
     }
+    var pendingBranches = drawBranches != null && reading != null;
     for (final patch in _patches) {
       final plaque = plaques[patch['id']];
       final owner = _plaqueOwners[patch['id']];
@@ -1312,13 +1333,14 @@ class IllustratedArtAsset {
           }
         }
         target.restore();
-        if (drawBranches != null && reading != null) {
-          drawBranches(target, {
-            for (final e in reading.entries)
-              e.key: e.value.pivot + e.value.shift,
-          });
-        }
         drawingTree = false;
+      }
+      if (pendingBranches && owner != null) {
+        drawBranches!(target, {
+          for (final e in reading!.entries)
+            e.key: e.value.pivot + e.value.shift,
+        });
+        pendingBranches = false;
       }
       final placement = reading?[owner];
       if (reading != null && owner != null && placement == null) continue;

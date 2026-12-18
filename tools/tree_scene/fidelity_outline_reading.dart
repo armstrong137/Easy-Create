@@ -40,9 +40,16 @@ class FidelityOutlineReading extends StatefulWidget {
   Widget _reading(Set<String> all) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        final young = drawCurrentTree;
+        final blend = young == null
+            ? 1.0
+            : ((young.age - .9) * 10).clamp(0.0, 1.0);
+        final pose = young != null && blend > 0 && twigs != null
+            ? asset.matureSeats(young, blend)
+            : young;
         final paired = asset.hasFourReadingSeats(
           constraints.biggest,
-          currentTree: drawCurrentTree,
+          currentTree: pose,
         );
         final seats = <String, String>{}, titles = <String, String>{};
         final active = <String>{};
@@ -97,9 +104,12 @@ class FidelityOutlineReading extends StatefulWidget {
         }
         final branches = twigs;
         final index = branches == null ? -1 : lowerChapter;
-        final port = index >= 0 && drawCurrentTree == null
-            ? branches!.tree.port(index)
-            : null;
+        final destination = index >= 0 ? branches!.tree.port(index) : null;
+        final port = pose == null
+            ? destination
+            : blend == 0 || destination == null
+            ? null
+            : Offset.lerp(pose.ports['chapter-b'], destination, blend);
         Widget reading(Offset? camera, double extent) => FidelityReadingProbe(
           chapterPort: index < 10
               ? port
@@ -107,7 +117,7 @@ class FidelityOutlineReading extends StatefulWidget {
                     .branch(index)
                     .portAt((extent - index).clamp(0.0, 1.0)),
           cameraPort: drawCurrentTree == null ? camera : null,
-          drawCurrentTree: drawCurrentTree,
+          drawCurrentTree: pose,
           overview: overview,
           drawBranches: index < 10 && port == null
               ? null
@@ -119,6 +129,7 @@ class FidelityOutlineReading extends StatefulWidget {
                     canvas,
                     ports,
                     progress: supports,
+                    attachment: blend,
                     upperRoot: index > 0 && index < 10
                         ? branches.tree.port(index - 1)
                         : null,
@@ -137,7 +148,7 @@ class FidelityOutlineReading extends StatefulWidget {
           onlyAssigned: true,
           activePlaques: active,
         );
-        final target = port ?? asset.readingChapterPort;
+        final target = destination ?? asset.readingChapterPort;
         if (branches == null || target == null) {
           return reading(null, outline.length.toDouble());
         }
