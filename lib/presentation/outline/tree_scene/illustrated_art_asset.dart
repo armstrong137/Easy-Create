@@ -382,6 +382,7 @@ class IllustratedArtAsset {
     bool loadReadingDetail = false,
     bool wideReadingDetail = false,
     ui.Size? readingViewport,
+    ui.Rect? cameraBounds,
     FidelityReadingView readingView = FidelityReadingView.lowerPair,
     IllustratedArtAsset? reuse,
     bool Function()? keepLoading,
@@ -549,6 +550,18 @@ class IllustratedArtAsset {
       visible =
           ((-camera.origin / camera.scale) & (readingViewport / camera.scale))
               .inflate(1);
+      // 以原章牌为起点预取整个平移区间，历史切换不重新解码。
+      if (cameraBounds != null) {
+        final anchor = plaques
+            .where((p) => p['id'] == 'chapter-b')
+            .firstOrNull?['readingPort'];
+        if (anchor is List) {
+          final port = _points(anchor).single;
+          visible = visible
+              .expandToInclude(visible.shift(cameraBounds.topLeft - port))
+              .expandToInclude(visible.shift(cameraBounds.bottomRight - port));
+        }
+      }
     }
     final selected = loadReadingDetail
         ? detail
@@ -818,6 +831,16 @@ class IllustratedArtAsset {
     target.restore();
   }
 
+  ui.Offset? get readingChapterPort {
+    for (final plaque in _plaques) {
+      if (plaque['id'] != 'chapter-b') continue;
+      if (plaque['readingPort'] case final List point) {
+        return _points(point).single;
+      }
+    }
+    return null;
+  }
+
   bool hasFourReadingSeats(ui.Size viewport) =>
       _manifestReading(
         viewport,
@@ -840,6 +863,7 @@ class IllustratedArtAsset {
     Map<String, double> growthProgress = const {},
     ui.Offset? upperChapterPort,
     ui.Offset? chapterPort,
+    ui.Offset? cameraPort,
     void Function(ui.Canvas, Map<String, ui.Offset>)? drawBranches,
     void Function(ui.Canvas)? drawBehindTree,
     bool showDetail = true,
@@ -872,7 +896,11 @@ class IllustratedArtAsset {
     final delta = chapterPort == null || seat == null
         ? ui.Offset.zero
         : chapterPort - (seat.pivot + seat.shift);
-    final origin = cameraOrigin - delta * projection;
+    // 镜头单独补间，实体牌和点击路径仍锚定本章的世界挂点。
+    final cameraDelta = cameraPort == null || seat == null
+        ? delta
+        : cameraPort - (seat.pivot + seat.shift);
+    final origin = cameraOrigin - cameraDelta * projection;
     final sizes = <String, ({ui.Rect frame, ui.Rect paper, double fontSize})>{};
     final placements = <String, _ReadingPlacement>{};
     final defaults = manifest?.placements.length == 4

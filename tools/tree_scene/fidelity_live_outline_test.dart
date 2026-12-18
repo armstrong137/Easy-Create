@@ -43,20 +43,21 @@ void main() {
       await cards.assignToSection(item.id, first.id);
       return item;
     }))!;
-    final art = (await tester.runAsync(
-      () => IllustratedArtAsset.load(
-        '$root/tree_soil.json',
-        loadReadingDetail: true,
-        readingViewport: size,
-        read: (p) async => ByteData.sublistView(await File(p).readAsBytes()),
-      ),
-    ))!;
-    addTearDown(art.dispose);
     const source = 'assets/source/magic_tree/fidelity_v1';
     final layout = jsonDecode(
       File('$source/art_layout.json').readAsStringSync(),
     );
     final tree = FidelityCanopy(layout['matureChapterAddress']);
+    final art = (await tester.runAsync(
+      () => IllustratedArtAsset.load(
+        '$root/tree_soil.json',
+        loadReadingDetail: true,
+        readingViewport: size,
+        cameraBounds: tree.ellipse,
+        read: (p) async => ByteData.sublistView(await File(p).readAsBytes()),
+      ),
+    ))!;
+    addTearDown(art.dispose);
     final master = layout['matureReferenceVisibleLayers']['sourceId'];
     final page = (await tester.runAsync(() async {
       final codec = await ui.instantiateImageCodec(
@@ -311,6 +312,69 @@ void main() {
     expect(surface().activePlaques, {'chapter-b', 'section-a'});
     await swipe(left, up);
     expect(surface().titles['chapter-b'], '第30章');
+    // 快速反向时从屏上当帧续接，不能把挂点当成镜头一起移动。
+    await tester.dragFrom(left, down);
+    await tester.pump();
+    expect(surface().chapterPort, tree.port(28));
+    expect(surface().cameraPort, tree.port(29));
+    await tester.pump(const Duration(milliseconds: 140));
+    final middle = surface().cameraPort!;
+    expect((middle - tree.port(28)).distance, greaterThan(1));
+    expect((middle - tree.port(29)).distance, greaterThan(1));
+    final recorder = PictureRecorder();
+    final movingPaths = <String, Path>{};
+    final moving = art.drawReading(
+      Canvas(recorder),
+      size,
+      chapterPort: surface().chapterPort,
+      cameraPort: middle,
+      onlyAssigned: true,
+      titles: surface().titles,
+      paperPaths: movingPaths,
+      drawBranches: (_, ports) {
+        expect((ports['chapter-b']! - tree.port(28)).distance, lessThan(.001));
+      },
+    );
+    recorder.endRecording().dispose();
+    final center = moving['chapter-b']!.paper.center;
+    expect(movingPaths['chapter-b']!.contains(center), isTrue);
+    expect(
+      (center - seats['chapter-b']!.paper.center).distance,
+      greaterThan(1),
+    );
+    await tester.dragFrom(left, up);
+    await tester.pump();
+    expect((surface().cameraPort! - middle).distance, lessThan(.001));
+    expect(surface().chapterPort, tree.port(29));
+    await tester.pumpAndSettle();
+    expect(surface().cameraPort, tree.port(29));
+    await tester.dragFrom(left, down);
+    await tester.pumpAndSettle();
+    await tester.dragFrom(left, up);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 140));
+    final movingRecorder = PictureRecorder();
+    final during = art.drawReading(
+      Canvas(movingRecorder),
+      size,
+      chapterPort: surface().chapterPort,
+      cameraPort: surface().cameraPort,
+      onlyAssigned: true,
+      titles: surface().titles,
+    );
+    movingRecorder.endRecording().dispose();
+    final tapPoint = during['section-b']!.paper.center;
+    expect(frames['section-b']!.paper.contains(tapPoint), isFalse);
+    await tester.tapAt(tapPoint);
+    await tester.pump(const Duration(milliseconds: 220));
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<SectionPage>(find.byType(SectionPage)).initialTitle,
+      '终篇2',
+    );
+    await tester.tap(find.byIcon(CupertinoIcons.back));
+    await tester.pumpAndSettle();
     final pending = await tester.startGesture(left);
     await pending.moveBy(down);
     await tester.pump();

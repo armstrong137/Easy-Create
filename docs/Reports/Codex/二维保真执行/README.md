@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 冠层镜头连续平移
+
+独立冠层阅读将镜头中心与实体挂点分开，320ms 补间允许反向续接。纸窗记录落指帧的席位，读取资源可传 cameraBounds 覆盖沿途纹理。正式入口及 APK 未切换，G1、A2 未通过，双端真机待测。先导出 -PairedSupport，再运行 flutter test --no-pub tools/tree_scene/fidelity_live_outline_test.dart tools/tree_scene/fidelity_airy_crown_test.dart。30→29 章在 140ms 反向，验证镜头从当帧续接且实体挂点不漂移。29→30 章点击移动中的下节纸窗，在最终纸窗外落指仍打开终篇2。原横屏已载双冠，预载反例把肩部补绘挪到冠顶，仅用于验证筛选。八文件 22 项回归通过。未覆盖全景缩放、手机显存和帧耗。
+
 ### 2026-12-18 冠层阅读挂点与双节承托
 
 独立实时阅读传入 FidelityTwigs 后，第 11 章起按成熟冠层地址移动镜头，章牌、双节承托与纸窗共用投影。第 30 章三倍密度图使用 plaque-support-sheet-v1 上半幅。正式页面、APK 未切换，G1、A2 未通过，双端真机待测。先导出 -PairedSupport 复验工程，再运行 flutter test --no-pub tools/tree_scene/fidelity_live_outline_test.dart。实时数据库 30 章往返并从上方节牌打开终篇2。另用同一阅读资产对 11、30、100、1000 章地址分别检查四种视口，验证章挂点、纸窗中心、可见牌数、边界和纸高。后两项规模仅测地址。八文件 21 项回归通过。[第30章实绘](live-30.png) 的上节承托仍偏细，接头、遮挡、镜头补间和跨镜头纹理加载待验，尚未完成整体视觉准入。

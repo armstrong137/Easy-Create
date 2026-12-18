@@ -32,6 +32,39 @@ void main() {
     addTearDown(asset.dispose);
     expect(loaded, contains('$root/mature-right-airy-v1.png'));
   });
+  test('横屏移向冠层时预载沿途高清纹理', () async {
+    Future<Set<String>> pages(Rect? bounds) async {
+      final loaded = <String>{};
+      final art = await IllustratedArtAsset.load(
+        '$root/tree_soil.json',
+        readingViewport: const Size(756, 369),
+        loadReadingDetail: true,
+        cameraBounds: bounds,
+        read: (path) async {
+          // 把肩部纹理移到冠顶，构造初始横屏完全看不到的补绘区。
+          if (path.endsWith('tree_soil.json')) {
+            final scene = jsonDecode(await File(path).readAsString());
+            final tile = (scene['readingDetail'] as List).singleWhere(
+              (t) => t['id'] == 'left-shoulder-detail',
+            );
+            tile['rect'] = [260, 0, 220, 220];
+            tile.remove('contentRect');
+            return ByteData.sublistView(utf8.encode(jsonEncode(scene)));
+          }
+          loaded.add(path.split('/').last);
+          return ByteData.sublistView(await File(path).readAsBytes());
+        },
+      );
+      art.dispose();
+      return loaded;
+    }
+
+    final fixed = await pages(null);
+    final moving = await pages(const Rect.fromLTRB(134, 218, 886, 810));
+    expect(moving, containsAll(fixed));
+    expect(moving.difference(fixed), contains('left-shoulder-detail.png'));
+    expect(moving, contains('mature-left-airy-v1.png'));
+  });
   test('成熟双冠原位疏枝搭接', () async {
     Future<Image> load(String path) async {
       final codec = await instantiateImageCodec(await File(path).readAsBytes());

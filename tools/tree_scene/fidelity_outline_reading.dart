@@ -89,8 +89,10 @@ class FidelityOutlineReading extends StatelessWidget {
                 (item) => 'chapter:${item.chapter.id}' == focused,
               );
         final branches = twigs;
-        return FidelityReadingProbe(
-          chapterPort: index >= 10 ? branches!.tree.port(index) : null,
+        final port = index >= 10 ? branches!.tree.port(index) : null;
+        Widget reading(Offset? camera) => FidelityReadingProbe(
+          chapterPort: port,
+          cameraPort: camera,
           drawBranches: index < 10
               ? null
               : (canvas, ports, supports) {
@@ -108,6 +110,14 @@ class FidelityOutlineReading extends StatelessWidget {
           onSelect: onSelect,
           onlyAssigned: true,
           activePlaques: active,
+        );
+        final target = port ?? asset.readingChapterPort;
+        if (branches == null || target == null) return reading(null);
+        return TweenAnimationBuilder<Offset>(
+          tween: Tween<Offset>(end: target),
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeInOut,
+          builder: (_, camera, _) => reading(camera),
         );
       },
     );

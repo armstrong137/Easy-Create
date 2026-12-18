@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 18:25:07　对应提交：3f4f1e5 之后的工作区状态
+> 生成时间：2026-12-18 18:29:08　对应提交：e1a3d7b 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,19 +13,19 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     348
-  Nodes:     9,485
-  Edges:     31,154
-  DB Size:   41.03 MB
+  Nodes:     9,490
+  Edges:     31,207
+  DB Size:   41.17 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,029
+  function        2,031
   constant        2,018
-  method          1,980
+  method          1,982
   import          1,480
   variable        1,010
-  class           568
+  class           569
   file            339
   enum_member     32
   type_alias      19
@@ -175,8 +175,8 @@ Project Structure (348 files):
 |   |   |   `-- starfield.dart (dart, 31 symbols)
 |   |   |-- outline
 |   |   |   |-- tree_scene
-|   |   |   |   |-- illustrated_art_asset.dart (dart, 56 symbols)
-|   |   |   |   |-- illustrated_art_tree.dart (dart, 25 symbols)
+|   |   |   |   |-- illustrated_art_asset.dart (dart, 57 symbols)
+|   |   |   |   |-- illustrated_art_tree.dart (dart, 27 symbols)
 |   |   |   |   |-- illustrated_tree_camera_layout.dart (dart, 15 symbols)
 |   |   |   |   |-- illustrated_tree_growth.dart (dart, 7 symbols)
 |   |   |   |   |-- illustrated_tree_scene.dart (dart, 36 symbols)
@@ -428,7 +428,7 @@ Project Structure (348 files):
 |       |   |-- quality-manager.test.js (javascript, 4 symbols)
 |       |   |-- startup-diagnostics.test.js (javascript, 4 symbols)
 |       |   `-- tree-growth.test.js (javascript, 5 symbols)
-|       |-- fidelity_airy_crown_test.dart (dart, 20 symbols)
+|       |-- fidelity_airy_crown_test.dart (dart, 22 symbols)
 |       |-- fidelity_bough_test.dart (dart, 13 symbols)
 |       |-- fidelity_bough.dart (dart, 26 symbols)
 |       |-- fidelity_bridge_test.dart (dart, 11 symbols)
@@ -455,7 +455,7 @@ Project Structure (348 files):
 |       |-- fidelity_mesh_occlusion_test.dart (dart, 17 symbols)
 |       |-- fidelity_native_reading_detail_test.dart (dart, 23 symbols)
 |       |-- fidelity_outline_reading_test.dart (dart, 20 symbols)
-|       |-- fidelity_outline_reading.dart (dart, 14 symbols)
+|       |-- fidelity_outline_reading.dart (dart, 16 symbols)
 |       |-- fidelity_paper_pixels_test.dart (dart, 21 symbols)
 |       |-- fidelity_preview.dart (dart, 29 symbols)
 |       |-- fidelity_reading_probe_test.dart (dart, 18 symbols)

@@ -290,7 +290,7 @@ class _StaticArtPainter extends CustomPainter {
 }
 
 /// 直接用当帧绘制的纸窗做命中判断，避免转屏或生长时沿用旧矩形。
-class IllustratedReadingSurface extends StatelessWidget {
+class IllustratedReadingSurface extends StatefulWidget {
   const IllustratedReadingSurface({
     super.key,
     required this.asset,
@@ -300,6 +300,7 @@ class IllustratedReadingSurface extends StatelessWidget {
     this.progress = const {},
     this.onlyAssigned = false,
     this.chapterPort,
+    this.cameraPort,
     this.drawBranches,
     this.titles = const {},
     this.showRootGlow = false,
@@ -312,29 +313,37 @@ class IllustratedReadingSurface extends StatelessWidget {
   final ValueChanged<String>? onSelect;
   final Map<String, double> progress;
   final bool onlyAssigned;
-  final Offset? chapterPort;
+  final Offset? chapterPort, cameraPort;
   final void Function(Canvas, Map<String, Offset>)? drawBranches;
   final Map<String, String> titles;
   final bool showRootGlow, debugOverlay;
   final Set<String> activePlaques;
   @override
+  State<IllustratedReadingSurface> createState() => _ReadingSurfaceState();
+}
+
+class _ReadingSurfaceState extends State<IllustratedReadingSurface> {
+  String? pressed, second;
+  @override
   Widget build(BuildContext context) {
-    final painter = _ReadingPainter(this);
-    String? pending;
-    return GestureDetector(
-      onTapUp: onSelect == null
-          ? null
-          : (details) {
-              if (painter.paperAt(details.localPosition) case final id?) {
-                onSelect!(id);
-              }
-            },
-      onDoubleTapDown: (details) =>
-          pending = painter.paperAt(details.localPosition),
-      onDoubleTap: () {
-        if (pending case final id?) onOpen(id);
-      },
-      child: CustomPaint(painter: painter, child: const SizedBox.expand()),
+    final painter = _ReadingPainter(widget);
+    // 单击要等双击判定结束，必须保留落指那一帧的纸窗归属。
+    return Listener(
+      onPointerDown: (event) => pressed = painter.paperAt(event.localPosition),
+      onPointerCancel: (_) => pressed = null,
+      child: GestureDetector(
+        onTap: widget.onSelect == null
+            ? null
+            : () {
+                if (pressed case final id?) widget.onSelect!(id);
+              },
+        onDoubleTapDown: (details) =>
+            second = painter.paperAt(details.localPosition),
+        onDoubleTap: () {
+          if (second case final id?) widget.onOpen(id);
+        },
+        child: CustomPaint(painter: painter, child: const SizedBox.expand()),
+      ),
     );
   }
 }
@@ -364,6 +373,7 @@ class _ReadingPainter extends CustomPainter {
       paperPaths: paths,
       onlyAssigned: surface.onlyAssigned,
       chapterPort: surface.chapterPort,
+      cameraPort: surface.cameraPort,
       drawBranches: surface.drawBranches,
       growthProgress: surface.progress,
       titles: surface.titles,
