@@ -1,5 +1,9 @@
 # DevelopmentPlan.md — 开发计划与进度
 
+### 2026-12-18 仓库大纲与阅读纸窗
+
+tools/tree_scene/fidelity_outline_reading.dart 在独立阅读组件中按正式仓库快照、当前焦点和实际可容纳席位绑定章、节标题与 ID。onlyAssigned 只绘制已分配的牌，双击回传 chapter:ID 或 section:ID。正式大纲和既有 APK 未切换，G1、A2 未通过，双端真机待测。
+
 ### 2026-12-18 复验包纸窗双击
 
 独立复验入口与生长样件共用 IllustratedReadingSurface，按当帧纸窗判定双击。开启复验控制后，阅读模式显示命中的标题与席位，长按仍切换对照。未接正式数据库和编辑器，G1、A2 未通过，Android 与 iPhone 真机待测。

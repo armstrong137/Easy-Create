@@ -297,6 +297,7 @@ class IllustratedReadingSurface extends StatelessWidget {
     required this.view,
     required this.onOpen,
     this.progress = const {},
+    this.onlyAssigned = false,
     this.titles = const {},
     this.showRootGlow = false,
     this.activePlaques = const {},
@@ -306,6 +307,7 @@ class IllustratedReadingSurface extends StatelessWidget {
   final FidelityReadingView view;
   final ValueChanged<String> onOpen;
   final Map<String, double> progress;
+  final bool onlyAssigned;
   final Map<String, String> titles;
   final bool showRootGlow, debugOverlay;
   final Set<String> activePlaques;
@@ -347,6 +349,7 @@ class _ReadingPainter extends CustomPainter {
       activePlaques: surface.activePlaques,
       debugOverlay: surface.debugOverlay,
       paperPaths: paths,
+      onlyAssigned: surface.onlyAssigned,
       growthProgress: surface.progress,
       titles: surface.titles,
     );

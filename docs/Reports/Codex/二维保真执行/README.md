@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 仓库大纲与阅读纸窗
+
+tools/tree_scene/fidelity_outline_reading.dart 在独立阅读组件中按正式仓库快照、当前焦点和实际可容纳席位绑定章、节标题与 ID。onlyAssigned 只绘制已分配的牌，双击回传 chapter:ID 或 section:ID。正式大纲和既有 APK 未切换，G1、A2 未通过，双端真机待测。先运行 tools/tree_scene/scripts/stage-fidelity-full-uv.ps1 -PairedSupport，再运行 flutter test --no-pub tools/tree_scene/fidelity_outline_reading_test.dart。内存 SQLite 经 NovelRepository 写入和 watchOutline 读取，使用成熟碎土阅读资源测试空席、改名、删除、聚焦、转屏、30 章新增节和历史返回。24 项综合检查通过，补齐焦点高亮后复跑 15 项交互检查通过。测试手动传入各次快照，未覆盖正式订阅、编辑器跳转、真实树龄或深层挂点。
+
 ### 2026-12-18 复验包纸窗双击
 
 独立复验入口与生长样件共用 IllustratedReadingSurface，按当帧纸窗判定双击。开启复验控制后，阅读模式显示命中的标题与席位，长按仍切换对照。未接正式数据库和编辑器，G1、A2 未通过，Android 与 iPhone 真机待测。中龄承托、成熟承托、双冠和碎土各测四种视口，每份清单共 14 个可见席位，每席 5 个窗内点与 4 个透明角，共 504 次双击。另用复验工程真实资源加载成熟阅读入口，逐席核对提示并长按打开菜单。运行 flutter test --no-pub --dart-define=PAIRED_SUPPORT=true --dart-define=TREE_FIDELITY_BRANCH_STUDY=true tools/tree_scene/fidelity_reading_probe_test.dart tools/tree_scene/fidelity_review_gestures_test.dart tools/tree_scene/fidelity_candidate_preview_test.dart，14 项通过。复验包 paired-review/G1-reading-hit-v1.apk 和同名 -source.zip 见 [校验记录](reading-hit-v1-verified.json)。镜头补间和正式业务 ID 仍待验证。

@@ -12,6 +12,8 @@ class FidelityReadingProbe extends StatefulWidget {
     this.labelIds = const {},
     this.titlesById = const {},
     this.allIds = const {},
+    this.onlyAssigned = false,
+    this.activePlaques = const {},
   });
   final IllustratedArtAsset asset;
   final FidelityReadingView view;
@@ -19,6 +21,8 @@ class FidelityReadingProbe extends StatefulWidget {
   final Map<String, String> labelIds;
   final Map<String, String> titlesById;
   final Set<String> allIds;
+  final bool onlyAssigned;
+  final Set<String> activePlaques;
   @override
   State<FidelityReadingProbe> createState() => _ProbeState();
 }
@@ -62,6 +66,8 @@ class _ProbeState extends State<FidelityReadingProbe>
   Widget build(BuildContext context) {
     return IllustratedReadingSurface(
       asset: widget.asset,
+      onlyAssigned: widget.onlyAssigned,
+      activePlaques: widget.activePlaques,
       view: widget.view,
       onOpen: (id) => widget.onOpen(widget.labelIds[id] ?? id),
       progress: {

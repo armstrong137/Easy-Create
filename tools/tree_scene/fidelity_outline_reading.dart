@@ -1,0 +1,93 @@
+import 'package:flutter/widgets.dart';
+import 'package:novel_app/domain/entities/outline_chapter.dart';
+import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
+import 'fidelity_reading_probe.dart';
+
+/// 用正式仓库的大纲快照驱动独立阅读镜头，焦点切换不改变出生记录。
+class FidelityOutlineReading extends StatelessWidget {
+  const FidelityOutlineReading({
+    super.key,
+    required this.asset,
+    required this.outline,
+    required this.onOpen,
+    this.chapterId,
+    this.sectionId,
+  });
+  final IllustratedArtAsset asset;
+  final List<OutlineChapter> outline;
+  final int? chapterId, sectionId;
+  final ValueChanged<String> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final all = {
+      for (final item in outline) ...{
+        'chapter:${item.chapter.id}',
+        for (final section in item.sections) 'section:${section.id}',
+      },
+    };
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final paired = asset.hasFourReadingSeats(constraints.biggest);
+        final seats = <String, String>{}, titles = <String, String>{};
+        final active = <String>{};
+        T bind<T>(
+          String kind,
+          List<T> items,
+          int? focus,
+          int Function(T) id,
+          String Function(T) title,
+        ) {
+          final found = items.indexWhere((item) => id(item) == focus);
+          final index = found < 0 ? items.length - 1 : found;
+          void put(String slot, T item) {
+            final key = '$kind:${id(item)}';
+            seats['$kind-$slot'] = key;
+            titles[key] = title(item);
+            if (id(item) == id(items[index])) active.add('$kind-$slot');
+          }
+
+          if (paired &&
+              items.length > 1 &&
+              !(kind == 'chapter' && index >= 10)) {
+            final start = index == 0 ? 0 : index - 1;
+            put('a', items[start]);
+            put('b', items[start + 1]);
+          } else {
+            put('b', items[index]);
+          }
+          return items[index];
+        }
+
+        if (outline.isNotEmpty) {
+          final current = bind(
+            'chapter',
+            outline,
+            chapterId,
+            (c) => c.chapter.id,
+            (c) => c.chapter.title,
+          );
+          if (current.sections.isNotEmpty) {
+            bind(
+              'section',
+              current.sections,
+              sectionId,
+              (s) => s.id,
+              (s) => s.title,
+            );
+          }
+        }
+        return FidelityReadingProbe(
+          asset: asset,
+          view: FidelityReadingView.lowerPair,
+          labelIds: seats,
+          titlesById: titles,
+          allIds: all,
+          onOpen: onOpen,
+          onlyAssigned: true,
+          activePlaques: active,
+        );
+      },
+    );
+  }
+}

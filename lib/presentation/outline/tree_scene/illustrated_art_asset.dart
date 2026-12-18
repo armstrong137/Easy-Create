@@ -818,10 +818,22 @@ class IllustratedArtAsset {
     target.restore();
   }
 
+  bool hasFourReadingSeats(ui.Size viewport) =>
+      _manifestReading(
+        viewport,
+        canvas,
+        FidelityReadingView.lowerPair,
+        _patches,
+        _plaques,
+        groundY: _readingGroundY,
+      )?.placements.length ==
+      4;
+
   Map<String, ({ui.Rect frame, ui.Rect paper, double fontSize})> drawReading(
     ui.Canvas target,
     ui.Size viewport, {
     Map<String, ui.Path>? paperPaths,
+    bool onlyAssigned = false,
     Set<String> activePlaques = const {},
     Map<String, String> titles = const {},
     bool showSupportGlow = true,
@@ -858,9 +870,11 @@ class IllustratedArtAsset {
     final defaults = manifest?.placements.length == 4
         ? _allTitles
         : _readingTitles(view);
-    final visibleTitles = defaults.map(
-      (id, fallback) => MapEntry(id, titles[id] ?? fallback),
-    );
+    final visibleTitles = {
+      for (final id in defaults.keys)
+        if (!onlyAssigned || titles.containsKey(id))
+          id: titles[id] ?? defaults[id]!,
+    };
     for (final plaque in _plaques) {
       final id = plaque['id'] as String;
       if (!visibleTitles.containsKey(id)) continue;

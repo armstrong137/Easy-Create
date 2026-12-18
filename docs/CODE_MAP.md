@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 18:07:34　对应提交：92671a6 之后的工作区状态
+> 生成时间：2026-12-18 18:11:01　对应提交：4615c23 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     344
-  Nodes:     9,413
-  Edges:     30,818
-  DB Size:   40.61 MB
+  Files:     346
+  Nodes:     9,440
+  Edges:     30,953
+  DB Size:   40.72 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
+  function        2,023
   constant        2,018
-  function        2,017
-  method          1,973
-  import          1,434
+  method          1,975
+  import          1,450
   variable        1,010
-  class           565
-  file            335
+  class           566
+  file            337
   enum_member     32
   type_alias      19
   enum            8
   namespace       2
 
 Files by Language:
-  dart            164
+  dart            166
   javascript      123
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (344 files):
+Project Structure (346 files):
 
 |-- .agents
 |   `-- skills
@@ -175,7 +175,7 @@ Project Structure (344 files):
 |   |   |   `-- starfield.dart (dart, 31 symbols)
 |   |   |-- outline
 |   |   |   |-- tree_scene
-|   |   |   |   |-- illustrated_art_asset.dart (dart, 55 symbols)
+|   |   |   |   |-- illustrated_art_asset.dart (dart, 56 symbols)
 |   |   |   |   |-- illustrated_art_tree.dart (dart, 25 symbols)
 |   |   |   |   |-- illustrated_tree_camera_layout.dart (dart, 15 symbols)
 |   |   |   |   |-- illustrated_tree_growth.dart (dart, 7 symbols)
@@ -452,6 +452,8 @@ Project Structure (344 files):
 |       |-- fidelity_live_preview.dart (dart, 25 symbols)
 |       |-- fidelity_mesh_occlusion_test.dart (dart, 17 symbols)
 |       |-- fidelity_native_reading_detail_test.dart (dart, 23 symbols)
+|       |-- fidelity_outline_reading_test.dart (dart, 20 symbols)
+|       |-- fidelity_outline_reading.dart (dart, 13 symbols)
 |       |-- fidelity_paper_pixels_test.dart (dart, 21 symbols)
 |       |-- fidelity_preview.dart (dart, 29 symbols)
 |       |-- fidelity_reading_probe_test.dart (dart, 18 symbols)
