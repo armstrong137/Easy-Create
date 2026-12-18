@@ -1500,6 +1500,12 @@ class IllustratedArtAsset {
     // 沿导出时的后冠分区分两次裁剪，母稿始终只采样一次。
     final rear = drawCurrentTree == null ? _rearCrown : null;
     ui.Picture? branchPicture;
+    final maturity = (((drawCurrentTree?.age ?? 1.0) - .9) * 10).clamp(
+      0.0,
+      1.0,
+    );
+    final fronts = <ui.Offset>[];
+    final radius = 44 / (readingProjection ?? 1);
     if (drawBranches != null && reading != null) {
       ui.Offset contact(String id, _ReadingPlacement seat) {
         final port = seat.pivot + seat.shift;
@@ -1521,21 +1527,33 @@ class IllustratedArtAsset {
       final joints = {
         for (final e in reading.entries) e.key: contact(e.key, e.value),
       };
-      if (rear != null &&
+      // 以节框接点为中心局部露出承托，限制在树体透明度内。
+      if (usesWideChapters &&
+          maturity > 0 &&
           _plaqueOwners.isNotEmpty &&
-          rear.getBounds().overlaps(target.getLocalClipBounds())) {
+          reading.containsKey('chapter-a')) {
+        for (final id in ['section-a', 'section-b']) {
+          if (joints[id] case final center?) fronts.add(center);
+        }
+      }
+      if (fronts.isNotEmpty ||
+          (rear != null &&
+              _plaqueOwners.isNotEmpty &&
+              rear.getBounds().overlaps(target.getLocalClipBounds()))) {
         // 回调使用设备投影计算抗锯齿宽度。记录一次，在两个互补裁区复用同帧指令。
         final matrix = target.getTransform();
         final recorder = ui.PictureRecorder();
         drawBranches(ui.Canvas(recorder), joints, matrix);
         branchPicture = recorder.endRecording();
         target.save();
-        target.clipPath(
-          ui.Path.from(rear)
-            ..fillType = ui.PathFillType.evenOdd
-            ..addRect(target.getLocalClipBounds()),
-          doAntiAlias: false,
-        );
+        if (rear != null) {
+          target.clipPath(
+            ui.Path.from(rear)
+              ..fillType = ui.PathFillType.evenOdd
+              ..addRect(target.getLocalClipBounds()),
+            doAntiAlias: false,
+          );
+        }
         target.drawPicture(branchPicture);
         target.restore();
       } else {
@@ -1547,7 +1565,9 @@ class IllustratedArtAsset {
         showDetail &&
         reading != null &&
         _readingDetail.isNotEmpty;
-    if (drawingTree) target.saveLayer(ui.Offset.zero & canvas, ui.Paint());
+    if (drawingTree || fronts.isNotEmpty) {
+      target.saveLayer(ui.Offset.zero & canvas, ui.Paint());
+    }
     final rest = _restComposite;
     if (drawCurrentTree != null) {
       target.save();
@@ -1640,14 +1660,50 @@ class IllustratedArtAsset {
               ..blendMode = ui.BlendMode.plus,
           );
         }
-        target.restore();
+        if (fronts.isEmpty) target.restore();
         drawingTree = false;
       }
-      if (branchPicture != null && owner != null) {
-        target.save();
-        target.clipPath(rear!, doAntiAlias: false);
-        target.drawPicture(branchPicture);
+      if (fronts.isNotEmpty && owner != null) {
+        for (final center in fronts) {
+          final area = ui.Rect.fromCircle(center: center, radius: radius);
+          target.save();
+          target.clipRect(area);
+          target.saveLayer(
+            area,
+            ui.Paint()
+              ..color = const ui.Color(0xffffffff).withValues(alpha: maturity)
+              ..blendMode = ui.BlendMode.srcATop,
+          );
+          target.drawPicture(branchPicture!);
+          final mask = ui.Gradient.radial(
+            center,
+            radius,
+            const [
+              ui.Color(0xffffffff),
+              ui.Color(0xffffffff),
+              ui.Color(0x00ffffff),
+            ],
+            const [0, .5, 1],
+          );
+          target.drawPaint(
+            ui.Paint()
+              ..shader = mask
+              ..blendMode = ui.BlendMode.dstIn,
+          );
+          mask.dispose();
+          target.restore();
+          target.restore();
+        }
+        fronts.clear();
         target.restore();
+      }
+      if (branchPicture != null && owner != null) {
+        if (rear != null) {
+          target.save();
+          target.clipPath(rear, doAntiAlias: false);
+          target.drawPicture(branchPicture);
+          target.restore();
+        }
         branchPicture.dispose();
         branchPicture = null;
       }
@@ -2013,10 +2069,7 @@ class IllustratedArtAsset {
             ..shader = mask,
         );
         mask.dispose();
-        final maturity = (((drawCurrentTree?.age ?? 1.0) - .9) * 10).clamp(
-          0.0,
-          1.0,
-        );
+
         if (joined && patch['id'] == 'section-b' && maturity > 0) {
           // 下节牌的斜向遮罩只收下缘，沿木轴再将亮纹逐渐接入树皮。
           final seam = ui.Gradient.linear(

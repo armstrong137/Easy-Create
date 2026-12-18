@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 23:49:58　对应提交：e7b29c9 之后的工作区状态
+> 生成时间：2026-12-18 23:54:53　对应提交：a04aa2f 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     355
-  Nodes:     9,739
-  Edges:     32,377
-  DB Size:   42.58 MB
+  Files:     356
+  Nodes:     9,753
+  Edges:     32,424
+  DB Size:   42.66 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,102
+  function        2,106
   constant        2,059
   method          2,010
-  import          1,564
+  import          1,573
   variable        1,020
   class           575
-  file            346
+  file            347
   enum_member     32
   type_alias      21
   enum            8
   namespace       2
 
 Files by Language:
-  dart            174
+  dart            175
   javascript      124
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (355 files):
+Project Structure (356 files):
 
 |-- .agents
 |   `-- skills
@@ -476,6 +476,7 @@ Project Structure (355 files):
 |       |-- fidelity_transparent_candidate_test.dart (dart, 7 symbols)
 |       |-- fidelity_twigs_test.dart (dart, 11 symbols)
 |       |-- fidelity_twigs.dart (dart, 12 symbols)
+|       |-- fidelity_visible_support_test.dart (dart, 17 symbols)
 |       |-- fidelity_wide_chapters_test.dart (dart, 27 symbols)
 |       |-- fidelity_wide_rest_test.dart (dart, 31 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
