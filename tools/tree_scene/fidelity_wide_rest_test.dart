@@ -55,6 +55,19 @@ void main() {
     final master = await ground.toImage(tree.width, tree.height);
     ground.dispose();
     addTearDown(master.dispose);
+    // 独立解码原页，按母稿坐标直接合成，避免把高清纹理本身算成重建误差。
+    final manifest = jsonDecode(
+      File('$root/tree_soil.json').readAsStringSync(),
+    );
+    final tiles = <(Image, Rect)>[];
+    for (final tile in manifest['readingDetail']) {
+      final [x, y, w, h] = (tile['rect'] as List).cast<num>();
+      tiles.add((
+        await load(tile['id']),
+        Rect.fromLTWH(x.toDouble(), y.toDouble(), w.toDouble(), h.toDouble()),
+      ));
+    }
+    expect(tiles, hasLength(9));
     final report = <String, Object>{};
     Future<void> check(String key, Size size, int dpr, double? zoom) async {
       final w = (size.width * dpr).round(), h = (size.height * dpr).round();
@@ -63,7 +76,34 @@ void main() {
       Future<Uint32List> render(String mode) async {
         final rec = PictureRecorder();
         final c = Canvas(rec);
-        if (mode != 'master' && mode != 'layers') {
+        if (mode == 'runtime-detail') {
+          if (camera != null) c.transform(camera!);
+          art.drawReadingTree(c);
+        } else if (mode == 'source-detail') {
+          if (camera != null) c.transform(camera!);
+          c.saveLayer(Offset.zero & art.canvas, Paint());
+          c.drawImage(
+            master,
+            Offset.zero,
+            Paint()..filterQuality = FilterQuality.high,
+          );
+          for (final (image, rect) in tiles) {
+            c.drawImageRect(
+              image,
+              Rect.fromLTWH(
+                0,
+                0,
+                image.width.toDouble(),
+                image.height.toDouble(),
+              ),
+              rect,
+              Paint()
+                ..blendMode = BlendMode.srcATop
+                ..filterQuality = FilterQuality.low,
+            );
+          }
+          c.restore();
+        } else if (mode != 'master' && mode != 'layers') {
           c.scale(dpr.toDouble());
           if (!mode.startsWith('transparent')) {
             c.drawColor(const Color(0xfff5ead0), BlendMode.src);
@@ -238,7 +278,11 @@ void main() {
         await differences('transparent-scene', 'transparent-base');
       }
       final rest = await differences('master', 'layers');
+      final sameSource = zoom == null || zoom == 0 && dpr == 3
+          ? await differences('source-detail', 'runtime-detail')
+          : null;
       report[key] = {
+        'sameSource': ?sameSource,
         'size': [w, h],
         'matrix': camera,
         'rest': rest,
@@ -249,6 +293,7 @@ void main() {
         'crossings': crossings,
       };
       File('$out/report.json').writeAsStringSync(jsonEncode(report));
+      if (sameSource != null) expect(sameSource, 0, reason: key);
       expect(rest, 0, reason: key);
       // 原位逐像素零差；另查近景开关补绘后的量化差与明显改色。
       expect(maxAlpha, lessThanOrEqualTo(1), reason: key);

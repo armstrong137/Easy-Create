@@ -1428,6 +1428,15 @@ class IllustratedArtAsset {
     debugOverlay: debugOverlay,
   );
 
+  /// 在调用方记录的阅读镜头下单画高清树体，避免清空席位后镜头重算。
+  void drawReadingTree(ui.Canvas target) => _draw(
+    target,
+    includePlaques: false,
+    titles: const {},
+    reading: const {},
+    showDetail: true,
+  );
+
   void _draw(
     ui.Canvas target, {
     bool includePlaques = true,
