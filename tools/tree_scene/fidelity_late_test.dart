@@ -1202,6 +1202,13 @@ void main() {
           greaterThanOrEqualTo(widestRight - 1),
           reason: '树龄 $age 右冠回缩',
         );
+        if (age == .82) {
+          expect(
+            toeRight - toeLeft,
+            greaterThan(200),
+            reason: '树干增粗后根趾仍未伸出中龄根盘',
+          );
+        }
         if (toeLeft < rootLeft) rootLeft = toeLeft;
         if (toeRight > rootRight) rootRight = toeRight;
         expect(

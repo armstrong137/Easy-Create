@@ -61,7 +61,8 @@ class LateGrowth {
       ]) {
         final dx = edge - x;
         final core = dx.clamp(-r, r);
-        final delay = dx < 0 ? left : right;
+        // 根趾随主干同步展宽，根颈以上保留原有左右枝延迟。
+        final delay = (dx < 0 ? left : right) * (1 - _ease(ground));
         // 冠顶和侧枝先舒展，向下过渡到根盘原有时序。
         final remaining = ((1 - t) * (1 + delay)).clamp(0.0, 1.0);
         final s = _ease((t - delay) / (1 - delay));
