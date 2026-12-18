@@ -1,5 +1,14 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 实时阅读独立复验包
+
+独立实时复验入口 tools/tree_scene/fidelity_review_app.dart 使用内存 SQLite，30 章各 3 节，每节一张可编辑卡，进程重启重置。应用标识 com.easycreate.fidelity_live。正式入口未切换，G1、A2 未通过，Android 和 iPhone 真机待测。
+
+1. 在仓库根目录执行 ./tools/tree_scene/scripts/stage-fidelity-live-outline.ps1，依赖使用 Flutter 本地缓存。运行 flutter test --no-pub tools/tree_scene/fidelity_review_app_test.dart，实载导出资源验证改章名、进入小节、卡片和全景返回。
+2. 在 build/qa/fidelity-execution-baseline/live-review/project 执行 flutter build apk --release --no-pub。独立包 G1-live-v1.apk 使用开发签名，同目录 G1-live-v1-source.zip 包含 Android 与 iOS 工程。[校验记录](live-v1-verified.json) 对应 APK 25 个资源与源码包 167 个文件。包含三个 ABI 的 SQLite。构建有 speech_to_text 的 Kotlin 插件迁移警告。
+3. 进入第 30 章，左半屏下滑翻到上一章，右半屏下滑翻上一节，上滑返回。双击章牌改名，点击节牌进入小节，点击卡片写入测试文本后返回。切换全景和章节，旋转屏幕检查裁边和焦点。仅输入复验数据，不保存实际书稿。
+4. 六文件共 17 项桌面测试通过。此包使用成熟阅读场景，未包含幼苗至成熟连续发育、实际新增删除工作流及正式书库。未做设备启动、显存、帧耗及 iOS 编译验收。
+
 ### 2026-12-18 阅读与全景同帧缩放
 
 独立实时阅读可在全景和章节之间连续切换，按母稿和可见框联合范围等比取景，纸窗与标题共用变换。缩放在阅读组件内完成，不逐帧重建全书 ID。正式入口和 APK 未切换，G1、A2 未通过，双端真机待测。先导出 -PairedSupport，再运行 flutter test --no-pub tools/tree_scene/fidelity_live_outline_test.dart。第 30 章缩放 160ms 点击原纸窗外的移动纸面，打开终篇2，返回全景并在四种视口检查整树留边和纸窗。20 次往返保持原资产对象、焦点与完成进度。八文件 22 项通过，缩小动画重建范围后五文件 16 项复跑通过。[成熟全景三倍密度实绘](live-overview.png) 不含按钮。仅桌面试件，尚无设备内存和性能结论。

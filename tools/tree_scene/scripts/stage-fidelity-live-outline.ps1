@@ -1,0 +1,46 @@
+$ErrorActionPreference='Stop'
+$base='build/qa/fidelity-execution-baseline'
+$target="$base/live-review/project"
+$bundle='tree_fidelity_candidate'
+$art='assets/source/magic_tree/fidelity_v1'
+if(!(Test-Path "$target/android")){
+ flutter create --no-pub --project-name novel_app --platforms android,ios $target
+ if($LASTEXITCODE){throw '复验工程生成失败'}
+}
+# 独立标识，不覆盖正式应用及静态包。
+$android=Resolve-Path "$target/android/app/build.gradle.kts"
+$ios=Resolve-Path "$target/ios/Runner.xcodeproj/project.pbxproj"
+$gradle=[IO.File]::ReadAllText($android).Replace('applicationId = "com.example.novel_app"','applicationId = "com.easycreate.fidelity_live"')
+$xcode=[IO.File]::ReadAllText($ios).Replace('com.example.novelApp','com.easycreate.fidelityLive')
+if(!$gradle.Contains('applicationId = "com.easycreate.fidelity_live"') -or !$xcode.Contains('PRODUCT_BUNDLE_IDENTIFIER = com.easycreate.fidelityLive;')){throw '复验包标识不匹配'}
+[IO.File]::WriteAllText($android,$gradle)
+[IO.File]::WriteAllText($ios,$xcode)
+$xml=Resolve-Path "$target/android/app/src/main/AndroidManifest.xml"
+[IO.File]::WriteAllText($xml,[IO.File]::ReadAllText($xml).Replace('android:label="novel_app"','android:label="魔树阅读复验"'))
+Copy-Item lib/* "$target/lib" -Recurse -Force
+foreach($name in 'canopy','growth','live_crown','twigs','reading_probe','outline_reading','live_outline'){
+ Copy-Item "tools/tree_scene/fidelity_$name.dart" "$target/lib"
+}
+Copy-Item pubspec.lock,assets/fonts/LXGWWenKaiLite-Medium.ttf $target
+$spec=(Get-Content pubspec.yaml -Raw -Encoding utf8).Split("  assets:")[0]
+$spec+="  assets:`n    - tree_fidelity_candidate/`n  fonts:`n    - family: LXGWWenKai`n      fonts:`n        - asset: LXGWWenKaiLite-Medium.ttf"
+Set-Content "$target/pubspec.yaml" $spec -Encoding utf8
+node tools/tree_scene/scripts/export-fidelity-full-uv.mjs "$base/live-review/export" --paired-support
+if($LASTEXITCODE){throw '导出失败'}
+$source="$base/live-review/export/$bundle"
+New-Item -ItemType Directory -Force "$target/$bundle"|Out-Null
+Copy-Item "$source/tree_soil.json" "$target/$bundle"
+$scene=Get-Content "$source/tree_soil.json" -Raw -Encoding utf8|ConvertFrom-Json
+foreach($page in $scene.pages){
+ $file="$source/$($page.path)"
+ if($page.path -eq 'master.png'){$file="$art/raw/mature-reference-cutout-v1.png"}
+ if((Get-FileHash $file).Hash -ne $page.sha256){throw "纹理错误 $file"}
+ Copy-Item $file "$target/$bundle/$($page.path)"
+}
+Copy-Item "$art/art_layout.json","$art/raw/plaque-support-sheet-v1.png" "$target/$bundle"
+Copy-Item tools/tree_scene/fidelity_review_app.dart "$target/lib/main.dart"
+Push-Location $target
+try{
+ flutter pub get --offline
+ if($LASTEXITCODE){throw '依赖准备失败'}
+}finally{Pop-Location}

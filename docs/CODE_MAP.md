@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 18:32:24　对应提交：5f2254b 之后的工作区状态
+> 生成时间：2026-12-18 18:41:39　对应提交：2c0014a 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     348
-  Nodes:     9,491
-  Edges:     31,228
-  DB Size:   41.23 MB
+  Files:     350
+  Nodes:     9,529
+  Edges:     31,316
+  DB Size:   41.28 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,032
-  constant        2,018
-  method          1,982
-  import          1,480
+  function        2,035
+  constant        2,019
+  method          1,988
+  import          1,504
   variable        1,010
-  class           569
-  file            339
+  class           571
+  file            341
   enum_member     32
   type_alias      19
   enum            8
   namespace       2
 
 Files by Language:
-  dart            168
+  dart            170
   javascript      123
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (348 files):
+Project Structure (350 files):
 
 |-- .agents
 |   `-- skills
@@ -462,6 +462,8 @@ Project Structure (348 files):
 |       |-- fidelity_reading_probe.dart (dart, 10 symbols)
 |       |-- fidelity_reference_detail_test.dart (dart, 11 symbols)
 |       |-- fidelity_reference_rest_test.dart (dart, 10 symbols)
+|       |-- fidelity_review_app_test.dart (dart, 13 symbols)
+|       |-- fidelity_review_app.dart (dart, 26 symbols)
 |       |-- fidelity_review_gestures_test.dart (dart, 11 symbols)
 |       |-- fidelity_sapling_crown_test.dart (dart, 14 symbols)
 |       |-- fidelity_sapling_test.dart (dart, 15 symbols)

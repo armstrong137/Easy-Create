@@ -1,0 +1,11 @@
+{
+  "apk": "40DADD1C9F79419429F3376024E7B048CF7E75F27BF1971B174A634BC00B3B03",
+  "source": "517AFE8F6B915FDE1BDAE74DAEF9CFFA956398736DA6BE0CB370D4F3AD10519F",
+  "apkAssets": 25,
+  "sourceFiles": 167,
+  "sqlite": [
+    "lib/arm64-v8a/libsqlite3.so",
+    "lib/armeabi-v7a/libsqlite3.so",
+    "lib/x86_64/libsqlite3.so"
+  ]
+}
