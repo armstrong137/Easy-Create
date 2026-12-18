@@ -159,6 +159,17 @@ void main() {
             }
             picture.dispose();
             expect(seats, hasLength(deep ? 3 : 4));
+            if (deep && tick == 8) {
+              final bounds = seats.values
+                  .map((seat) => seat.frame)
+                  .reduce((a, b) => a.expandToInclude(b));
+              if (bounds.height <= size.height - 128) {
+                expect(
+                  (bounds.center.dy - size.height / 2).abs(),
+                  lessThan(.01),
+                );
+              }
+            }
             var overflow = 0.0;
             for (final e in seats.entries) {
               final r = e.value.frame;

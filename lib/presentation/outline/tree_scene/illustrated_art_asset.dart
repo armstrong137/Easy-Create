@@ -1459,7 +1459,7 @@ class IllustratedArtAsset {
           chapterPort != null &&
           sizes.containsKey('chapter-b') &&
           !sizes.containsKey('chapter-a')) {
-        // 冠层单章固定在实体枝端，按整组框界限制镜头，保留可用的平移行程。
+        // 冠层没有上章，按整组框界居中取景，保留上下操作区。
         final bounds = sizes.values
             .map((s) => s.frame)
             .reduce((a, b) => a.expandToInclude(b));
@@ -1468,10 +1468,7 @@ class IllustratedArtAsset {
               ? shift.dx.clamp(-bounds.left, viewport.width - bounds.right)
               : shift.dx,
           bounds.height <= viewport.height - 128
-              ? shift.dy.clamp(
-                  64 - bounds.top,
-                  viewport.height - 64 - bounds.bottom,
-                )
+              ? viewport.height / 2 - bounds.center.dy
               : shift.dy,
         );
       }
