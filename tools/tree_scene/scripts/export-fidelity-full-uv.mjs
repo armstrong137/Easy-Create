@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 import { PNG } from 'pngjs';
-import { alignReadingTrunk, readingTrunkDetail } from './export-fidelity-reference-layers.mjs';
+import { rebaseRootDetail, alignReadingTrunk, readingTrunkDetail } from './export-fidelity-reference-layers.mjs';
 
 const wide = process.argv[3] === '--wide-chapters';
 const paired = wide || process.argv[3] === '--paired-support';
@@ -156,6 +156,17 @@ try {
               page.sha256 = createHash('sha256').update(data).digest('hex');
               writeFileSync(join(dir, page.path), data);
             }, tile.id, null, true);
+        }
+        // 只在独立高清清单中引用新页，冻结产物继续由标准清单核验。
+        for (const id of ['root-neck-detail', 'mature-left-root-current-detail',
+          'mature-right-root-current-detail', 'mature-lower-trunk-detail']) {
+          const page = scene.pages.find(p => p.id === id);
+          const tile = PNG.sync.read(readFileSync(join(dir, page.path)));
+          rebaseRootDetail(body, tile, scene.readingDetail.find(t => t.id === id).rect);
+          const data = PNG.sync.write(tile);
+          page.path = 'wide-' + page.path;
+          page.sha256 = createHash('sha256').update(data).digest('hex');
+          writeFileSync(join(dir, page.path), data);
         }
         function addGrain(id, rect, minimum, band) {
           const donor = readGrain(id);

@@ -160,6 +160,39 @@ function cubicAxis(count, start, span, limit) {
   });
 }
 
+function cubicRGB(base, cols, rows) {
+  // 只替换底色插值，覆盖率和供体残差独立。按透明度加权，避免孔洞隐藏色渗出。
+  let r = 0, g = 0, b = 0, alpha = 0;
+  for (const row of rows) for (const col of cols) {
+    const k = (row.index * base.width + col.index) * 4;
+    const w = row.weight * col.weight * base.data[k + 3];
+    alpha += w;
+    r += base.data[k] * w;
+    g += base.data[k + 1] * w;
+    b += base.data[k + 2] * w;
+  }
+  return [r / alpha, g / alpha, b / alpha];
+}
+
+// 冻结根木页已包含配准、明暗残差和保护光纹的遮罩，仅在其原覆盖区替换量化底色。
+export function rebaseRootDetail(base, tile, [x0, y0, w, h]) {
+  const {width, height, data} = tile;
+  const xs = cubicAxis(width, x0, w, base.width);
+  const ys = cubicAxis(height, y0, h, base.height);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const i = (y * width + x) * 4;
+    if (!data[i + 3]) continue;
+    const sx = x0 + (x + .5) * w / width - .5;
+    const sy = y0 + (y + .5) * h / height - .5;
+    const rgb = cubicRGB(base, xs[x], ys[y]);
+    for (let c = 0; c < 3; c++) {
+      const residual = data[i + c] - Math.round(sample(base, sx, sy, c));
+      const color = Math.min(255, Math.max(0, Math.round(rgb[c])));
+      data[i + c] = Math.min(255, Math.max(0, color + residual));
+    }
+  }
+}
+
 // 只把两份源图共有实体上的原生细纹加入阅读页。
 export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'reading-trunk-detail', woodBand = null, coherent = false) {
   const [x0, y0, sourceWidth, sourceHeight] = rect;
@@ -237,19 +270,10 @@ export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'r
       }
       const residual = Math.max(-16, Math.min(16, detail));
       if (coherent) {
-        // 只替换底色插值，覆盖率和供体残差独立。按透明度加权，避免孔洞隐藏色渗出。
-        let r = 0, g = 0, b = 0, alpha = 0;
-        for (const row of ys[y]) for (const col of xs[x]) {
-          const k = (row.index * base.width + col.index) * 4;
-          const w = row.weight * col.weight * base.data[k + 3];
-          alpha += w;
-          r += base.data[k] * w;
-          g += base.data[k + 1] * w;
-          b += base.data[k + 2] * w;
+        const rgb = cubicRGB(base, xs[x], ys[y]);
+        for (let ch = 0; ch < 3; ch++) {
+          tile.data[i + ch] = Math.round(Math.min(255, Math.max(0, rgb[ch] + residual)));
         }
-        tile.data[i] = Math.round(Math.min(255, Math.max(0, r / alpha + residual)));
-        tile.data[i + 1] = Math.round(Math.min(255, Math.max(0, g / alpha + residual)));
-        tile.data[i + 2] = Math.round(Math.min(255, Math.max(0, b / alpha + residual)));
       } else {
         for (let ch = 0; ch < 3; ch++) {
           tile.data[i + ch] = Math.round(Math.min(255, Math.max(0, baseSample(x, y, ch) + residual)));

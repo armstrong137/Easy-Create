@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 
-import { alignReadingTrunk, readingTrunkDetail, sample } from './export-fidelity-reference-layers.mjs';
+import { rebaseRootDetail, alignReadingTrunk, readingTrunkDetail, sample } from './export-fidelity-reference-layers.mjs';
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 
 test('从仓库源稿重建三龄静态候选', (t) => {
@@ -388,6 +388,28 @@ test('高清木纹只进入倾斜木缘内部并在边界渐入', () => {
   assert.ok(alpha(48, 30) > 0 && alpha(48, 30) < 255);
   assert.equal(alpha(48, 48), 255);
   assert.equal(tile.data[(48 * 96 + 48) * 4], 64);
+});
+
+test('根木页换底保留原有明暗纹、半透明覆盖率和透明孔', () => {
+  const base = new PNG({width: 7, height: 7});
+  const tile = new PNG({width: 5, height: 5});
+  for (let i = 3; i < base.data.length; i += 4) base.data[i] = 255;
+  base.data.set([180, 90, 45, 255], 24 * 4);
+  tile.data.set([188, 98, 53, 128], 12 * 4);
+  tile.data.set([0, 0, 0, 0], 11 * 4);
+  tile.data.set([5, 5, 5, 31], 13 * 4);
+  rebaseRootDetail(base, tile, [1, 1, 5, 5]);
+  assert.deepEqual([...tile.data.subarray(12 * 4, 13 * 4)], [150, 79, 44, 128]);
+  assert.deepEqual([...tile.data.subarray(11 * 4, 12 * 4)], [0, 0, 0, 0]);
+  assert.deepEqual([...tile.data.subarray(13 * 4, 14 * 4)], [14, 9, 7, 31]);
+  tile.data.set([172, 82, 37, 255], 12 * 4);
+  rebaseRootDetail(base, tile, [1, 1, 5, 5]);
+  assert.deepEqual([...tile.data.subarray(12 * 4, 13 * 4)], [134, 63, 28, 255]);
+  // 亮边旁双三次核会下冲到负值，不能让该下冲抵消底色为黑处的亮纹。
+  const enlarged = new PNG({width: 10, height: 10});
+  enlarged.data.set([8, 8, 8, 128], 42 * 4);
+  rebaseRootDetail(base, enlarged, [1, 1, 5, 5]);
+  assert.deepEqual([...enlarged.data.subarray(42 * 4, 43 * 4)], [8, 8, 8, 128]);
 });
 
 test('高清页底色与高质量母稿使用相同的双三次采样，透明邻域不串色', () => {
