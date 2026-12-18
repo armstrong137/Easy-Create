@@ -652,6 +652,7 @@ void main() {
         .allIds;
     final stableIds = ids();
     final checked = <int>[];
+    final visibility = <List<int>>[];
     Future<void> verifyWindow(int number) async {
       final current = surface();
       final rec = PictureRecorder();
@@ -670,6 +671,72 @@ void main() {
         drawBranches: current.drawBranches,
       );
       final pic = rec.endRecording();
+      await tester.runAsync(() async {
+        // 以同帧端口独立绘制接枝，对照先画枝后画树的独立合成顺序。
+        final baseRec = PictureRecorder(), maskRec = PictureRecorder();
+        final branchCanvas = Canvas(maskRec);
+        late Map<String, Offset> joints;
+        art.drawReading(
+          Canvas(baseRec),
+          size,
+          chapterPort: current.chapterPort,
+          cameraPort: current.cameraPort,
+          onlyAssigned: true,
+          titles: current.titles,
+          activePlaques: current.activePlaques,
+          drawBranches: (target, ports) {
+            joints = ports;
+            branchCanvas.transform(target.getTransform());
+            current.drawBranches!(branchCanvas, ports);
+          },
+        );
+        Future<ByteData> pixels(ui.Picture picture) async {
+          final image = await picture.toImage(430, 839);
+          final bytes = await image.toByteData();
+          image.dispose();
+          picture.dispose();
+          return bytes!;
+        }
+
+        final basePic = baseRec.endRecording();
+        final fullRec = PictureRecorder();
+        art.drawReading(
+          Canvas(fullRec),
+          size,
+          chapterPort: current.chapterPort,
+          cameraPort: current.cameraPort,
+          onlyAssigned: true,
+          titles: current.titles,
+          activePlaques: current.activePlaques,
+          drawBranches: current.drawBranches,
+        );
+        final expectedRec = PictureRecorder();
+        art.drawReading(
+          Canvas(expectedRec),
+          size,
+          chapterPort: current.chapterPort,
+          cameraPort: current.cameraPort,
+          onlyAssigned: true,
+          titles: current.titles,
+          activePlaques: current.activePlaques,
+          drawBehindTree: (canvas) => current.drawBranches!(canvas, joints),
+        );
+        final expected = await pixels(expectedRec.endRecording());
+        final base = await pixels(basePic);
+        final mask = await pixels(maskRec.endRecording());
+        final actual = await pixels(fullRec.endRecording());
+        var hidden = 0, visible = 0, overdraw = 0, escaped = 0;
+        for (var i = 0; i < base.lengthInBytes; i += 4) {
+          final alpha = mask.getUint8(i + 3);
+          final opaque = base.getUint8(i + 3) == 255;
+          if (opaque && alpha >= 128) hidden++;
+          if (expected.getUint32(i) != actual.getUint32(i)) overdraw++;
+          if (base.getUint32(i) == actual.getUint32(i)) continue;
+          if (alpha == 0) escaped++;
+          if (alpha >= 128 && base.getUint8(i + 3) == 0) visible++;
+        }
+        visibility.add([number, hidden, visible, overdraw, escaped]);
+      });
       if ([1, 5, 10, 11, 100, 1000].contains(number)) {
         await tester.runAsync(() async {
           final img = await pic.toImage(430, 839);
@@ -745,6 +812,18 @@ void main() {
         await verifyWindow(n);
       }
     }
+    File(
+      'build/qa/branch-visibility.json',
+    ).writeAsStringSync(jsonEncode(visibility));
+    expect(visibility, hasLength(16));
+    for (final row in visibility) {
+      if ([1, 5, 10, 1000].contains(row.first)) {
+        expect(row[1], greaterThan(0), reason: row.toString());
+      }
+      expect(row[3], 0, reason: row.toString());
+      expect(row[4], 0, reason: row.toString());
+    }
+    expect(visibility.any((row) => row[2] > 0), isTrue);
     File('build/qa/scale-window.json').writeAsStringSync(
       jsonEncode({
         'chapters': snapshot.length,

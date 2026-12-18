@@ -1286,6 +1286,25 @@ class IllustratedArtAsset {
     }
     final plaques = {for (final item in _plaques) item['framePatchId']: item};
     final byId = {for (final patch in _patches) patch['id']: patch};
+    // 延伸木轴从母树背面穿出，前冠和树皮按原画透明度遮挡，纸窗仍在最前层。
+    if (drawBranches != null && reading != null) {
+      ui.Offset contact(String id, _ReadingPlacement seat) {
+        final port = seat.pivot + seat.shift;
+        // 下章直接锚定母枝，另三席让接枝深入木纹，避开半透明的根颈末端。
+        final vein = byId[id]?['supportVein'];
+        if (id == 'chapter-b' || vein is! List || vein.length < 3) {
+          return port;
+        }
+        final inner = _points(
+          vein[id == 'chapter-a' ? vein.length - 2 : 1] as List,
+        ).single;
+        return port + (inner - seat.pivot) * seat.scale;
+      }
+
+      drawBranches(target, {
+        for (final e in reading.entries) e.key: contact(e.key, e.value),
+      });
+    }
     var drawingTree =
         drawCurrentTree == null &&
         showDetail &&
@@ -1304,7 +1323,6 @@ class IllustratedArtAsset {
         ui.Paint()..filterQuality = ui.FilterQuality.high,
       );
     }
-    var pendingBranches = drawBranches != null && reading != null;
     for (final patch in _patches) {
       final plaque = plaques[patch['id']];
       final owner = _plaqueOwners[patch['id']];
@@ -1387,25 +1405,6 @@ class IllustratedArtAsset {
         }
         target.restore();
         drawingTree = false;
-      }
-      if (pendingBranches && owner != null) {
-        ui.Offset contact(String id, _ReadingPlacement seat) {
-          final port = seat.pivot + seat.shift;
-          // 下章直接锚定母枝，另三席让接枝深入木纹，避开半透明的根颈末端。
-          final vein = byId[id]?['supportVein'];
-          if (id == 'chapter-b' || vein is! List || vein.length < 3) {
-            return port;
-          }
-          final inner = _points(
-            vein[id == 'chapter-a' ? vein.length - 2 : 1] as List,
-          ).single;
-          return port + (inner - seat.pivot) * seat.scale;
-        }
-
-        drawBranches!(target, {
-          for (final e in reading!.entries) e.key: contact(e.key, e.value),
-        });
-        pendingBranches = false;
       }
       final placement = reading?[owner];
       if (reading != null && owner != null && placement == null) continue;
