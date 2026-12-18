@@ -107,8 +107,28 @@ void main() {
         Rect.fromLTWH(x.toDouble(), y.toDouble(), w.toDouble(), h.toDouble()),
       ));
     }
-    expect(tiles, hasLength(9));
-    // 直接读取原图与九张高清页，裸树和四牌共用该对照。调用方已隔离树层。
+    expect(tiles, hasLength(10));
+    final forkIndex = (manifest['readingDetail'] as List).indexWhere(
+      (p) => p['id'] == 'central-fork',
+    );
+    expect(forkIndex, greaterThanOrEqualTo(0));
+    final (fork, rect) = tiles[forkIndex];
+    expect(rect, const Rect.fromLTWH(448, 392, 192, 192));
+    expect(fork.width / rect.width, greaterThanOrEqualTo(4.97));
+    expect(fork.height / rect.height, greaterThanOrEqualTo(4.97));
+    final rgba = (await fork.toByteData())!.buffer.asUint8List();
+    var covered = 0;
+    for (var y = 0; y < fork.height; y++) {
+      final v = rect.top + (y + .5) * rect.height / fork.height;
+      for (var x = 0; x < fork.width; x++) {
+        final u = rect.left + (x + .5) * rect.width / fork.width;
+        final a = rgba[(y * fork.width + x) * 4 + 3];
+        if ((u < 510 || u > 580 || v < 510) && a != 0) fail('补纹越入枝间叶片');
+        if ((u - 538).abs() < 4 && (v - 549).abs() < 4 && a > 200) covered++;
+      }
+    }
+    expect(covered, greaterThan(1200));
+    // 直接读取原图与十张高清页，裸树和四牌共用该对照。调用方已隔离树层。
     void drawSource(Canvas c) {
       c.drawImage(
         master,
