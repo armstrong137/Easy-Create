@@ -112,6 +112,7 @@ void main() {
     Future<void> check(String key, Size size, int dpr, double? zoom) async {
       final w = (size.width * dpr).round(), h = (size.height * dpr).round();
       Float64List? camera;
+      final windows = <String, Rect>{};
       late Map<String, Offset> joints;
       Future<Uint32List> render(String mode) async {
         final rec = PictureRecorder();
@@ -180,6 +181,11 @@ void main() {
               lowerRoot: canopy.port(9),
             ),
           );
+          if (mode == 'parchment') {
+            for (final entry in paths.entries) {
+              windows[entry.key] = entry.value.getBounds();
+            }
+          }
           expect(seats, hasLength(4));
           if (zoom == 0 && size.width == 900) {
             final gap =
@@ -325,6 +331,27 @@ void main() {
       }
       if (zoom != null && dpr == 3) {
         final pixels = await render('parchment');
+        if (key == '430-3x-near') {
+          // 批准图下章纸面 (120,900)、(173,900) 的 9×9 均值，避开字和亮边。
+          final paper = windows['chapter-b']!;
+          for (final side in [.18, .82]) {
+            final x = ((paper.left + paper.width * side) * dpr).round();
+            final y = (paper.center.dy * dpr).round();
+            for (var channel = 0; channel < 3; channel++) {
+              var total = 0;
+              for (var j = y - 4; j <= y + 4; j++) {
+                for (var i = x - 4; i <= x + 4; i++) {
+                  total += (pixels[j * w + i] >> (channel * 8)) & 255;
+                }
+              }
+              expect(
+                total / 81,
+                closeTo([203, 163, 113][channel], 12),
+                reason: '下章纸窗 $side 通道 $channel',
+              );
+            }
+          }
+        }
         for (var y = 0; y < h; y++) {
           for (var x = w - 3; x < w; x++) {
             expect(pixels[y * w + x] >> 24, 255);

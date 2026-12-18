@@ -2122,12 +2122,18 @@ class IllustratedArtAsset {
         // 单独合成章框，避免末端遮罩擦除下方的树皮和纸面。
         target.saveLayer(ui.Rect.fromPoints(xy[0], xy[2]), ui.Paint());
       }
-      target.drawVertices(
-        mesh,
-        ui.BlendMode.srcOver,
-        ui.Paint()..shader = shader,
-      );
-      if (placement != null && patch['pageId'] == 'paper' && usesWideChapters) {
+      final paperSurface =
+          placement != null && patch['pageId'] == 'paper' && usesWideChapters;
+      final paint = ui.Paint()..shader = shader;
+      if (paperSurface) {
+        // 仅校准纸窗底色，保留同页背景、木框和纸张纹理的透明度。
+        paint.colorFilter = const ui.ColorFilter.mode(
+          ui.Color(0xffd6c1af),
+          ui.BlendMode.modulate,
+        );
+      }
+      target.drawVertices(mesh, ui.BlendMode.srcOver, paint);
+      if (paperSurface) {
         // 纸面随木框开孔内凹，阴影沿同一纸窗裁切，标题与选中光留在上层。
         final window = ui.Path()..addPolygon(xy, true);
         final width = window.getBounds().shortestSide;
@@ -2253,6 +2259,20 @@ class IllustratedArtAsset {
             final path = ui.Path()..addPolygon(window, true);
             final bounds = path.getBounds();
             final radius = bounds.shortestSide * .035;
+            // 章牌仅在两侧渐亮，节牌保持环形选中光。
+            ui.Gradient? edge(ui.Color color) {
+              if (plaque['wideChapter'] != true) return null;
+              final clear = color.withAlpha(0);
+              return ui.Gradient.linear(
+                bounds.topCenter,
+                bounds.bottomCenter,
+                [clear, color, color, clear],
+                const [.1, .29, .71, .9],
+              );
+            }
+
+            final halo = edge(const ui.Color(0xdfff990e));
+            final line = edge(const ui.Color(0xffffef92));
             target.save();
             target.clipPath(path, doAntiAlias: false);
             // 不规则纸窗的内凹角不能把亮边带入正文。
@@ -2269,16 +2289,20 @@ class IllustratedArtAsset {
                   ui.BlurStyle.normal,
                   radius * .5,
                 )
-                ..color = const ui.Color(0xdfff990e),
+                ..color = const ui.Color(0xdfff990e)
+                ..shader = halo,
             );
             target.drawPath(
               path,
               ui.Paint()
                 ..style = ui.PaintingStyle.stroke
                 ..strokeWidth = radius * .65
-                ..color = const ui.Color(0xffffef92),
+                ..color = const ui.Color(0xffffef92)
+                ..shader = line,
             );
             target.restore();
+            halo?.dispose();
+            line?.dispose();
           }
           _drawLabel(
             target,
@@ -2434,7 +2458,9 @@ class IllustratedArtAsset {
                 )
                 ..pushStyle(
                   ui.TextStyle(
-                    color: const ui.Color(0xFF503522),
+                    color: usesWideChapters
+                        ? const ui.Color(0xff271b11)
+                        : const ui.Color(0xFF503522),
                     fontSize: font,
                   ),
                 )
