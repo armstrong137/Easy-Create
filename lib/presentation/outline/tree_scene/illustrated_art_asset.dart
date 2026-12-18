@@ -2267,6 +2267,23 @@ class IllustratedArtAsset {
             drawBranches != null &&
             placement != null) {
           start = ui.Offset.lerp(start, placement.pivot, maturity)!;
+          if (maturity > 0) {
+            // 原稿末端有斜切木桩。只在挂点之后沿木轴收掉截面，保留原横向遮罩。
+            final tip = ui.Gradient.linear(
+              placement.pivot,
+              placement.pivot + const ui.Offset(6, 2.7),
+              [
+                const ui.Color(0xffffffff),
+                const ui.Color(0xffffffff).withValues(alpha: 1 - maturity),
+              ],
+            );
+            target.drawPaint(
+              ui.Paint()
+                ..blendMode = ui.BlendMode.dstIn
+                ..shader = tip,
+            );
+            tip.dispose();
+          }
         }
         final mask = ui.Gradient.linear(
           joined
