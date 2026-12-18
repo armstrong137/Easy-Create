@@ -22,6 +22,9 @@ void main() {
       testWidgets('四牌转屏后按真实纸窗双击对应标签 $age', (tester) async {
         const root =
             'build/qa/fidelity-execution-baseline/paired-review/project';
+        const file = bool.fromEnvironment('TREE_FIDELITY_BRANCH_STUDY')
+            ? 'tree_branches.json'
+            : 'tree_art.json';
         const ids = {
           'chapter-a': 'c9',
           'chapter-b': 'c10',
@@ -39,7 +42,7 @@ void main() {
         ]) {
           final asset = (await tester.runAsync(
             () => IllustratedArtAsset.load(
-              '$root/tree_fidelity_$age/tree_art.json',
+              '$root/tree_fidelity_$age/$file',
               readingViewport: size,
               reuse: previous,
               read: (path) async =>

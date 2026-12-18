@@ -11,11 +11,16 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test('三龄复验包实际全景与同镜头对照，三种阅读镜头分别统计补绘', () async {
     const paired = bool.fromEnvironment('PAIRED_SUPPORT');
+    const branches = bool.fromEnvironment('TREE_FIDELITY_BRANCH_STUDY');
     const root = paired
         ? 'build/qa/fidelity-execution-baseline/paired-review/project'
         : 'build/qa/fidelity-execution-baseline/mobile-component-review-full-uv/project';
     final out = Directory(
-      paired ? 'build/qa/paired-full-uv' : 'build/qa/full-uv-views',
+      branches
+          ? 'build/qa/branch-full-uv'
+          : paired
+          ? 'build/qa/paired-full-uv'
+          : 'build/qa/full-uv-views',
     )..createSync(recursive: true);
     Future<ByteData> read(String path) async =>
         ByteData.sublistView(await File(path).readAsBytes());
@@ -59,7 +64,7 @@ void main() {
               continue;
             }
             final art = await IllustratedArtAsset.load(
-              '$dir/tree_art.json',
+              '$dir/${branches && !seed && view == FidelityReadingView.lowerPair ? "tree_branches" : "tree_art"}.json',
               read: read,
               loadReadingDetail: view != null,
               readingViewport: size,

@@ -1,5 +1,7 @@
 # AGENTS.md — 项目设计目标与开发架构
 
+2026-12-18 独立双牌工程可用 TREE_FIDELITY_BRANCH_STUDY 开启长按菜单里的承托构图对照。tree_branches.json 采用两种长托枝，按 122 高纸窗取景，标准 tree_art.json 及正式入口不变。
+
 2026-12-18 手机 compactReading 上章继续使用短托枝，下章独立使用 chapter-oak-support-v1 的开孔网格和底托。--phone-support 仅用于独立复验导出。宽屏和全景不解码该页。
 
 2026-12-18 独立双牌复验包增加 compactReading。竖屏放不下原四牌时，按同母稿短托枝网格和阅读地线重算四牌投影。只解码选中的章框，宽屏优先保留原构图，空间不足仍回退双牌。正式入口未切换。

@@ -116,7 +116,8 @@ _manifestReading(
     final paper = patches.singleWhere(
       (item) => item['id'] == plaque['paperPatchId'],
     );
-    final preferredScale = plaque['side'] == 'left'
+    final preferredScale =
+        plaque['side'] == 'left' && plaque['branchStudy'] != true
         ? _readingFrameWidth(viewport) / ringWidth
         : 122 / _patchBounds(paper).height;
     final availableHeight = viewport.height - 128;
@@ -178,7 +179,9 @@ _manifestReading(
       return null;
     }
     // 短托枝四牌还需为根盘留出底边。逐个挂点反算能容纳地线的最大倍率。
-    if (groundY != null && patches.any((p) => p['pageId'] == 'compact-left')) {
+    if (groundY != null &&
+        (plaques.first['branchStudy'] == true ||
+            patches.any((p) => p['pageId'] == 'compact-left'))) {
       for (final id in bounds.keys) {
         final distance = groundY - anchors[id]!.dy;
         final above = (pivots[id]!.dy - bounds[id]!.top) * scales[id]!;

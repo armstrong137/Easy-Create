@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 101,
+  "sourceVersionCount": 102,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -2889,6 +2889,34 @@
       "role": "手机四牌下章宽底橡木框候选，仅供独立复验",
       "runtimeReady": false,
       "referencedImages": []
+    },
+    {
+      "id": "chapter-slender-support-v1",
+      "path": "raw/chapter-slender-support-v1.png",
+      "sha256": "2719e898c0b5b60e7303d46f05f73c1ae1a8772508b391909ae100268023665f",
+      "bytes": 1698488,
+      "width": 1024,
+      "height": 1536,
+      "alpha": {
+        "zeroPixels": 1263570,
+        "alphaOnePixels": 19242,
+        "solidAtLeast240Pixels": 260368,
+        "total": 1572864,
+        "boundsAtAlpha8": [
+          32,
+          17,
+          1003,
+          1507
+        ]
+      },
+      "prompt": "raw/chapter-slender-support-v1.prompt.txt",
+      "promptSha256": "096759876356ef4227214d8143416d443d3fe9a0805f5c0a4f8933fb53d291d6",
+      "status": "qa_candidate",
+      "role": "参考构图上章窄框和长托枝，仅供独立复验",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/chapter-slender-support-reference.png"
+      ]
     }
   ],
   "knownRisks": [

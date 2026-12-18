@@ -96,6 +96,28 @@ void main() {
     );
   });
 
+  testWidgets('承托构图可切回标准阅读，不修改原清单', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: FidelityCandidatePreview(controls: true, branchStudy: true),
+      ),
+    );
+    final scene = find.byType(IllustratedArtTree);
+    for (final (label, file) in [
+      ('承托构图对照', 'tree_branches.json'),
+      ('恢复标准阅读', 'tree_art.json'),
+    ]) {
+      await tester.longPress(scene);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<IllustratedArtTree>(scene).manifest,
+        'tree_fidelity_candidate/$file',
+      );
+    }
+  });
+
   testWidgets('独立复验可切换树龄和镜头并收起菜单', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(home: FidelityCandidatePreview(controls: true)),

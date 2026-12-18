@@ -9,6 +9,7 @@ import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const paired = bool.fromEnvironment('PAIRED_SUPPORT');
+  const branches = bool.fromEnvironment('TREE_FIDELITY_BRANCH_STUDY');
   const longSupport = !paired && bool.fromEnvironment('LONG_SUPPORT');
   const root = longSupport
       ? 'build/qa/long-support'
@@ -19,7 +20,7 @@ void main() {
     final folder = longSupport
         ? (age == "candidate" ? "mature" : "middle")
         : "tree_fidelity_$age";
-    return "$root/$folder/tree_art.json";
+    return "$root/$folder/${branches ? 'tree_branches' : 'tree_art'}.json";
   }
 
   Future<ByteData> read(String path) async =>
@@ -172,7 +173,7 @@ void main() {
                 }
                 image.dispose();
                 await File(
-                  'build/qa/$age-${size.width.toInt()}-four.png',
+                  'build/qa/$age-${size.width.toInt()}-${branches ? "branches" : "four"}.png',
                 ).writeAsBytes(png!.buffer.asUint8List());
               }
             } finally {
@@ -187,7 +188,9 @@ void main() {
   }
   test('同帧四窗独立框、纸面、带树和文字逐像素核对', () async {
     final out = Directory(
-      paired
+      branches
+          ? 'build/qa/branch-support-views'
+          : paired
           ? 'build/qa/paired-support-views'
           : longSupport
           ? "$root-views"
@@ -210,7 +213,7 @@ void main() {
     for (final age in ['middle', 'candidate']) {
       final manifest = manifestFor(age);
       final data = jsonDecode(await File(manifest).readAsString());
-      if (paired) {
+      if (paired && !branches) {
         final compact = data['compactReading'];
         final frames = (compact['patches'] as List)
             .where((p) => p['id'] == 'chapter-a' || p['id'] == 'chapter-b')
@@ -280,6 +283,7 @@ void main() {
                         'left',
                         'left-upper-fade',
                         'lower-left',
+                        'slender-left',
                         'compact-left',
                         'oak-left',
                         'right',
@@ -329,7 +333,16 @@ void main() {
                   titles: labels,
                   paperPaths: paths,
                 );
+                if (branches &&
+                    view == FidelityReadingView.lowerPair &&
+                    size.height > size.width) {
+                  for (final seat in metrics.values) {
+                    expect(seat.paper.height, closeTo(122, .01));
+                    expect(seat.paper.width, greaterThanOrEqualTo(40));
+                  }
+                }
                 if (paired &&
+                    !branches &&
                     view == FidelityReadingView.lowerPair &&
                     size.height > size.width) {
                   final source = size.width < 900

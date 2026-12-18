@@ -1845,3 +1845,11 @@ build/qa/late/unfold.mp4 为 301 帧实绘，220-check.jpg 左旧右新，roll.j
 1. [批准承托图与手机四牌](oak-compare.png) 右为 Flutter 430×839 DPR3 缩览，拼图 SHA256 8A313D2A6406A6A4AB04D48A2C1769489D5CBFF2C64B0F6E98A7B871A636ECEF 。新增 chapter-oak-support-v1 源图和提示词已登记。内窗中央残留最高 alpha 2，使用实际开孔环网格。有效环宽 986、内窗高 809 源像素，360 宽按 151.2 × 809 ÷ 986 得到窗高约 124.1。下框色深、承托仍短；下一项先对比同阅读预算下框身与纸面面积，再决定是否重新制作，不以整体缩小规避可读性。
 2. 沿用上一节 -PairedSupport 导出及三文件测试，手机下章独立加载 oak-left。中龄下排实体挂点改至 (464,900)、(526,800)，修复 360 宽退回双牌。10 项 Flutter 专项、10 项 Node 导出回归通过，29 组原位零差，64 窗无残留、孔洞、遮盖或文字越界。全库合跑 407 通过、11 跳过，旧实时 3D 路径、成熟树安全边两项仍失败，见 build/qa/oak-suite.log。
 3. paired-review/G1-oak.apk 为独立调试签名 release 包，v2 签名及 43 项资源通过，G1-oak-source.zip 核验 92 文件，见 oak-verified.json。iOS 未编译，双端真机待测。
+
+### 2026-12-18 承托构图独立对照
+
+1. [批准图与承托对照](branches-compare.png) 左为参考，右为桌面 Flutter 430×839 DPR3 缩览。拼图 SHA256 F6439D9631EE83F4D9695542545CA5432B4CBF284D216F8619173E87376EF64D 。新上章框采自独立生成的 chapter-slender-support-v1，下章用已有长枝。上、下章环宽约 58.9、90.5，纸窗宽约 41.8、61.6，纸窗高均为 122，字号 19。DPR3 每源像素投影约 0.466、0.501 物理像素。此构图用于比较外露枝条和参考比例，不覆盖原 180 宽阅读门槛。右侧节牌仍较宽，冠叶比批准近景密，根部和挂点明暗仍有差距。
+2. 按 -PairedSupport 重建，包内增加 tree_branches.json。release 构建保留 TREE_FIDELITY_REVIEW_CONTROLS=true、TREE_FIDELITY_BUNDLED_MASTERS=true，另传 --dart-define=TREE_FIDELITY_BRANCH_STUDY=true。长按中龄或成熟画面选「承托构图对照」，再长按「恢复标准阅读」。同 G1-oak-source.zip 比较，中龄和成熟标准 tree_art.json 的 SHA256 未改变。
+3. 运行 flutter test --no-pub --dart-define=PAIRED_SUPPORT=true --dart-define=TREE_FIDELITY_BRANCH_STUDY=true tools/tree_scene/fidelity_candidate_preview_test.dart tools/tree_scene/fidelity_paper_pixels_test.dart tools/tree_scene/fidelity_reading_probe_test.dart tools/tree_scene/fidelity_full_uv_test.dart。16 项通过。菜单只测开关，实绘按文件加载。build/qa/branch-support-views 中 64 窗无残留、孔洞、遮盖、越界。branch-full-uv 中 29 组原位零差，只有自适应阅读使用对照清单。Node 导出回归 11 项通过。
+4. paired-review/G1-branches.apk 为调试签名独立 release 包，v2 与 47 项资源校验通过。G1-branches-source.zip 核验 96 文件，见 branches-verified.json。iOS 未编译，双端真机待测。
+5. 全库与保真合跑 408 通过、11 跳过，旧实时 3D 路径和成熟树安全边两项仍失败，见 build/qa/branch-suite.log。

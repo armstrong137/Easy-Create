@@ -255,6 +255,27 @@ test('长承托章框使用实像挂点和独立开孔网格', (t) => {
   }
 });
 
+test('承托构图两章均保留长枝和足够的纸窗采样', (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'tree-branches-'));
+  t.after(() => rmSync(out, {recursive: true, force: true}));
+  execFileSync(process.execPath, [
+    fileURLToPath(new URL('export-fidelity-reference-candidate.mjs', import.meta.url)),
+    out, '--branch-view',
+  ]);
+  for (const age of ['middle', 'mature']) {
+    const art = JSON.parse(readFileSync(join(out, age, 'tree_art.json')));
+    for (const plaque of art.plaques.slice(0, 2)) {
+      const frame = art.patches.find(p => p.id === plaque.id);
+      const paper = art.patches.find(p => p.id === plaque.paperPatchId);
+      const ys = paper.restXY.filter((_, i) => i % 2);
+      const height = Math.max(...ys) - Math.min(...ys);
+      assert.ok(height / .2 >= 122 * 3);
+      assert.ok((plaque.framePort[0] - plaque.readingBounds[0] - plaque.readingRingWidth) * 122 / height > 50);
+      assert.ok(frame.supportFade);
+    }
+  }
+});
+
 test('手机下章使用独立橡木框，窄屏纸面足高且挂点落在木质内', (t) => {
   const out = mkdtempSync(join(tmpdir(), 'tree-oak-'));
   t.after(() => rmSync(out, {recursive: true, force: true}));

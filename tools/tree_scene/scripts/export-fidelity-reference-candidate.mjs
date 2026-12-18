@@ -138,14 +138,16 @@ function frameGeometry(bytes, [seedX, seedY], taper) {
 
 const paired = process.argv.includes('--paired-support');
 const phone = process.argv.includes('--phone-support');
+const branches = process.argv.includes('--branch-view');
 const frames = [
-  paired || process.argv.includes('--long-support')
+  paired || branches || process.argv.includes('--long-support')
     ? {side: 'left', bytes: input('chapter-long-support-v1'), seed: [340, 507], join: [970, 1320]}
     : {side: 'left', bytes: input('chapter-compact-support-v1'), seed: [504, 687], join: [1022, 1040]},
   {side: 'right', bytes: input('section-compact-support-v1'), seed: [698, 673], join: [153, 1016]},
   ...(paired ? [{side: 'left', page: 'lower-left', bytes: input('chapter-paired-support-v1'), seed: [450, 700], join: [815, 1430]}] : []),
   ...(phone ? [{side: 'left', page: 'oak-left', bytes: input('chapter-oak-support-v1'), seed: [500, 600], join: [1158, 1130]}] : []),
-].map((frame, i) => ({...frame, ...frameGeometry(frame.bytes, frame.seed, paired && i === 0)}));
+  ...(branches ? [{side: 'left', page: 'slender-left', bytes: input('chapter-slender-support-v1'), seed: [300, 500], join: [910, 1420]}] : []),
+].map((frame, i) => ({...frame, ...frameGeometry(frame.bytes, frame.seed, (paired || branches) && i === 0)}));
 function fadeUpperSupport(frame) {
   const image = PNG.sync.read(frame.bytes);
   const [joinX, joinY] = frame.join;
@@ -220,7 +222,8 @@ for (const {age, sourceId, ports: registeredPorts} of candidates) {
     : null;
 
   for (const [i, id] of plaqueIds.entries()) {
-    const frame = frames[(paired || phone) && i === 1 ? 2 : i < 2 ? 0 : 1], [x, y] = registeredPorts[id].overview, [jx, jy] = frame.join;
+    const alternate = branches ? i === 0 : (paired || phone) && i === 1;
+    const frame = frames[alternate ? 2 : i < 2 ? 0 : 1], [x, y] = registeredPorts[id].overview, [jx, jy] = frame.join;
     const port = id + '-mother-port', u = x / body.width, v = y / body.height;
     ports.push({id: port, patchId: 'master', widthPx: 13, triangle: u >= v ? 0 : 1,
       barycentric: u >= v ? [1 - u, u - v, v] : [1 - v, u, v - u]});
@@ -233,9 +236,10 @@ for (const {age, sourceId, ports: registeredPorts} of candidates) {
     patch(id, i === 0 && upperPage ? upperPage.id : frame.page ?? frame.side,
       frame.pose.map(transform), frame.ring, frame.ringIndices, port);
     // 在源图坐标沿树皮走向收住托枝末端，纸窗和框身仍采样原图。
-    if (paired && i < 2) {
-      patches.at(-1).supportFade = (i === 0
+    if ((paired || branches) && i < 2) {
+      patches.at(-1).supportFade = (!alternate
         ? [[913, 1263], [1019, 1369]]
+        : branches ? [[855, 1360], [964, 1480]]
         : [[798, 1413], [837, 1452]]).map(transform);
     }
     plaques.push({id, side: frame.side, framePatchId: id, paperPatchId: paperId, supportPortId: port,

@@ -39,6 +39,7 @@ try {
     // 只继承同母稿的高清树体细节，旧中龄框专用的接头补绘不随新框加载。
     const pair = join(work, 'pair');
     run('reference-candidate', join(work, 'phone'), '--phone-support');
+    run('reference-candidate', join(work, 'branches'), '--branch-view');
     run('reference-candidate', pair, '--layered', '--ground-contact', '--middle-layers',
       '--reading-root-framing', '--paired-support');
     for (const [age, source] of [['middle', middle], ['mature', mature]]) {
@@ -69,15 +70,15 @@ try {
         const direction = left ? 1 : -1;
         patch.supportFade = [[x - direction * 9, y], [x + direction * 6, y]];
       }
-      const plaques = compact.plaques.map((plaque, i) => {
-        const [x, y] = anchors[i];
+      function attach(plaque, [x, y]) {
         for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
           if (body.data[((y + dy) * body.width + x + dx) * 4 + 3] < 230) {
-            throw Error(age + plaque.id + ' 手机挂点不在实体内');
+            throw Error(age + plaque.id + ' 阅读挂点不在实体内');
           }
         }
         return {...plaque, readingPort: [x, y]};
-      });
+      }
+      const plaques = compact.plaques.map((p, i) => attach(p, anchors[i]));
       art.compactReading = {patches, plaques};
       art.readingDetail = full.readingDetail.filter(tile => tile.id !== 'join-native-detail');
       for (const tile of art.readingDetail) {
@@ -87,6 +88,24 @@ try {
         cpSync(join(source, page.path), join(dir, page.path));
       }
       writeFileSync(file, JSON.stringify(art));
+      // 承托构图与标准阅读分开，复用同一份树体、纸面、节牌与高清补绘。
+      const study = join(work, 'branches', age);
+      const variant = JSON.parse(readFileSync(join(study, 'tree_art.json')));
+      const extra = variant.pages.find(p => p.id === 'slender-left');
+      cpSync(join(study, extra.path), join(dir, extra.path));
+      const {compactReading, ...scene} = art;
+      scene.pages = scene.pages.filter(p => !['compact-left', 'oak-left', 'lower-left'].includes(p.id));
+      scene.pages.push(extra);
+      scene.patches = scene.patches.map(p => variant.patches.find(q => q.id === p.id) ?? p);
+      const studyPorts = age === 'middle'
+        ? [[462, 400], [446, 920], [548, 402], [530, 794]]
+        : anchors;
+      scene.plaques = variant.plaques.map((p, i) => ({
+        ...attach(p, studyPorts[i]), branchStudy: true,
+      }));
+      const studyFile = join(dir, 'tree_branches.json');
+      writeFileSync(studyFile, JSON.stringify(scene));
+      auditFidelityArt(studyFile);
     }
   }
   for (const age of ['seedling', 'middle', 'candidate']) {

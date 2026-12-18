@@ -29,6 +29,7 @@ void main() {
     MaterialApp(
       debugShowCheckedModeBanner: false,
       home: FidelityCandidatePreview(
+        branchStudy: const bool.fromEnvironment('TREE_FIDELITY_BRANCH_STUDY'),
         age: age,
         view: view,
         background: background,
@@ -52,6 +53,7 @@ void main() {
 
 class FidelityCandidatePreview extends StatefulWidget {
   const FidelityCandidatePreview({
+    this.branchStudy = false,
     this.age = 'mature',
     this.view,
     this.background = const Color(0xFFF5EAD0),
@@ -64,6 +66,7 @@ class FidelityCandidatePreview extends StatefulWidget {
   });
 
   final String age;
+  final bool branchStudy;
   final FidelityReadingView? view;
   final Color background;
   final String? comparison;
@@ -82,16 +85,34 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
   late FidelityReadingView? _view = widget.view;
   late Color _background = widget.background;
   late String? _comparison = widget.comparison;
+  bool _branches = false;
 
   Future<void> _selectShot() async {
     final shot =
         await showDialog<
-          ({String age, FidelityReadingView? view, Color background})
+          ({
+            String age,
+            FidelityReadingView? view,
+            Color background,
+            bool branches,
+          })
         >(
           context: context,
           builder: (context) => SimpleDialog(
             title: const Text('魔树复验镜头'),
             children: [
+              if (widget.branchStudy && _age != 'seedling')
+                SimpleDialogOption(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    setState(() {
+                      _branches = !_branches;
+                      _view = FidelityReadingView.lowerPair;
+                      _comparison = null;
+                    });
+                  },
+                  child: Text(_branches ? '恢复标准阅读' : '承托构图对照'),
+                ),
               if (widget.bundledMasters)
                 for (final (mode, label) in [
                   ('master', '母稿直绘'),
@@ -122,6 +143,7 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
                     onPressed: () => Navigator.pop(context, (
                       age: age,
                       view: view,
+                      branches: false,
                       background: _background,
                     )),
                     child: Text('$name · $label'),
@@ -135,6 +157,7 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
                   onPressed: () => Navigator.pop(context, (
                     age: _age,
                     view: _view,
+                    branches: _branches,
                     background: color,
                   )),
                   child: Text(label),
@@ -144,6 +167,7 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
         );
     if (!mounted || shot == null) return;
     setState(() {
+      _branches = shot.branches;
       _age = shot.age;
       _view = shot.view;
       _background = shot.background;
@@ -152,11 +176,12 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
 
   @override
   Widget build(BuildContext context) {
+    final file = _branches ? 'tree_branches.json' : 'tree_art.json';
     final tree = IllustratedArtTree(
       manifest: switch (_age) {
         'seedling' => 'tree_fidelity_seedling/tree_art.json',
-        'middle' => 'tree_fidelity_middle/tree_art.json',
-        _ => 'tree_fidelity_candidate/tree_art.json',
+        'middle' => 'tree_fidelity_middle/$file',
+        _ => 'tree_fidelity_candidate/$file',
       },
       readingView: _age == 'seedling' ? null : _view,
       backgroundColor: _background,
