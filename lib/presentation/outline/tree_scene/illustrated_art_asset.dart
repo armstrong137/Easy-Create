@@ -1474,7 +1474,8 @@ class IllustratedArtAsset {
           return port;
         }
         final inner = _points(
-          vein[id == 'chapter-a' ? vein.length - 2 : 1] as List,
+          vein[id == 'chapter-a' ? vein.length - 2 : (usesWideChapters ? 2 : 1)]
+              as List,
         ).single;
         return port + (inner - seat.pivot) * seat.scale;
       }
@@ -1950,12 +1951,22 @@ class IllustratedArtAsset {
             _drawVein(target, vein);
           }
         }
+        // 右侧接枝伸入第三个木纹点，只在该接头附近渐隐，避免框尾悬在枝下。
+        final joined =
+            usesWideChapters &&
+            drawBranches != null &&
+            plaque?['side'] == 'right' &&
+            placement != null;
         // 幼干向左下倾斜，沿木轴收掉探出树干的框尾，成熟后恢复原画遮罩。
+        final start = _points(fade.first as List).single;
         final mask = ui.Gradient.linear(
-          _points(fade.first as List).single +
-              const ui.Offset(-16, -4) * youngJoin,
-          _points(fade.last as List).single +
-              const ui.Offset(-8, 2) * youngJoin,
+          joined
+              ? start + const ui.Offset(1, -2)
+              : start + const ui.Offset(-16, -4) * youngJoin,
+          joined
+              ? start + const ui.Offset(-5, 3)
+              : _points(fade.last as List).single +
+                    const ui.Offset(-8, 2) * youngJoin,
           const [ui.Color(0xFFFFFFFF), ui.Color(0x00FFFFFF)],
         );
         target.drawPaint(

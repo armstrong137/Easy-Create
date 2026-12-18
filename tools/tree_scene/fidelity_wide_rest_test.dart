@@ -59,6 +59,7 @@ void main() {
     Future<void> check(String key, Size size, int dpr, double? zoom) async {
       final w = (size.width * dpr).round(), h = (size.height * dpr).round();
       Float64List? camera;
+      late Map<String, Offset> joints;
       Future<Uint32List> render(String mode) async {
         final rec = PictureRecorder();
         final c = Canvas(rec);
@@ -89,7 +90,7 @@ void main() {
             },
             drawBranches: (c, ports, _) => twigs.drawSupports(
               c,
-              ports,
+              joints = ports,
               upperRoot: canopy.port(8),
               lowerRoot: canopy.port(9),
             ),
@@ -157,6 +158,33 @@ void main() {
           await File(
             '$out/$key-$mode.png',
           ).writeAsBytes(png!.buffer.asUint8List());
+        }
+        if (mode == 'transparent-scene' && key == '900-3x-near') {
+          // 同投影单画托枝，区分素材本身的低透明度边缘和框尾额外残留。
+          final branch = PictureRecorder();
+          twigs.drawSupports(
+            Canvas(branch)..transform(camera!),
+            joints,
+            upperRoot: canopy.port(8),
+            lowerRoot: canopy.port(9),
+          );
+          final picture = branch.endRecording();
+          final wood = await picture.toImage(w, h);
+          picture.dispose();
+          final pixels = (await wood.toByteData())!.buffer.asUint32List();
+          wood.dispose();
+          for (final (left, top) in [(2000, 1692), (2025, 2256)]) {
+            for (var x = left; x < left + 12; x++) {
+              expect(data[(top - 18) * w + x] >> 24, greaterThanOrEqualTo(200));
+              for (var y = top; y < top + 5; y++) {
+                expect(
+                  data[y * w + x] >> 24,
+                  pixels[y * w + x] >> 24,
+                  reason: '托枝下方残留 $x,$y',
+                );
+              }
+            }
+          }
         }
         img.dispose();
         return data;

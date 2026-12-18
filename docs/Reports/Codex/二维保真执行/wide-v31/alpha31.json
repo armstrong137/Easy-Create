@@ -1,0 +1,38 @@
+{
+  "v30-alpha": [
+    {
+      "x0": 2000,
+      "y0": 1692,
+      "minWood": 252,
+      "maxTail": 73,
+      "tailPixels": 60,
+      "reach": 2170
+    },
+    {
+      "x0": 2025,
+      "y0": 2256,
+      "minWood": 253,
+      "maxTail": 186,
+      "tailPixels": 60,
+      "reach": 2170
+    }
+  ],
+  "wide-rest/900-3x-near-transparent-scene": [
+    {
+      "x0": 2000,
+      "y0": 1692,
+      "minWood": 252,
+      "maxTail": 1,
+      "tailPixels": 2,
+      "reach": 2170
+    },
+    {
+      "x0": 2025,
+      "y0": 2256,
+      "minWood": 252,
+      "maxTail": 1,
+      "tailPixels": 6,
+      "reach": 2170
+    }
+  ]
+}
