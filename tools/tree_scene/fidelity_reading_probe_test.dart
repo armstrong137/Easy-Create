@@ -18,6 +18,62 @@ void main() {
   });
   birthTest();
   for (final age in ['middle', 'candidate']) {
+    if (const bool.fromEnvironment('PAIRED_SUPPORT')) {
+      testWidgets('四牌转屏后按真实纸窗双击对应标签 $age', (tester) async {
+        const root =
+            'build/qa/fidelity-execution-baseline/paired-review/project';
+        const ids = {
+          'chapter-a': 'c9',
+          'chapter-b': 'c10',
+          'section-a': 's1',
+          'section-b': 's2',
+        };
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        IllustratedArtAsset? previous;
+        addTearDown(() => previous?.dispose());
+        for (final size in [
+          const Size(360, 744),
+          const Size(756, 369),
+          const Size(430, 839),
+          const Size(900, 1280),
+        ]) {
+          final asset = (await tester.runAsync(
+            () => IllustratedArtAsset.load(
+              '$root/tree_fidelity_$age/tree_art.json',
+              readingViewport: size,
+              reuse: previous,
+              read: (path) async =>
+                  ByteData.sublistView(await File(path).readAsBytes()),
+            ),
+          ))!;
+          final hits = <String>[];
+          await tester.binding.setSurfaceSize(size);
+          await tester.pumpWidget(
+            FidelityReadingProbe(
+              asset: asset,
+              view: FidelityReadingView.lowerPair,
+              labelIds: ids,
+              onOpen: hits.add,
+            ),
+          );
+          previous?.dispose();
+          previous = asset;
+          final rec = PictureRecorder();
+          final seats = asset.drawReading(Canvas(rec), size);
+          rec.endRecording().dispose();
+          expect(seats.length, size.width > size.height ? 2 : 4);
+          for (final seat in seats.entries) {
+            hits.clear();
+            await tester.tapAt(seat.value.paper.center);
+            await tester.pump(const Duration(milliseconds: 80));
+            await tester.tapAt(seat.value.paper.center);
+            await tester.pump(const Duration(milliseconds: 350));
+            expect(hits, [ids[seat.key]], reason: '$size ${seat.key}');
+          }
+        }
+        await tester.pumpWidget(const SizedBox.shrink());
+      });
+    }
     testWidgets('两种方向逐窗双击并排除透明外角 $age', (tester) async {
       const base =
           'build/qa/fidelity-execution-baseline/mobile-component-review-short-landscape/project';

@@ -177,6 +177,21 @@ _manifestReading(
         frame.height > viewport.height - 128) {
       return null;
     }
+    // 短托枝四牌还需为根盘留出底边。逐个挂点反算能容纳地线的最大倍率。
+    if (groundY != null && patches.any((p) => p['pageId'] == 'compact-left')) {
+      for (final id in bounds.keys) {
+        final distance = groundY - anchors[id]!.dy;
+        final above = (pivots[id]!.dy - bounds[id]!.top) * scales[id]!;
+        if (distance > 0) {
+          projection = math.min(
+            projection,
+            (viewport.height - 81 - above) / distance,
+          );
+        }
+      }
+      if (projection < base) return null;
+      frame = envelope(projection);
+    }
     final placed = frames(projection).toList();
     for (var i = 0; i < placed.length; i++) {
       if (placed.take(i).any(placed[i].inflate(4).overlaps)) return null;
@@ -380,14 +395,53 @@ class IllustratedArtAsset {
             readingGroundY > canvas.height)) {
       throw const FormatException('阅读地线超出源稿画布');
     }
-    final patches = (data['patches'] as List).cast<Map<String, dynamic>>()
+    var patches = (data['patches'] as List).cast<Map<String, dynamic>>()
       ..sort((a, b) => (a['order'] as int).compareTo(b['order'] as int));
-    final plaques = (data['plaques'] as List).cast<Map<String, dynamic>>();
+    var plaques = (data['plaques'] as List).cast<Map<String, dynamic>>();
+    final optionalPages = <Object?>{};
+    final compact = data['compactReading'] as Map?;
+    if (compact != null) {
+      optionalPages.addAll(['left', 'lower-left', 'compact-left']);
+      if (readingView == FidelityReadingView.lowerPair &&
+          readingViewport != null &&
+          readingViewport.height > readingViewport.width &&
+          _manifestReading(
+                readingViewport,
+                canvas,
+                readingView,
+                patches,
+                plaques,
+                four: true,
+              ) ==
+              null) {
+        final replacements = {
+          for (final patch
+              in (compact['patches'] as List).cast<Map<String, dynamic>>())
+            patch['id']: patch,
+        };
+        final short = [
+          for (final patch in patches) replacements[patch['id']] ?? patch,
+        ];
+        final seats = (compact['plaques'] as List).cast<Map<String, dynamic>>();
+        if (_manifestReading(
+              readingViewport,
+              canvas,
+              readingView,
+              short,
+              seats,
+              groundY: readingGroundY,
+              four: true,
+            ) !=
+            null) {
+          patches = short;
+          plaques = seats;
+        }
+      }
+    }
     final activeReadingPlaques =
         readingViewport == null || readingViewport.isEmpty
         ? const <String>{}
         : _readingTitles(readingView).keys.toSet();
-    final optionalPages = <Object?>{};
     for (final plaque in plaques) {
       final support = plaque['readingSupportPatchId'];
       final framePage = plaque['readingFramePageId'];

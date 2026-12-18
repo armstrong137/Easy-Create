@@ -1831,3 +1831,11 @@ build/qa/late/unfold.mp4 为 301 帧实绘，220-check.jpg 左旧右新，roll.j
 2. 复用 -PairedSupport 导出。运行 flutter test --no-pub --dart-define=PAIRED_SUPPORT=true tools/tree_scene/fidelity_candidate_preview_test.dart tools/tree_scene/fidelity_paper_pixels_test.dart tools/tree_scene/fidelity_full_uv_test.dart。10 项通过。主工程菜单测试只核实切换，主工程未带独立素材会报告加载失败。文件直读实绘另测 900×1280、852×1204 四牌及 430×932、900×600 双牌，检查同帧纸窗、字号、留边、遮挡。29 组原位零差，56 窗框内残留、孔洞、遮盖、文字越界均为零。
 3. paired-review/G1-four.apk 为调试签名 release 包，v2 签名与 39 项资源已核验。G1-four-source.zip 共 88 文件，见 four-verified.json。独立入口与画笔源码哈希已对齐。iOS 未编译，双端真机待测。窄屏不能直接复用宽屏构图，上章框及长托枝向左占用约 315 逻辑像素，仍需在原阅读预算内另做短托枝构图。
 4. 全库与保真合跑 407 通过、11 跳过，旧实时 3D 路径和成熟树安全边两项仍失败，见 build/qa/four-suite.log。
+
+### 2026-12-18 手机四牌与根盘取景
+
+1. [批准承托图与 430×839 DPR3 竖屏四牌](phone4-ground.png) 左参考、右独立 Flutter 场景缩览，SHA256 35FCCD9FC59F192ECDED9D2AB3BC18352245C2D1EB30B1E65E4BF00C14B4BBD0 。同母稿短托枝原生框宽 868 像素，360/430 视口实测下章框为 151.2/180 逻辑像素。原上章长托枝向左需约 315 像素，保留给宽屏与单章镜头。手机两章暂共用短框，参考图中更小的木牌、更长的托枝、更明显的光向与根隙仍未复现。
+2. 执行 ./tools/tree_scene/scripts/stage-fidelity-full-uv.ps1 -PairedSupport，按两龄母稿核对各挂点周围 9×9 不透明度，选中短框时不加载长框。展开后的两份 compactReading 清单亦单独通过 auditFidelityArt。地线参与镜头倍率上限，优先保留上下安全边与根部，空间不足仍回退双牌。原中龄 430×932 底部 8 行最大 alpha 253，调整后按既有 alpha 8 边界核验，中龄母稿地线下仍有 alpha 1。
+3. 运行 flutter test --no-pub --dart-define=PAIRED_SUPPORT=true tools/tree_scene/fidelity_reading_probe_test.dart tools/tree_scene/fidelity_paper_pixels_test.dart tools/tree_scene/fidelity_full_uv_test.dart，10 项通过。两龄 360×744 → 756×369 → 430×839 → 900×1280 复用纹理并按纸窗中心双击，共 28 次映射到预设标签，未接数据库。64 窗残留、孔洞、遮盖与文字越界全零，29 组原位零差。导出回归 9 项通过。
+4. paired-review/G1-phone-four.apk 是独立调试签名 release 包，v2 签名及 41 项资源校验通过，G1-phone-four-source.zip 校验 90 文件，哈希见 phone-four-verified.json。iOS 未编译，真机待测。
+5. 全库与保真合跑 407 通过、11 跳过，旧实时 3D 路径和成熟树安全边两项仍失败，见 build/qa/phone-suite.log。

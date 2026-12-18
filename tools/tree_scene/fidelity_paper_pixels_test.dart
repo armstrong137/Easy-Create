@@ -102,12 +102,14 @@ void main() {
     expect(interior, 0);
   });
   if (paired) {
-    test('双章双节在宽屏共用阅读镜头，空间不足保留下方双牌', () async {
+    test('双章双节在手机和宽屏共用阅读镜头，短横屏保留下方双牌', () async {
       for (final age in ['middle', 'candidate']) {
         for (final size in [
           const Size(900, 1280),
           const Size(852, 1204),
           const Size(430, 932),
+          const Size(360, 744),
+          const Size(430, 839),
           const Size(900, 600),
         ]) {
           final art = await IllustratedArtAsset.load(
@@ -127,8 +129,8 @@ void main() {
             );
             final pic = rec.endRecording();
             try {
-              final wide = size.height >= 1200;
-              expect(seats.length, wide ? 4 : 2, reason: '$age $size');
+              final portrait = size.height > size.width;
+              expect(seats.length, portrait ? 4 : 2, reason: '$age $size');
               expect(paths.keys, unorderedEquals(seats.keys));
               for (final entry in seats.entries) {
                 final seat = entry.value;
@@ -150,12 +152,24 @@ void main() {
                   );
                 }
               }
-              if (wide) {
+              if (portrait) {
                 final image = await pic.toImage(
                   size.width.toInt(),
                   size.height.toInt(),
                 );
                 final png = await image.toByteData(format: ImageByteFormat.png);
+                if (size.width <= 430) {
+                  final rgba = (await image.toByteData())!;
+                  var bottom = 0;
+                  for (
+                    var i = rgba.lengthInBytes - image.width * 4 * 8 + 3;
+                    i < rgba.lengthInBytes;
+                    i += 4
+                  ) {
+                    bottom = math.max(bottom, rgba.getUint8(i));
+                  }
+                  expect(bottom, lessThan(8), reason: '$age $size 四牌阅读截断根盘');
+                }
                 image.dispose();
                 await File(
                   'build/qa/$age-${size.width.toInt()}-four.png',
@@ -255,6 +269,7 @@ void main() {
                         'left',
                         'left-upper-fade',
                         'lower-left',
+                        'compact-left',
                         'right',
                         'join-support',
                       ].contains(page['id']);
@@ -305,7 +320,10 @@ void main() {
                 if (paired &&
                     view == FidelityReadingView.lowerPair &&
                     size.height > size.width) {
-                  final chapter = (data["plaques"] as List).singleWhere(
+                  final source = size.width < 900
+                      ? data["compactReading"]
+                      : data;
+                  final chapter = (source["plaques"] as List).singleWhere(
                     (p) => p["id"] == "chapter-b",
                   );
                   final ring =
@@ -343,7 +361,10 @@ void main() {
               title = await capture('title');
           expect(
             paths.length,
-            view == null || size.width == 900
+            view == null ||
+                    (paired &&
+                        view == FidelityReadingView.lowerPair &&
+                        size.height > size.width)
                 ? 4
                 : view == FidelityReadingView.lowerPair
                 ? 2
@@ -437,7 +458,7 @@ void main() {
     await File(
       '${out.path}/results.json',
     ).writeAsString(const JsonEncoder.withIndent('  ').convert(rows));
-    expect(rows, hasLength(paired ? 56 : 48));
+    expect(rows, hasLength(paired ? 64 : 48));
     for (final row in rows) {
       for (final key in ['frame', 'holes', 'covered', 'escaped']) {
         expect(row[key], 0, reason: row.toString());

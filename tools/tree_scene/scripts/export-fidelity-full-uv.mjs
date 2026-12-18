@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
+import { PNG } from 'pngjs';
 
 const paired = process.argv[3] === '--paired-support';
 if (process.argv.length !== (paired ? 4 : 3)) throw Error('请指定三龄复验工程目录');
@@ -45,6 +46,35 @@ try {
       const art = JSON.parse(readFileSync(file));
       const full = JSON.parse(readFileSync(join(source, 'tree_art.json')));
       if (art.masterSha256 !== full.masterSha256) throw Error('补绘与母稿不一致');
+      // 手机使用同母稿的短托枝，保持完整开孔网格、原生纸窗和框宽。
+      const base = join(work, age);
+      const compact = JSON.parse(readFileSync(join(base, 'tree_art.json')));
+      const anchors = age === 'middle'
+        ? [[485, 425], [450, 900], [548, 420], [510, 850]]
+        : [[460, 535], [445, 1000], [530, 555], [530, 975]];
+      const body = PNG.sync.read(readFileSync(join(dir, 'master.png')));
+      const page = compact.pages.find(p => p.id === 'left');
+      cpSync(join(base, page.path), join(dir, 'compact-left.png'));
+      art.pages.push({...page, id: 'compact-left', path: 'compact-left.png'});
+      const patches = compact.patches.filter(p => p.id.startsWith('chapter-') || p.id.startsWith('section-'));
+      for (const patch of patches) {
+        if (patch.pageId === 'paper') continue;
+        const left = patch.id.startsWith('chapter-');
+        if (left) patch.pageId = 'compact-left';
+        const [x, y] = compact.plaques.find(p => p.id === patch.id).framePort;
+        const direction = left ? 1 : -1;
+        patch.supportFade = [[x - direction * 9, y], [x + direction * 6, y]];
+      }
+      const plaques = compact.plaques.map((plaque, i) => {
+        const [x, y] = anchors[i];
+        for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+          if (body.data[((y + dy) * body.width + x + dx) * 4 + 3] < 230) {
+            throw Error(age + plaque.id + ' 手机挂点不在实体内');
+          }
+        }
+        return {...plaque, readingPort: [x, y]};
+      });
+      art.compactReading = {patches, plaques};
       art.readingDetail = full.readingDetail.filter(tile => tile.id !== 'join-native-detail');
       for (const tile of art.readingDetail) {
         const page = full.pages.find(p => p.id === tile.id);
