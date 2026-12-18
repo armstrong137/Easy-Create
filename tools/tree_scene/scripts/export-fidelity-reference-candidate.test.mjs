@@ -604,3 +604,19 @@ test('根木补纹保护明脊与暗槽，保留同向和平地纹理', () => {
     assert.deepEqual([...tile.data.subarray(i, i + 4)], [v, v, v, 128]);
   }
 });
+
+test('横向供体暗槽不切断母稿竖向亮脊，平地仍保留暗槽', () => {
+  const base = new PNG({width: 96, height: 96});
+  const donor = new PNG({width: 96, height: 96});
+  for (let y = 0; y < 96; y++) for (let x = 0; x < 96; x++) {
+    const a = Math.abs(x - 48) <= 3 ? 160 : 100;
+    const b = Math.abs(y - 48) <= 3 ? 40 : 100;
+    base.data.set([a, a, a, 255], (y * 96 + x) * 4);
+    donor.data.set([b, b, b, 255], (y * 96 + x) * 4);
+  }
+  let tile;
+  readingTrunkDetail(base, donor, [0, 0, 96, 96], [96, 96],
+    (_, bytes) => { tile = PNG.sync.read(bytes); }, 'trunk-bridge', null, true);
+  assert.equal(tile.data[(48 * 96 + 48) * 4], 160);
+  assert.equal(tile.data[(48 * 96 + 28) * 4], 84);
+});

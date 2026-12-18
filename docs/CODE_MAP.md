@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-19 02:07:36　对应提交：974470bb 之后的工作区状态
+> 生成时间：2026-12-19 02:11:55　对应提交：795953e2 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     358
-  Nodes:     9,808
-  Edges:     32,729
-  DB Size:   43.27 MB
+  Files:     359
+  Nodes:     9,820
+  Edges:     32,759
+  DB Size:   43.31 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,127
-  constant        2,069
+  function        2,130
+  constant        2,077
   method          2,016
   import          1,588
   variable        1,020
   class           576
-  file            349
+  file            350
   enum_member     32
   type_alias      21
   enum            8
@@ -34,7 +34,7 @@ Nodes by Kind:
 
 Files by Language:
   dart            176
-  javascript      125
+  javascript      126
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (358 files):
+Project Structure (359 files):
 
 |-- .agents
 |   `-- skills
@@ -104,8 +104,10 @@ Project Structure (358 files):
 |   `-- Reports
 |       `-- Codex
 |           `-- 二维保真执行
-|               `-- wide-v77
-|                   `-- measure.cjs (javascript, 10 symbols)
+|               |-- wide-v77
+|               |   `-- measure.cjs (javascript, 10 symbols)
+|               `-- wide-v78
+|                   `-- measure.cjs (javascript, 11 symbols)
 |-- experiments
 |   `-- planet_3d_demo
 |       |-- android
@@ -371,7 +373,7 @@ Project Structure (358 files):
 |       |   |-- export-fidelity-middle-v3.mjs (javascript, 76 symbols)
 |       |   |-- export-fidelity-reference-candidate.mjs (javascript, 83 symbols)
 |       |   |-- export-fidelity-reference-candidate.test.mjs (javascript, 16 symbols)
-|       |   |-- export-fidelity-reference-layers.mjs (javascript, 16 symbols)
+|       |   |-- export-fidelity-reference-layers.mjs (javascript, 17 symbols)
 |       |   |-- export-fidelity-root-material-candidate.mjs (javascript, 66 symbols)
 |       |   |-- export-fidelity-root-neck-residual.mjs (javascript, 21 symbols)
 |       |   |-- export-fidelity-static-candidate.mjs (javascript, 89 symbols)

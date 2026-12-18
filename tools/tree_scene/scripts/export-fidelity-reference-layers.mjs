@@ -179,6 +179,11 @@ function ridge(values, index, offset) {
   return a * b > 0 ? Math.sign(a) * Math.min(Math.abs(a), Math.abs(b)) : 0;
 }
 
+// 合并各方向的补纹后，保护母稿最清楚的脊线，避免交叉纹理切断木纹。
+function ridgeGain(peak, delta) {
+  return peak * delta < 0 ? Math.max(0, Math.min(1, (25 - Math.abs(peak)) / 17)) : 1;
+}
+
 export function rebaseRootDetail(base, tile, [x0, y0, w, h]) {
   const {width, height, data} = tile;
   const xs = cubicAxis(width, x0, w, base.width);
@@ -212,7 +217,7 @@ export function rebaseRootDetail(base, tile, [x0, y0, w, h]) {
     }
     const residual = [0, 1, 2].map(c => data[i + c] - Math.round(sample(base, sx, sy, c)));
     const delta = residual[0] * .2126 + residual[1] * .7152 + residual[2] * .0722;
-    const gain = peak * delta < 0 ? Math.max(0, Math.min(1, (25 - Math.abs(peak)) / 17)) : 1;
+    const gain = ridgeGain(peak, delta);
     for (let c = 0; c < 3; c++) {
       data[i + c] = Math.min(255, Math.max(0, colors[i + c] + Math.round(gain * residual[c])));
     }
@@ -316,16 +321,17 @@ export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'r
       let detail;
       if (coherent) {
         // 只转移两侧都能确认的沟槽或脊线，单向台阶的明暗分界由母稿保留。
-        let relief = 0;
+        let relief = 0, peak = 0;
         for (const step of [1, width, width - 1, width + 1]) {
           const extra = ridge(grain, i / 4, 9 * step);
           const existing = ridge(baseLuma, i / 4, 9 * step);
+          if (Math.abs(existing) > Math.abs(peak)) peak = existing;
           // 母稿已有的起伏不重复叠加，方向冲突时保留原稿。
           if (extra * existing >= 0) {
             relief += Math.sign(extra) * Math.max(0, Math.abs(extra) - Math.abs(existing));
           }
         }
-        detail = 2 * relief / 9;
+        detail = 2 * relief / 9 * ridgeGain(peak, relief);
       } else {
         detail = rawLuma(i) - low / 9;
       }
