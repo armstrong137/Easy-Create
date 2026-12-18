@@ -28,7 +28,101 @@ class FidelityOpenTrunk {
     return FidelityOpenTrunk._(asset, pages[0], pages[1], pages[2], pages[3]);
   }
 
+  final details = <(Image, Rect)>[];
+  Future<void> loadDetails(
+    Future<Image> Function(String) image, {
+    bool coreOnly = false,
+  }) async {
+    final parts = [
+      if (!coreOnly) ('high', 135, 0, 620),
+      if (!coreOnly) ('low', 96, 980, 620),
+      ('core', 208, 524, 560),
+    ];
+    final pages = await Future.wait(
+      parts.map((part) => image('mature-open-${part.$1}-v1')),
+      cleanUp: (page) => page.dispose(),
+    );
+    for (final (i, (_, x, y, size)) in parts.indexed) {
+      details.add((
+        pages[i],
+        Rect.fromLTWH(
+          325 + x * 384 / donor.width,
+          365 + y * 640 / donor.height,
+          size * 384 / donor.width,
+          size * 640 / donor.height,
+        ),
+      ));
+    }
+  }
+
+  void clearDetails() {
+    for (final (image, _) in details) {
+      image.dispose();
+    }
+    details.clear();
+  }
+
+  void drawDetails(Canvas c) {
+    draw(c);
+    // 补绘只影响木干内部，三段在原稿重叠区内交接。
+    for (final (image, rect) in details) {
+      c.saveLayer(rect, Paint()..blendMode = BlendMode.srcATop);
+      c.drawImageRect(
+        image,
+        Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+        rect,
+        Paint()..filterQuality = FilterQuality.high,
+      );
+      void maskWith(Gradient mask) {
+        c.drawRect(
+          rect,
+          Paint()
+            ..shader = mask
+            ..blendMode = BlendMode.dstIn,
+        );
+        mask.dispose();
+      }
+
+      if (details.length > 1) {
+        const colors = [
+          Color(0x00ffffff),
+          Color(0xffffffff),
+          Color(0xffffffff),
+          Color(0x00ffffff),
+        ];
+        maskWith(
+          Gradient.linear(rect.centerLeft, rect.centerRight, colors, const [
+            0,
+            .12,
+            .88,
+            1,
+          ]),
+        );
+        maskWith(
+          Gradient.linear(
+            // 留出原始木干上下接片的交接带。
+            Offset(rect.center.dx, rect.top.clamp(384.0, 962.0)),
+            Offset(rect.center.dx, rect.bottom.clamp(384.0, 962.0)),
+            colors,
+            const [0, .1, .9, 1],
+          ),
+        );
+      } else {
+        maskWith(
+          Gradient.radial(
+            rect.center,
+            rect.width / 2,
+            const [Color(0xffffffff), Color(0x00ffffff)],
+            const [.73, 1],
+          ),
+        );
+      }
+      c.restore();
+    }
+  }
+
   void dispose() {
+    clearDetails();
     donor.dispose();
     upper.dispose();
     left.dispose();

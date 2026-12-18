@@ -24,6 +24,7 @@ enum _Source {
   master('母稿'),
   layers('分层'),
   trunk('木干'),
+  stem('精纹'),
   slim('窄框');
 
   const _Source(this.label);
@@ -51,6 +52,37 @@ class _ReviewState extends State<FidelityReviewApp> {
   FidelityOpenTrunk? trunk;
   ui.Image? master, support, reference;
   _Source source = _Source.detail;
+  bool loadingStem = false;
+  Future<void> nextSource(BuildContext context) async {
+    final next = _Source.values[(source.index + 1) % _Source.values.length];
+    if (next == _Source.stem) {
+      final wood = trunk!;
+      setState(() => loadingStem = true);
+      try {
+        await wood.loadDetails(image);
+      } catch (error) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('精纹加载失败 $error')));
+        }
+        return;
+      } finally {
+        if (mounted) {
+          setState(() => loadingStem = false);
+        } else {
+          wood.clearDetails();
+        }
+      }
+      if (!mounted) return;
+    }
+    if (source == _Source.stem) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        trunk?.clearDetails();
+      });
+    }
+    setState(() => source = next);
+  }
 
   // 原稿和地影在原生画布合成，确保与分层模式使用相同的栅格化路径。
   Future<ui.Image> composeReference() async {
@@ -226,11 +258,13 @@ class _ReviewState extends State<FidelityReviewApp> {
                     ReadingArtComparison(
                       showDetail:
                           source == _Source.detail ||
+                          source == _Source.stem ||
                           source == _Source.trunk ||
                           source == _Source.slim,
                       supportStudy: source == _Source.slim,
-                      matureCloseup:
-                          source == _Source.trunk || source == _Source.slim
+                      matureCloseup: source == _Source.stem
+                          ? trunk?.drawDetails
+                          : source == _Source.trunk || source == _Source.slim
                           ? trunk?.draw
                           : null,
                       master: source == _Source.master ? reference : null,
@@ -256,13 +290,11 @@ class _ReviewState extends State<FidelityReviewApp> {
                       top: 0,
                       left: 8,
                       child: TextButton(
-                        onPressed: () => setState(() {
-                          source =
-                              _Source.values[(source.index + 1) %
-                                  _Source.values.length];
-                        }),
+                        onPressed: loadingStem
+                            ? null
+                            : () => nextSource(context),
                         child: Text(
-                          source.label,
+                          loadingStem ? '载入中' : source.label,
                           style: const TextStyle(color: Color(0xff50351d)),
                         ),
                       ),

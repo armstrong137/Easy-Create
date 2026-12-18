@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-19 04:56:53　对应提交：3120616d 之后的工作区状态
+> 生成时间：2026-12-19 05:01:46　对应提交：8d657dfa 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,21 +13,21 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     362
-  Nodes:     9,898
-  Edges:     33,178
-  DB Size:   44.41 MB
+  Nodes:     9,903
+  Edges:     33,202
+  DB Size:   44.43 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   function        2,158
   constant        2,082
-  method          2,023
+  method          2,027
   import          1,615
   variable        1,020
   class           578
   file            353
-  enum_member     37
+  enum_member     38
   type_alias      21
   enum            9
   namespace       2
@@ -448,7 +448,7 @@ Project Structure (362 files):
 |       |-- fidelity_candidate_query_web.dart (dart, 2 symbols)
 |       |-- fidelity_canopy_visibility_test.dart (dart, 9 symbols)
 |       |-- fidelity_canopy.dart (dart, 12 symbols)
-|       |-- fidelity_composition_test.dart (dart, 24 symbols)
+|       |-- fidelity_composition_test.dart (dart, 22 symbols)
 |       |-- fidelity_current_review_safe_area_test.dart (dart, 9 symbols)
 |       |-- fidelity_deep_reading_test.dart (dart, 21 symbols)
 |       |-- fidelity_deep_reading.dart (dart, 9 symbols)
@@ -466,7 +466,7 @@ Project Structure (362 files):
 |       |-- fidelity_live_rest_test.dart (dart, 10 symbols)
 |       |-- fidelity_mesh_occlusion_test.dart (dart, 17 symbols)
 |       |-- fidelity_native_reading_detail_test.dart (dart, 23 symbols)
-|       |-- fidelity_open_trunk.dart (dart, 8 symbols)
+|       |-- fidelity_open_trunk.dart (dart, 13 symbols)
 |       |-- fidelity_outline_reading_test.dart (dart, 20 symbols)
 |       |-- fidelity_outline_reading.dart (dart, 22 symbols)
 |       |-- fidelity_paper_pixels_test.dart (dart, 21 symbols)
@@ -477,7 +477,7 @@ Project Structure (362 files):
 |       |-- fidelity_reference_detail_test.dart (dart, 11 symbols)
 |       |-- fidelity_reference_rest_test.dart (dart, 10 symbols)
 |       |-- fidelity_review_app_test.dart (dart, 53 symbols)
-|       |-- fidelity_review_app.dart (dart, 42 symbols)
+|       |-- fidelity_review_app.dart (dart, 44 symbols)
 |       |-- fidelity_review_gestures_test.dart (dart, 11 symbols)
 |       |-- fidelity_sapling_crown_test.dart (dart, 14 symbols)
 |       |-- fidelity_sapling_test.dart (dart, 17 symbols)

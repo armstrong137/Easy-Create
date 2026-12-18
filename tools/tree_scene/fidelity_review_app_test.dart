@@ -44,6 +44,7 @@ void main() {
     const size = Size(430, 839);
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
+    var stemLoads = 0;
     tester.binding.defaultBinaryMessenger.setMockMessageHandler(
       'flutter/assets',
       (data) async {
@@ -51,6 +52,9 @@ void main() {
           data!.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
         );
         if (!path.startsWith('tree_fidelity_candidate/')) return null;
+        if (RegExp(r'mature-open-(high|low|core)-v1').hasMatch(path)) {
+          stemLoads++;
+        }
         return ByteData.sublistView(File('$root/$path').readAsBytesSync());
       },
     );
@@ -190,7 +194,32 @@ void main() {
             await tester.pumpAndSettle();
             expect(find.text('木干'), findsOneWidget);
           }
-          final slim = await switchTo('木干', '窄框');
+          final previousLoads = stemLoads;
+          await tester.tap(find.text('木干'));
+          for (var i = 0; i < 300 && find.text('精纹').evaluate().isEmpty; i++) {
+            await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 10)),
+            );
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+          await tester.pumpAndSettle();
+          final stem = await capture('精纹');
+          expect(stemLoads - previousLoads, 3);
+          var changed = 0;
+          for (var i = width * 64 * 3; i < stem.length - width * 64 * 3; i++) {
+            if (stem[i] != trunk[i]) changed++;
+          }
+          expect(changed, greaterThan(0));
+          if (size == const Size(430, 839)) {
+            await tester.tap(find.text('全景'));
+            await tester.pumpAndSettle();
+            expect(current().overview, 1);
+            await capture('精纹', filename: '精纹全景');
+            await tester.tap(find.text('返回章节'));
+            await tester.pumpAndSettle();
+            expect(current().overview, 0);
+          }
+          final slim = await switchTo('精纹', '窄框');
           final liveSlim = current();
           expect(
             liveSlim.treeOrigin,

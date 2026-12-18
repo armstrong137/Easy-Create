@@ -67,85 +67,18 @@ void main() {
         (id) => load(id, dir: raw),
       );
       addTearDown(trunk.dispose);
-      final tiles = <(Image, Rect)>[];
       const density = 900 * 6 / 1088;
       if (detailCore) {
-        for (final (id, x, y, size) in [
-          if (stem) ('high', 135, 0, 620),
-          if (stem) ('low', 96, 980, 620),
-          ('core', 208, 524, 560),
-        ]) {
-          final image = await load('mature-open-$id-v1', dir: raw);
-          addTearDown(image.dispose);
-          final rect = Rect.fromLTWH(
-            325 + x * 384 / trunk.donor.width,
-            365 + y * 640 / trunk.donor.height,
-            size * 384 / trunk.donor.width,
-            size * 640 / trunk.donor.height,
-          );
+        await trunk.loadDetails((id) => load(id, dir: raw), coreOnly: !stem);
+        expect(trunk.details, hasLength(stem ? 3 : 1));
+        for (final (image, rect) in trunk.details) {
           expect(image.width / rect.width, greaterThanOrEqualTo(density));
           expect(image.height / rect.height, greaterThanOrEqualTo(density));
-          tiles.add((image, rect));
         }
       }
       drawOpen = (c) {
         calls++;
-        trunk.draw(c);
-        // 补绘只影响木干内部，三段在原稿重叠区内交接。
-        for (final (image, rect) in tiles) {
-          c.saveLayer(rect, Paint()..blendMode = BlendMode.srcATop);
-          c.drawImageRect(
-            image,
-            Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
-            rect,
-            Paint()..filterQuality = FilterQuality.high,
-          );
-          void maskWith(Gradient mask) {
-            c.drawRect(
-              rect,
-              Paint()
-                ..shader = mask
-                ..blendMode = BlendMode.dstIn,
-            );
-            mask.dispose();
-          }
-
-          if (stem) {
-            const colors = [
-              Color(0x00ffffff),
-              Color(0xffffffff),
-              Color(0xffffffff),
-              Color(0x00ffffff),
-            ];
-            maskWith(
-              Gradient.linear(rect.centerLeft, rect.centerRight, colors, const [
-                0,
-                .12,
-                .88,
-                1,
-              ]),
-            );
-            maskWith(
-              Gradient.linear(
-                // 留出原始木干上下接片的交接带。
-                Offset(rect.center.dx, rect.top.clamp(384.0, 962.0)),
-                Offset(rect.center.dx, rect.bottom.clamp(384.0, 962.0)),
-                colors,
-                const [0, .1, .9, 1],
-              ),
-            );
-          } else {
-            maskWith(
-              Gradient.radial(
-                rect.center,
-                rect.width / 2,
-                const [Color(0xffffffff), Color(0x00ffffff)],
-                const [.73, 1],
-              ),
-            );
-          }
-          c.restore();
-        }
+        trunk.drawDetails(c);
       };
       final rec = PictureRecorder();
       drawOpen(Canvas(rec));
@@ -153,7 +86,7 @@ void main() {
       if (detailCore) {
         final region = stem
             ? const Rect.fromLTWH(325, 365, 384, 640)
-            : tiles.single.$2;
+            : trunk.details.single.$2;
         final height = stem ? 900 : 540;
         final rows = stem
             ? (region.height * density).ceil()
