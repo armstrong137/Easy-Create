@@ -13,7 +13,12 @@ void main() {
     const root =
         'build/qa/fidelity-execution-baseline/wide-rest-review/project/tree_fidelity_candidate';
     const fringe = bool.fromEnvironment('FRINGE_STUDY');
-    const out = fringe ? 'build/qa/composition-fringe' : 'build/qa/composition';
+    const open = bool.fromEnvironment('OPEN_TRUNK_STUDY');
+    const out = open
+        ? 'build/qa/open98'
+        : fringe
+        ? 'build/qa/composition-fringe'
+        : 'build/qa/composition';
     Directory(out).createSync(recursive: true);
     Future<ByteData> read(String key) async =>
         ByteData.sublistView(await File(key).readAsBytes());
@@ -21,7 +26,7 @@ void main() {
       'LXGWWenKai',
     )..addFont(read('assets/fonts/LXGWWenKaiLite-Medium.ttf'))).load();
     final layout = jsonDecode(File('$root/art_layout.json').readAsStringSync());
-    const scene = fringe
+    const scene = !open && fringe
         ? 'build/qa/direct-grain/tree_fidelity_candidate/tree_fringe.json'
         : '$root/tree_soil.json';
     final art = await IllustratedArtAsset.load(
@@ -33,10 +38,10 @@ void main() {
     addTearDown(art.dispose);
     expect(art.usesWideChapters, isTrue);
     await art.prepareReadingFrames();
-    Future<Image> load(String id) async {
+    Future<Image> load(String id, {String dir = root}) async {
       final path = id.endsWith('.png') ? id : '$id.png';
       final codec = await instantiateImageCodec(
-        await File('$root/$path').readAsBytes(),
+        await File('$dir/$path').readAsBytes(),
       );
       final img = (await codec.getNextFrame()).image;
       codec.dispose();
@@ -46,6 +51,130 @@ void main() {
 
     final tree = await load('master');
     final canopy = FidelityCanopy(layout['matureChapterAddress']);
+    void Function(Canvas)? drawOpen;
+    if (open) {
+      const raw = 'assets/source/magic_tree/fidelity_v1/raw';
+      // 仅复核成熟阅读近景；不替代成长网格或整树全景。
+      final donor = await load('mature-open-trunk-v1.png', dir: raw);
+      final upper = await load('mature-open-upper-v1.png', dir: raw);
+      final left = await load('mature-left-airy-v1.png', dir: raw);
+      final right = await load('mature-right-airy-v1.png', dir: raw);
+      final ground = await load('ground-contact');
+      drawOpen = (Canvas c) {
+        final paint = Paint()..filterQuality = FilterQuality.high;
+        c.drawImage(ground, const Offset(0, 1278), paint);
+        c.drawImage(tree, Offset.zero, paint);
+        const band = Rect.fromLTRB(0, 0, 1088, 1005);
+        final mask = Gradient.linear(
+          band.topCenter,
+          band.bottomCenter,
+          const [Color(0xffffffff), Color(0x00ffffff)],
+          const [.925, 1],
+        );
+        c.drawRect(
+          band,
+          Paint()
+            ..shader = mask
+            ..blendMode = BlendMode.dstOut,
+        );
+        final upperRect = Rect.fromLTWH(
+          325,
+          403 - 384 * upper.height / upper.width,
+          384,
+          384 * upper.height / upper.width,
+        );
+        final seam = Gradient.linear(
+          const Offset(0, 365),
+          const Offset(0, 403),
+          const [Color(0xffffffff), Color(0x00ffffff)],
+        );
+        c.saveLayer(upperRect, Paint()..blendMode = BlendMode.plus);
+        c.drawImageRect(
+          upper,
+          Offset.zero & Size(upper.width.toDouble(), upper.height.toDouble()),
+          upperRect,
+          paint,
+        );
+        c.drawRect(
+          upperRect,
+          Paint()
+            ..shader = seam
+            ..blendMode = BlendMode.dstIn,
+        );
+        c.restore();
+        const dst = Rect.fromLTWH(320, 365, 384, 640);
+        c.saveLayer(dst, Paint()..blendMode = BlendMode.plus);
+        c.drawImageRect(
+          donor,
+          Offset.zero & Size(donor.width.toDouble(), donor.height.toDouble()),
+          dst,
+          paint,
+        );
+        c.drawRect(
+          dst,
+          Paint()
+            ..shader = seam
+            ..blendMode = BlendMode.dstOut,
+        );
+        seam.dispose();
+        c.drawRect(
+          dst,
+          Paint()
+            ..shader = mask
+            ..blendMode = BlendMode.dstIn,
+        );
+        c.restore();
+        mask.dispose();
+        paint.blendMode = BlendMode.dstOver;
+        c.drawImageRect(
+          left,
+          Offset.zero & Size(left.width.toDouble(), left.height.toDouble()),
+          const Rect.fromLTWH(195, 383, 405, 202.5),
+          paint,
+        );
+        c.drawImageRect(
+          right,
+          Offset.zero & Size(right.width.toDouble(), right.height.toDouble()),
+          const Rect.fromLTWH(535, 452, 310, 310),
+          paint,
+        );
+      };
+      final rec = PictureRecorder();
+      drawOpen(Canvas(rec));
+      final pic = rec.endRecording();
+      final body = await pic.toImage(1088, 1446);
+      pic.dispose();
+      final bytes = (await body.toByteData())!;
+      body.dispose();
+      // 在同一母稿坐标内统计两侧留白，排除枝牌、背景和树根。
+      final base = (await tree.toByteData())!;
+      final report = <String, List<int>>{};
+      for (final x in [260, 640]) {
+        final counts = [0, 0];
+        for (int y = 440; y < 900; y++) {
+          for (int u = x; u < x + 160; u++) {
+            final i = (y * 1088 + u) * 4 + 3;
+            if (base.getUint8(i) < 128) counts[0]++;
+            if (bytes.getUint8(i) < 128) counts[1]++;
+          }
+        }
+        expect(counts.last, greaterThan(counts.first));
+        report['$x'] = counts;
+      }
+      await File('$out/space.json').writeAsString(jsonEncode(report));
+      for (final point in canopy.trunkPorts) {
+        final at = 4 * (point.dy.round() * 1088 + point.dx.round());
+        expect(
+          bytes.getUint8(at + 3),
+          greaterThanOrEqualTo(240),
+          reason: '木轴挂点 $point',
+        );
+      }
+      // 两张接片的手机三倍密度采样预算，宽屏仅作构图预览。
+      for (final image in [donor, upper]) {
+        expect(image.width / 384, greaterThanOrEqualTo(430 * 6 / 1088));
+      }
+    }
     final matched = await FidelityTwigs.branchBark(
       tree,
       await load('plaque-support-sheet-v1'),
@@ -92,6 +221,9 @@ void main() {
           Canvas(rec)..scale(3),
           size,
           supportStudy: study,
+          drawCurrentTree: drawOpen == null
+              ? null
+              : (age: 1.0, ports: const {}, draw: drawOpen),
           paperPaths: paths,
           chapterPort: canopy.port(9),
           drawBranches: (c, ports, m) => twigs.drawSupports(
