@@ -131,7 +131,8 @@ _manifestReading(
       (item) => item['id'] == plaque['paperPatchId'],
     );
     final preferredScale =
-        plaque['side'] == 'left' && plaque['branchStudy'] != true
+        plaque['side'] == 'left' &&
+            (plaque['branchStudy'] != true || plaque['wideChapter'] == true)
         ? _readingFrameWidth(viewport) / ringWidth
         : 122 / _patchBounds(paper).height;
     final availableHeight = viewport.height - 128;
@@ -152,6 +153,49 @@ _manifestReading(
   });
   ui.Rect envelope(double projection) =>
       frames(projection).reduce((a, b) => a.expandToInclude(b));
+  if (four && currentPorts == null && plaques.first['wideChapter'] == true) {
+    // 独立高清四牌试件以章框实宽定标，短托枝从各自实体挂点接到框底。
+    final projection = base * 2;
+    final rects = Map.fromIterables(bounds.keys, frames(projection));
+    final lower = rects['chapter-b']!;
+    final upper = rects['chapter-a']!;
+    final right = rects['section-b']!;
+    final leftWidth = math.max(lower.width, upper.width);
+    final rightWidth = math.max(right.width, rects['section-a']!.width);
+    final gap = math.min(120.0, viewport.width - leftWidth - rightWidth - 12);
+    if (gap < 8 || lower.height + upper.height + 16 > viewport.height - 128) {
+      return null;
+    }
+    final edge = lower.center.dx + leftWidth / 2 + gap + rightWidth / 2;
+    void move(String id, double center, double bottom) {
+      final r = rects[id]!;
+      anchors[id] =
+          anchors[id]! +
+          ui.Offset(center - r.center.dx, bottom - r.bottom) / projection;
+    }
+
+    move('chapter-a', lower.center.dx, lower.top - 16);
+    move('section-b', edge, lower.bottom);
+    move('section-a', edge, lower.bottom - right.height - 16);
+    final frame = envelope(projection);
+    if (frame.height > viewport.height - 128) return null;
+    return (
+      scale: projection,
+      origin: viewport.center(ui.Offset.zero) - frame.center,
+      placements: {
+        for (final id in bounds.keys)
+          id: (
+            support: 1.0,
+            reveal: null,
+            joint: null,
+            pivot: pivots[id]!,
+            scale: scales[id]! / projection,
+            shift: anchors[id]! - pivots[id]!,
+          ),
+      },
+      frameBounds: bounds,
+    );
+  }
   if (four) {
     // 上排挂点之间的距离随倍率增大。最小倍率已超宽时直接回到双牌。
     const left = 'chapter-a', right = 'section-a';
@@ -337,6 +381,9 @@ _manifestReading(
   }
   return (scale: scale, origin: origin);
 }
+
+double _readingFontSize(Map<String, dynamic> plaque) =>
+    plaque['wideChapter'] == true ? 28 : 19;
 
 double _readingFrameWidth(ui.Size viewport) =>
     math.min(viewport.width * .42, 180);
@@ -1130,7 +1177,7 @@ class IllustratedArtAsset {
       sizes[id] = (
         frame: projected.shift(screenShift),
         paper: project(paper).shift(screenShift),
-        fontSize: 19,
+        fontSize: _readingFontSize(plaque),
       );
     }
     if (chapterPort != null && sizes.isNotEmpty) {
@@ -1245,7 +1292,7 @@ class IllustratedArtAsset {
       drawCurrentTree: drawCurrentTree,
       devicePixelRatio: devicePixelRatio,
       drawBranches: drawBranches,
-      readingFont: 19 / projection,
+      readingProjection: projection,
       showDetail: showDetail && overview < 1,
       overview: overview,
       showRootGlow: showRootGlow,
@@ -1281,7 +1328,7 @@ class IllustratedArtAsset {
     CurrentReadingTree? drawCurrentTree,
     double devicePixelRatio = 1,
     ReadingBranches? drawBranches,
-    double? readingFont,
+    double? readingProjection,
     bool showDetail = false,
     double overview = 0,
     bool showRootGlow = false,
@@ -1815,9 +1862,11 @@ class IllustratedArtAsset {
             title,
             _boundPoints(plaque['textBindings'] as List, xy, indices),
             window,
-            readingFont == null || placement == null
+            readingProjection == null || placement == null
                 ? null
-                : readingFont / placement.scale,
+                : _readingFontSize(plaque) /
+                      readingProjection /
+                      placement.scale,
           );
         }
       }

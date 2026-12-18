@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 108,
+  "sourceVersionCount": 110,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -3082,6 +3082,62 @@
       "runtimeReady": false,
       "referencedImages": [
         "review-inputs/mature-ground-soil-reference.png"
+      ]
+    },
+    {
+      "id": "chapter-wide-upper-v1",
+      "path": "raw/chapter-wide-upper-v1.png",
+      "sha256": "65e1652dee5b85ef4b21ab16e599b544a434b3b5e555ede18bfb2016b32b9df3",
+      "bytes": 2204762,
+      "width": 1024,
+      "height": 1536,
+      "alpha": {
+        "zeroPixels": 1058496,
+        "alphaOnePixels": 38110,
+        "solidAtLeast240Pixels": 444095,
+        "total": 1572864,
+        "boundsAtAlpha8": [
+          50,
+          47,
+          967,
+          1453
+        ]
+      },
+      "prompt": "raw/chapter-wide-upper-v1.prompt.txt",
+      "promptSha256": "9ce630c73196685f20ae2554f951cb5c47d1bc5ed59620281cb2e3d9fdcc1a76",
+      "status": "qa_candidate",
+      "role": "高清短托枝上章框",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/chapter-wide-reference.png"
+      ]
+    },
+    {
+      "id": "chapter-wide-lower-v1",
+      "path": "raw/chapter-wide-lower-v1.png",
+      "sha256": "8abbf07bcb963aa5bd28745e8a01ca4f8470dbec131ed3de4ab2ecb4937ec41c",
+      "bytes": 2242948,
+      "width": 1024,
+      "height": 1536,
+      "alpha": {
+        "zeroPixels": 1062957,
+        "alphaOnePixels": 32018,
+        "solidAtLeast240Pixels": 442457,
+        "total": 1572864,
+        "boundsAtAlpha8": [
+          107,
+          24,
+          934,
+          1472
+        ]
+      },
+      "prompt": "raw/chapter-wide-lower-v1.prompt.txt",
+      "promptSha256": "357a443bf463a60f603d96fc1de191a36a40a28aa3043246b4bb2c76f02b6f3a",
+      "status": "qa_candidate",
+      "role": "高清短托枝下章框",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/chapter-wide-upper-v1.png"
       ]
     }
   ],

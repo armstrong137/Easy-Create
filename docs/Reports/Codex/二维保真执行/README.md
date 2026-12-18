@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 高清双章框实宽复验
+
+按十倍速度目标并行推进，保留全部画质和验收要求。新增两张透明章框候选，独立导出 --branch-view --wide-chapters 以实框宽度布局成熟树四牌。上下框有效源宽 764、746 像素。360、430、900 宽视口 DPR3 实绘章框宽分别为 151.2、180、180 逻辑像素，章标题字号 28。接头外观、跨龄动态及整体视觉仍待验，未切换正式入口或 V20 包。G1、A2 未通过，双端真机待测。复跑 flutter test --no-pub tools/tree_scene/fidelity_wide_chapters_test.dart，测试自动调用 Node 导出候选，生成 build/qa/wide-{360,430,900}.png。对照图和实测数据见 wide-chapters 目录。
+
 ### 2026-12-18 同帧接枝指令复用
 
 独立复验 V20 后冠分层在树体坐标中录制当帧接枝指令，两个互补裁区复用同一份指令，设备投影单独用于抗锯齿。16 窗回调合计从 32 次降至 16 次，15 张 PNG 和两份像素统计与 V19 哈希相同。25 项回归通过。仍需两次裁区绘制，真机耗时未测。正式入口未切换，G1、A2 未过。复跑 flutter test --no-pub tools/tree_scene/fidelity_live_outline_test.dart tools/tree_scene/fidelity_review_app_test.dart。live-once-v20 下 comparison.json 对照 build/qa 下同名输出，branch-calls 两份记录按章号统计单次场景绘制的接枝回调次数。独立包 build/qa/fidelity-execution-baseline/live-review/G1-live-once-v20.apk。

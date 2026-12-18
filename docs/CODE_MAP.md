@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 20:26:07　对应提交：2030eb2 之后的工作区状态
+> 生成时间：2026-12-18 20:35:18　对应提交：49355a7 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     352
-  Nodes:     9,601
-  Edges:     31,746
+  Files:     353
+  Nodes:     9,620
+  Edges:     31,812
   DB Size:   41.98 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,061
-  constant        2,020
+  function        2,067
+  constant        2,021
   method          2,001
-  import          1,529
+  import          1,540
   variable        1,010
   class           574
-  file            343
+  file            344
   enum_member     32
   type_alias      21
   enum            8
   namespace       2
 
 Files by Language:
-  dart            172
+  dart            173
   javascript      123
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (352 files):
+Project Structure (353 files):
 
 |-- .agents
 |   `-- skills
@@ -175,7 +175,7 @@ Project Structure (352 files):
 |   |   |   `-- starfield.dart (dart, 31 symbols)
 |   |   |-- outline
 |   |   |   |-- tree_scene
-|   |   |   |   |-- illustrated_art_asset.dart (dart, 69 symbols)
+|   |   |   |   |-- illustrated_art_asset.dart (dart, 72 symbols)
 |   |   |   |   |-- illustrated_art_tree.dart (dart, 27 symbols)
 |   |   |   |   |-- illustrated_tree_camera_layout.dart (dart, 15 symbols)
 |   |   |   |   |-- illustrated_tree_growth.dart (dart, 7 symbols)
@@ -362,7 +362,7 @@ Project Structure (352 files):
 |       |   |-- export-fidelity-mature-side-roots.mjs (javascript, 20 symbols)
 |       |   |-- export-fidelity-middle-rear-canopy-detail.mjs (javascript, 54 symbols)
 |       |   |-- export-fidelity-middle-v3.mjs (javascript, 76 symbols)
-|       |   |-- export-fidelity-reference-candidate.mjs (javascript, 82 symbols)
+|       |   |-- export-fidelity-reference-candidate.mjs (javascript, 83 symbols)
 |       |   |-- export-fidelity-reference-candidate.test.mjs (javascript, 12 symbols)
 |       |   |-- export-fidelity-reference-layers.mjs (javascript, 9 symbols)
 |       |   |-- export-fidelity-root-material-candidate.mjs (javascript, 66 symbols)
@@ -475,6 +475,7 @@ Project Structure (352 files):
 |       |-- fidelity_transparent_candidate_test.dart (dart, 7 symbols)
 |       |-- fidelity_twigs_test.dart (dart, 11 symbols)
 |       |-- fidelity_twigs.dart (dart, 12 symbols)
+|       |-- fidelity_wide_chapters_test.dart (dart, 19 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
 |       |-- seeded_outline_preview.dart (dart, 13 symbols)
 |       `-- volume_mesh_preview.dart (dart, 38 symbols)

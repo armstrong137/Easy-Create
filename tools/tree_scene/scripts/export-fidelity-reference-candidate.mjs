@@ -139,7 +139,10 @@ function frameGeometry(bytes, [seedX, seedY], taper) {
 const paired = process.argv.includes('--paired-support');
 const phone = process.argv.includes('--phone-support');
 const branches = process.argv.includes('--branch-view');
+const wide = process.argv.includes('--wide-chapters');
+if (wide && !branches) throw Error('高清章框需使用 --branch-view');
 const framesFor = age => [
+  wide ? {side: 'left', bytes: input('chapter-wide-lower-v1'), seed: [480, 600], join: [846, 1398]} :
   paired || branches || process.argv.includes('--long-support')
     ? {side: 'left', bytes: input('chapter-long-support-v1'), seed: [340, 507], join: [970, 1320]}
     : {side: 'left', bytes: input('chapter-compact-support-v1'), seed: [504, 687], join: [1022, 1040]},
@@ -148,9 +151,9 @@ const framesFor = age => [
     : {side: 'right', bytes: input('section-compact-support-v1'), seed: [698, 673], join: [153, 1016]},
   ...(paired ? [{side: 'left', page: 'lower-left', bytes: input('chapter-paired-support-v1'), seed: [450, 700], join: [815, 1430]}] : []),
   ...(phone ? [{side: 'left', page: 'oak-left', bytes: input(age === 'middle' ? 'chapter-middle-oak-v1' : 'chapter-oak-support-v1'), seed: [500, 600], join: [1158, 1130]}] : []),
-  ...(branches ? [{side: 'left', page: 'slender-left', bytes: input('chapter-slender-support-v1'), seed: [300, 500], join: [910, 1420]}] : []),
+  ...(wide ? [{side: 'left', page: 'slender-left', bytes: input('chapter-wide-upper-v1'), seed: [430, 600], join: [864, 1370]}] : branches ? [{side: 'left', page: 'slender-left', bytes: input('chapter-slender-support-v1'), seed: [300, 500], join: [910, 1420]}] : []),
   ...(branches ? [{side: 'right', page: 'flat-right', bytes: input('section-flat-support-v1'), seed: [900, 600], join: [320, 1100]}] : []),
-].map((frame, i) => ({...frame, ...frameGeometry(frame.bytes, frame.seed, (paired || branches) && i === 0)}));
+].map((frame, i) => ({...frame, ...frameGeometry(frame.bytes, frame.seed, !wide && (paired || branches) && i === 0)}));
 function fadeUpperSupport(frame) {
   const image = PNG.sync.read(frame.bytes);
   const [joinX, joinY] = frame.join;
@@ -251,9 +254,13 @@ for (const {age, sourceId, ports: registeredPorts} of candidates) {
         [[235,1125],[289,1104],[322,1112],[373,1115],[413,1102],[460,1099],[495,1091]],
         [[320,1100],[376,1089],[400,1095],[439,1111],[487,1118],[507,1111],[549,1109],[587,1091]],
       ];
+      if (wide && i === 0) veins[0] = [[630,1280],[687,1320],[755,1360],[815,1378],[864,1370]];
+      if (wide && i === 1) veins[1] = [[616,1255],[682,1300],[730,1345],[790,1374],[846,1398]];
       patches.at(-1).supportVein = veins[i].map(transform);
     }
-    if (branches && i >= 2) {
+    if (wide && i < 2) {
+      patches.at(-1).supportFade = [[jx - 40, jy], [jx + 85, jy]].map(transform);
+    } else if (branches && i >= 2) {
       patches.at(-1).supportFade = [[jx + 70, jy], [endX, jy]].map(transform);
     } else if ((paired || branches) && i < 2) {
       patches.at(-1).supportFade = (!alternate
@@ -261,7 +268,7 @@ for (const {age, sourceId, ports: registeredPorts} of candidates) {
         : branches ? [[855, 1360], [964, 1480]]
         : [[798, 1413], [837, 1452]]).map(transform);
     }
-    plaques.push({id, side: frame.side, framePatchId: id, paperPatchId: paperId, supportPortId: port,
+    plaques.push({id, ...(wide ? {branchStudy: true, wideChapter: i < 2} : {}), side: frame.side, framePatchId: id, paperPatchId: paperId, supportPortId: port,
       framePort: [x, y], readingPort: paired && age === 'mature' && i === 0
         ? [435, 565] : registeredPorts[id].reading,
       readingBounds: [l, t, r - l, b - t], readingRingWidth: frame.ringWidth * .2,
