@@ -359,31 +359,56 @@ void main() {
         }
       }
     }
-    // 按实绘像素并排检查阅读主干、根颈和左根，不再缩放截图。
+    // 上三行保留四牌画面。下四行用同镜头裸树核对被章框遮住的高清纹理。
     final recorder = PictureRecorder();
     final detailBoard = Canvas(recorder);
     final matrix = (report['430-3x-near'] as Map)['matrix'] as Float64List;
-    const centers = [Offset(544, 665), Offset(540, 1130), Offset(353, 1200)];
-    for (final (col, mode) in ['base', 'scene'].indexed) {
-      final codec = await instantiateImageCodec(
-        await File('$out/430-3x-near-$mode.png').readAsBytes(),
-      );
-      final frame = (await codec.getNextFrame()).image;
-      codec.dispose();
-      for (final (row, point) in centers.indexed) {
-        final x = (point.dx * matrix[0] + matrix[12]).roundToDouble();
-        final y = (point.dy * matrix[5] + matrix[13]).roundToDouble();
-        detailBoard.drawImageRect(
-          frame,
-          Rect.fromLTWH(x - 160, y - 120, 320, 240),
-          Rect.fromLTWH(col * 320.0, row * 240.0, 320, 240),
-          Paint()..filterQuality = FilterQuality.none,
+    var rows = 0;
+    for (final (modes, centers) in const [
+      (
+        ['base', 'scene'],
+        [Offset(544, 665), Offset(540, 1130), Offset(353, 1200)],
+      ),
+      (
+        ['master', 'source-detail'],
+        [
+          Offset(380, 520),
+          Offset(640, 530),
+          Offset(505, 802),
+          Offset(650, 786),
+        ],
+      ),
+    ]) {
+      for (final (col, mode) in modes.indexed) {
+        final codec = await instantiateImageCodec(
+          await File('$out/430-3x-near-$mode.png').readAsBytes(),
         );
+        final frame = (await codec.getNextFrame()).image;
+        codec.dispose();
+        for (final (row, point) in centers.indexed) {
+          final x = (point.dx * matrix[0] + matrix[12]).roundToDouble();
+          final y = (point.dy * matrix[5] + matrix[13]).roundToDouble();
+          final crop = Rect.fromLTWH(x - 160, y - 120, 320, 240);
+          final bounds = Rect.fromLTWH(
+            0,
+            0,
+            frame.width.toDouble(),
+            frame.height.toDouble(),
+          );
+          expect(crop.intersect(bounds), crop, reason: point.toString());
+          detailBoard.drawImageRect(
+            frame,
+            crop,
+            Rect.fromLTWH(col * 320.0, (rows + row) * 240.0, 320, 240),
+            Paint()..filterQuality = FilterQuality.none,
+          );
+        }
+        frame.dispose();
       }
-      frame.dispose();
+      rows += centers.length;
     }
     final crops = recorder.endRecording();
-    final proof = await crops.toImage(640, 720);
+    final proof = await crops.toImage(640, rows * 240);
     crops.dispose();
     final png = await proof.toByteData(format: ImageByteFormat.png);
     proof.dispose();

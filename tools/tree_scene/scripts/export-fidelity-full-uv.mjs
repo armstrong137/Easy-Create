@@ -138,28 +138,33 @@ try {
       if (wide && age === 'mature') {
         const source = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
         const records = JSON.parse(readFileSync(new URL('manifest.json', source))).sources;
-        // 冻结清单核验完成后，只为高清四牌另写主干页，标准页继续使用原哈希。
-        const trunk = scene.readingDetail.find(t => t.id === 'reading-trunk-detail');
-        const page = scene.pages.find(p => p.id === trunk.id);
-        const record = records.find(p => p.id === 'mature-reading-trunk-donor-v1');
-        const bytes = readFileSync(new URL(record.path, source));
-        if (createHash('sha256').update(bytes).digest('hex') !== record.sha256) throw Error('主干供体哈希不符');
-        readingTrunkDetail(body, alignReadingTrunk(PNG.sync.read(bytes)), trunk.rect, [page.width, page.height], (_, data) => {
-          page.path = 'wide-trunk.png';
-          page.sha256 = createHash('sha256').update(data).digest('hex');
-          writeFileSync(join(dir, page.path), data);
-        }, trunk.id, null, true);
-        function addGrain(id, rect, minimum, band) {
+        function readGrain(id) {
           const record = records.find(p => p.id === 'mature-' + id + '-v1');
           const bytes = readFileSync(new URL(record.path, source));
           if (createHash('sha256').update(bytes).digest('hex') !== record.sha256) throw Error(id + ' 木纹哈希不符');
-          const donor = PNG.sync.read(bytes);
+          return PNG.sync.read(bytes);
+        }
+        // 标准清单保持原页。高清阅读的主干与两肩统一提取双侧沟槽，配准参数只适用于主干。
+        for (const part of ['trunk', 'left-shoulder', 'right-shoulder']) {
+          const trunk = part === 'trunk';
+          const tile = scene.readingDetail.find(t => t.id === (trunk ? 'reading-trunk' : part) + '-detail');
+          const page = scene.pages.find(p => p.id === tile.id);
+          const donor = readGrain(trunk ? 'reading-trunk-donor' : part + '-reading-donor');
+          readingTrunkDetail(body, trunk ? alignReadingTrunk(donor) : donor, tile.rect,
+            [page.width, page.height], (_, data) => {
+              page.path = 'wide-' + part + '.png';
+              page.sha256 = createHash('sha256').update(data).digest('hex');
+              writeFileSync(join(dir, page.path), data);
+            }, tile.id, null, true);
+        }
+        function addGrain(id, rect, minimum, band) {
+          const donor = readGrain(id);
           scene.readingDetail.push(readingTrunkDetail(body, donor, rect, minimum, (id, data) => {
             const path = id + '.png';
             writeFileSync(join(dir, path), data);
             scene.pages.push({id, path, width: donor.width, height: donor.height,
               sha256: createHash('sha256').update(data).digest('hex')});
-          }, id, band));
+          }, id, band, true));
         }
         // 跨过母稿 y=790 至 818 的缺口，右侧交给原低右枝覆盖。
         addGrain('trunk-bridge', [420,750,160,110], [796,547]);
