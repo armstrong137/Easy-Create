@@ -40,7 +40,7 @@ function input(id) {
   return bytes;
 }
 
-function frameGeometry(bytes, [seedX, seedY]) {
+function frameGeometry(bytes, [seedX, seedY], taper) {
   const {width, height, data} = PNG.sync.read(bytes);
   const alpha = i => data[4 * i + 3];
   const start = seedY * width + seedX;
@@ -74,7 +74,32 @@ function frameGeometry(bytes, [seedX, seedY]) {
     return x !== u || y !== v;
   });
   const ring = [...rect(width, height), ...hole];
-  const ringIndices = ShapeUtils.triangulateShape(vectors(ring.slice(0, 4)), [vectors(hole)]).flat();
+  const pose = [...ring];
+  // 首四点仍是图层边界。框身与托枝在 620 处共用三个顶点。
+  const edge = ring.length;
+  const contour = taper ? [0, edge, edge + 1, edge + 2, 3] : [0, 1, 2, 3];
+  const ringIndices = [];
+  if (taper) {
+    // 沿木纹中心逐截面收窄，固定实体端口及纸窗，不缩放整幅章牌。
+    let previous;
+    for (const [x, center, thickness] of [
+      [620, 1040, 1], [690, 1078, .78], [800, 1138, .64],
+      [875, 1214, .62], [970, 1320, .65], [width, 1350, 1],
+    ]) {
+      const column = [0, center, height].map(y => {
+        if (x === width && y !== center) return y === 0 ? 1 : 2;
+        pose.push([x, center + (y - center) * thickness]);
+        return ring.push([x, y]) - 1;
+      });
+      if (previous) {
+        const [a, b, c] = previous, [d, e, f] = column;
+        ringIndices.push(a, d, e, a, e, b, b, e, c, c, e, f);
+      }
+      previous = column;
+    }
+  }
+  const face = ShapeUtils.triangulateShape(vectors(contour.map(i => ring[i])), [vectors(hole)]);
+  for (const index of face.flat()) ringIndices.push(contour[index] ?? index - contour.length + 4);
   const paperIndices = ShapeUtils.triangulateShape(vectors(hole), []).flat();
   const holeXs = hole.map(p => p[0]), holeYs = hole.map(p => p[1]);
   const l = Math.min(...holeXs), r = Math.max(...holeXs) - 1;
@@ -108,7 +133,7 @@ function frameGeometry(bytes, [seedX, seedY]) {
     barycentric[index % 3] = 1;
     return {triangle: Math.floor(index / 3), barycentric};
   });
-  return {width, height, bounds, ringWidth: ringRight - ringLeft, hole, ring, ringIndices, paperIndices, bindings};
+  return {width, height, bounds, ringWidth: ringRight - ringLeft, hole, ring, pose, ringIndices, paperIndices, bindings};
 }
 
 const paired = process.argv.includes('--paired-support');
@@ -118,7 +143,7 @@ const frames = [
     : {side: 'left', bytes: input('chapter-compact-support-v1'), seed: [504, 687], join: [1022, 1040]},
   {side: 'right', bytes: input('section-compact-support-v1'), seed: [698, 673], join: [153, 1016]},
   ...(paired ? [{side: 'left', page: 'lower-left', bytes: input('chapter-paired-support-v1'), seed: [450, 700], join: [815, 1430]}] : []),
-].map(frame => ({...frame, ...frameGeometry(frame.bytes, frame.seed)}));
+].map((frame, i) => ({...frame, ...frameGeometry(frame.bytes, frame.seed, paired && i === 0)}));
 function fadeUpperSupport(frame) {
   const image = PNG.sync.read(frame.bytes);
   const [joinX, joinY] = frame.join;
@@ -204,7 +229,7 @@ for (const {age, sourceId, ports: registeredPorts} of candidates) {
     const paperUv = frame.hole.map(([a, b]) => [a / frame.width * sheet.width, b / frame.height * sheet.height]);
     patch(paperId, 'paper', frame.hole.map(transform), paperUv, frame.paperIndices, port);
     patch(id, i === 0 && upperPage ? upperPage.id : frame.page ?? frame.side,
-      frame.ring.map(transform), frame.ring, frame.ringIndices, port);
+      frame.pose.map(transform), frame.ring, frame.ringIndices, port);
     // 在源图坐标沿树皮走向收住托枝末端，纸窗和框身仍采样原图。
     if (paired && i < 2) {
       patches.at(-1).supportFade = (i === 0

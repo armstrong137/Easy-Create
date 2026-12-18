@@ -1811,3 +1811,10 @@ build/qa/late/unfold.mp4 为 301 帧实绘，220-check.jpg 左旧右新，roll.j
 1. 沿用上一节的 -PairedSupport 导出及两条测试命令。成熟上章阅读挂点从 (398,555) 调整到 (435,565)，全景未动。先试曲线硬裁，430 宽 DPR3 原尺寸裁片 build/qa/hard-tip.png 可见斜切边，已弃用。当前双章框只在独立图层内按 supportFade 两端点收淡。用 build/qa/paired-full-uv/candidate-430-upperChapter-detail.png 的 (790,1570) 起 500×400 区域复查，见 build/qa/upper-tip.png。仍需处理底托粗度和木纹走向。
 2. 导出 9 项、Flutter 专项 3 项通过，检查两龄收尾范围不入纸窗。48 窗框内残留、孔洞、遮盖和文字越界均为零，27 组 rest 零差，alpha 最多差 1。全库与保真合跑 406 通过、11 跳过，旧实时 3D 路径与成熟树安全边测试仍失败，见 build/qa/join-suite.log。
 3. 同目录 paired-review/G1-join.apk 为独立调试签名的 release 候选，v2 签名及 39 项资源校验通过。G1-join-source.zip 核验 88 文件。哈希在 join-verified.json。旧 paired 包未覆盖。真机待测，重点测 saveLayer 成本、母干过渡及横屏接头。iOS 未编译。
+
+### 2026-12-18 章框托枝截面与三龄差异图
+
+1. 依照双牌步骤重新执行 -PairedSupport、导出测试与两项 Flutter 文件。上章框源图 x=620 处共边，690、800、875、970 处纵向比例分别为 .78、.64、.62、.65，970/1320 为母干挂点。原 UV 和框内纸面不变。导出 9 项、Flutter 3 项通过。build/qa/taper-summary.png 为桌面 DPR3 样图拼版。
+2. build/qa/paired-full-uv/*-diff.png 为同镜头逐像素分类，先标红原位或无牌全景误差，再标青阅读补绘，最后标金接地影，黑色为以上均无。另读回 27 张 PNG 核对 results.json，红 0、青 4642075、金 241949 像素。重叠处只显示优先项。牌面差异独立用 48 窗检查，差异图不能证明章牌外观已获通过。
+3. paired-review/G1-taper.apk 为调试签名 release 复验包，签名 v2 与 39 项资源核验通过。G1-taper-source.zip 核验 88 项，哈希见 taper-verified.json。iOS 未编译，Android、iPhone 真机待测。下一步核对批准参考和同尺寸完整画面的冠形、根部、近景木纹与托枝粗细，不能只看零差图。
+4. 合并回归 406 通过、11 跳过，旧实时 3D 路径和成熟树安全边两项仍失败，见 build/qa/taper-suite.log。

@@ -269,6 +269,20 @@ test('双牌按席位分配长短承托，保留两块原生高清框和纸窗',
       const plaque = art.plaques.find(p => p.id === id);
       const patch = art.patches.find(p => p.id === plaque.framePatchId);
       assert.equal(patch.pageId, page);
+      if (id === 'chapter-a') {
+        const vertices = new Map();
+        for (let j = 0; j < patch.uvXY.length; j += 2) {
+          const uv = patch.uvXY.slice(j, j + 2);
+          vertices.set(uv.join(), patch.restXY.slice(j, j + 2));
+          if (uv[0] <= 620) {
+            assert.deepEqual(vertices.get(uv.join()), uv.map((v, k) =>
+              plaque.framePort[k] + (v - [970, 1320][k]) * .2));
+          }
+        }
+        assert.deepEqual(vertices.get('970,1320'), plaque.framePort);
+        const span = vertices.get('800,1448')[1] - vertices.get('800,0')[1];
+        assert.ok(span > 1448 * .2 * .55 && span < 1448 * .2 * .75);
+      }
       const [start, end] = patch.supportFade;
       for (const axis of [0, 1]) {
         assert.ok(start[axis] < plaque.framePort[axis]);

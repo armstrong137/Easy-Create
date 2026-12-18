@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -110,7 +111,7 @@ void main() {
                 );
                 pic.dispose();
                 final data = (await img.toByteData())!;
-                if (size.width == 430 || mode == 'detail') {
+                if (size.width == 430 || mode == 'detail' || mode == 'scene') {
                   final png = await img.toByteData(format: ImageByteFormat.png);
                   await File(
                     '${out.path}/$id-$mode.png',
@@ -127,22 +128,50 @@ void main() {
               final expected = grounded == null ? a : await draw('ground');
               final scene = view == null ? await draw('scene') : null;
               var plaquePixels = 0;
+              final diff = ByteData(a.lengthInBytes);
               var rest = 0, changed = 0, alpha = 0, overview = 0, shadow = 0;
               for (var i = 0; i < a.lengthInBytes; i += 4) {
                 if (scene != null && scene.getUint32(i) != c.getUint32(i)) {
                   plaquePixels++;
                 }
-                if (expected.getUint32(i) != b.getUint32(i)) rest++;
-                if (a.getUint32(i) != expected.getUint32(i)) shadow++;
-                if (view == null && b.getUint32(i) != c.getUint32(i)) {
-                  overview++;
-                }
-                if (c.getUint32(i) != d.getUint32(i)) changed++;
+                final mismatch = expected.getUint32(i) != b.getUint32(i);
+                final contact = a.getUint32(i) != expected.getUint32(i);
+                final drift = view == null && b.getUint32(i) != c.getUint32(i);
+                final detail = c.getUint32(i) != d.getUint32(i);
+                if (mismatch) rest++;
+                if (contact) shadow++;
+                if (drift) overview++;
+                if (detail) changed++;
+                // 红色误差优先于青色补绘和金色接地影，黑色为无差异。
+                diff.setUint32(
+                  i,
+                  mismatch || drift
+                      ? 0xff0000ff
+                      : detail
+                      ? 0x00ffffff
+                      : contact
+                      ? 0xffc040ff
+                      : 0x000000ff,
+                );
                 alpha = math.max(
                   alpha,
                   (c.getUint8(i + 3) - d.getUint8(i + 3)).abs(),
                 );
               }
+              final ready = Completer<Image>();
+              decodeImageFromPixels(
+                diff.buffer.asUint8List(),
+                (size.width * 3).round(),
+                (size.height * 3).round(),
+                PixelFormat.rgba8888,
+                ready.complete,
+              );
+              final map = await ready.future;
+              final bytes = await map.toByteData(format: ImageByteFormat.png);
+              map.dispose();
+              await File(
+                '${out.path}/$id-diff.png',
+              ).writeAsBytes(bytes!.buffer.asUint8List());
               rows.add({
                 'id': id,
                 'rest': rest,
