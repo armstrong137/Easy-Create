@@ -101,6 +101,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(surface().titles['section-a'], '风雪夜');
     expect(surface().activePlaques, {'chapter-a', 'section-a'});
+    Future<void> swipe(Offset start, Offset delta) async {
+      await tester.dragFrom(start, delta);
+      await tester.pumpAndSettle();
+      expect(find.byType(SectionPage), findsNothing);
+      expect(surface().asset, same(art));
+    }
+
+    const up = Offset(0, -110), down = Offset(0, 110);
+    final left = seats['chapter-a']!.paper.center;
+    final right = seats['section-a']!.paper.center;
+    await swipe(left, down);
+    await swipe(right, down);
+    expect(surface().activePlaques, {'chapter-a', 'section-a'});
+    await swipe(right, up);
+    expect(surface().activePlaques, {'chapter-a', 'section-b'});
+    await swipe(left, up);
+    expect(surface().activePlaques, {'chapter-b'});
+    await swipe(right, up);
+    expect(surface().activePlaques, {'chapter-b'});
+    await swipe(const Offset(214, 400), const Offset(70, 130));
+    expect(surface().activePlaques, {'chapter-a', 'section-b'});
+    expect(surface().progress.values, everyElement(1.0));
+    await swipe(const Offset(350, 400), down);
+    expect(surface().activePlaques, {'chapter-a', 'section-a'});
     await tap('section-b', twice: true);
     expect(
       tester.widget<SectionPage>(find.byType(SectionPage)).sectionId,
@@ -129,6 +153,47 @@ void main() {
     expect(find.byType(SectionPage), findsNothing);
     await tester.pumpAndSettle();
     expect(surface().titles, {'chapter-b': '终章'});
+    // 用同一个订阅逐次写入，跨越第十章时从单章切回双章。
+    var latest = b;
+    for (var i = 2; i <= 30; i++) {
+      latest = await repo.createChapter(novelId: novel.id, title: '第$i章');
+    }
+    for (var i = 1; i <= 3; i++) {
+      await repo.createSection(chapterId: latest.id, title: '终篇$i');
+    }
+    await tester.pumpAndSettle();
+    expect(surface().titles, {
+      'chapter-b': '第30章',
+      'section-a': '终篇2',
+      'section-b': '终篇3',
+    });
+    await swipe(right, down);
+    expect(surface().titles['section-b'], '终篇2');
+    await swipe(right, down);
+    expect(surface().activePlaques, {'chapter-b', 'section-a'});
+    for (var i = 29; i >= 1; i--) {
+      await swipe(left, down);
+      final slot = i == 1 ? 'chapter-a' : 'chapter-b';
+      expect(surface().titles[slot], i == 1 ? '终章' : '第$i章');
+      expect(surface().titles.containsKey('chapter-a'), i <= 10);
+      expect(surface().progress.values, everyElement(1.0));
+    }
+    for (var i = 2; i <= 30; i++) {
+      await swipe(left, up);
+      expect(surface().titles['chapter-b'], '第$i章');
+    }
+    expect(surface().activePlaques, {'chapter-b', 'section-a'});
+    await swipe(left, up);
+    expect(surface().titles['chapter-b'], '第30章');
+    final pending = await tester.startGesture(left);
+    await pending.moveBy(down);
+    await tester.pump();
+    await repo.deleteChapter(latest.id);
+    await tester.pumpAndSettle();
+    expect(surface().titles['chapter-b'], '第29章');
+    await pending.up();
+    await tester.pumpAndSettle();
+    expect(surface().titles['chapter-b'], '第29章');
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   });

@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 分区滑动与历史焦点
+
+独立实时阅读组件复用 TreeSceneGestures，按落指半屏上下翻章或翻节，按章保留节焦点。订阅更新取消旧拖动，修复拖动中删除第 30 章后松手跳到第 28 章。正式页面和 APK 未切换，G1、A2 未通过，双端真机待测。运行 flutter test --no-pub tools/tree_scene/fidelity_live_outline_test.dart。使用同一 SQLite 订阅和成熟阅读资产，从第 30 章滑到第 1 章再返回，逐次核对标题、资产实例、跨第 10 章的窗口变化及返回节焦点。覆盖空节、纸窗起拖、越中线和删除中断。五文件 16 项交互测试通过。尚未验证深层实体枝位、镜头补间与真机性能。
+
 ### 2026-12-18 实时订阅和全文编辑回程
 
 独立组件 tools/tree_scene/fidelity_live_outline.dart 订阅正式 outlineProvider。单击章牌切换焦点，双击章牌回传改名 ID，节牌进入 SectionPage。席位替换取消旧手势，订阅已更新而画面未刷新时拒绝旧点击。正式大纲入口和已发复验 APK 未切换，G1、A2 未通过，双端真机待测。先运行 tools/tree_scene/scripts/stage-fidelity-full-uv.ps1 -PairedSupport，再运行 flutter test --no-pub tools/tree_scene/fidelity_live_outline_test.dart。内存 SQLite 中切换两章，单击节牌进入正式小节页改名，打开主卡修改全文、返回并直接回读数据库，检查标题和焦点。双击另一节只入栈一次。分别在等待单击确认期间删除节和章，均未打开失效记录。五个测试文件共 16 项通过。章改名仅验证回调 ID 和仓库改名推送，未接正式对话框。

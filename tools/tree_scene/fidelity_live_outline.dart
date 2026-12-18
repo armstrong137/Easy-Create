@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart' show DragStartBehavior;
+import 'package:novel_app/presentation/outline/tree_scene/tree_scene_gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:novel_app/presentation/outline/outline_page.dart'
     show outlineProvider;
@@ -22,12 +24,14 @@ class FidelityLiveOutline extends ConsumerStatefulWidget {
 }
 
 class _LiveState extends ConsumerState<FidelityLiveOutline> {
+  final gestures = TreeSceneGestures();
   int? chapter;
   final sections = <int, int>{};
   @override
   void didUpdateWidget(FidelityLiveOutline oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.novelId != widget.novelId) {
+      gestures.cancel();
       chapter = null;
       sections.clear();
     }
@@ -35,8 +39,11 @@ class _LiveState extends ConsumerState<FidelityLiveOutline> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = outlineProvider(widget.novelId);
+    // 数据变更后，旧拖动的起点已不再对应当前窗口。
+    ref.listen(provider, (_, _) => gestures.cancel());
     return ref
-        .watch(outlineProvider(widget.novelId))
+        .watch(provider)
         .when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, _) => Text('大纲加载失败 $error'),
@@ -48,10 +55,7 @@ class _LiveState extends ConsumerState<FidelityLiveOutline> {
                 outline.lastOrNull;
             void select(String key, {bool twice = false}) {
               // 订阅可能已发出新快照，而画面尚未重绘。
-              if (!identical(
-                ref.read(outlineProvider(widget.novelId)).asData?.value,
-                outline,
-              )) {
+              if (!identical(ref.read(provider).asData?.value, outline)) {
                 return;
               }
               final id = int.parse(key.split(':').last);
@@ -80,14 +84,55 @@ class _LiveState extends ConsumerState<FidelityLiveOutline> {
               );
             }
 
-            return FidelityOutlineReading(
-              key: ValueKey(widget.novelId),
-              asset: widget.asset,
-              outline: outline,
-              chapterId: current?.chapter.id,
-              sectionId: sections[current?.chapter.id],
-              onSelect: select,
-              onOpen: (id) => select(id, twice: true),
+            void move() {
+              final owner = gestures.owner;
+              final direction = gestures.end();
+              if (direction == TreeGestureDirection.none || current == null) {
+                return;
+              }
+              final step = direction == TreeGestureDirection.previous ? -1 : 1;
+              if (owner == TreeGestureOwner.chapter) {
+                final index = outline.indexOf(current) + step;
+                if (index >= 0 && index < outline.length) {
+                  setState(() => chapter = outline[index].chapter.id);
+                }
+              } else if (owner == TreeGestureOwner.section) {
+                final items = current.sections;
+                final id = current.chapter.id;
+                final focus = items.indexWhere((s) => s.id == sections[id]);
+                final index = (focus < 0 ? items.length - 1 : focus) + step;
+                if (index >= 0 && index < items.length) {
+                  setState(() => sections[id] = items[index].id);
+                }
+              }
+            }
+
+            return LayoutBuilder(
+              builder: (context, constraints) => GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                // 按落指位置锁定左右分区，越过中线不改变归属。
+                dragStartBehavior: DragStartBehavior.down,
+                onVerticalDragStart: (d) => gestures.begin(
+                  x: d.localPosition.dx,
+                  width: constraints.maxWidth,
+                ),
+                onVerticalDragUpdate: (d) => gestures.update(
+                  deltaY: d.delta.dy,
+                  x: d.localPosition.dx,
+                  width: constraints.maxWidth,
+                ),
+                onVerticalDragEnd: (_) => move(),
+                onVerticalDragCancel: gestures.cancel,
+                child: FidelityOutlineReading(
+                  key: ValueKey(widget.novelId),
+                  asset: widget.asset,
+                  outline: outline,
+                  chapterId: current?.chapter.id,
+                  sectionId: sections[current?.chapter.id],
+                  onSelect: select,
+                  onOpen: (id) => select(id, twice: true),
+                ),
+              ),
             );
           },
         );
