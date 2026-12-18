@@ -40,6 +40,22 @@ void main() {
       return img;
     }
 
+    final east = await load('east-canopy');
+    expect(east.width / 246, greaterThanOrEqualTo(4.97));
+    expect(east.height, east.width);
+    final rgba = (await east.toByteData())!.buffer.asUint8List();
+    int opacity(int x, int y) => rgba[(y * east.width + x) * 4 + 3];
+    for (var i = 0; i < east.width; i++) {
+      final last = east.width - 1;
+      if (opacity(i, 0) + opacity(i, last) + opacity(0, i) + opacity(last, i) !=
+          0) {
+        fail('冠缘补绘在裁区外边界仍有颜色 $i');
+      }
+    }
+    expect(
+      opacity(east.width ~/ 2, east.height ~/ 2),
+      greaterThanOrEqualTo(240),
+    );
     final tree = await load('master');
     final canopy = FidelityCanopy(layout['matureChapterAddress']);
     final matched = await FidelityTwigs.branchBark(
@@ -50,6 +66,69 @@ void main() {
     final twigs = FidelityTwigs(canopy, tree, supportSheet: matched);
     addTearDown(twigs.disposeSupports);
     await twigs.prepareSupports();
+    // 同一镜头只撤去右上冠，不把羊皮纸背景计入透明度。
+    final baseline = await IllustratedArtAsset.load(
+      '$root/tree_soil.json',
+      read: (path) async {
+        if (!path.endsWith('tree_soil.json')) return read(path);
+        final data = jsonDecode(File(path).readAsStringSync());
+        for (final key in ['pages', 'readingDetail']) {
+          (data[key] as List).removeWhere((p) => p['id'] == 'east-canopy');
+        }
+        return ByteData.sublistView(utf8.encode(jsonEncode(data)));
+      },
+      loadReadingDetail: true,
+      matureLayers: layout['matureReferenceVisibleLayers'],
+    );
+    await baseline.prepareReadingFrames();
+    addTearDown(baseline.dispose);
+    for (final zoom in [0.0, 1.0]) {
+      late Rect area;
+      Future<Uint32List> crownPixels(IllustratedArtAsset source) async {
+        final rec = PictureRecorder();
+        source.drawReading(
+          Canvas(rec)..scale(3),
+          const Size(430, 839),
+          overview: zoom,
+          chapterPort: canopy.port(20),
+          onlyAssigned: true,
+          titles: const {
+            'chapter-b': '第21章',
+            'section-a': '第2节',
+            'section-b': '第3节',
+          },
+          drawBranches: (c, ports, m) {
+            area = Rect.fromLTWH(
+              m[12] + 632 * m[0],
+              m[13] + 224 * m[5],
+              246 * m[0],
+              246 * m[5],
+            );
+            twigs.draw(c, [20], extent: 30, pixel: 1 / m[0]);
+            twigs.drawSupports(c, ports, pixel: 1 / m[0]);
+          },
+        );
+        final pic = rec.endRecording();
+        final image = await pic.toImage(1290, 2517);
+        pic.dispose();
+        final pixels = (await image.toByteData())!.buffer.asUint32List();
+        image.dispose();
+        return pixels;
+      }
+
+      final before = await crownPixels(baseline),
+          after = await crownPixels(art);
+      var changed = 0;
+      for (var i = 0; i < before.length; i++) {
+        if (before[i] == after[i]) continue;
+        if (before[i] >> 24 != after[i] >> 24 ||
+            !area.contains(Offset(i % 1290 + .5, i ~/ 1290 + .5))) {
+          fail('右上冠改变轮廓或越界 $i $area');
+        }
+        changed++;
+      }
+      expect(changed, zoom == 0 ? greaterThan(50000) : equals(0));
+    }
     const dir = 'build/qa/direct-grain/tree_fidelity_candidate';
     final airy = await IllustratedArtAsset.load(
       '$dir/tree_airy.json',

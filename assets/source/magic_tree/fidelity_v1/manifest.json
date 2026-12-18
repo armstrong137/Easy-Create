@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 126,
+  "sourceVersionCount": 127,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -3586,6 +3586,34 @@
       "runtimeReady": false,
       "referencedImages": [
         "raw/mature-right-airy-v1.png"
+      ]
+    },
+    {
+      "id": "mature-east-canopy-v1",
+      "path": "raw/mature-east-canopy-v1.png",
+      "sha256": "a248aa52be7f5440aa42fea7820d515a1b28a316dfe9f45db40195243332f540",
+      "bytes": 2386376,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 586858,
+        "alphaOnePixels": 17243,
+        "solidAtLeast240Pixels": 925005,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          33,
+          1157,
+          1253
+        ]
+      },
+      "prompt": "raw/mature-east-canopy-v1.prompt.txt",
+      "promptSha256": "86076ed957e17decf10fed8f3f9ea37a359a5bf032521319ac177a9763ad1f9f",
+      "status": "qa_candidate",
+      "role": "当前成熟母稿右上冠局部高清候选，母稿目标矩形 [632,224,246,246]",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-reference-cutout-v1.png"
       ]
     }
   ],

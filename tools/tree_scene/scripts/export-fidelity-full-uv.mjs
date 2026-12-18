@@ -204,6 +204,24 @@ try {
         for (const [id, image] of probes) {
           writeFileSync(join(dir, id + '.grain.png'), PNG.sync.write(image));
         }
+        // 右上冠只在高清阅读页内渐入，运行时 srcATop 保留母稿轮廓与孔洞。
+        const id = 'east-canopy', path = id + '.png';
+        const leaf = readGrain(id);
+        const {width, height} = leaf;
+        const span = 246;
+        if (width !== height || width < span * 4.97) throw Error('右上冠原生尺寸不足');
+        let covered = 0;
+        for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+          const edge = Math.min(x, y, width - 1 - x, height - 1 - y) * span / width;
+          const t = Math.max(0, Math.min(1, (edge - 2) / 18));
+          const k = 4 * (y * width + x) + 3;
+          leaf.data[k] = Math.round(leaf.data[k] * t * t * (3 - 2 * t));
+          if (leaf.data[k]) covered++;
+        }
+        const data = PNG.sync.write(leaf);
+        writeFileSync(join(dir, path), data);
+        scene.pages.push({id, path, width, height, sha256: createHash('sha256').update(data).digest('hex')});
+        scene.readingDetail.push({id, rect: [632,224,span,span], covered});
       }
       const studyFile = join(dir, 'tree_branches.json');
       writeFileSync(studyFile, JSON.stringify(scene));
