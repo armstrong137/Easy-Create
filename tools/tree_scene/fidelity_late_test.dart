@@ -583,6 +583,65 @@ void main() {
       final lb = await li.toByteData(format: ImageByteFormat.png);
       li.dispose();
       File('${out.path}/layers.png').writeAsBytesSync(lb!.buffer.asUint8List());
+      // 固定在右冠原稿坐标量测，排除镜头位移和旧树遮挡。
+      const region = Rect.fromLTWH(600, 400, 488, 500);
+      Future<ByteData> sampleCrown(LiveCrown? crown, Image source) async {
+        final rec = PictureRecorder();
+        final canvas = Canvas(rec)..translate(-region.left, -region.top);
+        void paint(FragmentShader? shader) {
+          if (shader == null) {
+            canvas.drawImage(source, Offset.zero, Paint());
+          } else {
+            canvas.drawRect(region, Paint()..shader = shader);
+          }
+        }
+
+        if (crown == null) {
+          paint(null);
+        } else {
+          crown.draw(canvas, paint, areas: [region]);
+        }
+        final pic = rec.endRecording();
+        final image = await pic.toImage(488, 500);
+        pic.dispose();
+        final data = (await image.toByteData())!;
+        image.dispose();
+        return data;
+      }
+
+      final woodPixels = await sampleCrown(null, bare);
+      final edgeRows = <List<int>>[];
+      for (final angle in [0.0, -8.0, 8.0]) {
+        ByteData? previous;
+        for (var tick = 219; tick <= 273; tick++) {
+          final age = tick / 300;
+          final leaves = await sampleCrown(
+            f.pose(angle, -angle, angle / 2, age: age),
+            mature,
+          );
+          final current = await sampleCrown(
+            skeleton.pose(angle, -angle, angle / 2, age: age),
+            mature,
+          );
+          var soft = 0, lost = 0, delta = 0;
+          for (var i = 3; i < current.lengthInBytes; i += 4) {
+            final a = current.getUint8(i),
+                w = woodPixels.getUint8(i),
+                l = leaves.getUint8(i);
+            if (w <= 8 && l >= 248 && a > 32 && a < 224) soft++;
+            if (w >= 248 && l >= 248 && a < 240) lost++;
+            if (previous != null) delta += (a - previous.getUint8(i)).abs();
+          }
+          edgeRows.add([angle.toInt(), tick, soft, lost, delta]);
+          previous = current;
+        }
+      }
+      File(
+        '${out.path}/leaf-edge.json',
+      ).writeAsStringSync(jsonEncode(edgeRows));
+      for (final row in edgeRows) {
+        expect(row[3], 0, reason: row.toString());
+      }
       final stages = PictureRecorder();
       final stage = Canvas(stages)
         ..drawColor(const Color(0xfff5ead0), BlendMode.src);

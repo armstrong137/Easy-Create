@@ -103,6 +103,11 @@ void main() {
   start=min(start,0.752+distance(p,vec2(126,769))*0.00036);
   start=min(start,0.884);
   vec4 wood=texture(uWood,p/vec2(uSize.x,uWoodHeight));
-  float opened=smoothstep(start,start+0.012,uAge);
-  fragColor=mix(wood,leaf,max(opened,smoothstep(830.0,900.0,p.y)));
+  // 按原稿位置分开展叶时刻。叶缘和叶心共用空间时序，避免半透明描边。
+  float side=smoothstep(90.0,220.0,abs(p.x-520.0));
+  float center=start+0.006+side*(start-0.796)*0.16;
+  float span=mix(0.006,0.003,side);
+  float opened=smoothstep(center-span,center+span,uAge);
+  float seam=smoothstep(830.0+45.0*side,900.0,p.y);
+  fragColor=mix(wood,leaf,max(opened,seam));
 }
