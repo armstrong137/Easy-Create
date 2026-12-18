@@ -137,12 +137,14 @@ function frameGeometry(bytes, [seedX, seedY], taper) {
 }
 
 const paired = process.argv.includes('--paired-support');
+const phone = process.argv.includes('--phone-support');
 const frames = [
   paired || process.argv.includes('--long-support')
     ? {side: 'left', bytes: input('chapter-long-support-v1'), seed: [340, 507], join: [970, 1320]}
     : {side: 'left', bytes: input('chapter-compact-support-v1'), seed: [504, 687], join: [1022, 1040]},
   {side: 'right', bytes: input('section-compact-support-v1'), seed: [698, 673], join: [153, 1016]},
   ...(paired ? [{side: 'left', page: 'lower-left', bytes: input('chapter-paired-support-v1'), seed: [450, 700], join: [815, 1430]}] : []),
+  ...(phone ? [{side: 'left', page: 'oak-left', bytes: input('chapter-oak-support-v1'), seed: [500, 600], join: [1158, 1130]}] : []),
 ].map((frame, i) => ({...frame, ...frameGeometry(frame.bytes, frame.seed, paired && i === 0)}));
 function fadeUpperSupport(frame) {
   const image = PNG.sync.read(frame.bytes);
@@ -218,7 +220,7 @@ for (const {age, sourceId, ports: registeredPorts} of candidates) {
     : null;
 
   for (const [i, id] of plaqueIds.entries()) {
-    const frame = frames[paired && i === 1 ? 2 : i < 2 ? 0 : 1], [x, y] = registeredPorts[id].overview, [jx, jy] = frame.join;
+    const frame = frames[(paired || phone) && i === 1 ? 2 : i < 2 ? 0 : 1], [x, y] = registeredPorts[id].overview, [jx, jy] = frame.join;
     const port = id + '-mother-port', u = x / body.width, v = y / body.height;
     ports.push({id: port, patchId: 'master', widthPx: 13, triangle: u >= v ? 0 : 1,
       barycentric: u >= v ? [1 - u, u - v, v] : [1 - v, u, v - u]});

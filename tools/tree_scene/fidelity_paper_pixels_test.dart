@@ -211,6 +211,17 @@ void main() {
       final manifest = manifestFor(age);
       final data = jsonDecode(await File(manifest).readAsString());
       if (paired) {
+        final compact = data['compactReading'];
+        final frames = (compact['patches'] as List)
+            .where((p) => p['id'] == 'chapter-a' || p['id'] == 'chapter-b')
+            .map((p) => p['pageId'])
+            .toSet();
+        expect(frames.length, 2, reason: '手机上下章必须使用独立造型');
+        for (final p in compact['plaques']) {
+          if (p['side'] == 'left') {
+            expect(p['readingRingWidth'] / .2, greaterThanOrEqualTo(540));
+          }
+        }
         for (final plaque in data['plaques']) {
           if (plaque['side'] != 'left') continue;
           final patch = (data['patches'] as List).singleWhere(
@@ -270,6 +281,7 @@ void main() {
                         'left-upper-fade',
                         'lower-left',
                         'compact-left',
+                        'oak-left',
                         'right',
                         'join-support',
                       ].contains(page['id']);

@@ -401,7 +401,7 @@ class IllustratedArtAsset {
     final optionalPages = <Object?>{};
     final compact = data['compactReading'] as Map?;
     if (compact != null) {
-      optionalPages.addAll(['left', 'lower-left', 'compact-left']);
+      optionalPages.addAll(['left', 'lower-left', 'compact-left', 'oak-left']);
       if (readingView == FidelityReadingView.lowerPair &&
           readingViewport != null &&
           readingViewport.height > readingViewport.width &&

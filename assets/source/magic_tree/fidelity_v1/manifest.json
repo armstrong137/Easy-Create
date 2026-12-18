@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 100,
+  "sourceVersionCount": 101,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -2863,6 +2863,32 @@
       "referencedImages": [
         "review-inputs/chapter-long-support-v1-reference.png"
       ]
+    },
+    {
+      "id": "chapter-oak-support-v1",
+      "path": "raw/chapter-oak-support-v1.png",
+      "sha256": "89e2c08910f328a377202a9dd011ebf4fa0295d9a7c4d7852ac74e3ce1be7190",
+      "bytes": 1806289,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 915895,
+        "alphaOnePixels": 36610,
+        "solidAtLeast240Pixels": 590821,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          14,
+          9,
+          1225,
+          1247
+        ]
+      },
+      "prompt": "raw/chapter-oak-support-v1.prompt.txt",
+      "promptSha256": "ee468fc6bef013537364a8913ec9d4cff9cc39ce581fbb9b25b23f22f1bbd929",
+      "status": "qa_candidate",
+      "role": "手机四牌下章宽底橡木框候选，仅供独立复验",
+      "runtimeReady": false,
+      "referencedImages": []
     }
   ],
   "knownRisks": [

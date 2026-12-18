@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { PNG } from 'pngjs';
 
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 
@@ -251,6 +252,30 @@ test('长承托章框使用实像挂点和独立开孔网格', (t) => {
     const art = JSON.parse(readFileSync(file));
     assert.equal(art.pages.find(page => page.id === 'left').width, 1086);
     assert.ok(art.plaques[0].readingRingWidth / .2 >= 540);
+  }
+});
+
+test('手机下章使用独立橡木框，窄屏纸面足高且挂点落在木质内', (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'tree-oak-'));
+  t.after(() => rmSync(out, {recursive: true, force: true}));
+  execFileSync(process.execPath, [
+    fileURLToPath(new URL('export-fidelity-reference-candidate.mjs', import.meta.url)),
+    out, '--phone-support',
+  ]);
+  for (const age of ['mature', 'middle']) {
+    const file = join(out, age, 'tree_art.json');
+    auditFidelityArt(file);
+    const art = JSON.parse(readFileSync(file));
+    const chapter = art.plaques.find(p => p.id === 'chapter-b');
+    const paper = art.patches.find(p => p.id === chapter.paperPatchId);
+    const ys = paper.restXY.filter((_, i) => i % 2);
+    assert.ok((Math.max(...ys) - Math.min(...ys)) * 151.2 / chapter.readingRingWidth >= 120);
+    const frame = art.patches.find(p => p.id === chapter.framePatchId);
+    assert.equal(frame.pageId, 'oak-left');
+    const image = PNG.sync.read(readFileSync(join(out, age, 'oak-left.png')));
+    const [x, y] = chapter.framePort.map((v, k) => Math.round((v - frame.restXY[k]) / .2));
+    assert.ok(image.data[(y * image.width + x) * 4 + 3] >= 240);
+    assert.ok(chapter.readingRingWidth / .2 >= 540);
   }
 });
 

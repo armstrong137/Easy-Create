@@ -1839,3 +1839,9 @@ build/qa/late/unfold.mp4 为 301 帧实绘，220-check.jpg 左旧右新，roll.j
 3. 运行 flutter test --no-pub --dart-define=PAIRED_SUPPORT=true tools/tree_scene/fidelity_reading_probe_test.dart tools/tree_scene/fidelity_paper_pixels_test.dart tools/tree_scene/fidelity_full_uv_test.dart，10 项通过。两龄 360×744 → 756×369 → 430×839 → 900×1280 复用纹理并按纸窗中心双击，共 28 次映射到预设标签，未接数据库。64 窗残留、孔洞、遮盖与文字越界全零，29 组原位零差。导出回归 9 项通过。
 4. paired-review/G1-phone-four.apk 是独立调试签名 release 包，v2 签名及 41 项资源校验通过，G1-phone-four-source.zip 校验 90 文件，哈希见 phone-four-verified.json。iOS 未编译，真机待测。
 5. 全库与保真合跑 407 通过、11 跳过，旧实时 3D 路径和成熟树安全边两项仍失败，见 build/qa/phone-suite.log。
+
+### 2026-12-18 橡木底托独立下章框
+
+1. [批准承托图与手机四牌](oak-compare.png) 右为 Flutter 430×839 DPR3 缩览，拼图 SHA256 8A313D2A6406A6A4AB04D48A2C1769489D5CBFF2C64B0F6E98A7B871A636ECEF 。新增 chapter-oak-support-v1 源图和提示词已登记。内窗中央残留最高 alpha 2，使用实际开孔环网格。有效环宽 986、内窗高 809 源像素，360 宽按 151.2 × 809 ÷ 986 得到窗高约 124.1。下框色深、承托仍短；下一项先对比同阅读预算下框身与纸面面积，再决定是否重新制作，不以整体缩小规避可读性。
+2. 沿用上一节 -PairedSupport 导出及三文件测试，手机下章独立加载 oak-left。中龄下排实体挂点改至 (464,900)、(526,800)，修复 360 宽退回双牌。10 项 Flutter 专项、10 项 Node 导出回归通过，29 组原位零差，64 窗无残留、孔洞、遮盖或文字越界。全库合跑 407 通过、11 跳过，旧实时 3D 路径、成熟树安全边两项仍失败，见 build/qa/oak-suite.log。
+3. paired-review/G1-oak.apk 为独立调试签名 release 包，v2 签名及 43 项资源通过，G1-oak-source.zip 核验 92 文件，见 oak-verified.json。iOS 未编译，双端真机待测。

@@ -38,6 +38,7 @@ try {
   if (paired) {
     // 只继承同母稿的高清树体细节，旧中龄框专用的接头补绘不随新框加载。
     const pair = join(work, 'pair');
+    run('reference-candidate', join(work, 'phone'), '--phone-support');
     run('reference-candidate', pair, '--layered', '--ground-contact', '--middle-layers',
       '--reading-root-framing', '--paired-support');
     for (const [age, source] of [['middle', middle], ['mature', mature]]) {
@@ -47,20 +48,23 @@ try {
       const full = JSON.parse(readFileSync(join(source, 'tree_art.json')));
       if (art.masterSha256 !== full.masterSha256) throw Error('补绘与母稿不一致');
       // 手机使用同母稿的短托枝，保持完整开孔网格、原生纸窗和框宽。
-      const base = join(work, age);
+      const base = join(work, 'phone', age);
       const compact = JSON.parse(readFileSync(join(base, 'tree_art.json')));
       const anchors = age === 'middle'
-        ? [[485, 425], [450, 900], [548, 420], [510, 850]]
+        ? [[485, 425], [464, 900], [548, 420], [526, 800]]
         : [[460, 535], [445, 1000], [530, 555], [530, 975]];
       const body = PNG.sync.read(readFileSync(join(dir, 'master.png')));
       const page = compact.pages.find(p => p.id === 'left');
       cpSync(join(base, page.path), join(dir, 'compact-left.png'));
       art.pages.push({...page, id: 'compact-left', path: 'compact-left.png'});
+      const oak = compact.pages.find(p => p.id === 'oak-left');
+      cpSync(join(base, oak.path), join(dir, oak.path));
+      art.pages.push(oak);
       const patches = compact.patches.filter(p => p.id.startsWith('chapter-') || p.id.startsWith('section-'));
       for (const patch of patches) {
         if (patch.pageId === 'paper') continue;
         const left = patch.id.startsWith('chapter-');
-        if (left) patch.pageId = 'compact-left';
+        if (patch.pageId === 'left') patch.pageId = 'compact-left';
         const [x, y] = compact.plaques.find(p => p.id === patch.id).framePort;
         const direction = left ? 1 : -1;
         patch.supportFade = [[x - direction * 9, y], [x + direction * 6, y]];

@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 16:32:28　对应提交：0ba5376 之后的工作区状态
+> 生成时间：2026-12-18 16:38:58　对应提交：151b92f 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,17 +13,17 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     342
-  Nodes:     9,359
-  Edges:     30,617
-  DB Size:   39.99 MB
+  Nodes:     9,362
+  Edges:     30,635
+  DB Size:   40.02 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   function        2,004
-  constant        2,001
+  constant        2,003
   method          1,971
-  import          1,415
+  import          1,416
   variable        1,010
   class           564
   file            333
@@ -357,13 +357,13 @@ Project Structure (342 files):
 |       |   |-- compare-fidelity-png.test.mjs (javascript, 15 symbols)
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
 |       |   |-- export-fidelity-bright-root-candidate.mjs (javascript, 43 symbols)
-|       |   |-- export-fidelity-full-uv.mjs (javascript, 32 symbols)
+|       |   |-- export-fidelity-full-uv.mjs (javascript, 33 symbols)
 |       |   |-- export-fidelity-lower-wood-detail.mjs (javascript, 14 symbols)
 |       |   |-- export-fidelity-mature-side-roots.mjs (javascript, 20 symbols)
 |       |   |-- export-fidelity-middle-rear-canopy-detail.mjs (javascript, 54 symbols)
 |       |   |-- export-fidelity-middle-v3.mjs (javascript, 76 symbols)
-|       |   |-- export-fidelity-reference-candidate.mjs (javascript, 76 symbols)
-|       |   |-- export-fidelity-reference-candidate.test.mjs (javascript, 11 symbols)
+|       |   |-- export-fidelity-reference-candidate.mjs (javascript, 77 symbols)
+|       |   |-- export-fidelity-reference-candidate.test.mjs (javascript, 12 symbols)
 |       |   |-- export-fidelity-reference-layers.mjs (javascript, 9 symbols)
 |       |   |-- export-fidelity-root-material-candidate.mjs (javascript, 66 symbols)
 |       |   |-- export-fidelity-root-neck-residual.mjs (javascript, 21 symbols)
