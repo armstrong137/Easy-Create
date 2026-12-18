@@ -1,0 +1,350 @@
+{
+  "360": {
+    "left-shoulder-detail": {
+      "max": 28,
+      "over2": 53768,
+      "over16": 2573,
+      "over24": 2
+    },
+    "right-shoulder-detail": {
+      "max": 23,
+      "over2": 23836,
+      "over16": 1145,
+      "over24": 0
+    },
+    "reading-trunk-detail+left-shoulder-detail": {
+      "max": 21,
+      "over2": 2595,
+      "over16": 58,
+      "over24": 0
+    },
+    "reading-trunk-detail": {
+      "max": 26,
+      "over2": 67371,
+      "over16": 3640,
+      "over24": 9
+    },
+    "reading-trunk-detail+right-shoulder-detail": {
+      "max": 9,
+      "over2": 846,
+      "over16": 0,
+      "over24": 0
+    },
+    "reading-trunk-detail+low-right-grain": {
+      "max": 22,
+      "over2": 8489,
+      "over16": 359,
+      "over24": 0
+    },
+    "low-right-grain": {
+      "max": 24,
+      "over2": 16155,
+      "over16": 1415,
+      "over24": 0
+    },
+    "reading-trunk-detail+trunk-bridge": {
+      "max": 22,
+      "over2": 9139,
+      "over16": 210,
+      "over24": 0
+    },
+    "reading-trunk-detail+trunk-bridge+low-right-grain": {
+      "max": 21,
+      "over2": 3256,
+      "over16": 119,
+      "over24": 0
+    },
+    "trunk-bridge": {
+      "max": 24,
+      "over2": 9625,
+      "over16": 344,
+      "over24": 0
+    },
+    "trunk-bridge+low-right-grain": {
+      "max": 21,
+      "over2": 2314,
+      "over16": 87,
+      "over24": 0
+    },
+    "mature-lower-trunk-detail+trunk-bridge": {
+      "max": 21,
+      "over2": 13163,
+      "over16": 268,
+      "over24": 0
+    },
+    "mature-lower-trunk-detail+trunk-bridge+low-right-grain": {
+      "max": 27,
+      "over2": 4370,
+      "over16": 320,
+      "over24": 1
+    },
+    "mature-lower-trunk-detail+low-right-grain": {
+      "max": 30,
+      "over2": 17797,
+      "over16": 405,
+      "over24": 2
+    },
+    "mature-lower-trunk-detail": {
+      "max": 12,
+      "over2": 85455,
+      "over16": 0,
+      "over24": 0
+    },
+    "root-neck-detail+mature-lower-trunk-detail": {
+      "max": 10,
+      "over2": 6827,
+      "over16": 0,
+      "over24": 0
+    },
+    "root-neck-detail": {
+      "max": 20,
+      "over2": 98412,
+      "over16": 16,
+      "over24": 0
+    },
+    "mature-left-root-current-detail": {
+      "max": 14,
+      "over2": 116821,
+      "over16": 0,
+      "over24": 0
+    },
+    "mature-right-root-current-detail": {
+      "max": 13,
+      "over2": 31500,
+      "over16": 0,
+      "over24": 0
+    }
+  },
+  "430": {
+    "left-shoulder-detail": {
+      "max": 30,
+      "over2": 76782,
+      "over16": 3542,
+      "over24": 6
+    },
+    "right-shoulder-detail": {
+      "max": 27,
+      "over2": 37253,
+      "over16": 2043,
+      "over24": 3
+    },
+    "reading-trunk-detail+left-shoulder-detail": {
+      "max": 22,
+      "over2": 3752,
+      "over16": 104,
+      "over24": 0
+    },
+    "reading-trunk-detail": {
+      "max": 24,
+      "over2": 96095,
+      "over16": 5222,
+      "over24": 0
+    },
+    "reading-trunk-detail+right-shoulder-detail": {
+      "max": 10,
+      "over2": 1366,
+      "over16": 0,
+      "over24": 0
+    },
+    "reading-trunk-detail+low-right-grain": {
+      "max": 22,
+      "over2": 11961,
+      "over16": 537,
+      "over24": 0
+    },
+    "low-right-grain": {
+      "max": 24,
+      "over2": 24920,
+      "over16": 2074,
+      "over24": 0
+    },
+    "reading-trunk-detail+trunk-bridge": {
+      "max": 25,
+      "over2": 13187,
+      "over16": 371,
+      "over24": 1
+    },
+    "reading-trunk-detail+trunk-bridge+low-right-grain": {
+      "max": 21,
+      "over2": 4689,
+      "over16": 146,
+      "over24": 0
+    },
+    "trunk-bridge": {
+      "max": 26,
+      "over2": 13864,
+      "over16": 511,
+      "over24": 3
+    },
+    "trunk-bridge+low-right-grain": {
+      "max": 21,
+      "over2": 3332,
+      "over16": 158,
+      "over24": 0
+    },
+    "mature-lower-trunk-detail+trunk-bridge": {
+      "max": 24,
+      "over2": 18611,
+      "over16": 408,
+      "over24": 0
+    },
+    "mature-lower-trunk-detail+trunk-bridge+low-right-grain": {
+      "max": 27,
+      "over2": 6304,
+      "over16": 443,
+      "over24": 1
+    },
+    "mature-lower-trunk-detail+low-right-grain": {
+      "max": 27,
+      "over2": 25281,
+      "over16": 564,
+      "over24": 4
+    },
+    "mature-lower-trunk-detail": {
+      "max": 13,
+      "over2": 121525,
+      "over16": 0,
+      "over24": 0
+    },
+    "root-neck-detail+mature-lower-trunk-detail": {
+      "max": 11,
+      "over2": 9967,
+      "over16": 0,
+      "over24": 0
+    },
+    "root-neck-detail": {
+      "max": 22,
+      "over2": 140505,
+      "over16": 31,
+      "over24": 0
+    },
+    "mature-left-root-current-detail": {
+      "max": 13,
+      "over2": 166902,
+      "over16": 0,
+      "over24": 0
+    },
+    "mature-right-root-current-detail": {
+      "max": 13,
+      "over2": 50375,
+      "over16": 0,
+      "over24": 0
+    }
+  },
+  "900": {
+    "left-shoulder-detail": {
+      "max": 25,
+      "over2": 17941,
+      "over16": 511,
+      "over24": 1
+    },
+    "reading-trunk-detail+left-shoulder-detail": {
+      "max": 23,
+      "over2": 11640,
+      "over16": 468,
+      "over24": 0
+    },
+    "reading-trunk-detail": {
+      "max": 26,
+      "over2": 414022,
+      "over16": 22646,
+      "over24": 5
+    },
+    "reading-trunk-detail+right-shoulder-detail": {
+      "max": 9,
+      "over2": 5590,
+      "over16": 0,
+      "over24": 0
+    },
+    "right-shoulder-detail": {
+      "max": 28,
+      "over2": 58328,
+      "over16": 3044,
+      "over24": 6
+    },
+    "reading-trunk-detail+low-right-grain": {
+      "max": 22,
+      "over2": 52423,
+      "over16": 2246,
+      "over24": 0
+    },
+    "low-right-grain": {
+      "max": 25,
+      "over2": 134043,
+      "over16": 10892,
+      "over24": 2
+    },
+    "reading-trunk-detail+trunk-bridge": {
+      "max": 26,
+      "over2": 57252,
+      "over16": 1596,
+      "over24": 6
+    },
+    "reading-trunk-detail+trunk-bridge+low-right-grain": {
+      "max": 21,
+      "over2": 20324,
+      "over16": 621,
+      "over24": 0
+    },
+    "trunk-bridge": {
+      "max": 25,
+      "over2": 59790,
+      "over16": 2212,
+      "over24": 3
+    },
+    "trunk-bridge+low-right-grain": {
+      "max": 21,
+      "over2": 14357,
+      "over16": 658,
+      "over24": 0
+    },
+    "mature-lower-trunk-detail+trunk-bridge": {
+      "max": 23,
+      "over2": 82051,
+      "over16": 1710,
+      "over24": 0
+    },
+    "mature-lower-trunk-detail+trunk-bridge+low-right-grain": {
+      "max": 27,
+      "over2": 27843,
+      "over16": 2013,
+      "over24": 5
+    },
+    "mature-lower-trunk-detail+low-right-grain": {
+      "max": 30,
+      "over2": 110942,
+      "over16": 2466,
+      "over24": 11
+    },
+    "mature-lower-trunk-detail": {
+      "max": 13,
+      "over2": 532630,
+      "over16": 0,
+      "over24": 0
+    },
+    "root-neck-detail+mature-lower-trunk-detail": {
+      "max": 14,
+      "over2": 43183,
+      "over16": 0,
+      "over24": 0
+    },
+    "root-neck-detail": {
+      "max": 23,
+      "over2": 615520,
+      "over16": 134,
+      "over24": 0
+    },
+    "mature-left-root-current-detail": {
+      "max": 15,
+      "over2": 713818,
+      "over16": 0,
+      "over24": 0
+    },
+    "mature-right-root-current-detail": {
+      "max": 14,
+      "over2": 318566,
+      "over16": 0,
+      "over24": 0
+    }
+  }
+}

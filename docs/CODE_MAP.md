@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-19 00:52:02　对应提交：50055a95 之后的工作区状态
+> 生成时间：2026-12-19 00:57:34　对应提交：578d92cb 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,14 +13,14 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     356
-  Nodes:     9,762
-  Edges:     32,494
-  DB Size:   42.83 MB
+  Nodes:     9,764
+  Edges:     32,508
+  DB Size:   42.85 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,108
+  function        2,110
   constant        2,059
   method          2,013
   import          1,576
@@ -364,8 +364,8 @@ Project Structure (356 files):
 |       |   |-- export-fidelity-middle-rear-canopy-detail.mjs (javascript, 54 symbols)
 |       |   |-- export-fidelity-middle-v3.mjs (javascript, 76 symbols)
 |       |   |-- export-fidelity-reference-candidate.mjs (javascript, 83 symbols)
-|       |   |-- export-fidelity-reference-candidate.test.mjs (javascript, 14 symbols)
-|       |   |-- export-fidelity-reference-layers.mjs (javascript, 10 symbols)
+|       |   |-- export-fidelity-reference-candidate.test.mjs (javascript, 15 symbols)
+|       |   |-- export-fidelity-reference-layers.mjs (javascript, 11 symbols)
 |       |   |-- export-fidelity-root-material-candidate.mjs (javascript, 66 symbols)
 |       |   |-- export-fidelity-root-neck-residual.mjs (javascript, 21 symbols)
 |       |   |-- export-fidelity-static-candidate.mjs (javascript, 89 symbols)

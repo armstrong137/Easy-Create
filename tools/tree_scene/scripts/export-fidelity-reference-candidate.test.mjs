@@ -390,6 +390,27 @@ test('高清木纹只进入倾斜木缘内部并在边界渐入', () => {
   assert.equal(tile.data[(48 * 96 + 48) * 4], 64);
 });
 
+test('高清页底色与高质量母稿使用相同的双三次采样，透明邻域不串色', () => {
+  const base = new PNG({width: 64, height: 64});
+  const donor = new PNG({width: 64, height: 64});
+  donor.data.fill(255);
+  for (let i = 3; i < base.data.length; i += 4) base.data[i] = 255;
+  const center = (32 * 64 + 32) * 4;
+  base.data[center] = 255;
+  function render() {
+    let tile;
+    readingTrunkDetail(base, donor, [0, 0, 64, 64], [64, 64],
+      (_, bytes) => { tile = PNG.sync.read(bytes); }, 'reading-trunk-detail', null, true);
+    return tile.data.subarray(center, center + 4);
+  }
+  assert.deepEqual([...render()], [Math.round(255 * (8 / 9) ** 2), 0, 0, 255]);
+  base.data[center + 7] = 0;
+  const dark = render();
+  base.data[center + 5] = 255;
+  assert.deepEqual(render(), dark);
+  assert.equal(dark[3], 255);
+});
+
 test('高清主干不把供体单侧明暗分界复制成亮边或黑边', () => {
   const base = new PNG({width: 96, height: 96});
   const donor = new PNG({width: 96, height: 96});

@@ -147,6 +147,19 @@ export function alignReadingTrunk(donor) {
   return {width, height, data};
 }
 
+// 对齐 Flutter 桌面 high 的 Mitchell 核（B=C=1/3），预先计算每轴四个采样点。
+function cubicAxis(count, start, span, limit) {
+  return Array.from({length: count}, (_, i) => {
+    const x = start + (i + .5) * span / count - .5;
+    return [-1, 0, 1, 2].map(offset => {
+      const j = Math.floor(x) + offset, d = Math.abs(j - x);
+      const weight = d < 1 ? (16 + d * d * (21 * d - 36)) / 18
+        : (32 + d * (-60 + d * (36 - 7 * d))) / 18;
+      return {index: Math.min(limit - 1, Math.max(0, j)), weight};
+    });
+  });
+}
+
 // 只把两份源图共有实体上的原生细纹加入阅读页。
 export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'reading-trunk-detail', woodBand = null, coherent = false) {
   const [x0, y0, sourceWidth, sourceHeight] = rect;
@@ -179,6 +192,8 @@ export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'r
   const baseSample = (x, y, ch) => sample(base,
     x0 + (x + .5) * sourceWidth / width - .5,
     y0 + (y + .5) * sourceHeight / height - .5, ch);
+  const xs = coherent && cubicAxis(width, x0, sourceWidth, base.width);
+  const ys = coherent && cubicAxis(height, y0, sourceHeight, base.height);
   let covered = 0, left = width, top = height, right = 0, bottom = 0;
   for (let y = 10; y < height - 10; y++) {
     for (let x = 10; x < width - 10; x++) {
@@ -221,8 +236,24 @@ export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'r
         detail = 2 * relief / 9;
       }
       const residual = Math.max(-16, Math.min(16, detail));
-      for (let ch = 0; ch < 3; ch++) {
-        tile.data[i + ch] = Math.round(Math.min(255, Math.max(0, baseSample(x, y, ch) + residual)));
+      if (coherent) {
+        // 只替换底色插值，覆盖率和供体残差独立。按透明度加权，避免孔洞隐藏色渗出。
+        let r = 0, g = 0, b = 0, alpha = 0;
+        for (const row of ys[y]) for (const col of xs[x]) {
+          const k = (row.index * base.width + col.index) * 4;
+          const w = row.weight * col.weight * base.data[k + 3];
+          alpha += w;
+          r += base.data[k] * w;
+          g += base.data[k + 1] * w;
+          b += base.data[k + 2] * w;
+        }
+        tile.data[i] = Math.round(Math.min(255, Math.max(0, r / alpha + residual)));
+        tile.data[i + 1] = Math.round(Math.min(255, Math.max(0, g / alpha + residual)));
+        tile.data[i + 2] = Math.round(Math.min(255, Math.max(0, b / alpha + residual)));
+      } else {
+        for (let ch = 0; ch < 3; ch++) {
+          tile.data[i + ch] = Math.round(Math.min(255, Math.max(0, baseSample(x, y, ch) + residual)));
+        }
       }
       tile.data[i + 3] = Math.round(255 * q * q * (3 - 2 * q));
       if (tile.data[i + 3] === 0) continue;
