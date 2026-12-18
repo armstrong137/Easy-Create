@@ -130,6 +130,12 @@ void main() {
     expect(covered, greaterThan(1200));
     // 直接读取原图与十张高清页，裸树和四牌共用该对照。调用方已隔离树层。
     void drawSource(Canvas c, [FilterQuality? quality]) {
+      // 静态直绘只对照两个稳定区间。过渡区另以同投影原始采样核对透明轮廓。
+      final density = c.getTransform()[0];
+      if (quality == null) expect(density <= 1.7 || density >= 1.95, isTrue);
+      final filter =
+          quality ??
+          (density >= 1.95 ? FilterQuality.medium : FilterQuality.low);
       c.drawImage(
         master,
         Offset.zero,
@@ -142,17 +148,14 @@ void main() {
           rect,
           Paint()
             ..blendMode = BlendMode.srcATop
-            ..filterQuality =
-                quality ??
-                (c.getTransform()[0] >= 1.9
-                    ? FilterQuality.medium
-                    : FilterQuality.low),
+            ..filterQuality = filter,
         );
       }
     }
 
     // 独立四倍实绘逐格求均值，验证原始双线性采样与产品组件的缩小误差。
     const side = 112;
+    final jumps = <String, int>{};
     final samples = <String, List<double>>{};
 
     for (final (x, y) in const [
@@ -167,32 +170,48 @@ void main() {
       (350, 1200),
       (715, 1185),
     ]) {
-      for (final z in [1.985294, 2.371324, 4.963235]) {
-        Future<Uint8List> draw(int scale, FilterQuality? q) async {
-          final rec = PictureRecorder();
-          final c = Canvas(rec)
-            ..scale(scale.toDouble())
-            ..translate(side / 2 + .3, side / 2 + .7)
-            ..scale(z)
-            ..translate(-x.toDouble(), -y.toDouble());
-          if (q == null) {
-            art.drawReadingTree(c);
-          } else {
-            c.saveLayer(Offset.zero & art.canvas, Paint());
-            drawSource(c, q);
-            c.restore();
-          }
-          final pic = rec.endRecording();
-          final result = await pic.toImage(side * scale, side * scale);
-          final bytes = (await result.toByteData())!.buffer.asUint8List();
-          result.dispose();
-          pic.dispose();
-          return bytes;
+      Future<Uint8List> draw(double z, int scale, FilterQuality? q) async {
+        final rec = PictureRecorder();
+        final c = Canvas(rec)
+          ..scale(scale.toDouble())
+          ..translate(side / 2 + .3, side / 2 + .7)
+          ..scale(z)
+          ..translate(-x.toDouble(), -y.toDouble());
+        if (q == null) {
+          art.drawReadingTree(c);
+        } else {
+          c.saveLayer(Offset.zero & art.canvas, Paint());
+          drawSource(c, q);
+          c.restore();
         }
+        final pic = rec.endRecording();
+        final result = await pic.toImage(side * scale, side * scale);
+        final bytes = (await result.toByteData())!.buffer.asUint8List();
+        result.dispose();
+        pic.dispose();
+        return bytes;
+      }
 
-        final ref = await draw(4, FilterQuality.low);
-        final low = await draw(1, FilterQuality.low);
-        final actual = await draw(1, null);
+      // 在相同木纹位置逼近两端和旧切换点，排除镜头自身平移。
+      for (final z in [1.7, 1.8, 1.9, 1.95]) {
+        final a = await draw(z - .00001, 1, null),
+            b = await draw(z + .00001, 1, null);
+        final control = await draw(z - .00001, 1, FilterQuality.low);
+        var peak = 0;
+        for (var k = 0; k < a.length; k++) {
+          if (k % 4 == 3) {
+            if ((a[k] - control[k]).abs() > 1) fail('过渡改变透明度 $x,$y@$z');
+            continue;
+          }
+          final d = (a[k] - b[k]).abs();
+          if (d > peak) peak = d;
+        }
+        jumps['$x,$y@$z'] = peak;
+      }
+      for (final z in [1.985294, 2.371324, 4.963235]) {
+        final ref = await draw(z, 4, FilterQuality.low);
+        final low = await draw(z, 1, FilterQuality.low);
+        final actual = await draw(z, 1, null);
         final errors = [0.0, 0.0];
         for (var y = 0; y < side; y++) {
           for (var x = 0; x < side; x++) {
@@ -222,6 +241,10 @@ void main() {
       }
     }
 
+    File('$out/jumps.json').writeAsStringSync(jsonEncode(jumps));
+    for (final entry in jumps.entries) {
+      expect(entry.value, lessThanOrEqualTo(2), reason: entry.key);
+    }
     File('$out/sampling.json').writeAsStringSync(jsonEncode(samples));
     final report = <String, Object>{};
     Future<void> check(String key, Size size, int dpr, double? zoom) async {

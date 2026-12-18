@@ -1749,10 +1749,11 @@ class IllustratedArtAsset {
       final owner = _plaqueOwners[patch['id']];
       if ((rest != null || drawCurrentTree != null) && owner == null) continue;
       if (drawingTree && owner != null) {
-        // 母稿投影低于近两倍时，多级缩小会把相邻树皮明暗混入原来的亮纹。
-        final prefilter =
-            usesWideChapters &&
-            target.getTransform()[0].abs() * devicePixelRatio >= 1.9;
+        // 只在缩放过渡区混合两种采样，防止木纹在固定倍率突然跳变。
+        final density = target.getTransform()[0].abs() * devicePixelRatio;
+        final weight = usesWideChapters
+            ? (255 * ((density - 1.7) / .25).clamp(0.0, 1.0)).round()
+            : 0;
         for (final tile in _readingDetail) {
           final image = _pages[tile['id']]!;
           if (tile['soilSource'] case final List band) {
@@ -1776,23 +1777,44 @@ class IllustratedArtAsset {
             final path = _crownPath(cut);
             target.drawPath(path, ui.Paint()..blendMode = ui.BlendMode.clear);
           }
+          final src =
+              ui.Offset.zero &
+              ui.Size(image.width.toDouble(), image.height.toDouble());
+          final dst = _detailRect(tile);
+          if (cut == null && weight > 0 && weight < 255) {
+            // 先在独立层内按预乘颜色加权，再一次性套用树体遮罩。
+            target.saveLayer(dst, ui.Paint()..blendMode = ui.BlendMode.srcATop);
+            target.drawImageRect(
+              image,
+              src,
+              dst,
+              ui.Paint()
+                ..filterQuality = ui.FilterQuality.low
+                ..color = ui.Color.fromARGB(255 - weight, 255, 255, 255),
+            );
+            target.drawImageRect(
+              image,
+              src,
+              dst,
+              ui.Paint()
+                ..filterQuality = ui.FilterQuality.medium
+                ..color = ui.Color.fromARGB(weight, 255, 255, 255)
+                ..blendMode = ui.BlendMode.plus,
+            );
+            target.restore();
+            continue;
+          }
           target.drawImageRect(
             image,
-            ui.Rect.fromLTWH(
-              0,
-              0,
-              image.width.toDouble(),
-              image.height.toDouble(),
-            ),
-            _detailRect(tile),
+            src,
+            dst,
             ui.Paint()
               ..blendMode = cut == null
                   ? ui.BlendMode.srcATop
                   : ui.BlendMode.dstOver
-              // 高清木纹在手机上常缩小三倍，按目标密度预滤，避免跳采细纹。
               ..filterQuality = cut != null
                   ? ui.FilterQuality.high
-                  : prefilter
+                  : weight == 255
                   ? ui.FilterQuality.medium
                   : ui.FilterQuality.low,
           );

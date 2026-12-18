@@ -225,16 +225,25 @@ export function rebaseRootDetail(base, tile, [x0, y0, w, h]) {
 }
 
 // 复用双三次采样的邻域，在母稿一像素内保护光脉，至两像素恢复木纹。
-function glowClearance(base, cols, rows) {
-  let nearest = 4;
+function woodProtection(base, cols, rows) {
+  let nearest = 4, dark = 255, light = 0;
   for (const row of rows) for (const col of cols) {
     const k = (row.index * base.width + col.index) * 4;
     const p = base.data;
-    if (p[k + 3] < 248 || p[k] < 180 || p[k + 1] < 105 ||
+    if (p[k + 3] < 248) continue;
+    // 预滤会混合亮脊与暗邻色。强反差处让母稿直接透出，外圈渐退。
+    const y = .2126 * p[k] + .7152 * p[k + 1] + .0722 * p[k + 2];
+    const edge = Math.max(0, Math.abs(row.distance) - 1, Math.abs(col.distance) - 1) * 100;
+    dark = Math.min(dark, y + edge);
+    light = Math.max(light, y - edge);
+    if (p[k] < 180 || p[k + 1] < 105 ||
         p[k] - p[k + 2] < 85 || p[k + 1] - p[k + 2] < 40) continue;
     nearest = Math.min(nearest, row.distance ** 2 + col.distance ** 2);
   }
-  return Math.max(0, Math.sqrt(nearest) - 1);
+  return {
+    glow: Math.max(0, Math.sqrt(nearest) - 1),
+    coverage: Math.max(0, Math.min(1, (165 - (light - dark)) / 60)),
+  };
 }
 
 // 本版母稿的橄榄色叶片、金色光脉和深阴影不承接供体木纹。边界渐变只作用于新增亮度。
@@ -338,7 +347,10 @@ export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'r
       const residual = Math.max(-16, Math.min(16, detail));
       if (coherent) {
         const rgb = cubicRGB(base, xs[x], ys[y]);
-        const grainDelta = residual * barkWeight(rgb) * glowClearance(base, xs[x], ys[y]);
+        const protection = woodProtection(base, xs[x], ys[y]);
+        // 窄高光集中于配准主干；两侧枝肩仍需完整木纹，避免缩小后变软。
+        if (id === 'reading-trunk-detail') q *= protection.coverage;
+        const grainDelta = residual * barkWeight(rgb) * protection.glow;
         for (let ch = 0; ch < 3; ch++) {
           tile.data[i + ch] = Math.round(Math.min(255, Math.max(0, rgb[ch] + grainDelta)));
         }

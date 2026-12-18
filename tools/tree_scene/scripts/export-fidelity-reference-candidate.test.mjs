@@ -620,3 +620,24 @@ test('横向供体暗槽不切断母稿竖向亮脊，平地仍保留暗槽', ()
   assert.equal(tile.data[(48 * 96 + 48) * 4], 160);
   assert.equal(tile.data[(48 * 96 + 28) * 4], 84);
 });
+
+test('缩小前让窄高光直接透出母稿，避免暗邻色污染', () => {
+  const base = new PNG({width: 96, height: 96});
+  const donor = new PNG({width: 96, height: 96});
+  donor.data.fill(Buffer.from([100, 80, 60, 255]));
+  function coverage(alpha) {
+    base.data.fill(Buffer.from([38, 28, 18, 255]));
+    for (let y = 0; y < 96; y++) {
+      base.data.set([230, 214, 180, alpha], (y * 96 + 48) * 4);
+    }
+    let tile;
+    readingTrunkDetail(base, donor, [0, 0, 96, 96], [96, 96],
+      (_, bytes) => { tile = PNG.sync.read(bytes); }, 'reading-trunk-detail', null, true);
+    return x => tile.data[(48 * 96 + x) * 4 + 3];
+  }
+  const solid = coverage(255);
+  assert.equal(solid(48), 0);
+  assert.equal(solid(49), 0);
+  assert.equal(solid(51), 255);
+  assert.equal(coverage(0)(49), 255);
+});
