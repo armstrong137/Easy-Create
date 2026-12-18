@@ -1,0 +1,29 @@
+{
+  "expected": "build/qa/wide-rest/900-3x-near-base.png",
+  "actual": "build/qa/wide-rest/900-3x-near-scene.png",
+  "expectedSize": [
+    2700,
+    3840
+  ],
+  "actualSize": [
+    2700,
+    3840
+  ],
+  "thresholds": {
+    "maxError": 0,
+    "p99Error": 0,
+    "contourError": 0
+  },
+  "meanError": 1.8505235098379629,
+  "maxError": 29,
+  "p99Error": 16,
+  "changedPixelRatio": 0.5819460841049383,
+  "interiorAlpha": 254,
+  "quantizationTolerance": 1,
+  "rawContourError": null,
+  "colorThresholdScope": "whole_image",
+  "contourError": null,
+  "contourScope": "unavailable_opaque_inputs",
+  "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+  "passed": false
+}
