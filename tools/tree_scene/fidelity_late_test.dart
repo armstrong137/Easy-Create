@@ -173,8 +173,8 @@ void main() {
             final axes = const {
               'left-middle-crown': [
                 [
-                  Offset(318, 742),
-                  Offset(339, 745),
+                  Offset(318, 745),
+                  Offset(342, 748),
                   Offset(338, 723),
                   Offset(352, 705),
                 ],
@@ -207,11 +207,11 @@ void main() {
                   Offset(742, 585),
                   Offset(771, 595),
                   Offset(800, 599),
-                  Offset(828, 596),
+                  Offset(824, 601),
                 ],
                 [
-                  Offset(726, 614),
-                  Offset(750, 624),
+                  Offset(726, 621),
+                  Offset(750, 630),
                   Offset(777, 626),
                   Offset(786, 628),
                 ],
@@ -256,6 +256,71 @@ void main() {
             File(
               '${folder.path}/$id-wood.json',
             ).writeAsStringSync(jsonEncode(gaps));
+            final best = gaps.reduce((a, b) => a[1] < b[1] ? a : b);
+            final fixed = <List<num>>[];
+            final strip = PictureRecorder();
+            final detail = Canvas(strip)
+              ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+            for (var half = -24; half <= 24; half++) {
+              final time = best.first + half / 2;
+              final pose = tree.at(time / 300);
+              final row = <num>[time];
+              for (final side in [0, 1]) {
+                final mesh = side == 0 ? pose.wood : pose.outer;
+                final texture = side == 0 ? middle : mature;
+                final point = _carryPoint(
+                  GrowthMesh(mesh.uv, mesh.uv, mesh.indices),
+                  mesh,
+                  Offset(
+                    best[2 + 2 * side].toDouble(),
+                    best[3 + 2 * side].toDouble(),
+                  ),
+                );
+                final rec = PictureRecorder();
+                final origin = Offset(
+                  48.0 - point.dx.floor(),
+                  48.0 - point.dy.floor(),
+                );
+                final local = Canvas(rec)..translate(origin.dx, origin.dy);
+                mesh.draw(local, texture);
+                final picture = rec.endRecording();
+                final image = await picture.toImage(96, 96);
+                picture.dispose();
+                final data = (await image.toByteData())!;
+                int alpha(int x, int y) => data.getUint8((y * 96 + x) * 4 + 3);
+                var hits = 0;
+                for (var y = 44; y <= 52; y++) {
+                  for (var x = 44; x <= 52; x++) {
+                    if (alpha(x, y) >= 200) hits++;
+                  }
+                }
+                row.addAll([point.dx, point.dy, alpha(48, 48), hits]);
+                if (half % 12 == 0) {
+                  final corner = Offset((half + 24) * 8.0, side * 96.0);
+                  detail.drawImage(image, corner, Paint());
+                  detail.drawCircle(
+                    corner + origin + point,
+                    6,
+                    Paint()
+                      ..style = PaintingStyle.stroke
+                      ..color = const Color(0xffff3159),
+                  );
+                }
+                image.dispose();
+              }
+              fixed.add(row);
+            }
+            final sequence = strip.endRecording();
+            final film = await sequence.toImage(480, 192);
+            sequence.dispose();
+            final bytes = await film.toByteData(format: ImageByteFormat.png);
+            film.dispose();
+            File(
+              '${folder.path}/$id-fixed.png',
+            ).writeAsBytesSync(bytes!.buffer.asUint8List());
+            File(
+              '${folder.path}/$id-fixed.json',
+            ).writeAsStringSync(jsonEncode(fixed));
             final audit = PictureRecorder();
             final overlay = Canvas(audit)
               ..drawColor(const Color(0xfff5ead0), BlendMode.src);
