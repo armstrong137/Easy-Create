@@ -12,6 +12,7 @@ uniform vec2 uRearRadii;
 uniform vec2 uRightRadii;
 uniform vec3 uAngles;
 uniform vec3 uFold;
+uniform float uTips;
 uniform sampler2D uSource;
 uniform sampler2D uAtlas;
 out vec4 fragColor;
@@ -64,6 +65,19 @@ void main() {
   moved = front + moved*(1.0-front.a);
   // 预乘补绘放在后方，最终只贡献缺失的覆盖量。原始透空不填充。
   float deficit = max(rest.a-moved.a,0.0) * smoothstep(7.0/255.0,8.0/255.0,rest.a);
+  // 外梢补绘只到当前生长轮廓，近枝颈和固定木枝仍保留完整遮挡。
+  float reach = dot(d,axis);
+  float base = row < 0.5 ? 104.0 : (row < 1.5 ? 87.0 : 95.0);
+  if (uTips > 0.0 && fold > 0.0 && reach > base) {
+    float shift = fold * 72.0 * smoothstep(base,base+64.0,reach);
+    // 只在近端透空时让补绘退让，不把远处叶隙投到枝干内部。
+    float cover = texture(uSource,(p + axis*min(shift,2.0))/uSize).a;
+    for (int i=1;i<=5;i++) {
+      vec2 probe = p + axis*(shift*float(i)*0.2);
+      cover = max(cover,texture(uSource,probe/uSize).a);
+    }
+    deficit *= mix(1.0,cover,smoothstep(0.0,2.0,shift));
+  }
   // 运动不足半个纹素时逐步引入分层采样，避免静止边界突然改换插值核。
   fragColor = mix(rest, moved + deficit*sampleTile(local,3.0,row),
                   smoothstep(0.0,0.5,length(back-d)));

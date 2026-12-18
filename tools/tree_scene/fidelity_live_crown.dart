@@ -38,7 +38,13 @@ class LiveCrown {
 
   final FragmentShader _shader;
   final _tiles = <Rect>[];
-  LiveCrown? pose(double left, double rear, double right, {double age = 1}) {
+  LiveCrown? pose(
+    double left,
+    double rear,
+    double right, {
+    double age = 1,
+    bool growTips = true,
+  }) {
     // 三处叶簇各自沿枝颈展开，原位和已完成阶段不改变采样。
     double fold(double start, double end) {
       final t = ((age - start) / (end - start)).clamp(0.0, 1.0);
@@ -54,7 +60,8 @@ class LiveCrown {
       ..setFloat(23, right * math.pi / 180)
       ..setFloat(24, l)
       ..setFloat(25, b)
-      ..setFloat(26, r);
+      ..setFloat(26, r)
+      ..setFloat(27, growTips ? 1 : 0);
     return this;
   }
 

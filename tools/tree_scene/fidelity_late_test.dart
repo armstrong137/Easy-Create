@@ -527,59 +527,100 @@ void main() {
       final view = Canvas(board)
         ..drawColor(const Color(0xfff5ead0), BlendMode.src);
       final stats = <List<int>>[];
-      for (final tick in [216, 222, 228, 234, 240, 252, 270, 273]) {
-        final age = tick / 300;
-        ByteData? baseline;
-        var changed = 0, holes = 0;
-        for (final wind in <double?>[null, 0, -8, 8]) {
-          final active = wind != null;
-          final rec = PictureRecorder();
-          tree.draw(
-            Canvas(rec),
-            age,
-            seed,
-            middle,
-            branch,
-            mature,
-            matureCrown: active
-                ? f.pose(wind, -wind, wind / 2, age: age)
-                : null,
-          );
-          final pic = rec.endRecording();
-          final frame = await pic.toImage(1088, 960);
-          pic.dispose();
-          final data = (await frame.toByteData())!;
-          if (!active) {
-            baseline = data;
-          } else {
-            for (var i = 0; i < data.lengthInBytes; i += 4) {
-              if (baseline!.getUint32(i) != data.getUint32(i) && wind == 0) {
-                changed++;
+      final tipsStats = <List<int>>[];
+      for (final tips in [false, true]) {
+        stats.clear();
+        for (final tick in [216, 222, 228, 234, 240, 252, 270, 273]) {
+          final age = tick / 300;
+          ByteData? baseline;
+          var changed = 0, holes = 0, isolated = 0;
+          for (final wind in <double?>[null, 0, -8, 8]) {
+            final active = wind != null;
+            final rec = PictureRecorder();
+            tree.draw(
+              Canvas(rec),
+              age,
+              seed,
+              middle,
+              branch,
+              mature,
+              matureCrown: active
+                  ? f.pose(wind, -wind, wind / 2, age: age, growTips: tips)
+                  : null,
+            );
+            final pic = rec.endRecording();
+            final frame = await pic.toImage(1088, 960);
+            pic.dispose();
+            final data = (await frame.toByteData())!;
+            if (!active) {
+              baseline = data;
+            } else {
+              final lost = <int>{};
+              for (var i = 0; i < data.lengthInBytes; i += 4) {
+                if (baseline!.getUint32(i) != data.getUint32(i) && wind == 0) {
+                  changed++;
+                }
+                if (baseline.getUint8(i + 3) >= 248 &&
+                    data.getUint8(i + 3) < 128) {
+                  holes++;
+                  lost.add(i ~/ 4);
+                }
               }
-              if (baseline.getUint8(i + 3) >= 248 &&
-                  data.getUint8(i + 3) < 128) {
-                holes++;
+              // 每块显露区须连到原有透空处，孤立的新孔单独计数。
+              while (lost.isNotEmpty) {
+                final queue = [lost.first];
+                lost.remove(queue.first);
+                final visited = <int>{queue.first};
+                var open = false;
+                for (var n = 0; n < queue.length; n++) {
+                  final p = queue[n];
+                  for (final q in [p - 1, p + 1, p - 1088, p + 1088]) {
+                    if (q < 0 ||
+                        q >= 1088 * 960 ||
+                        (q % 1088 - p % 1088).abs() > 1)
+                      continue;
+                    if (data.getUint8(q * 4 + 3) < 128 &&
+                        baseline!.getUint8(q * 4 + 3) >= 128 &&
+                        visited.add(q)) {
+                      lost.remove(q);
+                      queue.add(q);
+                    }
+                    if (baseline!.getUint8(q * 4 + 3) < 128 &&
+                        data.getUint8(q * 4 + 3) < 128)
+                      open = true;
+                  }
+                }
+                if (!open)
+                  isolated += queue
+                      .where((q) => baseline!.getUint8(q * 4 + 3) >= 248)
+                      .length;
               }
             }
-          }
-          if (wind != null && wind != 0) {
+            if (!tips || (wind != null && wind != 0)) {
+              frame.dispose();
+              continue;
+            }
+            view.drawImageRect(
+              frame,
+              const Rect.fromLTWH(0, 0, 1088, 960),
+              Rect.fromLTWH(
+                stats.length % 4 * 272.0,
+                (stats.length ~/ 4 * 2 + (active ? 1 : 0)) * 240.0,
+                272,
+                240,
+              ),
+              Paint()..filterQuality = FilterQuality.high,
+            );
             frame.dispose();
-            continue;
           }
-          view.drawImageRect(
-            frame,
-            const Rect.fromLTWH(0, 0, 1088, 960),
-            Rect.fromLTWH(
-              stats.length % 4 * 272.0,
-              (stats.length ~/ 4 * 2 + (active ? 1 : 0)) * 240.0,
-              272,
-              240,
-            ),
-            Paint()..filterQuality = FilterQuality.high,
-          );
-          frame.dispose();
+          stats.add([tick, changed, holes]);
+          if (tips) tipsStats.add([tick, changed, holes, isolated]);
         }
-        stats.add([tick, changed, holes]);
+        if (!tips) {
+          for (final row in stats) {
+            expect(row.last, 0, reason: row.toString());
+          }
+        }
       }
       final proof = board.endRecording();
       final sheet = await proof.toImage(1088, 960);
@@ -589,10 +630,11 @@ void main() {
       File(
         '${out.path}/fold.png',
       ).writeAsBytesSync(bytes!.buffer.asUint8List());
-      File('${out.path}/fold.json').writeAsStringSync(jsonEncode(stats));
+      File('${out.path}/fold.json').writeAsStringSync(jsonEncode(tipsStats));
       expect(stats.last[1], 0);
       expect(stats.first[1], greaterThan(0));
-      for (final row in stats) {
+      expect(tipsStats.any((row) => row[2] > 0), isTrue);
+      for (final row in tipsStats) {
         expect(row.last, 0, reason: row.toString());
       }
       for (final age in [.42, .55, .70, .78, .85, .9, .95, 1.0]) {
