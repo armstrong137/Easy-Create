@@ -160,6 +160,24 @@ _manifestReading(
       scales[chapter] = math.min(scales[chapter]!, available / reach);
     }
   }
+  // 短横屏即使单牌都能放下，另一挂点下方的托枝仍可能撑高整组。
+  if (!four &&
+      bounds.length == 2 &&
+      envelope(base).height > viewport.height - 128) {
+    for (final top in bounds.keys) {
+      for (final bottom in bounds.keys) {
+        if (top == bottom) continue;
+        final gap = (anchors[bottom]!.dy - anchors[top]!.dy) * base;
+        final below =
+            (bounds[bottom]!.bottom - pivots[bottom]!.dy) * scales[bottom]!;
+        final above = pivots[top]!.dy - bounds[top]!.top;
+        final room = viewport.height - 128 - gap - below;
+        if (room > 0 && above > 0) {
+          scales[top] = math.min(scales[top]!, room / above);
+        }
+      }
+    }
+  }
   var projection = base * 2;
   var frame = envelope(projection);
   // 由大到小检查整树倍率，牌面始终锚定同一母枝。

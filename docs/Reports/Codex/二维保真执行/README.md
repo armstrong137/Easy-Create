@@ -1863,3 +1863,11 @@ build/qa/late/unfold.mp4 为 301 帧实绘，220-check.jpg 左旧右新，roll.j
 Node 11 项、Flutter 专项 16 项通过，静态分析未发现问题。64 窗的框残留、孔洞、越界、遮盖均为零，29 组原位误差为零。全库合跑 408 通过、11 跳过，实时 3D 单路径与成熟树安全边仍失败，见 build/qa/section-suite.log。
 
 build/qa/fidelity-execution-baseline/paired-review 下 G1-sections.apk 为调试签名 release 复验包，v2 及 51 项资源已核验，G1-sections-source.zip 核验 100 文件，摘要见 sections-verified.json。iOS 未编译。下一步比对节牌尺寸、托枝走势、冠层密度与根部明暗。窄章框仍不满足标准阅读宽度，G1/A2 未通过，双端真机待测。
+
+### 2026-12-18 短横屏双牌安全区
+
+成熟树标准下排在 844×390、932×430 的章框上沿原为 55.0、56.1，低于 64。镜头现在按两挂点高差和另一托枝下沿反算可用高度，保持实体挂点，等比收小超高牌。短横屏章框宽度仍未达标。
+
+运行 stage-fidelity-full-uv.ps1 -PairedSupport 后运行 flutter test --no-pub tools/tree_scene/fidelity_current_review_safe_area_test.dart。两龄、两清单、六视口、三阅读镜头共 112 个牌面通过，纸窗最低 122，字号最低 19。见 build/qa/fidelity-execution-baseline/paired-safe-area.json。test 目录加上述测试和前节四个专项文件合跑 384 通过、11 跳过、2 项旧失败（实时 3D 单路径和成熟树安全边），见 build/qa/paired-safe-suite.log。
+
+同目录 paired-review/G1-safe.apk 为独立 release 调试签名包，v2 验签通过，SHA256 AA155A07BFF42F64D4964DE3BDE16D9EA0C137FF760FDDF6E26E2D4B30445AAD。旧 G1-sections 源码包未含此修正。iOS 未编译，真机待测。
