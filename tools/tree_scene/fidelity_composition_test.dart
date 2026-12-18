@@ -60,16 +60,45 @@ void main() {
       final left = await load('mature-left-airy-v1.png', dir: raw);
       final right = await load('mature-right-airy-v1.png', dir: raw);
       final ground = await load('ground-contact');
+      final detailPages = <(Image, Rect)>[];
+      final source = jsonDecode(await File(scene).readAsString());
+      for (final layer in source['readingDetail']) {
+        final rect = (layer['rect'] as List).cast<num>();
+        if (rect[1] + rect[3] < 962) continue;
+        final page = (source['pages'] as List).singleWhere(
+          (p) => p['id'] == layer['id'],
+        );
+        detailPages.add((
+          await load(page['path']),
+          Rect.fromLTWH(
+            rect[0].toDouble(),
+            rect[1].toDouble(),
+            rect[2].toDouble(),
+            rect[3].toDouble(),
+          ),
+        ));
+      }
       drawOpen = (Canvas c) {
         final paint = Paint()..filterQuality = FilterQuality.high;
         c.drawImage(ground, const Offset(0, 1278), paint);
         c.drawImage(tree, Offset.zero, paint);
+        // 与阅读组件同序补回根颈原位细节，树体透明轮廓由母稿控制。
+        for (final (image, rect) in detailPages) {
+          c.drawImageRect(
+            image,
+            Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+            rect,
+            Paint()
+              ..blendMode = BlendMode.srcATop
+              ..filterQuality = FilterQuality.medium,
+          );
+        }
         const band = Rect.fromLTRB(0, 0, 1088, 1005);
         final mask = Gradient.linear(
           band.topCenter,
           band.bottomCenter,
           const [Color(0xffffffff), Color(0x00ffffff)],
-          const [.925, 1],
+          const [962 / 1005, 980 / 1005],
         );
         c.drawRect(
           band,
@@ -78,14 +107,14 @@ void main() {
             ..blendMode = BlendMode.dstOut,
         );
         final upperRect = Rect.fromLTWH(
-          325,
-          403 - 384 * upper.height / upper.width,
+          329,
+          391 - 384 * upper.height / upper.width,
           384,
           384 * upper.height / upper.width,
         );
         final seam = Gradient.linear(
-          const Offset(0, 365),
-          const Offset(0, 403),
+          const Offset(0, 378),
+          const Offset(0, 384),
           const [Color(0xffffffff), Color(0x00ffffff)],
         );
         c.saveLayer(upperRect, Paint()..blendMode = BlendMode.plus);
@@ -102,7 +131,7 @@ void main() {
             ..blendMode = BlendMode.dstIn,
         );
         c.restore();
-        const dst = Rect.fromLTWH(320, 365, 384, 640);
+        const dst = Rect.fromLTWH(325, 365, 384, 640);
         c.saveLayer(dst, Paint()..blendMode = BlendMode.plus);
         c.drawImageRect(
           donor,
@@ -142,10 +171,54 @@ void main() {
       final rec = PictureRecorder();
       drawOpen(Canvas(rec));
       final pic = rec.endRecording();
+      final detail = PictureRecorder();
+      final lens = Canvas(detail)
+        ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+      for (final (i, region) in [
+        const Rect.fromLTWH(330, 334, 320, 110),
+        const Rect.fromLTWH(330, 910, 320, 110),
+      ].indexed) {
+        lens.save();
+        lens.translate(0, i * 330);
+        lens.clipRect(const Rect.fromLTWH(0, 0, 960, 330));
+        lens.scale(3);
+        lens.translate(-region.left, -region.top);
+        lens.saveLayer(region, Paint());
+        lens.drawPicture(pic);
+        lens.restore();
+        lens.restore();
+      }
+      final zoom = detail.endRecording();
+      final tile = await zoom.toImage(960, 660);
+      await File('$out/seams.png').writeAsBytes(
+        (await tile.toByteData(
+          format: ImageByteFormat.png,
+        ))!.buffer.asUint8List(),
+      );
+      tile.dispose();
+      zoom.dispose();
       final body = await pic.toImage(1088, 1446);
       pic.dispose();
       final bytes = (await body.toByteData())!;
       body.dispose();
+      // 对齐前后的固定接缝区，统计实体和背景之间的半透明像素。
+      final haze = <int>[];
+      for (final (left, top, right, bottom) in [
+        (380, 365, 610, 403),
+        (330, 930, 640, 1005),
+      ]) {
+        int count = 0;
+        for (int y = top; y < bottom; y++) {
+          for (int x = left; x < right; x++) {
+            final a = bytes.getUint8((y * 1088 + x) * 4 + 3);
+            if (a >= 32 && a <= 224) count++;
+          }
+        }
+        haze.add(count);
+      }
+      await File('$out/seams.json').writeAsString(jsonEncode(haze));
+      expect(haze[0], lessThan(236), reason: '上段接缝残影未减少');
+      expect(haze[1], lessThan(726), reason: '根颈接缝残影未减少');
       // 在同一母稿坐标内统计两侧留白，排除枝牌、背景和树根。
       final base = (await tree.toByteData())!;
       final report = <String, List<int>>{};
