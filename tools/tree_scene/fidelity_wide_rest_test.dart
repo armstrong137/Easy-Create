@@ -278,6 +278,25 @@ void main() {
         await differences('transparent-scene', 'transparent-base');
       }
       final rest = await differences('master', 'layers');
+      if (key == '430-3x-near') {
+        final frame = await render('base'), wood = await render('master');
+        final m = camera!;
+        int peak(int x) {
+          var value = 0;
+          for (var y = 1120; y <= 1136; y++) {
+            final i =
+                (y * m[5] + m[13]).round() * w + (x * m[0] + m[12]).round();
+            expect(wood[i] >> 24, greaterThanOrEqualTo(248));
+            final red = (frame[i] & 255) - (wood[i] & 255);
+            if (red > value) value = red;
+          }
+          return value;
+        }
+
+        // 根颈实木处接头渐入，往框身方向保留原画金纹。
+        expect(peak(588), lessThan(64));
+        expect(peak(610), greaterThan(160));
+      }
       final sameSource = zoom == null || zoom == 0 && dpr == 3
           ? await differences('source-detail', 'runtime-detail')
           : null;

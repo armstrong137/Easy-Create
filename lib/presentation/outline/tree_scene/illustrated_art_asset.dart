@@ -1984,6 +1984,27 @@ class IllustratedArtAsset {
             ..shader = mask,
         );
         mask.dispose();
+        final maturity = (((drawCurrentTree?.age ?? 1.0) - .9) * 10).clamp(
+          0.0,
+          1.0,
+        );
+        if (joined && patch['id'] == 'section-b' && maturity > 0) {
+          // 下节牌的斜向遮罩只收下缘，沿木轴再将亮纹逐渐接入树皮。
+          final seam = ui.Gradient.linear(
+            start + const ui.Offset(-4, 0),
+            start + const ui.Offset(12, 0),
+            [
+              const ui.Color(0xFFFFFFFF).withValues(alpha: 1 - maturity),
+              const ui.Color(0xFFFFFFFF),
+            ],
+          );
+          target.drawPaint(
+            ui.Paint()
+              ..blendMode = ui.BlendMode.dstIn
+              ..shader = seam,
+          );
+          seam.dispose();
+        }
         target.restore();
       }
       mesh.dispose();

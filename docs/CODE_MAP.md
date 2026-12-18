@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 23:27:05　对应提交：2b01b5f 之后的工作区状态
+> 生成时间：2026-12-18 23:34:35　对应提交：a3d2633 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,14 +13,14 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     355
-  Nodes:     9,727
-  Edges:     32,290
-  DB Size:   42.46 MB
+  Nodes:     9,728
+  Edges:     32,305
+  DB Size:   42.50 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,099
+  function        2,100
   constant        2,055
   method          2,006
   import          1,564
@@ -477,7 +477,7 @@ Project Structure (355 files):
 |       |-- fidelity_twigs_test.dart (dart, 11 symbols)
 |       |-- fidelity_twigs.dart (dart, 12 symbols)
 |       |-- fidelity_wide_chapters_test.dart (dart, 27 symbols)
-|       |-- fidelity_wide_rest_test.dart (dart, 27 symbols)
+|       |-- fidelity_wide_rest_test.dart (dart, 31 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
 |       |-- seeded_outline_preview.dart (dart, 13 symbols)
 |       `-- volume_mesh_preview.dart (dart, 38 symbols)
