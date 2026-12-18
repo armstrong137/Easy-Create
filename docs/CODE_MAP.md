@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 17:25:24　对应提交：1d6390f 之后的工作区状态
+> 生成时间：2026-12-18 17:30:59　对应提交：2876d20 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     342
-  Nodes:     9,375
-  Edges:     30,703
-  DB Size:   40.30 MB
+  Files:     343
+  Nodes:     9,386
+  Edges:     30,739
+  DB Size:   40.40 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   constant        2,013
-  function        2,006
+  function        2,010
   method          1,972
-  import          1,416
+  import          1,422
   variable        1,010
   class           564
-  file            333
+  file            334
   enum_member     32
   type_alias      19
   enum            8
   namespace       2
 
 Files by Language:
-  dart            162
+  dart            163
   javascript      123
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (342 files):
+Project Structure (343 files):
 
 |-- .agents
 |   `-- skills
@@ -428,6 +428,7 @@ Project Structure (342 files):
 |       |   |-- quality-manager.test.js (javascript, 4 symbols)
 |       |   |-- startup-diagnostics.test.js (javascript, 4 symbols)
 |       |   `-- tree-growth.test.js (javascript, 5 symbols)
+|       |-- fidelity_airy_crown_test.dart (dart, 14 symbols)
 |       |-- fidelity_bough_test.dart (dart, 13 symbols)
 |       |-- fidelity_bough.dart (dart, 26 symbols)
 |       |-- fidelity_bridge_test.dart (dart, 11 symbols)
