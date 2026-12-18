@@ -5,6 +5,7 @@ import 'fidelity_growth.dart';
 import 'fidelity_sapling.dart';
 
 class LateGrowth {
+  static const columns = 7;
   LateGrowth(this.early, Map<String, dynamic> data)
     : ages = (data['ages'] as List).cast<double>(),
       rows = [for (final row in data['rows']) (row as List).cast<num>()],
@@ -47,7 +48,17 @@ class LateGrowth {
         rise + lift,
       )!.translate(0, (y - source.dy) * (1 - rise) * ground * _ease(t / .55));
       final first = xy.length;
-      for (final edge in [0.0, x - r, x, x + r, 1088.0]) {
+      // 在木轴和外冠之间增加两条固定肩线，主干增粗不再推移外沿。
+      final shoulderRadius = r + 150;
+      for (final edge in [
+        0.0,
+        x - shoulderRadius,
+        x - r,
+        x,
+        x + r,
+        x + shoulderRadius,
+        1088.0,
+      ]) {
         final dx = edge - x;
         final core = dx.clamp(-r, r);
         final delay = dx < 0 ? left : right;
@@ -73,18 +84,40 @@ class LateGrowth {
         final girth =
             trunkWidth +
             (rise - trunkWidth) * ((500 - y) / 200).clamp(0.0, 1.0);
+        final neck = _ease((y - 315) / 195) * (1 - _ease((y - 765) / 146));
+        final extra = dx.abs() <= r
+            ? core * (1 - girth) * _ease(t / .5) * .78 * neck
+            : 0.0;
         uv.add(Offset(edge, y));
         xy.add(
           center +
               Offset(
                 core * girth +
+                    extra +
                     (dx - core) * (spread + .04 * girth * (1 - spread)),
                 0,
               ),
         );
       }
-      for (var j = first - 5; j >= 0 && j < first - 1; j++) {
-        tri.addAll([j, j + 1, j + 6, j, j + 6, j + 5]);
+      if (first == 0) continue;
+      // 冠顶和根盘沿用原对角线。过渡行只细分含肩线的那条边。
+      bool split(double h) => h > 315 && h < 911;
+      final top = split(uv[first - columns].dy), bottom = split(y);
+      for (var col = 0; col < columns - 1;) {
+        final side = col == 0 || col == columns - 3;
+        final span = side && !(top && bottom) ? 2 : 1;
+        final a = first - columns + col, b = first + col;
+        if (span == 2 && top) {
+          tri.addAll([a, a + 1, b + 2, a + 1, a + 2, b + 2]);
+        } else {
+          tri.addAll([a, a + span, b + span]);
+        }
+        if (span == 2 && bottom) {
+          tri.addAll([a, b + 2, b + 1, a, b + 1, b]);
+        } else {
+          tri.addAll([a, b + span, b]);
+        }
+        col += span;
       }
     }
     return GrowthMesh(uv, xy, tri);
@@ -101,8 +134,8 @@ class LateGrowth {
         outer.positions[rows.indexWhere(
                   (row) => row[0] == branchAxis.first.dy,
                 ) *
-                5 +
-            2];
+                columns +
+            columns ~/ 2];
     final t = (age - .7) / .3;
     final origin = trunk.port + shift;
     final inside = _ease((t - .40) / .55);

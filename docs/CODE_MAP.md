@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 22:58:13　对应提交：35edcf5 之后的工作区状态
+> 生成时间：2026-12-18 23:01:56　对应提交：02eeeb3 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,15 +13,15 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     355
-  Nodes:     9,720
-  Edges:     32,229
-  DB Size:   42.27 MB
+  Nodes:     9,722
+  Edges:     32,239
+  DB Size:   42.30 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,094
-  constant        2,054
+  function        2,095
+  constant        2,055
   method          2,005
   import          1,564
   variable        1,020
@@ -448,7 +448,7 @@ Project Structure (355 files):
 |       |-- fidelity_growth.dart (dart, 36 symbols)
 |       |-- fidelity_isolated_windows_test.dart (dart, 9 symbols)
 |       |-- fidelity_late_test.dart (dart, 49 symbols)
-|       |-- fidelity_late.dart (dart, 24 symbols)
+|       |-- fidelity_late.dart (dart, 27 symbols)
 |       |-- fidelity_live_crown.dart (dart, 13 symbols)
 |       |-- fidelity_live_outline_test.dart (dart, 47 symbols)
 |       |-- fidelity_live_outline.dart (dart, 23 symbols)

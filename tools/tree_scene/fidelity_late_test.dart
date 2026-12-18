@@ -945,14 +945,32 @@ void main() {
     }
     // 区间内高、宽均线性且为正，比例极值在端点。另保留第 220 帧反例。
 
+    const cols = LateGrowth.columns;
+    final neck = tree.at(.8).outer;
+    final widths = <List<double>>[];
+    for (var j = 0; j < neck.uv.length; j += cols) {
+      final y = neck.uv[j].dy;
+      if (y < 510 || y > 765) continue;
+      final source = neck.uv[j + 4].dx - neck.uv[j + 2].dx;
+      final actual = neck.positions[j + 4].dx - neck.positions[j + 2].dx;
+      widths.add([y, source, actual]);
+      // 八成树龄上段木轴应至少保留原宽的三分之二。
+      expect(
+        actual / source,
+        greaterThanOrEqualTo(2 / 3),
+        reason: '树干截面 $y 再次挤窄',
+      );
+    }
+    expect(widths, hasLength(5));
+    File('${out.path}/neck-widths.json').writeAsStringSync(jsonEncode(widths));
     for (final age in [...tree.ages.skip(1), 220 / 300]) {
       final mesh = tree.at(age).outer;
-      for (var j = 0; j < mesh.uv.length - 5; j += 5) {
+      for (var j = 0; j < mesh.uv.length - cols; j += cols) {
         if (mesh.uv[j].dy > 817) continue;
         final rise =
-            (mesh.positions[j + 5].dy - mesh.positions[j].dy) /
-            (mesh.uv[j + 5].dy - mesh.uv[j].dy);
-        for (final c in [j, j + 3]) {
+            (mesh.positions[j + cols].dy - mesh.positions[j].dy) /
+            (mesh.uv[j + cols].dy - mesh.uv[j].dy);
+        for (final c in [j, j + 1, j + cols - 3, j + cols - 2]) {
           final width =
               (mesh.positions[c + 1].dx - mesh.positions[c].dx) /
               (mesh.uv[c + 1].dx - mesh.uv[c].dx);
@@ -976,8 +994,8 @@ void main() {
       };
       for (final name in ['inner', 'wood', 'outer', 'twig']) {
         if (k == 1 && name == 'outer') {
-          for (var j = 0; j < a.outer.positions.length; j += 5) {
-            for (var c = 1; c < 5; c++) {
+          for (var j = 0; j < a.outer.positions.length; j += cols) {
+            for (var c = 1; c < cols; c++) {
               expect(a.outer.positions[j + c], a.outer.positions[j]);
               expect(
                 b.outer.positions[j + c].dx,
@@ -988,11 +1006,11 @@ void main() {
             if (j > 0) {
               expect(
                 a.outer.positions[j].dy,
-                greaterThan(a.outer.positions[j - 5].dy),
+                greaterThan(a.outer.positions[j - cols].dy),
               );
               expect(
                 b.outer.positions[j].dy,
-                greaterThan(b.outer.positions[j - 5].dy),
+                greaterThan(b.outer.positions[j - cols].dy),
               );
             }
           }
