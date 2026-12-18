@@ -273,5 +273,54 @@ void main() {
         }
       }
     }
+    // 同一块画布核对批准参考与本次实绘。仅供观察，像素验收使用前面的原尺寸数据。
+    const refs = 'assets/source/magic_tree/references';
+    final review = PictureRecorder();
+    final board = Canvas(review)
+      ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+    Future<void> panel(String path, Rect target) async {
+      final codec = await instantiateImageCodec(await File(path).readAsBytes());
+      final img = (await codec.getNextFrame()).image;
+      codec.dispose();
+      final size = Size(img.width.toDouble(), img.height.toDouble());
+      final scale = (target.width / size.width).clamp(
+        0.0,
+        target.height / size.height,
+      );
+      board.drawImageRect(
+        img,
+        Offset.zero & size,
+        Rect.fromCenter(
+          center: target.center,
+          width: size.width * scale,
+          height: size.height * scale,
+        ),
+        Paint()..filterQuality = FilterQuality.high,
+      );
+      img.dispose();
+    }
+
+    await panel('$refs/树形正视图.png', const Rect.fromLTWH(0, 0, 470, 630));
+    await panel(
+      '$out/native-layers.png',
+      const Rect.fromLTWH(0, 640, 470, 630),
+    );
+    await panel('$refs/章节目枝直接承托效果图.png', const Rect.fromLTWH(480, 0, 620, 630));
+    await panel(
+      '$out/430-3x-overview-scene.png',
+      const Rect.fromLTWH(480, 640, 620, 630),
+    );
+    await panel(
+      '$out/430-3x-near-scene.png',
+      const Rect.fromLTWH(1110, 0, 590, 1270),
+    );
+    final picture = review.endRecording();
+    final image = await picture.toImage(1700, 1270);
+    picture.dispose();
+    final bytes = await image.toByteData(format: ImageByteFormat.png);
+    image.dispose();
+    File(
+      '$out/reference-review.png',
+    ).writeAsBytesSync(bytes!.buffer.asUint8List());
   }, timeout: const Timeout(Duration(minutes: 3)));
 }
