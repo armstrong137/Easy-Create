@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show kIsWasm, kIsWeb;
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart' show StringCharacters;
+import 'package:flutter/widgets.dart' show Matrix4, StringCharacters;
 
 // 录制时画布处于树体坐标系，抗锯齿和像素核对使用实际设备投影。
 typedef ReadingBranches =
@@ -1428,6 +1428,32 @@ class IllustratedArtAsset {
     debugOverlay: debugOverlay,
   );
 
+  /// 复验页底纸固定在设备像素上，复用纸窗原页，镜头和树体不参与调色。
+  void drawParchment(ui.Canvas canvas, ui.Size size, double dpr) {
+    final bounds = ui.Offset.zero & size;
+    final light = ui.Gradient.radial(ui.Offset.zero, size.shortestSide, const [
+      ui.Color(0xfffcf8ed),
+      ui.Color(0xffefddcb),
+    ]);
+    canvas.drawRect(bounds, ui.Paint()..shader = light);
+    light.dispose();
+    final paper = _pages['paper']!;
+    final grain = ui.ImageShader(
+      paper,
+      ui.TileMode.mirror,
+      ui.TileMode.mirror,
+      Matrix4.diagonal3Values(1 / dpr, 1 / dpr, 1).storage,
+      filterQuality: ui.FilterQuality.low,
+    );
+    canvas.drawRect(
+      bounds,
+      ui.Paint()
+        ..color = const ui.Color(0x40ffffff)
+        ..shader = grain,
+    );
+    grain.dispose();
+  }
+
   /// 在调用方记录的阅读镜头下单画高清树体，避免清空席位后镜头重算。
   void drawReadingTree(ui.Canvas target) => _draw(
     target,
@@ -1482,10 +1508,13 @@ class IllustratedArtAsset {
         if (id == 'chapter-b' || vein is! List || vein.length < 3) {
           return port;
         }
-        final inner = _points(
-          vein[id == 'chapter-a' ? vein.length - 2 : (usesWideChapters ? 2 : 1)]
-              as List,
-        ).single;
+        // 下节牌在第三点仍处于框尾渐隐区，接到下一处完整木纹。
+        final index = switch (id) {
+          'chapter-a' => vein.length - 2,
+          'section-b' when usesWideChapters && vein.length > 3 => 3,
+          _ => usesWideChapters ? 2 : 1,
+        };
+        final inner = _points(vein[index] as List).single;
         return port + (inner - seat.pivot) * seat.scale;
       }
 

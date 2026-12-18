@@ -160,6 +160,15 @@ class _ReviewState extends State<FidelityReviewApp> {
               return Stack(
                 fit: StackFit.expand,
                 children: [
+                  if (asset!.usesWideChapters)
+                    RepaintBoundary(
+                      child: CustomPaint(
+                        painter: _Parchment(
+                          asset!,
+                          MediaQuery.devicePixelRatioOf(context),
+                        ),
+                      ),
+                    ),
                   if (!growing)
                     scene(null)
                   else
@@ -199,4 +208,17 @@ class _ReviewState extends State<FidelityReviewApp> {
       ),
     ),
   );
+}
+
+class _Parchment extends CustomPainter {
+  _Parchment(this.asset, this.dpr);
+  final IllustratedArtAsset asset;
+  final double dpr;
+  @override
+  void paint(Canvas canvas, Size size) =>
+      asset.drawParchment(canvas, size, dpr);
+  @override
+  bool shouldRepaint(_Parchment old) => old.asset != asset || old.dpr != dpr;
+  @override
+  bool? hitTest(Offset position) => false;
 }

@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 23:44:45　对应提交：5c3c9c1 之后的工作区状态
+> 生成时间：2026-12-18 23:49:58　对应提交：e7b29c9 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,8 +13,8 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     355
-  Nodes:     9,734
-  Edges:     32,362
+  Nodes:     9,739
+  Edges:     32,377
   DB Size:   42.58 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
@@ -22,10 +22,10 @@ Index Statistics:
 Nodes by Kind:
   function        2,102
   constant        2,059
-  method          2,006
+  method          2,010
   import          1,564
   variable        1,020
-  class           574
+  class           575
   file            346
   enum_member     32
   type_alias      21
@@ -175,7 +175,7 @@ Project Structure (355 files):
 |   |   |   `-- starfield.dart (dart, 31 symbols)
 |   |   |-- outline
 |   |   |   |-- tree_scene
-|   |   |   |   |-- illustrated_art_asset.dart (dart, 74 symbols)
+|   |   |   |   |-- illustrated_art_asset.dart (dart, 75 symbols)
 |   |   |   |   |-- illustrated_art_tree.dart (dart, 27 symbols)
 |   |   |   |   |-- illustrated_tree_camera_layout.dart (dart, 15 symbols)
 |   |   |   |   |-- illustrated_tree_growth.dart (dart, 7 symbols)
@@ -466,7 +466,7 @@ Project Structure (355 files):
 |       |-- fidelity_reference_detail_test.dart (dart, 11 symbols)
 |       |-- fidelity_reference_rest_test.dart (dart, 10 symbols)
 |       |-- fidelity_review_app_test.dart (dart, 37 symbols)
-|       |-- fidelity_review_app.dart (dart, 29 symbols)
+|       |-- fidelity_review_app.dart (dart, 33 symbols)
 |       |-- fidelity_review_gestures_test.dart (dart, 11 symbols)
 |       |-- fidelity_sapling_crown_test.dart (dart, 14 symbols)
 |       |-- fidelity_sapling_test.dart (dart, 17 symbols)

@@ -110,7 +110,9 @@ void main() {
           c.restore();
         } else if (mode != 'master' && mode != 'layers') {
           c.scale(dpr.toDouble());
-          if (!mode.startsWith('transparent')) {
+          if (mode == 'parchment') {
+            art.drawParchment(c, size, dpr.toDouble());
+          } else if (!mode.startsWith('transparent')) {
             c.drawColor(const Color(0xfff5ead0), BlendMode.src);
           }
           final paths = <String, Path>{};
@@ -120,7 +122,10 @@ void main() {
             devicePixelRatio: dpr.toDouble(),
             overview: zoom!,
             chapterPort: canopy.port(9),
-            showDetail: mode == 'scene' || mode == 'transparent-scene',
+            showDetail:
+                mode == 'scene' ||
+                mode == 'transparent-scene' ||
+                mode == 'parchment',
             paperPaths: paths,
             activePlaques: {'chapter-b', 'section-b'},
             titles: {
@@ -282,6 +287,18 @@ void main() {
       if (zoom != null) {
         await differences('transparent-scene', 'transparent-base');
       }
+      if (zoom != null && dpr == 3) {
+        final pixels = await render('parchment');
+        for (var y = 0; y < h; y++) {
+          for (var x = w - 3; x < w; x++) {
+            expect(pixels[y * w + x] >> 24, 255);
+          }
+        }
+        if (zoom == 1) {
+          expect(pixels[0], isNot(pixels[w - 1]));
+          expect(pixels[w - 1], isNot(0xffd0eaf5));
+        }
+      }
       final rest = await differences('master', 'layers');
       if (key == '430-3x-near') {
         final frame = await render('base'), wood = await render('master');
@@ -405,11 +422,11 @@ void main() {
     );
     await panel('$refs/章节目枝直接承托效果图.png', const Rect.fromLTWH(480, 0, 620, 630));
     await panel(
-      '$out/430-3x-overview-scene.png',
+      '$out/430-3x-overview-parchment.png',
       const Rect.fromLTWH(480, 640, 620, 630),
     );
     await panel(
-      '$out/430-3x-near-scene.png',
+      '$out/430-3x-near-parchment.png',
       const Rect.fromLTWH(1110, 0, 590, 1270),
     );
     final picture = review.endRecording();
