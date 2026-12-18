@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 125,
+  "sourceVersionCount": 126,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -3558,6 +3558,34 @@
       "runtimeReady": false,
       "referencedImages": [
         "review-inputs/mature-open-lefttoe-v1-reference.png"
+      ]
+    },
+    {
+      "id": "mature-right-sprays-v1",
+      "path": "raw/mature-right-sprays-v1.png",
+      "sha256": "b5baa7ec25fae7465ace1e4cd77db03260e982796c4019477491007201a9fe05",
+      "bytes": 1475932,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 1021860,
+        "alphaOnePixels": 115786,
+        "solidAtLeast240Pixels": 211209,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          19,
+          10,
+          1251,
+          1242
+        ]
+      },
+      "prompt": "raw/mature-right-sprays-v1.prompt.txt",
+      "promptSha256": "9eab548b5a413d83ee036d3acef48e38e571a65bfb710514bc7aa4168e51f430",
+      "status": "qa_candidate",
+      "role": "宽屏右侧橄榄叶簇局部试绘",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/mature-right-airy-v1.png"
       ]
     }
   ],

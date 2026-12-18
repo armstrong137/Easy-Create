@@ -66,7 +66,7 @@ if($WideChapters){
  $records=(Get-Content "$art/manifest.json" -Raw -Encoding utf8|ConvertFrom-Json).sources
  $openFiles=foreach($id in 'mature-open-lefttoe-v1','mature-open-righttoe-v1',
  'mature-open-west-v1','mature-open-east-v1','mature-open-neck-v1','mature-open-front-v1',
- 'mature-open-high-v1','mature-open-low-v1','mature-open-core-v1','mature-open-trunk-v1','mature-open-upper-v1','mature-left-airy-v1','mature-right-airy-v1'){
+ 'mature-open-high-v1','mature-open-low-v1','mature-open-core-v1','mature-open-trunk-v1','mature-open-upper-v1','mature-left-airy-v1','mature-right-sprays-v1','mature-right-fringe-v1'){
   $entry=$records|Where-Object id -eq $id
   $file="$art/$($entry.path)"
   if((Get-FileHash $file).Hash -ne $entry.sha256){throw "木干对照原画不符 $id"}

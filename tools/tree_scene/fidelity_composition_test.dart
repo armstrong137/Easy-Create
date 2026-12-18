@@ -70,6 +70,36 @@ void main() {
         (id) => load(id, dir: raw),
       );
       addTearDown(trunk.dispose);
+      final spray = trunk.right;
+      final bounds = FidelityOpenTrunk.rightBounds;
+      expect(spray.width / bounds.width, greaterThanOrEqualTo(900 * 6 / 1088));
+      expect(
+        spray.height / bounds.height,
+        greaterThanOrEqualTo(900 * 6 / 1088),
+      );
+      if (roots) {
+        final recorder = PictureRecorder();
+        final c = Canvas(recorder);
+        for (final (i, bg) in [0xff000000, 0xffffffff, 0xfff5ead0].indexed) {
+          final rect = Rect.fromLTWH(i * 360, 0, 360, 360);
+          c.drawRect(rect, Paint()..color = Color(bg));
+          c.drawImageRect(
+            spray,
+            Offset.zero & Size(spray.width.toDouble(), spray.height.toDouble()),
+            rect,
+            Paint()..filterQuality = FilterQuality.medium,
+          );
+        }
+        final scene = recorder.endRecording();
+        final result = await scene.toImage(1080, 360);
+        await File('$out/spray.png').writeAsBytes(
+          (await result.toByteData(
+            format: ImageByteFormat.png,
+          ))!.buffer.asUint8List(),
+        );
+        result.dispose();
+        scene.dispose();
+      }
       const density = 900 * 6 / 1088;
       if (detailCore) {
         await trunk.loadDetails((id) => load(id, dir: raw), coreOnly: !stem);

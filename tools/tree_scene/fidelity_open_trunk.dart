@@ -9,9 +9,11 @@ class FidelityOpenTrunk {
     this.upper,
     this.left,
     this.right,
+    this.fringe,
   );
   final IllustratedArtAsset asset;
-  final Image donor, upper, left, right;
+  final Image donor, upper, left, right, fringe;
+  static const rightBounds = Rect.fromLTWH(470, 518, 248, 248);
   static Future<FidelityOpenTrunk> load(
     IllustratedArtAsset asset,
     Future<Image> Function(String) image,
@@ -21,11 +23,19 @@ class FidelityOpenTrunk {
         'mature-open-trunk-v1',
         'mature-open-upper-v1',
         'mature-left-airy-v1',
-        'mature-right-airy-v1',
+        'mature-right-sprays-v1',
+        'mature-right-fringe-v1',
       ].map(image),
       cleanUp: (page) => page.dispose(),
     );
-    return FidelityOpenTrunk._(asset, pages[0], pages[1], pages[2], pages[3]);
+    return FidelityOpenTrunk._(
+      asset,
+      pages[0],
+      pages[1],
+      pages[2],
+      pages[3],
+      pages[4],
+    );
   }
 
   final details = <(Image, Rect)>[];
@@ -180,6 +190,7 @@ class FidelityOpenTrunk {
     upper.dispose();
     left.dispose();
     right.dispose();
+    fringe.dispose();
   }
 
   void draw(Canvas c) {
@@ -256,7 +267,13 @@ class FidelityOpenTrunk {
     c.drawImageRect(
       right,
       Offset.zero & Size(right.width.toDouble(), right.height.toDouble()),
-      const Rect.fromLTWH(535, 452, 310, 310),
+      rightBounds,
+      paint,
+    );
+    c.drawImageRect(
+      fringe,
+      Offset.zero & Size(fringe.width.toDouble(), fringe.height.toDouble()),
+      const Rect.fromLTWH(478, 748, 224, 224),
       paint,
     );
   }
