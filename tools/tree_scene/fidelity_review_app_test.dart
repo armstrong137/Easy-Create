@@ -84,67 +84,86 @@ void main() {
       expect(live.asset.usesWideChapters, wide);
       expect(live.titles.length, 4);
       if (wide && n == 10) {
-        for (final label in ['高清', '生长书', '新增章', '全景', '新增节']) {
-          final control = find.widgetWithText(TextButton, label);
-          final style = TextButtonTheme.of(tester.element(control)).style;
-          final background = style?.backgroundColor?.resolve({});
-          expect(background, isNotNull, reason: label);
-          expect(background!.a, greaterThanOrEqualTo(.9), reason: label);
-          expect(background.computeLuminance(), greaterThan(.7), reason: label);
-          final rect = tester.getRect(control);
-          expect(
-            rect.bottom <= 64 || rect.top >= size.height - 64,
-            isTrue,
-            reason: label,
-          );
-        }
-        final button = tester.getRect(find.widgetWithText(TextButton, '高清'));
-        final width = size.width.toInt() * 3;
-        Future<Uint32List> capture(String mode, {String? filename}) async {
-          expect(find.text(mode), findsOneWidget);
-          expect(current().titles, live.titles);
-          expect(current().chapterPort, live.chapterPort);
-          expect(current().cameraPort, live.cameraPort);
-          expect(current().activePlaques, live.activePlaques);
-          return (await tester.runAsync(() async {
-            final boundary =
-                screen.currentContext!.findRenderObject()!
-                    as RenderRepaintBoundary;
-            final img = await boundary.toImage(pixelRatio: 3);
-            final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
-            await File(
-              '$output/compare-${filename ?? mode}.png',
-            ).writeAsBytes(bytes!.buffer.asUint8List());
-            final pixels = (await img.toByteData())!.buffer.asUint32List();
-            expect(img.width, width);
-            expect(img.height, size.height.toInt() * 3);
-            img.dispose();
-            return pixels;
-          }))!;
-        }
-
-        Future<Uint32List> switchTo(String from, String to) async {
-          await tester.tap(find.text(from));
+        Future<void> compareAt(Size size, String prefix) async {
+          await tester.binding.setSurfaceSize(size);
           await tester.pumpAndSettle();
-          return capture(to, filename: to == '高清' ? '复原' : null);
+          expect(current().titles.length, 4);
+          final rects = <Rect>[];
+          for (final label in ['高清', '生长书', '新增章', '全景', '新增节']) {
+            final control = find.widgetWithText(TextButton, label);
+            final style = TextButtonTheme.of(tester.element(control)).style;
+            final background = style?.backgroundColor?.resolve({});
+            expect(background, isNotNull, reason: label);
+            expect(background!.a, greaterThanOrEqualTo(.9), reason: label);
+            expect(
+              background.computeLuminance(),
+              greaterThan(.7),
+              reason: label,
+            );
+            final rect = tester.getRect(control);
+            expect(rect.intersect(Offset.zero & size), rect, reason: label);
+            expect(rects.any(rect.overlaps), isFalse, reason: label);
+            rects.add(rect);
+            expect(
+              rect.bottom <= 64 || rect.top >= size.height - 64,
+              isTrue,
+              reason: label,
+            );
+          }
+          final button = tester.getRect(find.widgetWithText(TextButton, '高清'));
+          final width = size.width.toInt() * 3;
+          Future<Uint32List> capture(String mode, {String? filename}) async {
+            expect(find.text(mode), findsOneWidget);
+            expect(current().titles, live.titles);
+            expect(current().chapterPort, live.chapterPort);
+            expect(current().cameraPort, live.cameraPort);
+            expect(current().activePlaques, live.activePlaques);
+            return (await tester.runAsync(() async {
+              final boundary =
+                  screen.currentContext!.findRenderObject()!
+                      as RenderRepaintBoundary;
+              final img = await boundary.toImage(pixelRatio: 3);
+              final bytes = await img.toByteData(
+                format: ui.ImageByteFormat.png,
+              );
+              await File(
+                '$output/${prefix}compare-${filename ?? mode}.png',
+              ).writeAsBytes(bytes!.buffer.asUint8List());
+              final pixels = (await img.toByteData())!.buffer.asUint32List();
+              expect(img.width, width);
+              expect(img.height, size.height.toInt() * 3);
+              img.dispose();
+              return pixels;
+            }))!;
+          }
+
+          Future<Uint32List> switchTo(String from, String to) async {
+            await tester.tap(find.text(from));
+            await tester.pumpAndSettle();
+            return capture(to, filename: to == '高清' ? '复原' : null);
+          }
+
+          final hd = await capture('高清');
+          final master = await switchTo('高清', '母稿');
+          final layers = await switchTo('母稿', '分层');
+          final restored = await switchTo('分层', '高清');
+          var changes = 0;
+          for (var i = 0; i < hd.length; i++) {
+            if (hd[i] != restored[i]) fail('高清切换后未复原 $i');
+            if (button.contains(
+              Offset((i % width + .5) / 3, (i ~/ width + .5) / 3),
+            )) {
+              continue;
+            }
+            if (master[i] != layers[i]) fail('母稿与分层像素不同 $i');
+            if (hd[i] != master[i]) changes++;
+          }
+          expect(changes, greaterThan(1000));
         }
 
-        final hd = await capture('高清');
-        final master = await switchTo('高清', '母稿');
-        final layers = await switchTo('母稿', '分层');
-        final restored = await switchTo('分层', '高清');
-        var changes = 0;
-        for (var i = 0; i < hd.length; i++) {
-          if (hd[i] != restored[i]) fail('高清切换后未复原 $i');
-          if (button.contains(
-            Offset((i % width + .5) / 3, (i ~/ width + .5) / 3),
-          )) {
-            continue;
-          }
-          if (master[i] != layers[i]) fail('母稿与分层像素不同 $i');
-          if (hd[i] != master[i]) changes++;
-        }
-        expect(changes, greaterThan(1000));
+        await compareAt(const Size(360, 800), '360-');
+        await compareAt(const Size(900, 1280), '900-');
+        await compareAt(size, '');
       }
       for (final zoom in [0.0, 1.0]) {
         final paths = <String, Path>{};
