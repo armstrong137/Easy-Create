@@ -18,6 +18,72 @@ void main() {
     )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
   });
   birthTest();
+  if (const bool.fromEnvironment('WIDE_CHAPTERS')) {
+    testWidgets('高清四牌缩放转屏后双击必须落在同一纸窗', (tester) async {
+      const root =
+          'build/qa/fidelity-execution-baseline/wide-rest-review/project/tree_fidelity_candidate';
+      final asset = (await tester.runAsync(
+        () => IllustratedArtAsset.load(
+          '$root/tree_soil.json',
+          read: (path) async =>
+              ByteData.sublistView(await File(path).readAsBytes()),
+        ),
+      ))!;
+      addTearDown(asset.dispose);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final hits = <String>[];
+      for (final size in const [
+        Size(360, 800),
+        Size(430, 839),
+        Size(900, 1280),
+        Size(756, 369),
+      ]) {
+        await tester.binding.setSurfaceSize(size);
+        for (final zoom in [1.0, .5, 0.0]) {
+          await tester.pumpWidget(
+            IllustratedReadingSurface(
+              asset: asset,
+              view: FidelityReadingView.lowerPair,
+              overview: zoom,
+              onOpen: hits.add,
+              onSelect: (_) {},
+            ),
+          );
+          final recorder = PictureRecorder();
+          final boxes = asset.drawReading(
+            Canvas(recorder),
+            size,
+            overview: zoom,
+          );
+          recorder.endRecording().dispose();
+          expect(boxes.length, size.width > size.height ? 2 : 4);
+          if (zoom == 1 && boxes.length == 4) {
+            final a =
+                boxes['chapter-a']!.paper.bottomCenter - const Offset(0, 4);
+            final b = boxes['chapter-b']!.paper.topCenter + const Offset(0, 4);
+            expect((a - b).distance, lessThan(100));
+            for (final (first, second, expected) in [
+              (a, b, <String>[]),
+              (b, a, <String>[]),
+              (a, a, ['chapter-a']),
+              (b, b, ['chapter-b']),
+            ]) {
+              hits.clear();
+              await tester.tapAt(first);
+              await tester.pump(const Duration(milliseconds: 80));
+              await tester.tapAt(second);
+              await tester.pump(const Duration(milliseconds: 350));
+              expect(hits, expected, reason: '$size $first → $second');
+            }
+          }
+          for (final entry in boxes.entries) {
+            await checkPaper(tester, entry.value.paper, hits, entry.key, size);
+          }
+        }
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
   for (final age in ['middle', 'candidate']) {
     if (const bool.fromEnvironment('PAIRED_SUPPORT')) {
       for (final file in [

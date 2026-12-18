@@ -363,8 +363,11 @@ class _ReadingSurfaceState extends State<IllustratedReadingSurface> {
             : () {
                 if (pressed case final id?) widget.onSelect!(id);
               },
-        onDoubleTapDown: (details) =>
-            second = painter.paperAt(details.localPosition),
+        onDoubleTapDown: (details) {
+          // 内层手势先收到第二次落指，此时外层 Listener 仍保留第一帧的席位。
+          final id = painter.paperAt(details.localPosition);
+          second = id == pressed ? id : null;
+        },
         onDoubleTap: () {
           if (second case final id?) widget.onOpen(id);
         },
