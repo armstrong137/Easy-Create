@@ -239,6 +239,16 @@ try {
         const airyFile = join(dir, 'tree_airy.json');
         writeFileSync(airyFile, JSON.stringify(scene));
         auditFidelityArt(airyFile);
+        if (wide) {
+          const id = 'mature-right-fringe-v1';
+          const {width, height, record} = addReadingPage(id);
+          const edge = {id, rect: [561, 337, 206, 206 * height / width],
+            rearFoliage: true, covered: record.alpha.total - record.alpha.zeroPixels};
+          const file = join(dir, 'tree_fringe.json');
+          writeFileSync(file, JSON.stringify({...scene, readingDetail: [...scene.readingDetail, edge]}));
+          scene.pages.pop();
+          auditFidelityArt(file);
+        }
         // 只取地表周围的有效带，等比投影到地线内，保留疏冠原清单。
         const soil = 'mature-ground-soil-v1';
         const {width, record} = addReadingPage(soil);

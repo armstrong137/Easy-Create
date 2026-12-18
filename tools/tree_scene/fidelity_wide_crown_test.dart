@@ -59,7 +59,48 @@ void main() {
     );
     addTearDown(airy.dispose);
     await airy.prepareReadingFrames();
-    final results = <String, Object>{};
+    final fringe = await IllustratedArtAsset.load(
+      '$dir/tree_fringe.json',
+      read: read,
+      loadReadingDetail: true,
+      matureLayers: layout['matureReferenceVisibleLayers'],
+    );
+    addTearDown(fringe.dispose);
+    await fringe.prepareReadingFrames();
+    final manifest = jsonDecode(
+      File('$dir/tree_fringe.json').readAsStringSync(),
+    );
+    final tiles = manifest['readingDetail'] as List;
+    final edge = tiles.last;
+    final cut = tiles[tiles.length - 2]['crownCut'] as List;
+    final rect = edge['rect'] as List;
+    final codec = await instantiateImageCodec(
+      await File('$dir/${edge['id']}.png').readAsBytes(),
+    );
+    final leaf = (await codec.getNextFrame()).image;
+    codec.dispose();
+    addTearDown(leaf.dispose);
+    expect(leaf.width / rect[2], greaterThanOrEqualTo(4.97));
+    final bytes = (await leaf.toByteData())!;
+    int solid = 0;
+    for (int i = 0; i < 7; i++) {
+      for (int j = 0; j < 100; j++) {
+        int sample(int axis, int extent) {
+          final pos =
+              cut[i][axis] + (cut[i + 1][axis] - cut[i][axis]) * j / 100;
+          return ((pos - rect[axis]) * extent / rect[axis + 2]).floor();
+        }
+
+        final x = sample(0, leaf.width), y = sample(1, leaf.height);
+        expect(x, inInclusiveRange(0, leaf.width - 1));
+        expect(y, inInclusiveRange(0, leaf.height - 1));
+        final alpha = bytes.getUint8(4 * (y * leaf.width + x) + 3);
+        expect(alpha, greaterThanOrEqualTo(128));
+        if (alpha >= 240) solid++;
+      }
+    }
+    expect(solid, greaterThanOrEqualTo(690));
+    final results = <String, Object>{'solid': solid};
     final board = PictureRecorder();
     final panels = Canvas(board)
       ..drawColor(const Color(0xfff5ead0), BlendMode.src);
@@ -114,12 +155,12 @@ void main() {
               ))!.buffer.asUint8List(),
             );
           }
-          if (zoom == 0) {
+          if (zoom == 0 && asset != art) {
             final x = [0.0, 272.0, 582.0][index];
             panels.drawImageRect(
               image,
               Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
-              Rect.fromLTWH(x, asset == art ? 0 : 602, 600 * w / h, 600),
+              Rect.fromLTWH(x, asset == airy ? 0 : 602, 600 * w / h, 600),
               Paint()..filterQuality = FilterQuality.medium,
             );
           }
@@ -129,20 +170,31 @@ void main() {
         }
 
         final a = await render(art), b = await render(airy);
+        final next = await render(fringe);
+        int delta = 0, filled = 0;
         int changed = 0, opened = 0, added = 0;
         for (int i = 0; i < a.length; i++) {
+          if (next[i] != b[i]) {
+            delta++;
+            if (b[i] >> 24 < 128 && next[i] >> 24 >= 128) filled++;
+            if (zoom == 0 && next[i] >> 24 < b[i] >> 24) {
+              fail('叶缘降低原有覆盖 $key $i');
+            }
+          }
           if (a[i] == b[i]) continue;
           changed++;
           if (a[i] >> 24 >= 128 && b[i] >> 24 < 128) opened++;
           if (a[i] >> 24 < 128 && b[i] >> 24 >= 128) added++;
         }
         if (zoom == 1) {
+          expect(delta, 0, reason: key);
           expect(changed, 0, reason: key);
         } else {
           expect(opened, greaterThan(0), reason: key);
           expect(added, greaterThan(0), reason: key);
         }
-        results[key] = [changed, opened, added];
+        if (zoom == 0 && index < 2) expect(filled, greaterThan(0));
+        results[key] = [changed, opened, added, delta, filled];
       }
     }
     final pic = board.endRecording();

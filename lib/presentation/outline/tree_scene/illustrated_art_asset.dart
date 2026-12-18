@@ -1775,6 +1775,7 @@ class IllustratedArtAsset {
             continue;
           }
           final cut = tile['crownCut'] as List?;
+          final behind = cut != null || tile['rearFoliage'] == true;
           if (cut != null) {
             // 在树体独立层开出枝间空隙，前方枝肩遮住新枝根部。
             final path = _crownPath(cut);
@@ -1784,7 +1785,7 @@ class IllustratedArtAsset {
               ui.Offset.zero &
               ui.Size(image.width.toDouble(), image.height.toDouble());
           final dst = _detailRect(tile);
-          if (cut == null && weight > 0 && weight < 255) {
+          if (!behind && weight > 0 && weight < 255) {
             // 先在独立层内按预乘颜色加权，再一次性套用树体遮罩。
             target.saveLayer(dst, ui.Paint()..blendMode = ui.BlendMode.srcATop);
             target.drawImageRect(
@@ -1812,10 +1813,10 @@ class IllustratedArtAsset {
             src,
             dst,
             ui.Paint()
-              ..blendMode = cut == null
+              ..blendMode = !behind
                   ? ui.BlendMode.srcATop
                   : ui.BlendMode.dstOver
-              ..filterQuality = cut != null
+              ..filterQuality = behind
                   ? ui.FilterQuality.high
                   : weight == 255
                   ? ui.FilterQuality.medium

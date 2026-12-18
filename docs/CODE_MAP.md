@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-19 03:53:36　对应提交：2a654bac 之后的工作区状态
+> 生成时间：2026-12-19 04:00:42　对应提交：d90dc4c2 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,15 +13,15 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     360
-  Nodes:     9,862
-  Edges:     33,003
-  DB Size:   43.91 MB
+  Nodes:     9,866
+  Edges:     33,016
+  DB Size:   43.98 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,148
-  constant        2,079
+  function        2,149
+  constant        2,082
   method          2,019
   import          1,601
   variable        1,020
@@ -366,7 +366,7 @@ Project Structure (360 files):
 |       |   |-- compare-fidelity-png.test.mjs (javascript, 15 symbols)
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
 |       |   |-- export-fidelity-bright-root-candidate.mjs (javascript, 43 symbols)
-|       |   |-- export-fidelity-full-uv.mjs (javascript, 65 symbols)
+|       |   |-- export-fidelity-full-uv.mjs (javascript, 68 symbols)
 |       |   |-- export-fidelity-lower-wood-detail.mjs (javascript, 14 symbols)
 |       |   |-- export-fidelity-mature-side-roots.mjs (javascript, 20 symbols)
 |       |   |-- export-fidelity-middle-rear-canopy-detail.mjs (javascript, 54 symbols)
@@ -487,7 +487,7 @@ Project Structure (360 files):
 |       |-- fidelity_twigs.dart (dart, 20 symbols)
 |       |-- fidelity_visible_support_test.dart (dart, 20 symbols)
 |       |-- fidelity_wide_chapters_test.dart (dart, 27 symbols)
-|       |-- fidelity_wide_crown_test.dart (dart, 17 symbols)
+|       |-- fidelity_wide_crown_test.dart (dart, 19 symbols)
 |       |-- fidelity_wide_rest_test.dart (dart, 39 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
 |       |-- seeded_outline_preview.dart (dart, 13 symbols)
