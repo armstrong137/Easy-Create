@@ -1552,12 +1552,15 @@ class IllustratedArtAsset {
       final joints = {
         for (final e in reading.entries) e.key: contact(e.key, e.value),
       };
-      // 在节框接点和上章框外侧局部露出承托，限制在树体透明度内。
+      // 在节框接点和章框外侧局部露出承托，限制在树体透明度内。
       if (usesWideChapters &&
           maturity > 0 &&
           _plaqueOwners.isNotEmpty &&
           reading.containsKey('chapter-a')) {
         fronts['chapter-a'] = joints['chapter-a']!.translate(radius * .65, 0);
+        if (joints['chapter-b'] case final lower?) {
+          fronts['chapter-b'] = lower.translate(radius * .35, 0);
+        }
         for (final id in ['section-a', 'section-b']) {
           if (joints[id] case final center?) fronts[id] = center;
         }
@@ -2081,7 +2084,14 @@ class IllustratedArtAsset {
             plaque?['side'] == 'right' &&
             placement != null;
         // 幼干向左下倾斜，沿木轴收掉探出树干的框尾，成熟后恢复原画遮罩。
-        final start = _points(fade.first as List).single;
+        var start = _points(fade.first as List).single;
+        // 下章晶亮木纹在挂点之前保持完整，离开挂点才收尾。
+        if (usesWideChapters &&
+            patch['id'] == 'chapter-b' &&
+            drawBranches != null &&
+            placement != null) {
+          start = ui.Offset.lerp(start, placement.pivot, maturity)!;
+        }
         final mask = ui.Gradient.linear(
           joined
               ? start + const ui.Offset(1, -2)

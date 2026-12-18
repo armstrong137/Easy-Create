@@ -36,6 +36,9 @@ void main() {
       Offset(90, 100),
       Offset(-80, 0),
       Offset(-4, -346),
+      Offset(0, 69),
+      Offset(0, 450),
+      Offset(-118, 784),
     ]) {
       for (final growth in [.01, .25, .5, .75, 1.0]) {
         for (final blend in [0.0, .5, 1.0]) {
@@ -44,8 +47,17 @@ void main() {
             end,
             growth,
             left: true,
-            upper: blend,
+            chapterBend: blend,
           );
+          if (growth == 1) {
+            final xy = mesh.positions;
+            expect(
+              Offset.lerp(xy[2], xy[3], 287 / 386)!.distance,
+              lessThan(.001),
+            );
+            final tip = Offset.lerp(xy[66], xy[67], 88 / 386)!;
+            expect((tip - end).distance, lessThan(.001));
+          }
           expect(
             minArea(mesh, mesh),
             greaterThan(0),
@@ -54,31 +66,40 @@ void main() {
         }
       }
     }
-    const neck = Offset(240, 560);
+
     for (final (slot, end) in [
+      ('chapter-b', const Offset(240, 149)),
+      ('chapter-b', const Offset(240, 530)),
+      ('chapter-b', const Offset(122, 864)),
       ('chapter-a', const Offset(214, 65)),
       ('section-a', const Offset(306, 190)),
       ('section-b', const Offset(293, 537)),
       ('section-a', const Offset(330, 620)),
       ('section-b', const Offset(242, 620)),
     ]) {
+      final lower = slot == 'chapter-b';
+      final neck = Offset(240, lower ? 80 : 560);
+      final height = lower ? 960 : 640;
       for (final growth in [.01, .25, .5, .75, 1.0]) {
         final mesh = joined.supportMesh(
           neck,
           end,
           growth,
-          left: slot == 'chapter-a',
+          left: slot.startsWith('chapter-'),
+          chapterBend: lower ? 1 : 0,
         );
         expect(minArea(mesh, mesh), greaterThan(0));
         expect(mesh.uv.last.dx, closeTo(2172 * growth, .001));
       }
       final rec = PictureRecorder();
-      joined.drawSupports(Canvas(rec), {
-        'chapter-b': neck,
-        slot: end,
-      }, upperRoot: neck);
+      joined.drawSupports(
+        Canvas(rec),
+        {if (!lower) 'chapter-b': neck, slot: end},
+        upperRoot: neck,
+        lowerRoot: lower ? neck : null,
+      );
       final pic = rec.endRecording();
-      final img = await pic.toImage(520, 640);
+      final img = await pic.toImage(520, height);
       pic.dispose();
       final pixels = (await img.toByteData())!;
       img.dispose();
@@ -90,7 +111,7 @@ void main() {
       for (var i = 0; i < queue.length; i++) {
         final p = queue[i];
         for (final q in [p - 1, p + 1, p - 520, p + 520]) {
-          if (q < 0 || q >= 520 * 640 || (q % 520 - p % 520).abs() > 1) {
+          if (q < 0 || q >= 520 * height || (q % 520 - p % 520).abs() > 1) {
             continue;
           }
           if (pixels.getUint8(4 * q + 3) >= 128 && seen.add(q)) queue.add(q);

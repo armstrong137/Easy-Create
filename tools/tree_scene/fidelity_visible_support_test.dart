@@ -125,9 +125,7 @@ void main() {
               }
             }
           }
-          if (slot != 'chapter-b') {
-            expect(count, greaterThan(0), reason: '$key $slot 托枝全部遮挡');
-          }
+          expect(count, greaterThan(0), reason: '$key $slot 托枝全部遮挡');
           row[slot] = count;
         }
         visible[key] = row;

@@ -139,7 +139,7 @@ void main() {
             final alpha = data.getUint8(
               (p.dy.floor() * 1290 + p.dx.floor()) * 4 + 3,
             );
-            if (e.key != 'chapter-b') {
+            if (wide || e.key != 'chapter-b') {
               expect(
                 alpha,
                 greaterThanOrEqualTo(200),
