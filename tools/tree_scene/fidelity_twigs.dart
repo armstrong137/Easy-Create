@@ -275,7 +275,7 @@ class FidelityTwigs {
       0,
       for (var i = 0; i <= 32; i++) neck.dx + (tip.dx - neck.dx) * i / 32,
       // 接点后保留 12 像素原画作为渐隐区，余梢仍沿原木轴投影。
-      if (lowerChapter && chapterBend > 0) tip.dx + 12,
+      if ((lowerChapter && chapterBend > 0) || lowerSection) tip.dx + 12,
       2172,
     ];
     // 上节末端短距离收窄。横向分段避免跨整张纹理的三角对角线拉歪木纹。
@@ -303,12 +303,17 @@ class FidelityTwigs {
       final support = upperSection || lowerSection
           ? 3.6 * (reach * (1 - reach)).clamp(0.0, .25)
           : 0.0;
+      // 下节木心从下方进入框底，收住接点上方的余梢，保留木心和下缘。
+      final trim = lowerSection ? ((t - .96875) / .03125).clamp(0.0, 1.0) : 0.0;
       // 下章框尾接入的是粗木，在最后四分之一段沿木轴逐渐增粗，端点和原稿坐标不动。
       final collar = lowerChapter
           ? chapterBend * ((t - .75) * 4).clamp(0.0, 1.0)
           : 0.0;
       for (var row = 0; row <= strips; row++) {
-        final y = 386.0 * row / strips;
+        // 第五行贴到梢端木心，透明外边界保持固定，避免收窄时拉偏挂点。
+        final sourceY = 386.0 * row / strips;
+        final y = row == 5 ? sourceY + (axis - sourceY) * trim : sourceY;
+        final inset = y < axis ? .65 * trim * (y / 38.6).clamp(0.0, 1.0) : 0.0;
         final j = xy.length;
         if (j > strips && row > 0) {
           final prev = j - strips - 1;
@@ -322,7 +327,7 @@ class FidelityTwigs {
               axisShift +
               across *
                   (girth *
-                      ((y - axis) * (1 + collar + support) +
+                      ((y - axis) * (1 + collar + support - inset) +
                           shoulder * (y - axis - 18)) /
                       (tip.dx - neck.dx)),
         );
@@ -397,8 +402,11 @@ class FidelityTwigs {
           scale *= .5;
         }
         void drawSupport(Canvas target) {
+          final lower = slot == 'section-b' && upperRoot != null;
           final fade =
-              slot == 'chapter-b' && attachment > 0 && delta.distance > 75;
+              (slot == 'chapter-b' || lower) &&
+              attachment > 0 &&
+              delta.distance > 75;
           final strength =
               attachment * ((delta.distance - 75) / 75).clamp(0.0, 1.0);
           drawGrowthMesh(

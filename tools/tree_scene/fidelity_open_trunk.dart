@@ -238,8 +238,8 @@ class FidelityOpenTrunk {
         ..blendMode = BlendMode.dstOut,
     );
     seam.dispose();
-    c.drawRect(
-      dst,
+    // 覆盖整个独立层，避免矩形边缘抗锯齿留下半透明横线。
+    c.drawPaint(
       Paint()
         ..shader = mask
         ..blendMode = BlendMode.dstIn,

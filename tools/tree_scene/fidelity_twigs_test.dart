@@ -173,7 +173,7 @@ void main() {
         left: false,
         lowerSection: true,
       );
-      final rows = mesh.positions.length ~/ 35;
+      final rows = mesh.uv.indexWhere((point) => point.dx > 0);
       Offset axis(int i) => Offset.lerp(
         mesh.positions[(i + 1) * rows],
         mesh.positions[(i + 2) * rows - 1],
@@ -181,6 +181,9 @@ void main() {
       )!;
       expect((axis(0) - Offset.zero).distance, lessThan(.001));
       expect((axis(32) - end).distance, lessThan(.001));
+      final heart = mesh.uv.indexOf(const Offset(2080, 88));
+      expect(heart, greaterThanOrEqualTo(0));
+      expect((mesh.positions[heart] - end).distance, lessThan(.001));
       expect(axis(31).dy, greaterThan(end.dy));
       expect(axis(31).dx, lessThan(end.dx));
     }
@@ -205,7 +208,7 @@ void main() {
         upperSection: upper,
         lowerSection: !upper,
       );
-      final rows = mesh.positions.length ~/ 35;
+      final rows = mesh.uv.indexWhere((point) => point.dx > 0);
       for (final cut in [0, 12, 32]) {
         final start = (cut + 1) * rows;
         final span =

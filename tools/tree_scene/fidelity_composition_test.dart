@@ -333,6 +333,7 @@ void main() {
       Map<String, Path> paths, {
       double zoom = 0,
       bool control = false,
+      bool hideLower = false,
     }) => art.drawReading(
       canvas,
       size,
@@ -345,6 +346,7 @@ void main() {
         c,
         ports,
         pixel: 1 / m[0],
+        progress: hideLower ? const {'section-b': 0} : const {},
         lowerRoot: canopy.port(9),
         upperRoot: canopy.port(8),
         active: const {'chapter-b', 'section-b'},
@@ -358,6 +360,59 @@ void main() {
       activePlaques: const {'chapter-b', 'section-b'},
     );
 
+    if (roots) {
+      final panel = PictureRecorder();
+      final pair = Canvas(panel)
+        ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+      final samples = <Uint32List>[];
+      for (final i in [0, 1]) {
+        final rec = PictureRecorder();
+        final canvas = Canvas(rec)
+          ..translate(-1860, -2080)
+          ..scale(3);
+        draw(canvas, const Size(900, 1280), false, {}, hideLower: i == 0);
+        final picture = rec.endRecording();
+        final im = await picture.toImage(520, 260);
+        picture.dispose();
+        pair.drawImage(im, Offset(i * 520, 0), Paint());
+        samples.add((await im.toByteData())!.buffer.asUint32List());
+        im.dispose();
+      }
+      final shot = panel.endRecording();
+      final cut = await shot.toImage(1040, 260);
+      await File('$out/lower.png').writeAsBytes(
+        (await cut.toByteData(
+          format: ImageByteFormat.png,
+        ))!.buffer.asUint8List(),
+      );
+      cut.dispose();
+      shot.dispose();
+      // 母稿树缘保留微量透明像素，木干第 1005 行不得比上下邻行更不透明。
+      for (var x = 116; x <= 132; x++) {
+        int opacity(int y) => samples[0][y * 520 + x] >>> 24;
+        expect(
+          opacity(14),
+          inInclusiveRange(opacity(13), opacity(15)),
+          reason: '木干底边残留 $x',
+        );
+      }
+      // 900 宽第十章，下节托枝应进入框底，不能从金纹上方穿出。
+      for (var y = 118; y < 140; y++) {
+        for (var x = 224; x < 268; x++) {
+          final at = y * 520 + x;
+          if (samples[0][at] != samples[1][at]) fail('下节木梢穿框 $x,$y');
+        }
+      }
+      for (var x = 163; x < 227; x++) {
+        expect(
+          [
+            for (var y = 152; y < 180; y++) samples[1][y * 520 + x] >>> 24,
+          ].reduce((a, b) => a > b ? a : b),
+          greaterThanOrEqualTo(200),
+          reason: '框底断开 $x',
+        );
+      }
+    }
     if (drawOpen != null) {
       final film = PictureRecorder();
       final panels = Canvas(film)
