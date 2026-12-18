@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' show sqrt;
 import 'dart:typed_data';
 import 'dart:ui';
 import 'package:flutter/services.dart' show FontLoader;
@@ -8,7 +9,50 @@ import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.
 import 'fidelity_canopy.dart';
 import 'fidelity_twigs.dart';
 
+// 两个输入均为预乘 RGBA。用能容纳三个通道增减量的最小覆盖率合成，底色不再写入整张页。
+void encodeGrain(Uint8List base, Uint8List target) {
+  for (var i = 0; i < target.length; i += 4) {
+    final q = target[i + 3], coverage = base[i + 3];
+    if (q == 0 || coverage == 0) continue;
+    // 先统一预乘覆盖率。母稿二次采样的 alpha 可能比原页少几级。
+    int background(int k) => (base[k] * q / coverage).round().clamp(0, q);
+    var alpha = 0;
+    for (var k = i; k < i + 3; k++) {
+      final value = background(k);
+      final d = target[k] - value;
+      if (d == 0) continue;
+      final room = d > 0 ? q - value : value;
+      final needed = (d.abs() * q + room - 1) ~/ room;
+      if (needed > alpha) alpha = needed;
+    }
+    for (var k = i; k < i + 3; k++) {
+      final value = background(k);
+      target[k] = target[k] - value + (alpha * value / q).round();
+    }
+    target[i + 3] = alpha;
+  }
+}
+
 void main() {
+  test('木纹增量在亮暗两端可逆且同色透明', () {
+    final highlight = Uint8List.fromList([114, 102, 82, 231]);
+    encodeGrain(Uint8List.fromList([106, 94, 74, 229]), highlight);
+    expect(highlight[3], greaterThan(0));
+    expect(highlight[0] + (107 * (231 - highlight[3]) / 231).round(), 114);
+    for (var b = 0; b < 256; b++) {
+      for (var t = 0; t < 256; t++) {
+        final pixel = Uint8List.fromList([t, 255 - t, b, 255]);
+        encodeGrain(Uint8List.fromList([b, 255 - b, b, 255]), pixel);
+        final alpha = pixel[3];
+        if (b == t && alpha != 0) fail('同色底不透明');
+        for (var k = 0; k < 3; k++) {
+          final value =
+              pixel[k] + ([b, 255 - b, b][k] * (255 - alpha) / 255).round();
+          if (pixel[k] > alpha || value != [t, 255 - t, b][k]) fail('$b $t $k');
+        }
+      }
+    }
+  });
   TestWidgetsFlutterBinding.ensureInitialized();
   test('高清复验包按四牌实际镜头核对原位树体与补绘', () async {
     const root =
@@ -129,7 +173,9 @@ void main() {
     }
     expect(covered, greaterThan(1200));
     // 分离高清页二次采样与供体纹理。按原页尺寸重采母稿，只沿用原页的覆盖遮罩。
-    const isolateSampling = bool.fromEnvironment('TREE_ISOLATE_SAMPLING');
+    const grainProbe = bool.fromEnvironment('TREE_GRAIN_PROBE');
+    const isolateSampling =
+        grainProbe || bool.fromEnvironment('TREE_ISOLATE_SAMPLING');
     final controls = <(Image, Rect)>[];
     if (isolateSampling) {
       for (final (tile, rect) in tiles) {
@@ -157,6 +203,51 @@ void main() {
         picture.dispose();
         addTearDown(control.dispose);
         controls.add((control, rect));
+      }
+    }
+    final variants = <String, IllustratedArtAsset>{};
+    if (grainProbe) {
+      expect(controls.length, tiles.length);
+      final paths = [
+        for (final detail in manifest['readingDetail'])
+          (manifest['pages'] as List).singleWhere(
+            (p) => p['id'] == detail['id'],
+          )['path'],
+      ];
+      for (final variant in ['zero', 'grain']) {
+        final asset = await IllustratedArtAsset.load(
+          '$root/tree_soil.json',
+          loadReadingDetail: true,
+          matureLayers: layout['matureReferenceVisibleLayers'],
+          read: (key) async {
+            final n = paths.indexOf(key.split('/').last);
+            if (n < 0) return read(key);
+            final tile = tiles[n].$1;
+            final base = (await controls[n].$1.toByteData())!.buffer
+                .asUint8List();
+            final source = variant == 'zero' ? controls[n].$1 : tile;
+            final data = (await source.toByteData())!.buffer.asUint8List();
+            encodeGrain(base, data);
+            final buffer = await ImmutableBuffer.fromUint8List(data);
+            final descriptor = ImageDescriptor.raw(
+              buffer,
+              width: tile.width,
+              height: tile.height,
+              pixelFormat: PixelFormat.rgba8888,
+            );
+            final codec = await descriptor.instantiateCodec();
+            final image = (await codec.getNextFrame()).image;
+            final bytes = await image.toByteData(format: ImageByteFormat.png);
+            image.dispose();
+            codec.dispose();
+            descriptor.dispose();
+            buffer.dispose();
+            return bytes!;
+          },
+        );
+        addTearDown(asset.dispose);
+        await asset.prepareReadingFrames();
+        variants[variant] = asset;
       }
     }
     // 直接读取原图与十张高清页，裸树和四牌共用该对照。调用方已隔离树层。
@@ -201,7 +292,12 @@ void main() {
       (350, 1200),
       (715, 1185),
     ]) {
-      Future<Uint8List> draw(double z, int scale, FilterQuality? q) async {
+      Future<Uint8List> draw(
+        double z,
+        int scale,
+        FilterQuality? q, [
+        IllustratedArtAsset? candidate,
+      ]) async {
         final rec = PictureRecorder();
         final c = Canvas(rec)
           ..scale(scale.toDouble())
@@ -209,7 +305,7 @@ void main() {
           ..scale(z)
           ..translate(-x.toDouble(), -y.toDouble());
         if (q == null) {
-          art.drawReadingTree(c);
+          (candidate ?? art).drawReadingTree(c);
         } else {
           c.saveLayer(Offset.zero & art.canvas, Paint());
           drawSource(c, q);
@@ -238,6 +334,17 @@ void main() {
           if (d > peak) peak = d;
         }
         jumps['$x,$y@$z'] = peak;
+        if (grainProbe) {
+          final before = await draw(z - .00001, 1, null, variants['grain']);
+          final after = await draw(z + .00001, 1, null, variants['grain']);
+          var change = 0;
+          for (var k = 0; k < before.length; k++) {
+            if (k % 4 == 3 && before[k] != a[k]) fail('增量改变透明度 $x,$y@$z');
+            final diff = (before[k] - after[k]).abs();
+            if (diff > change) change = diff;
+          }
+          jumps['grain-$x,$y@$z'] = change;
+        }
       }
       for (final z in [1.985294, 2.371324, 4.963235]) {
         final ref = await draw(z, 4, FilterQuality.low);
@@ -278,12 +385,13 @@ void main() {
     }
     File('$out/sampling.json').writeAsStringSync(jsonEncode(samples));
     final report = <String, Object>{};
+    final grainStats = <String, Object>{};
     Future<void> check(String key, Size size, int dpr, double? zoom) async {
       final w = (size.width * dpr).round(), h = (size.height * dpr).round();
       Float64List? camera;
       final windows = <String, Rect>{};
       late Map<String, Offset> joints;
-      Future<Uint32List> render(String mode) async {
+      Future<Uint32List> render(String mode, {bool save = true}) async {
         final rec = PictureRecorder();
         final c = Canvas(rec);
         if (mode == 'runtime-detail') {
@@ -302,7 +410,8 @@ void main() {
             c.drawColor(const Color(0xfff5ead0), BlendMode.src);
           }
           final paths = <String, Path>{};
-          final seats = art.drawReading(
+          final variant = variants[mode.replaceFirst('transparent-', '')];
+          final seats = (variant ?? art).drawReading(
             c,
             size,
             drawCurrentTree: switch (mode) {
@@ -326,6 +435,7 @@ void main() {
             overview: zoom!,
             chapterPort: canopy.port(9),
             showDetail:
+                variant != null ||
                 mode == 'scene' ||
                 mode == 'transparent-scene' ||
                 mode == 'parchment',
@@ -416,7 +526,7 @@ void main() {
         final img = await pic.toImage(w, h);
         pic.dispose();
         final data = (await img.toByteData())!.buffer.asUint32List();
-        if (dpr == 3 || zoom == null) {
+        if (save && (dpr == 3 || zoom == null)) {
           final png = await img.toByteData(format: ImageByteFormat.png);
           await File(
             '$out/$key-$mode.png',
@@ -573,6 +683,41 @@ void main() {
         if (isolateSampling) {
           await render('control');
           await render('transparent-control');
+          if (grainProbe) {
+            for (final prefix in ['', 'transparent-']) {
+              expect(
+                await differences('${prefix}zero', '${prefix}base'),
+                0,
+                reason: '$key $prefix',
+              );
+              final original = await render('${prefix}base', save: false);
+              final hd = await render('${prefix}scene', save: false);
+              final grain = await render('${prefix}grain');
+              var aa = 0, bb = 0, ab = 0, peak = 0;
+              for (var i = 0; i < original.length; i++) {
+                if (original[i] >> 24 != grain[i] >> 24) fail('$key 增量改变轮廓 $i');
+                for (var shift = 0; shift < 24; shift += 8) {
+                  final ref = (original[i] >> shift) & 255;
+                  final a = ((hd[i] >> shift) & 255) - ref;
+                  final b = ((grain[i] >> shift) & 255) - ref;
+                  aa += a * a;
+                  bb += b * b;
+                  ab += a * b;
+                  if (b.abs() > peak) peak = b.abs();
+                }
+              }
+              final rms = sqrt(bb / aa), similarity = ab / sqrt(aa * bb);
+              // 防止忽略预乘差异后丢掉大多数木纹，仍需另过严格峰值检查。
+              expect(rms, greaterThan(.9));
+              expect(similarity, greaterThan(.9));
+              grainStats['$key-${prefix}grain'] = {
+                'relativeRms': rms,
+                'cosine': similarity,
+                'maxError': peak,
+              };
+              File('$out/grain.json').writeAsStringSync(jsonEncode(grainStats));
+            }
+          }
         }
       }
       final sameSource = zoom == null || zoom == 0 && dpr == 3
