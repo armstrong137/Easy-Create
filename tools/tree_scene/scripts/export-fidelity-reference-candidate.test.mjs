@@ -433,6 +433,27 @@ test('高清页底色与高质量母稿使用相同的双三次采样，透明�
   assert.equal(dark[3], 255);
 });
 
+test('高清木纹只补足同方向缺少的起伏，保留平坦处的新脊线', () => {
+  const base = new PNG({width: 96, height: 96});
+  const donor = new PNG({width: 96, height: 96});
+  // 各列中心依次为同强度亮脊、反向沟槽、新亮脊、加深的暗沟。
+  for (let y = 0; y < 96; y++) for (let x = 0; x < 96; x++) {
+    const band = [20, 39, 58, 77].findIndex(center => Math.abs(x - center) <= 3);
+    const a = [160, 160, 100, 70][band] ?? 100;
+    const b = [160, 40, 160, 60][band] ?? 100;
+    base.data.set([a, a, a, 255], (y * 96 + x) * 4);
+    donor.data.set([b, b, b, 255], (y * 96 + x) * 4);
+  }
+  let tile;
+  readingTrunkDetail(base, donor, [0, 0, 96, 96], [96, 96],
+    (_, bytes) => { tile = PNG.sync.read(bytes); }, 'reading-trunk-detail', null, true);
+  const red = x => tile.data[(48 * 96 + x) * 4];
+  assert.equal(red(20), 160);
+  assert.equal(red(39), 160);
+  assert.equal(red(58), 116);
+  assert.equal(red(77), 63);
+});
+
 test('高清主干不把供体单侧明暗分界复制成亮边或黑边', () => {
   const base = new PNG({width: 96, height: 96});
   const donor = new PNG({width: 96, height: 96});

@@ -221,12 +221,24 @@ export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'r
       }
     }
   }
-  const luma = coherent ? k => grain[k / 4] : rawLuma;
   const baseSample = (x, y, ch) => sample(base,
     x0 + (x + .5) * sourceWidth / width - .5,
     y0 + (y + .5) * sourceHeight / height - .5, ch);
   const xs = coherent && cubicAxis(width, x0, sourceWidth, base.width);
   const ys = coherent && cubicAxis(height, y0, sourceHeight, base.height);
+  // 在同一投影尺度上比较母稿与供体，沿用覆盖判定，透明孔不参加明暗估计。
+  const baseLuma = coherent && new Float32Array(width * height);
+  if (coherent) {
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      if (baseSample(x, y, 3) < 248) continue;
+      const [r, g, b] = cubicRGB(base, xs[x], ys[y]);
+      baseLuma[y * width + x] = r * .2126 + g * .7152 + b * .0722;
+    }
+  }
+  function ridge(values, index, offset) {
+    const a = values[index] - values[index - offset], b = values[index] - values[index + offset];
+    return a * b > 0 ? Math.sign(a) * Math.min(Math.abs(a), Math.abs(b)) : 0;
+  }
   let covered = 0, left = width, top = height, right = 0, bottom = 0;
   for (let y = 10; y < height - 10; y++) {
     for (let x = 10; x < width - 10; x++) {
@@ -252,21 +264,25 @@ export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'r
         for (const dx of [-9, 0, 9]) {
           const k = ((y + dy) * width + x + dx) * 4;
           if (donor.data[k + 3] < 248 || baseSample(x + dx, y + dy, 3) < 248) valid = false;
-          low += luma(k);
+          if (!coherent) low += rawLuma(k);
         }
       }
       if (!valid) continue;
-      let detail = luma(i) - low / 9;
+      let detail;
       if (coherent) {
         // 只转移两侧都能确认的沟槽或脊线，单向台阶的明暗分界由母稿保留。
-        const center = luma(i);
         let relief = 0;
         for (const step of [1, width, width - 1, width + 1]) {
-          const offset = 9 * step * 4;
-          const a = center - luma(i - offset), b = center - luma(i + offset);
-          if (a * b > 0) relief += Math.sign(a) * Math.min(Math.abs(a), Math.abs(b));
+          const extra = ridge(grain, i / 4, 9 * step);
+          const existing = ridge(baseLuma, i / 4, 9 * step);
+          // 母稿已有的起伏不重复叠加，方向冲突时保留原稿。
+          if (extra * existing >= 0) {
+            relief += Math.sign(extra) * Math.max(0, Math.abs(extra) - Math.abs(existing));
+          }
         }
         detail = 2 * relief / 9;
+      } else {
+        detail = rawLuma(i) - low / 9;
       }
       const residual = Math.max(-16, Math.min(16, detail));
       if (coherent) {
