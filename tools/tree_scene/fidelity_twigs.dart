@@ -4,7 +4,8 @@ import 'fidelity_growth.dart';
 
 /// 仅提交可见席位的延展细枝，第一层使用成熟原稿内已有木轴。
 class FidelityTwigs {
-  FidelityTwigs(this.tree, this.page);
+  FidelityTwigs(this.tree, this.page, {this.supportSheet});
+  final Image? supportSheet;
   final FidelityCanopy tree;
   final Image page;
 
@@ -18,7 +19,61 @@ class FidelityTwigs {
   // 同一成熟母稿的四片木质带，按枝轴原方向采样，禁止反射纹理。
   GrowthMesh? mesh(int index, double progress) {
     if (progress == 0 || index < 15) return null;
-    final b = tree.branch(index);
+    return _mesh(tree.branch(index), progress);
+  }
+
+  // 节牌由本章实体挂点伸出，沿成熟木轴取样。
+  void drawSupports(
+    Canvas canvas,
+    Map<String, Offset> ports, {
+    Map<String, double> progress = const {},
+  }) {
+    final root = ports['chapter-b'];
+    if (root == null) return;
+
+    for (final slot in ['section-a', 'section-b']) {
+      final end = ports[slot];
+      if (end == null) continue;
+      final growth = progress[slot] ?? 1;
+      if (growth <= 0) continue;
+      final delta = end - root;
+      if (supportSheet case final sheet?) {
+        // 上半幅的根颈与梢端取自实体像素，保留原比例和木纹。
+        const neck = Offset(85, 287), tip = Offset(2080, 88);
+        const source = Rect.fromLTWH(0, 0, 2172, 386);
+        final scale = delta.distance / (tip - neck).distance;
+        canvas.save();
+        canvas.translate(root.dx, root.dy);
+        canvas.rotate(delta.direction - (tip - neck).direction);
+        canvas.scale(scale);
+        canvas.translate(-neck.dx, -neck.dy);
+        final band = Rect.fromLTWH(0, 0, source.width * growth, source.height);
+        canvas.drawImageRect(
+          sheet,
+          band,
+          band,
+          Paint()..filterQuality = FilterQuality.high,
+        );
+        canvas.restore();
+        continue;
+      }
+      final side = Offset(-delta.dy, delta.dx);
+      final lead = root + delta * .32 + side * .22;
+      final shoulder = root + delta * .68 - side * .16;
+      final path = Path()
+        ..moveTo(root.dx, root.dy)
+        ..cubicTo(lead.dx, lead.dy, shoulder.dx, shoulder.dy, end.dx, end.dy);
+      drawBranch(
+        canvas,
+        _mesh(
+          FidelityCanopyBranch(null, 'crownNE', tree.ellipse, 9, path),
+          growth,
+        ),
+      );
+    }
+  }
+
+  GrowthMesh _mesh(FidelityCanopyBranch b, double progress) {
     final (start, end) = tree.strips[b.domain]!;
     final source = end - start;
     final across = Offset(-source.dy, source.dx) / source.distance;

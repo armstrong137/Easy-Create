@@ -1,4 +1,8 @@
 import 'dart:io';
+import 'dart:convert';
+import 'dart:ui' as ui;
+import 'fidelity_canopy.dart';
+import 'fidelity_twigs.dart';
 import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'dart:ui' show PictureRecorder;
 import 'package:drift/native.dart';
@@ -48,6 +52,40 @@ void main() {
       ),
     ))!;
     addTearDown(art.dispose);
+    const source = 'assets/source/magic_tree/fidelity_v1';
+    final layout = jsonDecode(
+      File('$source/art_layout.json').readAsStringSync(),
+    );
+    final tree = FidelityCanopy(layout['matureChapterAddress']);
+    final master = layout['matureReferenceVisibleLayers']['sourceId'];
+    final page = (await tester.runAsync(() async {
+      final codec = await ui.instantiateImageCodec(
+        await File('$source/raw/$master.png').readAsBytes(),
+      );
+      final image = (await codec.getNextFrame()).image;
+      codec.dispose();
+      return image;
+    }))!;
+    addTearDown(page.dispose);
+    final sheet = (await tester.runAsync(() async {
+      final codec = await ui.instantiateImageCodec(
+        await File('$source/raw/plaque-support-sheet-v1.png').readAsBytes(),
+      );
+      final image = (await codec.getNextFrame()).image;
+      codec.dispose();
+      return image;
+    }))!;
+    addTearDown(sheet.dispose);
+    final twigs = FidelityTwigs(tree, page, supportSheet: sheet);
+    await tester.runAsync(
+      () =>
+          (FontLoader('LXGWWenKai')..addFont(
+                File(
+                  'assets/fonts/LXGWWenKaiLite-Medium.ttf',
+                ).readAsBytes().then(ByteData.sublistView),
+              ))
+              .load(),
+    );
     final rec = PictureRecorder();
     final seats = art.drawReading(Canvas(rec), size);
     rec.endRecording().dispose();
@@ -59,6 +97,7 @@ void main() {
           home: FidelityLiveOutline(
             novelId: novel.id,
             asset: art,
+            twigs: twigs,
             onRenameChapter: requests.add,
           ),
         ),
@@ -167,6 +206,92 @@ void main() {
       'section-a': '终篇2',
       'section-b': '终篇3',
     });
+    expect(surface().chapterPort, tree.port(29));
+    final scene = surface();
+    final shot = PictureRecorder();
+    final canvas = Canvas(shot)
+      ..scale(3)
+      ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+    final paths = <String, Path>{};
+    final frames = art.drawReading(
+      canvas,
+      size,
+      chapterPort: scene.chapterPort,
+      titles: scene.titles,
+      onlyAssigned: true,
+      paperPaths: paths,
+      activePlaques: scene.activePlaques,
+      drawBranches: (target, ports) {
+        expect((ports['chapter-b']! - tree.port(29)).distance, lessThan(.0001));
+        expect(ports.keys, unorderedEquals(scene.titles.keys));
+        scene.drawBranches!(target, ports);
+      },
+    );
+    for (final entry in frames.entries) {
+      expect(paths[entry.key]!.contains(entry.value.paper.center), isTrue);
+      expect(entry.value.frame.top, greaterThanOrEqualTo(64));
+      expect(entry.value.frame.bottom, lessThanOrEqualTo(size.height - 64));
+    }
+    for (final viewport in [
+      const Size(360, 744),
+      size,
+      const Size(756, 369),
+      const Size(900, 1280),
+    ]) {
+      for (final index in [10, 29, 99, 999]) {
+        final recorder = PictureRecorder();
+        final hit = <String, Path>{};
+        final point = tree.port(index);
+        final layout = art.drawReading(
+          Canvas(recorder),
+          viewport,
+          chapterPort: point,
+          titles: scene.titles,
+          onlyAssigned: true,
+          paperPaths: hit,
+          drawBranches: (target, ports) {
+            expect((ports['chapter-b']! - point).distance, lessThan(.001));
+            twigs.draw(target, [index], extent: 1000);
+            twigs.drawSupports(target, ports);
+          },
+        );
+        recorder.endRecording().dispose();
+        expect(layout.length, viewport.width > viewport.height ? 2 : 3);
+        for (final e in layout.entries) {
+          final f = e.value.frame;
+          expect(f.left, greaterThanOrEqualTo(0));
+          expect(f.right, lessThanOrEqualTo(viewport.width));
+          expect(f.top, greaterThanOrEqualTo(63.99));
+          expect(f.bottom, lessThanOrEqualTo(viewport.height - 63.99));
+          expect(hit[e.key]!.contains(e.value.paper.center), isTrue);
+          expect(e.value.paper.height, greaterThanOrEqualTo(120));
+        }
+      }
+    }
+    final picture = shot.endRecording();
+    await tester.runAsync(() async {
+      final image = await picture.toImage(1290, 2517);
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      await File(
+        'build/qa/live-30.png',
+      ).writeAsBytes(bytes!.buffer.asUint8List());
+      image.dispose();
+    });
+    picture.dispose();
+    expect(
+      frames['section-b']!.frame.top - frames['section-a']!.frame.bottom,
+      closeTo(16, .001),
+    );
+    await tester.tapAt(frames['section-a']!.paper.center);
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<SectionPage>(find.byType(SectionPage)).initialTitle,
+      '终篇2',
+    );
+    await tester.tap(find.byIcon(CupertinoIcons.back));
+    await tester.pumpAndSettle();
+    await swipe(right, up);
     await swipe(right, down);
     expect(surface().titles['section-b'], '终篇2');
     await swipe(right, down);
@@ -176,6 +301,7 @@ void main() {
       final slot = i == 1 ? 'chapter-a' : 'chapter-b';
       expect(surface().titles[slot], i == 1 ? '终章' : '第$i章');
       expect(surface().titles.containsKey('chapter-a'), i <= 10);
+      expect(surface().chapterPort, i <= 10 ? null : tree.port(i - 1));
       expect(surface().progress.values, everyElement(1.0));
     }
     for (var i = 2; i <= 30; i++) {

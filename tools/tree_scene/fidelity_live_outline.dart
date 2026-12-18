@@ -1,3 +1,4 @@
+import 'fidelity_twigs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:novel_app/presentation/outline/tree_scene/tree_scene_gestures.dart';
@@ -14,10 +15,12 @@ class FidelityLiveOutline extends ConsumerStatefulWidget {
     super.key,
     required this.novelId,
     required this.asset,
+    this.twigs,
     required this.onRenameChapter,
   });
   final int novelId;
   final IllustratedArtAsset asset;
+  final FidelityTwigs? twigs;
   final ValueChanged<int> onRenameChapter;
   @override
   ConsumerState<FidelityLiveOutline> createState() => _LiveState();
@@ -126,6 +129,7 @@ class _LiveState extends ConsumerState<FidelityLiveOutline> {
                 child: FidelityOutlineReading(
                   key: ValueKey(widget.novelId),
                   asset: widget.asset,
+                  twigs: widget.twigs,
                   outline: outline,
                   chapterId: current?.chapter.id,
                   sectionId: sections[current?.chapter.id],

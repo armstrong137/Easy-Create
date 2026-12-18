@@ -299,6 +299,8 @@ class IllustratedReadingSurface extends StatelessWidget {
     this.onSelect,
     this.progress = const {},
     this.onlyAssigned = false,
+    this.chapterPort,
+    this.drawBranches,
     this.titles = const {},
     this.showRootGlow = false,
     this.activePlaques = const {},
@@ -310,6 +312,8 @@ class IllustratedReadingSurface extends StatelessWidget {
   final ValueChanged<String>? onSelect;
   final Map<String, double> progress;
   final bool onlyAssigned;
+  final Offset? chapterPort;
+  final void Function(Canvas, Map<String, Offset>)? drawBranches;
   final Map<String, String> titles;
   final bool showRootGlow, debugOverlay;
   final Set<String> activePlaques;
@@ -359,6 +363,8 @@ class _ReadingPainter extends CustomPainter {
       debugOverlay: surface.debugOverlay,
       paperPaths: paths,
       onlyAssigned: surface.onlyAssigned,
+      chapterPort: surface.chapterPort,
+      drawBranches: surface.drawBranches,
       growthProgress: surface.progress,
       titles: surface.titles,
     );

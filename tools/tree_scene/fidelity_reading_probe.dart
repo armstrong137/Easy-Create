@@ -14,6 +14,8 @@ class FidelityReadingProbe extends StatefulWidget {
     this.titlesById = const {},
     this.allIds = const {},
     this.onlyAssigned = false,
+    this.chapterPort,
+    this.drawBranches,
     this.activePlaques = const {},
   });
   final IllustratedArtAsset asset;
@@ -24,6 +26,9 @@ class FidelityReadingProbe extends StatefulWidget {
   final Map<String, String> titlesById;
   final Set<String> allIds;
   final bool onlyAssigned;
+  final Offset? chapterPort;
+  final void Function(Canvas, Map<String, Offset>, Map<String, double>)?
+  drawBranches;
   final Set<String> activePlaques;
   @override
   State<FidelityReadingProbe> createState() => _ProbeState();
@@ -66,6 +71,21 @@ class _ProbeState extends State<FidelityReadingProbe>
 
   @override
   Widget build(BuildContext context) {
+    final branches = widget.drawBranches;
+    final progress = {
+      for (final entry in widget.labelIds.entries)
+        entry.key: active[entry.value]?.value ?? 1.0,
+    };
+    // 深层节牌先伸出接枝，再在同一出生周期内展开框纸。
+    final supports = <String, double>{};
+    if (branches != null) {
+      for (final slot in ['section-a', 'section-b']) {
+        final g = progress[slot];
+        if (g == null) continue;
+        supports[slot] = (g / .3).clamp(0.0, 1.0);
+        if (g < .65) progress[slot] = ((g - .3) * .65 / .35).clamp(0.0, .65);
+      }
+    }
     return IllustratedReadingSurface(
       // 席位换人时丢弃仍在等待双击的手势，出生控制器保留在外层。
       key: ValueKey((
@@ -76,16 +96,17 @@ class _ProbeState extends State<FidelityReadingProbe>
       )),
       asset: widget.asset,
       onlyAssigned: widget.onlyAssigned,
+      chapterPort: widget.chapterPort,
+      drawBranches: branches == null
+          ? null
+          : (canvas, ports) => branches(canvas, ports, supports),
       activePlaques: widget.activePlaques,
       view: widget.view,
       onSelect: widget.onSelect == null
           ? null
           : (id) => widget.onSelect!(widget.labelIds[id] ?? id),
       onOpen: (id) => widget.onOpen(widget.labelIds[id] ?? id),
-      progress: {
-        for (final entry in widget.labelIds.entries)
-          entry.key: active[entry.value]?.value ?? 1.0,
-      },
+      progress: progress,
       titles: {
         for (final entry in widget.labelIds.entries)
           entry.key: ?widget.titlesById[entry.value],

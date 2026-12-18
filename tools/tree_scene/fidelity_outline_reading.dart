@@ -1,3 +1,4 @@
+import 'fidelity_twigs.dart';
 import 'package:flutter/widgets.dart';
 import 'package:novel_app/domain/entities/outline_chapter.dart';
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
@@ -8,6 +9,7 @@ class FidelityOutlineReading extends StatelessWidget {
   const FidelityOutlineReading({
     super.key,
     required this.asset,
+    this.twigs,
     required this.outline,
     required this.onOpen,
     this.onSelect,
@@ -15,6 +17,7 @@ class FidelityOutlineReading extends StatelessWidget {
     this.sectionId,
   });
   final IllustratedArtAsset asset;
+  final FidelityTwigs? twigs;
   final List<OutlineChapter> outline;
   final int? chapterId, sectionId;
   final ValueChanged<String> onOpen;
@@ -79,7 +82,23 @@ class FidelityOutlineReading extends StatelessWidget {
             );
           }
         }
+        final focused = seats['chapter-b'];
+        final index = twigs == null
+            ? -1
+            : outline.indexWhere(
+                (item) => 'chapter:${item.chapter.id}' == focused,
+              );
+        final branches = twigs;
         return FidelityReadingProbe(
+          chapterPort: index >= 10 ? branches!.tree.port(index) : null,
+          drawBranches: index < 10
+              ? null
+              : (canvas, ports, supports) {
+                  branches!.draw(canvas, [
+                    index,
+                  ], extent: outline.length.toDouble());
+                  branches.drawSupports(canvas, ports, progress: supports);
+                },
           asset: asset,
           view: FidelityReadingView.lowerPair,
           labelIds: seats,

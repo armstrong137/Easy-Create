@@ -839,6 +839,8 @@ class IllustratedArtAsset {
     bool showSupportGlow = true,
     Map<String, double> growthProgress = const {},
     ui.Offset? upperChapterPort,
+    ui.Offset? chapterPort,
+    void Function(ui.Canvas, Map<String, ui.Offset>)? drawBranches,
     void Function(ui.Canvas)? drawBehindTree,
     bool showDetail = true,
     FidelityReadingView view = FidelityReadingView.lowerPair,
@@ -855,7 +857,7 @@ class IllustratedArtAsset {
       groundY: _readingGroundY,
       upperChapterPort: upperChapterPort,
     );
-    final (scale: projection, :origin) = manifest != null
+    final (scale: projection, origin: cameraOrigin) = manifest != null
         ? (scale: manifest.scale, origin: manifest.origin)
         : _readingCamera(
             viewport,
@@ -865,6 +867,12 @@ class IllustratedArtAsset {
             _plaques,
             groundY: _readingGroundY,
           );
+    // 深层镜头沿用阅读排版，树体和各牌在同一世界坐标中重新定位。
+    final seat = manifest?.placements['chapter-b'];
+    final delta = chapterPort == null || seat == null
+        ? ui.Offset.zero
+        : chapterPort - (seat.pivot + seat.shift);
+    final origin = cameraOrigin - delta * projection;
     final sizes = <String, ({ui.Rect frame, ui.Rect paper, double fontSize})>{};
     final placements = <String, _ReadingPlacement>{};
     final defaults = manifest?.placements.length == 4
@@ -898,14 +906,31 @@ class IllustratedArtAsset {
 
       final projected = project(frame);
       // 直接接入原枝的上方框只能围绕实体挂点缩放。
-      final screenShift = candidate != null || plaque['supportPatchId'] == null
-          ? (candidate?.shift ?? ui.Offset.zero) * projection
+      var screenShift = candidate != null || plaque['supportPatchId'] == null
+          ? ((candidate?.shift ?? ui.Offset.zero) + delta) * projection
           : ui.Offset(
               projected.left.clamp(10, viewport.width - 10 - projected.width) -
                   projected.left,
               projected.top.clamp(64, viewport.height - 64 - projected.height) -
                   projected.top,
             );
+      // 冠层的上节牌不再受原树干挂点约束，按含托枝的框界收紧上下间距。
+      if (chapterPort != null &&
+          id == 'section-a' &&
+          manifest != null &&
+          visibleTitles.containsKey('section-b')) {
+        final lower = manifest.placements['section-b']!;
+        final top =
+            origin.dy +
+            (lower.pivot.dy +
+                    lower.shift.dy +
+                    delta.dy +
+                    (manifest.frameBounds['section-b']!.top - lower.pivot.dy) *
+                        lower.scale) *
+                projection;
+        final gap = top - projected.bottom - screenShift.dy;
+        if (gap > 16) screenShift = screenShift.translate(0, gap - 16);
+      }
       final progress = growthProgress[id] ?? 1.0;
       final fraction = ((progress - .65) / .35).clamp(0.0, 1.0);
       final reveal = progress >= 1
@@ -965,6 +990,7 @@ class IllustratedArtAsset {
       activePlaques: activePlaques,
       showSupportGlow: showSupportGlow,
       reading: placements,
+      drawBranches: drawBranches,
       readingFont: 19 / projection,
       showDetail: showDetail,
       showRootGlow: showRootGlow,
@@ -997,6 +1023,7 @@ class IllustratedArtAsset {
     Set<String> activePlaques = const {},
     bool showSupportGlow = false,
     Map<String, _ReadingPlacement>? reading,
+    void Function(ui.Canvas, Map<String, ui.Offset>)? drawBranches,
     double? readingFont,
     bool showDetail = false,
     bool showRootGlow = false,
@@ -1096,6 +1123,12 @@ class IllustratedArtAsset {
           }
         }
         target.restore();
+        if (drawBranches != null && reading != null) {
+          drawBranches(target, {
+            for (final e in reading.entries)
+              e.key: e.value.pivot + e.value.shift,
+          });
+        }
         drawingTree = false;
       }
       final placement = reading?[owner];

@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 18:18:59　对应提交：17ef1ad4 之后的工作区状态
+> 生成时间：2026-12-18 18:25:07　对应提交：3f4f1e5 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,17 +13,17 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     348
-  Nodes:     9,477
-  Edges:     31,113
-  DB Size:   40.93 MB
+  Nodes:     9,485
+  Edges:     31,154
+  DB Size:   41.03 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   function        2,029
   constant        2,018
-  method          1,978
-  import          1,474
+  method          1,980
+  import          1,480
   variable        1,010
   class           568
   file            339
@@ -448,14 +448,14 @@ Project Structure (348 files):
 |       |-- fidelity_late_test.dart (dart, 24 symbols)
 |       |-- fidelity_late.dart (dart, 24 symbols)
 |       |-- fidelity_live_crown.dart (dart, 10 symbols)
-|       |-- fidelity_live_outline_test.dart (dart, 24 symbols)
-|       |-- fidelity_live_outline.dart (dart, 18 symbols)
+|       |-- fidelity_live_outline_test.dart (dart, 28 symbols)
+|       |-- fidelity_live_outline.dart (dart, 19 symbols)
 |       |-- fidelity_live_preview_test.dart (dart, 10 symbols)
 |       |-- fidelity_live_preview.dart (dart, 25 symbols)
 |       |-- fidelity_mesh_occlusion_test.dart (dart, 17 symbols)
 |       |-- fidelity_native_reading_detail_test.dart (dart, 23 symbols)
 |       |-- fidelity_outline_reading_test.dart (dart, 20 symbols)
-|       |-- fidelity_outline_reading.dart (dart, 13 symbols)
+|       |-- fidelity_outline_reading.dart (dart, 14 symbols)
 |       |-- fidelity_paper_pixels_test.dart (dart, 21 symbols)
 |       |-- fidelity_preview.dart (dart, 29 symbols)
 |       |-- fidelity_reading_probe_test.dart (dart, 18 symbols)
@@ -470,7 +470,7 @@ Project Structure (348 files):
 |       |-- fidelity_titles_test.dart (dart, 16 symbols)
 |       |-- fidelity_transparent_candidate_test.dart (dart, 7 symbols)
 |       |-- fidelity_twigs_test.dart (dart, 9 symbols)
-|       |-- fidelity_twigs.dart (dart, 9 symbols)
+|       |-- fidelity_twigs.dart (dart, 11 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
 |       |-- seeded_outline_preview.dart (dart, 13 symbols)
 |       `-- volume_mesh_preview.dart (dart, 38 symbols)
