@@ -51,6 +51,38 @@ void main() {
     final twigs = FidelityTwigs(canopy, tree, supportSheet: matched);
     addTearDown(twigs.disposeSupports);
     await twigs.prepareSupports();
+    // 逻辑画布交给设备放大，与直接在物理画布绘制应有同一托枝投影。
+    for (final zoom in [0.0, .5, 1.0]) {
+      Float64List? expected;
+      for (final physical in [true, false]) {
+        final rec = PictureRecorder();
+        var calls = 0;
+        final canvas = Canvas(rec)
+          ..scale(physical ? 3 : 1)
+          ..translate(7, 9);
+        art.drawReading(
+          canvas,
+          const Size(430, 932),
+          overview: zoom,
+          chapterPort: canopy.port(9),
+          devicePixelRatio: physical ? 1 : 3,
+          drawBranches: (_, ports, matrix) {
+            calls++;
+            expect(ports, hasLength(4));
+            expected ??= matrix;
+            for (var i = 0; i < 16; i++) {
+              expect(
+                matrix[i],
+                closeTo(expected![i], .001),
+                reason: '缩放 $zoom 投影分量 $i',
+              );
+            }
+          },
+        );
+        rec.endRecording().dispose();
+        expect(calls, 1);
+      }
+    }
     final base = PictureRecorder();
     Canvas(base)
       ..drawImage(shadow, const Offset(0, 1278), Paint())
@@ -122,7 +154,6 @@ void main() {
           final seats = art.drawReading(
             c,
             size,
-            devicePixelRatio: dpr.toDouble(),
             overview: zoom!,
             chapterPort: canopy.port(9),
             showDetail:

@@ -53,7 +53,6 @@ void main() {
             size,
             onlyAssigned: true,
             overview: overview,
-            devicePixelRatio: dpr.toDouble(),
             showDetail: mode != 'layers',
             drawCurrentTree: mode == 'master'
                 ? (

@@ -1073,6 +1073,7 @@ class IllustratedArtAsset {
     void Function(ui.Offset)? onLayout,
     double overview = 0,
     CurrentReadingTree? drawCurrentTree,
+    // 仅传入画布矩阵之外的设备倍率。已按物理像素缩放的画布保持 1。
     double devicePixelRatio = 1,
     ReadingBranches? drawBranches,
     void Function(ui.Canvas)? drawBehindTree,
@@ -1622,6 +1623,15 @@ class IllustratedArtAsset {
     ReadingJoints? recorded;
     final radius = 44 / (readingProjection ?? 1);
     if (drawBranches != null && reading != null) {
+      // 托枝采样与框体使用相同设备投影，逻辑纸窗和命中坐标不变。
+      final matrix = target.getTransform();
+      if (devicePixelRatio != 1) {
+        for (var i = 0; i < 16; i += 4) {
+          matrix[i] *= devicePixelRatio;
+          matrix[i + 1] *= devicePixelRatio;
+        }
+      }
+
       ui.Offset contact(String id, _ReadingPlacement seat) {
         final port = seat.pivot + seat.shift;
         // 下章直接锚定母枝，另三席让接枝深入木纹，避开半透明的根颈末端。
@@ -1667,7 +1677,6 @@ class IllustratedArtAsset {
               _plaqueOwners.isNotEmpty &&
               rear.getBounds().overlaps(target.getLocalClipBounds()))) {
         // 回调使用设备投影计算抗锯齿宽度。记录一次，在两个互补裁区复用同帧指令。
-        final matrix = target.getTransform();
         final recorder = ui.PictureRecorder();
         if (fronts.isNotEmpty) {
           final end = fixedRoot == null ? null : joints['chapter-b'];
@@ -1688,7 +1697,7 @@ class IllustratedArtAsset {
         target.drawPicture(branchPicture);
         target.restore();
       } else {
-        drawBranches(target, joints, target.getTransform());
+        drawBranches(target, joints, matrix);
       }
     }
     var drawingTree =

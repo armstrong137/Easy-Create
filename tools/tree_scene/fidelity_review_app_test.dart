@@ -95,7 +95,6 @@ void main() {
           activePlaques: live.activePlaques,
           drawBranches: live.drawBranches,
           paperPaths: paths,
-          devicePixelRatio: 3,
         );
         final pic = rec.endRecording();
         await tester.runAsync(() async {
@@ -274,7 +273,6 @@ void main() {
           onlyAssigned: true,
           activePlaques: live.activePlaques,
           drawBranches: live.drawBranches,
-          devicePixelRatio: 2,
         );
         await tester.runAsync(() => saveFrame(rec, 'zoom', i, 860, 1678));
       }

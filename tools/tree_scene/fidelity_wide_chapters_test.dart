@@ -111,7 +111,6 @@ void main() {
         size,
         chapterPort: tree.port(4),
         paperPaths: paths,
-        devicePixelRatio: 3,
         titles: {
           'chapter-a': '第四章',
           'chapter-b': '第五章',
