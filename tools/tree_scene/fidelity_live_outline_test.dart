@@ -112,7 +112,20 @@ void main() {
           find.byType(IllustratedReadingSurface),
         );
     Future<void> tap(String seat, {bool twice = false}) async {
-      final p = seats[seat]!.paper.center;
+      final shot = PictureRecorder();
+      final current = surface();
+      final p = art
+          .drawReading(
+            Canvas(shot),
+            size,
+            chapterPort: current.chapterPort,
+            cameraPort: current.cameraPort,
+            titles: current.titles,
+            onlyAssigned: true,
+          )[seat]!
+          .paper
+          .center;
+      shot.endRecording().dispose();
       await tester.tapAt(p);
       if (twice) {
         await tester.pump(const Duration(milliseconds: 80));
@@ -421,7 +434,7 @@ void main() {
       final slot = i == 1 ? 'chapter-a' : 'chapter-b';
       expect(surface().titles[slot], i == 1 ? '终章' : '第$i章');
       expect(surface().titles.containsKey('chapter-a'), i <= 10);
-      expect(surface().chapterPort, i <= 10 ? null : tree.port(i - 1));
+      expect(surface().chapterPort, tree.port(i == 1 ? 1 : i - 1));
       expect(surface().progress.values, everyElement(1.0));
     }
     for (var i = 2; i <= 30; i++) {
@@ -566,7 +579,7 @@ void main() {
         drawBranches: current.drawBranches,
       );
       final pic = rec.endRecording();
-      if ([10, 11, 100, 1000].contains(number)) {
+      if ([1, 5, 10, 11, 100, 1000].contains(number)) {
         await tester.runAsync(() async {
           final img = await pic.toImage(430, 839);
           final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
@@ -578,6 +591,12 @@ void main() {
       }
       pic.dispose();
       final slot = number == 1 ? 'chapter-a' : 'chapter-b';
+      if (number <= 10) {
+        expect(
+          seats['chapter-b']!.frame.top - seats['chapter-a']!.frame.bottom,
+          closeTo(16, .001),
+        );
+      }
       if (number == 100 || number == 1000) {
         expect(
           seats[slot]!.frame.top,
@@ -613,10 +632,8 @@ void main() {
       );
       expect(current.activePlaques, contains(slot));
       expect(current.progress.values, everyElement(1.0));
-      if (n > 10) {
-        expect(current.chapterPort, tree.port(n - 1));
-        expect(current.cameraPort, current.chapterPort);
-      }
+      expect(current.chapterPort, tree.port(n == 1 ? 1 : n - 1));
+      expect(current.cameraPort, current.chapterPort);
       if (const [
         999,
         501,
@@ -631,6 +648,7 @@ void main() {
         30,
         11,
         10,
+        5,
         1,
       ].contains(n)) {
         await verifyWindow(n);

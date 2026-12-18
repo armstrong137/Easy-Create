@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 主干章节定位
+
+独立复验 V13 成熟树前十章使用 trunkPorts。双章以下牌定位镜头，上牌由上一章端口伸出，节牌从选中章延伸。幼龄沿用当前树龄路径。桌面千章回滑 999 次和 16 次双击核对 ID，13 项测试通过。第九章托枝仍偏直，接头与跨龄过渡待复验，正式入口未切换，G1、A2 未过，双端真机待测。复跑 flutter test --no-pub tools/tree_scene/fidelity_live_outline_test.dart，核对 trunk-window.json 和 trunk-history.png（1、5、10 章）。build/qa/fidelity-execution-baseline/live-review/G1-live-trunk-v13.apk 为 30 章独立入口，摘要见 live-trunk-v13-verified.json。
+
 ### 2026-12-18 千章历史与编号
 
 独立复验 V12 同批新增共用出生时间轴，历史复用同一大纲快照的 ID，竖排长编号分组显示，高位枝牌镜头减少顶部露空。桌面分批追加至千章，追加 900 章的待执行帧回调从 902 降至 3，逐章回滑 999 次及 15 次双击核对 ID 通过。13 项测试通过。未验证逐次创建千章或真机帧率。正式入口未切换，G1、A2 未过，Android 和 iPhone 待测。复跑 flutter test --no-pub tools/tree_scene/fidelity_live_outline_test.dart，核对 scale-window.json 和 scale-history.png（10、11、100、1000 章）。build/qa/fidelity-execution-baseline/live-review/G1-live-scale-v12.apk 仍为 30 章独立入口，签名 v2 验证通过，包与源码摘要见 live-scale-v12-verified.json。

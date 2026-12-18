@@ -27,11 +27,18 @@ class FidelityTwigs {
     Canvas canvas,
     Map<String, Offset> ports, {
     Map<String, double> progress = const {},
+    Offset? upperRoot,
+    Offset? sectionRoot,
   }) {
-    final root = ports['chapter-b'];
-    if (root == null) return;
+    final lower = ports['chapter-b'];
+    if (lower == null) return;
 
-    for (final slot in ['section-a', 'section-b']) {
+    for (final slot in [
+      if (upperRoot != null) 'chapter-a',
+      'section-a',
+      'section-b',
+    ]) {
+      final root = slot == 'chapter-a' ? upperRoot! : sectionRoot ?? lower;
       final end = ports[slot];
       if (end == null) continue;
       final growth = progress[slot] ?? 1;

@@ -97,21 +97,35 @@ class FidelityOutlineReading extends StatefulWidget {
         }
         final branches = twigs;
         final index = branches == null ? -1 : lowerChapter;
-        final port = index >= 10 ? branches!.tree.port(index) : null;
+        final port = index >= 0 && drawCurrentTree == null
+            ? branches!.tree.port(index)
+            : null;
         Widget reading(Offset? camera, double extent) => FidelityReadingProbe(
           chapterPort: index < 10
-              ? null
+              ? port
               : branches!.tree
                     .branch(index)
                     .portAt((extent - index).clamp(0.0, 1.0)),
           cameraPort: drawCurrentTree == null ? camera : null,
           drawCurrentTree: drawCurrentTree,
           overview: overview,
-          drawBranches: index < 10
+          drawBranches: index < 10 && port == null
               ? null
               : (canvas, ports, supports) {
-                  branches!.draw(canvas, [index], extent: extent);
-                  branches.drawSupports(canvas, ports, progress: supports);
+                  if (index >= 10) {
+                    branches!.draw(canvas, [index], extent: extent);
+                  }
+                  branches!.drawSupports(
+                    canvas,
+                    ports,
+                    progress: supports,
+                    upperRoot: index > 0 && index < 10
+                        ? branches.tree.port(index - 1)
+                        : null,
+                    sectionRoot: index < 10 && active.contains('chapter-a')
+                        ? branches.tree.port(index - 1)
+                        : null,
+                  );
                 },
           asset: asset,
           view: FidelityReadingView.lowerPair,

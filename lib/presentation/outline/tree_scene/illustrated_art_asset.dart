@@ -1018,18 +1018,19 @@ class IllustratedArtAsset {
               projected.top.clamp(64, viewport.height - 64 - projected.height) -
                   projected.top,
             );
-      // 冠层的上节牌不再受原树干挂点约束，按含托枝的框界收紧上下间距。
+      // 动态托枝允许上牌靠近下牌，按含托枝的框界收紧间距。
+      final lowerId = id == 'chapter-a' ? 'chapter-b' : 'section-b';
       if (chapterPort != null &&
-          id == 'section-a' &&
+          (id == 'section-a' || id == 'chapter-a') &&
           manifest != null &&
-          visibleTitles.containsKey('section-b')) {
-        final lower = manifest.placements['section-b']!;
+          visibleTitles.containsKey(lowerId)) {
+        final lower = manifest.placements[lowerId]!;
         final top =
             origin.dy +
             (lower.pivot.dy +
                     lower.shift.dy +
                     delta.dy +
-                    (manifest.frameBounds['section-b']!.top - lower.pivot.dy) *
+                    (manifest.frameBounds[lowerId]!.top - lower.pivot.dy) *
                         lower.scale) *
                 projection;
         final gap = top - projected.bottom - screenShift.dy;
