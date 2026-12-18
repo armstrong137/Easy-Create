@@ -864,6 +864,7 @@ class IllustratedArtAsset {
     ui.Offset? upperChapterPort,
     ui.Offset? chapterPort,
     ui.Offset? cameraPort,
+    double overview = 0,
     void Function(ui.Canvas, Map<String, ui.Offset>)? drawBranches,
     void Function(ui.Canvas)? drawBehindTree,
     bool showDetail = true,
@@ -1005,6 +1006,46 @@ class IllustratedArtAsset {
       );
     }
     target.save();
+    if (overview > 0) {
+      // 在阅读坐标中包住母稿和实际可见框，统一变换纸窗、文字和树体。
+      var bounds = origin & (canvas * projection);
+      for (final item in sizes.values) {
+        bounds = bounds.expandToInclude(item.frame);
+      }
+      final area = ui.Rect.fromLTRB(
+        8,
+        8,
+        viewport.width - 8,
+        viewport.height - 80,
+      );
+      if (!area.isEmpty) {
+        final fit = math.min(
+          area.width / bounds.width,
+          area.height / bounds.height,
+        );
+        final scale = 1 + (fit - 1) * overview;
+        final shift = (area.center - bounds.center * fit) * overview;
+        target.translate(shift.dx, shift.dy);
+        target.scale(scale);
+        final transform = Float64List(16)
+          ..[0] = scale
+          ..[5] = scale
+          ..[10] = 1
+          ..[12] = shift.dx
+          ..[13] = shift.dy
+          ..[15] = 1;
+        paperPaths?.updateAll((_, path) => path.transform(transform));
+        ui.Rect projectRect(ui.Rect r) =>
+            (r.topLeft * scale + shift) & (r.size * scale);
+        sizes.updateAll(
+          (_, item) => (
+            frame: projectRect(item.frame),
+            paper: projectRect(item.paper),
+            fontSize: item.fontSize * scale,
+          ),
+        );
+      }
+    }
     target.translate(origin.dx, origin.dy);
     target.scale(projection);
     if (drawBehindTree != null) {

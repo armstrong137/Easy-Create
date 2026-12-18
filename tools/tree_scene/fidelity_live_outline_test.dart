@@ -283,6 +283,123 @@ void main() {
       frames['section-b']!.frame.top - frames['section-a']!.frame.bottom,
       closeTo(16, .001),
     );
+    final toggle = find.byKey(const Key('魔树全景切换'));
+    await tester.tap(toggle);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 160));
+    final zoom = surface().overview;
+    expect(zoom, inExclusiveRange(0, 1));
+    final half = PictureRecorder();
+    final halfSeats = art.drawReading(
+      Canvas(half),
+      size,
+      overview: zoom,
+      chapterPort: scene.chapterPort,
+      titles: scene.titles,
+      onlyAssigned: true,
+    );
+    half.endRecording().dispose();
+    final midPaper = halfSeats['section-a']!.paper;
+    final oldPaper = frames['section-a']!.paper;
+    final movingPoint =
+        midPaper.center +
+        Offset(
+          (midPaper.center.dx - oldPaper.center.dx).sign * midPaper.width * .25,
+          (midPaper.center.dy - oldPaper.center.dy).sign *
+              midPaper.height *
+              .25,
+        );
+    expect(frames['section-a']!.paper.contains(movingPoint), isFalse);
+    await tester.tapAt(movingPoint);
+    await tester.pump(const Duration(milliseconds: 240));
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<SectionPage>(find.byType(SectionPage)).initialTitle,
+      '终篇2',
+    );
+    await tester.tap(find.byIcon(CupertinoIcons.back));
+    await tester.pumpAndSettle();
+    expect(surface().overview, 1);
+    expect(surface().titles['section-b'], '终篇2');
+    for (final viewport in [
+      const Size(756, 369),
+      const Size(360, 744),
+      const Size(900, 1280),
+      size,
+    ]) {
+      await tester.binding.setSurfaceSize(viewport);
+      await tester.pumpAndSettle();
+      final current = surface();
+      expect(current.overview, 1);
+      expect(current.asset, same(art));
+      final full = PictureRecorder();
+      final c = Canvas(full)
+        ..scale(3)
+        ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+      final windows = <String, Path>{};
+      final overviewSeats = art.drawReading(
+        c,
+        viewport,
+        overview: 1,
+        chapterPort: current.chapterPort,
+        cameraPort: current.cameraPort,
+        onlyAssigned: true,
+        titles: current.titles,
+        activePlaques: current.activePlaques,
+        paperPaths: windows,
+        drawBranches: current.drawBranches,
+        drawBehindTree: (target) {
+          final m = target.getTransform();
+          expect(m[0], closeTo(m[5], .00001));
+          expect(m[12] / 3, greaterThanOrEqualTo(7.99));
+          expect(m[13] / 3, greaterThanOrEqualTo(7.99));
+          expect(
+            (m[12] + m[0] * art.canvas.width) / 3,
+            lessThanOrEqualTo(viewport.width - 7.99),
+          );
+          expect(
+            (m[13] + m[5] * art.canvas.height) / 3,
+            lessThanOrEqualTo(viewport.height - 79.99),
+          );
+        },
+      );
+      final snap = full.endRecording();
+      for (final e in overviewSeats.entries) {
+        expect(windows[e.key]!.contains(e.value.paper.center), isTrue);
+        expect(windows[e.key]!.contains(e.value.paper.topLeft), isFalse);
+        expect(
+          e.value.frame.bottom,
+          lessThanOrEqualTo(viewport.height - 79.99),
+        );
+      }
+      if (viewport == size) {
+        await tester.runAsync(() async {
+          final image = await snap.toImage(1290, 2517);
+          final png = await image.toByteData(format: ui.ImageByteFormat.png);
+          await File(
+            'build/qa/live-overview.png',
+          ).writeAsBytes(png!.buffer.asUint8List());
+          image.dispose();
+        });
+      }
+      snap.dispose();
+    }
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(surface().overview, 0);
+    for (var i = 0; i < 20; i++) {
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(surface().overview, 1);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(surface().overview, 0);
+      expect(surface().asset, same(art));
+      expect(surface().titles['section-b'], '终篇2');
+      expect(surface().progress.values, everyElement(1.0));
+    }
+    await swipe(right, up);
     await tester.tapAt(frames['section-a']!.paper.center);
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();

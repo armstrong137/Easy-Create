@@ -16,6 +16,7 @@ class FidelityReadingProbe extends StatefulWidget {
     this.onlyAssigned = false,
     this.chapterPort,
     this.cameraPort,
+    this.overview = false,
     this.drawBranches,
     this.activePlaques = const {},
   });
@@ -28,6 +29,7 @@ class FidelityReadingProbe extends StatefulWidget {
   final Set<String> allIds;
   final bool onlyAssigned;
   final Offset? chapterPort, cameraPort;
+  final bool overview;
   final void Function(Canvas, Map<String, Offset>, Map<String, double>)?
   drawBranches;
   final Set<String> activePlaques;
@@ -41,6 +43,7 @@ class _ProbeState extends State<FidelityReadingProbe>
   @override
   void didUpdateWidget(FidelityReadingProbe oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (identical(widget.allIds, oldWidget.allIds)) return;
     for (final id in active.keys.toList()) {
       if (!widget.allIds.contains(id)) active.remove(id)!.dispose();
     }
@@ -87,32 +90,39 @@ class _ProbeState extends State<FidelityReadingProbe>
         if (g < .65) progress[slot] = ((g - .3) * .65 / .35).clamp(0.0, .65);
       }
     }
-    return IllustratedReadingSurface(
-      // 席位换人时丢弃仍在等待双击的手势，出生控制器保留在外层。
-      key: ValueKey((
-        widget.labelIds['chapter-a'],
-        widget.labelIds['chapter-b'],
-        widget.labelIds['section-a'],
-        widget.labelIds['section-b'],
-      )),
-      asset: widget.asset,
-      onlyAssigned: widget.onlyAssigned,
-      chapterPort: widget.chapterPort,
-      cameraPort: widget.cameraPort,
-      drawBranches: branches == null
-          ? null
-          : (canvas, ports) => branches(canvas, ports, supports),
-      activePlaques: widget.activePlaques,
-      view: widget.view,
-      onSelect: widget.onSelect == null
-          ? null
-          : (id) => widget.onSelect!(widget.labelIds[id] ?? id),
-      onOpen: (id) => widget.onOpen(widget.labelIds[id] ?? id),
-      progress: progress,
-      titles: {
-        for (final entry in widget.labelIds.entries)
-          entry.key: ?widget.titlesById[entry.value],
-      },
+    // 缩放仅更新可见牌和绘制投影，不逐帧重建整本书的 ID 集合。
+    return TweenAnimationBuilder<double>(
+      duration: const Duration(milliseconds: 320),
+      curve: Curves.easeInOut,
+      tween: Tween<double>(end: widget.overview ? 1 : 0),
+      builder: (_, zoom, _) => IllustratedReadingSurface(
+        // 席位换人时丢弃仍在等待双击的手势，出生控制器保留在外层。
+        key: ValueKey((
+          widget.labelIds['chapter-a'],
+          widget.labelIds['chapter-b'],
+          widget.labelIds['section-a'],
+          widget.labelIds['section-b'],
+        )),
+        asset: widget.asset,
+        onlyAssigned: widget.onlyAssigned,
+        chapterPort: widget.chapterPort,
+        cameraPort: widget.cameraPort,
+        overview: zoom,
+        drawBranches: branches == null
+            ? null
+            : (canvas, ports) => branches(canvas, ports, supports),
+        activePlaques: widget.activePlaques,
+        view: widget.view,
+        onSelect: widget.onSelect == null
+            ? null
+            : (id) => widget.onSelect!(widget.labelIds[id] ?? id),
+        onOpen: (id) => widget.onOpen(widget.labelIds[id] ?? id),
+        progress: progress,
+        titles: {
+          for (final entry in widget.labelIds.entries)
+            entry.key: ?widget.titlesById[entry.value],
+        },
+      ),
     );
   }
 }

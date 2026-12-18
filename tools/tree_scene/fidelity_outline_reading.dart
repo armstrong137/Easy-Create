@@ -10,6 +10,7 @@ class FidelityOutlineReading extends StatelessWidget {
     super.key,
     required this.asset,
     this.twigs,
+    this.overview = false,
     required this.outline,
     required this.onOpen,
     this.onSelect,
@@ -18,6 +19,7 @@ class FidelityOutlineReading extends StatelessWidget {
   });
   final IllustratedArtAsset asset;
   final FidelityTwigs? twigs;
+  final bool overview;
   final List<OutlineChapter> outline;
   final int? chapterId, sectionId;
   final ValueChanged<String> onOpen;
@@ -93,6 +95,7 @@ class FidelityOutlineReading extends StatelessWidget {
         Widget reading(Offset? camera) => FidelityReadingProbe(
           chapterPort: port,
           cameraPort: camera,
+          overview: overview,
           drawBranches: index < 10
               ? null
               : (canvas, ports, supports) {

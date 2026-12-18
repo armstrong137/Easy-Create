@@ -29,6 +29,7 @@ class FidelityLiveOutline extends ConsumerStatefulWidget {
 class _LiveState extends ConsumerState<FidelityLiveOutline> {
   final gestures = TreeSceneGestures();
   int? chapter;
+  bool overview = false;
   final sections = <int, int>{};
   @override
   void didUpdateWidget(FidelityLiveOutline oldWidget) {
@@ -36,6 +37,7 @@ class _LiveState extends ConsumerState<FidelityLiveOutline> {
     if (oldWidget.novelId != widget.novelId) {
       gestures.cancel();
       chapter = null;
+      overview = false;
       sections.clear();
     }
   }
@@ -126,15 +128,40 @@ class _LiveState extends ConsumerState<FidelityLiveOutline> {
                 ),
                 onVerticalDragEnd: (_) => move(),
                 onVerticalDragCancel: gestures.cancel,
-                child: FidelityOutlineReading(
-                  key: ValueKey(widget.novelId),
-                  asset: widget.asset,
-                  twigs: widget.twigs,
-                  outline: outline,
-                  chapterId: current?.chapter.id,
-                  sectionId: sections[current?.chapter.id],
-                  onSelect: select,
-                  onOpen: (id) => select(id, twice: true),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    FidelityOutlineReading(
+                      overview: overview,
+                      key: ValueKey(widget.novelId),
+                      asset: widget.asset,
+                      twigs: widget.twigs,
+                      outline: outline,
+                      chapterId: current?.chapter.id,
+                      sectionId: sections[current?.chapter.id],
+                      onSelect: select,
+                      onOpen: (id) => select(id, twice: true),
+                    ),
+                    Positioned(
+                      bottom: 16,
+                      left: 0,
+                      right: 0,
+                      child: Center(
+                        child: Material(
+                          color: Colors.transparent,
+                          child: TextButton(
+                            key: const Key('魔树全景切换'),
+                            onPressed: () =>
+                                setState(() => overview = !overview),
+                            child: Text(
+                              overview ? '返回章节' : '全景',
+                              style: const TextStyle(color: Color(0xff50351d)),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             );
