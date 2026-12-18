@@ -813,6 +813,7 @@ class IllustratedArtAsset {
     Map<String, ui.Path>? paperPaths,
     Set<String> activePlaques = const {},
     Map<String, String> titles = const {},
+    bool showSupportGlow = true,
     Map<String, double> growthProgress = const {},
     ui.Offset? upperChapterPort,
     void Function(ui.Canvas)? drawBehindTree,
@@ -937,6 +938,7 @@ class IllustratedArtAsset {
       target,
       titles: visibleTitles,
       activePlaques: activePlaques,
+      showSupportGlow: showSupportGlow,
       reading: placements,
       readingFont: 19 / projection,
       showDetail: showDetail,
@@ -968,6 +970,7 @@ class IllustratedArtAsset {
     bool includePlaques = true,
     required Map<String, String> titles,
     Set<String> activePlaques = const {},
+    bool showSupportGlow = false,
     Map<String, _ReadingPlacement>? reading,
     double? readingFont,
     bool showDetail = false,
@@ -1186,6 +1189,33 @@ class IllustratedArtAsset {
         ui.Paint()..shader = shader,
       );
       if (fade != null) {
+        if (showSupportGlow &&
+            plaque?['branchStudy'] == true &&
+            activePlaques.contains(plaque?['id']) &&
+            placement != null &&
+            placement.reveal == null) {
+          // 在独立框层内沿托枝向挂点收光，沿用木质透明度和末端遮罩。
+          final direction = plaque!['side'] == 'left' ? -1.0 : 1.0;
+          final center = placement.pivot + ui.Offset(18 * direction, -7);
+          final light = ui.Gradient.radial(
+            center,
+            52,
+            const [
+              ui.Color(0x99ffbf23),
+              ui.Color(0x55ff9f09),
+              ui.Color(0x00ff9900),
+            ],
+            const [0, .45, 1],
+          );
+          target.drawCircle(
+            center,
+            52,
+            ui.Paint()
+              ..shader = light
+              ..blendMode = ui.BlendMode.srcATop,
+          );
+          light.dispose();
+        }
         final mask = ui.Gradient.linear(
           _points(fade.first as List).single,
           _points(fade.last as List).single,

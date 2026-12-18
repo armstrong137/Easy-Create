@@ -1883,3 +1883,9 @@ paired-review/G1-landscape.apk 及 G1-landscape-source.zip 通过 v2 验签、51
 [原框](landscape-middle.png) · [分龄框](landscape-middle-oak.png)。同一 844×390 留边后画面。源图 40×40 取样，仅计 alpha≥220。首张补绘在 (1158,1130) 平均 RGB 199/148/110，过亮淘汰。第二张在此处为 115/90/69，原稿 111/79/56，末端色差仍在。托枝暗部 (1040,1090) 从 59/48/37 改为 86/73/58，中龄母干 (437,796) 为 101/83/56。色差改善限于暗部，仍须审查整体接合。
 
 重跑前节暂存及安全区测试，120 牌面通过，短横屏中龄章框 180、纸窗 147.99。Node 导出 11 项、标准 PAIRED_SUPPORT 四文件 16 项通过，64 纸窗四项异常均零，29 组原位零差。paired-review/G1-mid-oak-v1.apk 与同名 -source.zip 核对 51 项资源、100 文件，v2 通过，详见 mid-oak-v1-verified.json。独立调试签名，未编译 iOS，双端待测。
+
+### 2026-12-18 承托暖光对照
+
+[批准参考与 430×839 DPR3 实绘](support-light.png)。仅 tree_branches.json 对照启用，长按选择承托构图对照。框层内按挂点绘制暖光，再按原遮罩收尾。当前章和节分别开关对比，在成熟 430×839 一倍采样中，改动位于对应下半侧，alpha 不变、无纸窗差异。标准阅读同测开关零差。亮区仍偏平，未呈现参考树皮裂隙细亮纹，冠层拥挤及根部明暗差距仍在。
+
+PAIRED_SUPPORT 和 TREE_FIDELITY_BRANCH_STUDY 同开，纸窗、全 UV、安全区、阅读交互、候选预览共 17 项通过，64 窗四项异常为零，29 组原位零差。paired-review/G1-support-light-v1.apk 与同名 -source.zip 核验 51 项资源、100 文件，v2 验签通过，详见 support-light-v1-verified.json。独立调试签名，iOS 未编译，双端真机待测。
