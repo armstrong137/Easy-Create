@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
 import 'package:flutter/services.dart' show FontLoader;
@@ -49,12 +50,82 @@ void main() {
       supportSheet: await load('plaque-support-sheet-v1'),
     );
     // 保留四席、镜头和框体，逐条撤去托枝，只计最终画面可见的贡献。
+    final pan = <String, Object>{};
+    var failed = 0;
     final visible = <String, Object>{};
     for (final size in const [
       Size(360, 800),
       Size(430, 932),
       Size(900, 1280),
     ]) {
+      // 相邻章节双向移镜，每段含起止帧。使用真实席位重新计算屏幕命中。
+      var clipped = 0, worst = 0.0;
+      for (var from = 1; from <= 10; from++) {
+        for (final to in [from - 1, from + 1]) {
+          if (to < 1 || to > 9) continue;
+          for (var tick = 0; tick <= 8; tick++) {
+            final rec = PictureRecorder();
+            final paths = <String, Path>{};
+            final c = Canvas(rec);
+            final capture =
+                size.width == 430 && from == 4 && to == 3 && tick % 4 == 0;
+            if (capture) art.drawParchment(c, size, 1);
+            final seats = art.drawReading(
+              c,
+              size,
+              chapterPort: canopy.port(to),
+              titles: {
+                'chapter-a': '第$to章',
+                'chapter-b': '第${to + 1}章',
+                'section-a': '第一节',
+                'section-b': '第二节',
+              },
+              cameraPort: Offset.lerp(
+                canopy.port(from),
+                canopy.port(to),
+                tick / 8,
+              ),
+              drawBranches: (c, ports, _) => twigs.drawSupports(
+                c,
+                ports,
+                upperRoot: canopy.port(to - 1),
+                lowerRoot: canopy.port(to),
+              ),
+              paperPaths: paths,
+            );
+            final picture = rec.endRecording();
+            if (capture) {
+              final image = await picture.toImage(
+                size.width.toInt(),
+                size.height.toInt(),
+              );
+              final png = await image.toByteData(format: ImageByteFormat.png);
+              File(
+                '$out/pan-$tick.png',
+              ).writeAsBytesSync(png!.buffer.asUint8List());
+              image.dispose();
+            }
+            picture.dispose();
+            expect(seats, hasLength(4));
+            var overflow = 0.0;
+            for (final e in seats.entries) {
+              final r = e.value.frame;
+              overflow = [
+                overflow,
+                -r.left,
+                r.right - size.width,
+                64 - r.top,
+                r.bottom - size.height + 64,
+              ].reduce(math.max);
+              expect(paths[e.key]!.contains(e.value.paper.center), isTrue);
+            }
+            if (overflow > .01) clipped++;
+            worst = math.max(worst, overflow);
+          }
+        }
+      }
+      pan[size.width.toString()] = {'clipped': clipped, 'maxOverflow': worst};
+      failed += clipped;
       for (final index in [1, 4, 9]) {
         final key = '${size.width.toInt()}-${index + 1}';
         final row = <String, Object>{};
@@ -131,6 +202,8 @@ void main() {
         visible[key] = row;
       }
     }
+    File('$out/pan.json').writeAsStringSync(jsonEncode(pan));
+    expect(failed, 0, reason: pan.toString());
     File('$out/support.json').writeAsStringSync(jsonEncode(visible));
   });
 }

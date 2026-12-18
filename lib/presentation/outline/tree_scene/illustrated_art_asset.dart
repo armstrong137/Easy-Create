@@ -1113,6 +1113,14 @@ class IllustratedArtAsset {
         activePlaques = {...activePlaques, 'chapter-a'};
       }
     }
+    // 高清双章翻页时牌面跟随当帧镜头，接枝仍由本章实体挂点伸出。
+    final widePair =
+        usesWideChapters &&
+        drawBranches != null &&
+        manifest?.placements.length == 4 &&
+        visibleTitles.containsKey('chapter-a') &&
+        visibleTitles.containsKey('chapter-b');
+    final frameDelta = widePair ? cameraDelta : delta;
     for (final plaque in _plaques) {
       final id = plaque['id'] as String;
       if (!visibleTitles.containsKey(id)) continue;
@@ -1137,7 +1145,7 @@ class IllustratedArtAsset {
       final projected = project(frame);
       // 直接接入原枝的上方框只能围绕实体挂点缩放。
       var screenShift = candidate != null || plaque['supportPatchId'] == null
-          ? ((candidate?.shift ?? ui.Offset.zero) + delta) * projection
+          ? ((candidate?.shift ?? ui.Offset.zero) + frameDelta) * projection
           : ui.Offset(
               projected.left.clamp(10, viewport.width - 10 - projected.width) -
                   projected.left,
@@ -1145,11 +1153,7 @@ class IllustratedArtAsset {
                   projected.top,
             );
       // 双章有独立接枝时，两列各取宽屏新增留白的四分之一。深层单章仍锁在母枝。
-      if (usesWideChapters &&
-          drawBranches != null &&
-          manifest?.placements.length == 4 &&
-          visibleTitles.containsKey('chapter-a') &&
-          visibleTitles.containsKey('chapter-b')) {
+      if (widePair) {
         final reach = ((viewport.width - 430) / 4).clamp(0.0, 120.0);
         screenShift = screenShift.translate(
           plaque['side'] == 'left' ? -reach : reach,
@@ -1167,7 +1171,7 @@ class IllustratedArtAsset {
             origin.dy +
             (lower.pivot.dy +
                     lower.shift.dy +
-                    delta.dy +
+                    frameDelta.dy +
                     (manifest.frameBounds[lowerId]!.top - lower.pivot.dy) *
                         lower.scale) *
                 projection;
