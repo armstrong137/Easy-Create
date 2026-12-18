@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 21:01:29　对应提交：ba4c5ef 之后的工作区状态
+> 生成时间：2026-12-18 21:08:45　对应提交：f6d0975 之后的工作区状态
 
 ## 一、索引状态
 
@@ -14,7 +14,7 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 Index Statistics:
   Files:     353
   Nodes:     9,632
-  Edges:     31,893
+  Edges:     31,897
   DB Size:   41.98 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal

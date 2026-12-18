@@ -844,6 +844,18 @@ void main() {
                       .abs()
                 : (luma(pixels, 203, 531) - luma(pixels, 211, 562)).abs();
             expect(gap(young), lessThan(gap(old) * .7));
+            if (wide) {
+              expect(
+                gap(young),
+                lessThan(52.24),
+                reason: '高清首章接头应至少恢复换框前的明暗衔接',
+              );
+              expect(
+                luma(young, 212, 548),
+                greaterThan(230),
+                reason: '幼干右侧不应残留方形托枝末端',
+              );
+            }
             final hi = await render(4);
             final lo = (await img.toByteData())!;
             final full = await render(1, density: 3);
@@ -876,6 +888,22 @@ void main() {
 
             final filtered = error(lo), raw = error(full);
             expect(filtered, lessThan(raw * .65));
+            if (wide) {
+              expect(
+                filtered,
+                lessThanOrEqualTo(3.392),
+                reason: '首章缩图误差不可超过 V24',
+              );
+              // 接头左侧木纹带，测相邻像素绿通道差以防高光抹平纹理。
+              var detail = 0;
+              for (var y = 1575; y < 1615; y++) {
+                for (var x = 465; x < 550; x++) {
+                  final p = (y * 1290 + x) * 4 + 1;
+                  detail += (young.getUint8(p) - young.getUint8(p + 4)).abs();
+                }
+              }
+              expect(detail / (40 * 85), greaterThanOrEqualTo(11.327 * .95));
+            }
             await File('$output/reading-sampling.json').writeAsString(
               jsonEncode({
                 'raw': raw,

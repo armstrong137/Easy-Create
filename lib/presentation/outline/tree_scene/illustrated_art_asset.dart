@@ -1879,6 +1879,10 @@ class IllustratedArtAsset {
         ui.Paint()..shader = shader,
       );
       if (fade != null) {
+        final youngJoin =
+            plaque?['wideChapter'] == true && patch['id'] == 'chapter-a'
+            ? youngWood
+            : 0.0;
         if (patch['supportVein'] case final List vein when youngWood > 0) {
           final left = plaque!['side'] == 'left';
           final start = _points((left ? vein.first : vein.last) as List).single;
@@ -1893,6 +1897,19 @@ class IllustratedArtAsset {
               ..blendMode = ui.BlendMode.srcATop,
           );
           tint.dispose();
+          if (youngJoin > 0) {
+            final highlight =
+                ui.Gradient.radial(end, (end - start).distance * .60, [
+                  const ui.Color(0xFFFFE8BF).withValues(alpha: .51 * youngJoin),
+                  const ui.Color(0x00FFE8BF),
+                ]);
+            target.drawPaint(
+              ui.Paint()
+                ..shader = highlight
+                ..blendMode = ui.BlendMode.srcATop,
+            );
+            highlight.dispose();
+          }
         }
         if (showSupportGlow &&
             plaque?['branchStudy'] == true &&
@@ -1904,9 +1921,12 @@ class IllustratedArtAsset {
             _drawVein(target, vein);
           }
         }
+        // 幼干向左下倾斜，沿木轴收掉探出树干的框尾，成熟后恢复原画遮罩。
         final mask = ui.Gradient.linear(
-          _points(fade.first as List).single,
-          _points(fade.last as List).single,
+          _points(fade.first as List).single +
+              const ui.Offset(-16, -4) * youngJoin,
+          _points(fade.last as List).single +
+              const ui.Offset(-8, 2) * youngJoin,
           const [ui.Color(0xFFFFFFFF), ui.Color(0x00FFFFFF)],
         );
         target.drawPaint(
