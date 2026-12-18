@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### V32 整树短片与参考复审
+
+V32 独立入口增加可选 EXPORT_FRAMES 实绘采集，151 帧固定全景与 11 帧第三十章缩放已归档。第 105 至 112 帧新冠在主干上聚集，中龄低右枝偏细，手机近景章框遮干。整体验收未通过，下一项核对新冠分区及中龄肩枝着生点。正式入口未切换，双端真机待测。见 wide-v32/film/README.md、growth.mp4 和 zoom.mp4。
+
 ### 生长根底与接地阴影 V32
 
 V32 独立生长书及生长中阅读按根幅复用 ground-contact，幼苗交接按 sapling_sections.json 的 rootDrop 同步移动新旧根层。21 个全龄样本的根底从 1297–1324 收至 1323–1324，均在 y=1330 检出阴影。半尺寸幼树交接 61 帧根底在 660–662。六项桌面测试通过。阴影沿用成熟根形，幼树逐根接触及整体视觉待核。正式入口未切换，G1、A2 未过，双端真机待测。按 V26 重新暂存工程后运行 flutter test --no-pub --dart-define=WIDE_CHAPTERS=true tools/tree_scene/fidelity_{review_app,wide_chapters,sapling,late,sapling_crown,wide_rest}_test.dart（花括号展开为六个文件）。G1-wide-v32.apk 签名和 29 个资源已核验。wide-v32/roots32.png 每两行上 V31 下 V32。roots31.json 和 roots.json 每行依次是树龄乘 20、左右界、根底和 y=1330 的 alpha 5 至 127 像素数。根底取 alpha 至少 128。rows.json 为无阴影幼苗交接。

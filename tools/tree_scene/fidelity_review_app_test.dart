@@ -20,6 +20,25 @@ void main() {
         : 'build/qa/fidelity-execution-baseline/live-review/project';
     const output = wide ? 'build/qa/wide-app' : 'build/qa';
     Directory(output).createSync(recursive: true);
+    const filmExport = wide && bool.fromEnvironment('EXPORT_FRAMES');
+    if (filmExport) Directory('$output/film').createSync(recursive: true);
+    Future<void> saveFrame(
+      PictureRecorder rec,
+      String series,
+      int i,
+      int w,
+      int h,
+    ) async {
+      final pic = rec.endRecording();
+      final image = await pic.toImage(w, h);
+      pic.dispose();
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      await File(
+        '$output/film/$series-${i.toString().padLeft(3, '0')}.png',
+      ).writeAsBytes(bytes!.buffer.asUint8List());
+    }
+
     const size = Size(430, 839);
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -238,6 +257,28 @@ void main() {
     Navigator.of(tester.element(find.byType(SectionPage))).pop();
     await tester.pumpAndSettle();
     await tester.tap(find.text('全景'));
+    if (filmExport) {
+      for (var i = 0; i <= 10; i++) {
+        await tester.pump(Duration(milliseconds: i == 0 ? 0 : 32));
+        final live = current();
+        final rec = PictureRecorder();
+        live.asset.drawReading(
+          Canvas(rec)
+            ..scale(2)
+            ..drawColor(const Color(0xfff5ead0), BlendMode.src),
+          size,
+          chapterPort: live.chapterPort,
+          cameraPort: live.cameraPort,
+          overview: live.overview,
+          titles: live.titles,
+          onlyAssigned: true,
+          activePlaques: live.activePlaques,
+          drawBranches: live.drawBranches,
+          devicePixelRatio: 2,
+        );
+        await tester.runAsync(() => saveFrame(rec, 'zoom', i, 860, 1678));
+      }
+    }
     await tester.pumpAndSettle();
     expect(current().overview, 1);
     await tester.tap(find.text('返回章节'));
@@ -386,6 +427,16 @@ void main() {
     await tester.runAsync(() async {
       final rows = <List<Object>>[];
       if (wide) {
+        if (filmExport) {
+          for (var i = 0; i <= 150; i++) {
+            final rec = PictureRecorder();
+            BookGrowthPainter(pages, i / 150).paint(
+              Canvas(rec)..drawColor(const Color(0xfff5ead0), BlendMode.src),
+              const Size(1088, 1446),
+            );
+            await saveFrame(rec, 'age', i, 1088, 1446);
+          }
+        }
         final roots = <List<int>>[];
         for (var i = 0; i <= 20; i++) {
           final rec = PictureRecorder();
