@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
 import 'fidelity_growth.dart';
 import 'fidelity_late.dart';
 import 'fidelity_sapling.dart';
@@ -34,6 +35,30 @@ class BookGrowth {
       cleanUp: (page) => page.dispose(),
     );
     return BookGrowth(tree, pages[0], pages[1], pages[2], master);
+  }
+
+  // 按全龄实绘的木轴截面定位承托枝，坐标与树体共用 1088 宽母稿。
+  CurrentReadingTree reading(double age) {
+    const lower = [540, 540, 510, 480, 505, 515, 520, 525, 535, 465, 445];
+    const upper = [540, 540, 545, 490, 490, 495, 505, 520, 490, 470, 460];
+    final step = age * 10;
+    final i = step.floor().clamp(0, 9);
+    double axis(List<int> x) => x[i] + (x[i + 1] - x[i]) * (step - i);
+    final x = axis(lower), shoulder = axis(upper);
+    final width =
+        ((age - .2) / .2).clamp(0.0, 1.0) * ((1 - age) / .2).clamp(0.0, 1.0);
+    return (
+      draw: (canvas) => tree.draw(canvas, age, seed, middle, branch, master),
+      ports: {
+        'chapter-b': Offset(x - 35 * width, 1000),
+        'section-b': Offset(
+          x + 15 + 12 * width + 70 * ((age - .8) / .2).clamp(0.0, 1.0),
+          975,
+        ),
+        'chapter-a': Offset(shoulder, 535),
+        'section-a': Offset(shoulder + 70, 555),
+      },
+    );
   }
 
   void dispose() {

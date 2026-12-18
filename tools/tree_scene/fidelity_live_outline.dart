@@ -151,7 +151,8 @@ class _LiveState extends ConsumerState<FidelityLiveOutline> {
               outline.length,
               (n, c) => n + c.sections.length,
             );
-            final growing = growth != null && (!reading || nodes < 10);
+            final targetAge = (nodes / 10).clamp(0.0, 1.0);
+            final growing = growth != null && (!reading || nodes == 0);
             return LayoutBuilder(
               builder: (context, constraints) => GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -173,7 +174,7 @@ class _LiveState extends ConsumerState<FidelityLiveOutline> {
                   children: [
                     if (growing)
                       TweenAnimationBuilder<double>(
-                        tween: Tween<double>(end: (nodes / 10).clamp(0.0, 1.0)),
+                        tween: Tween<double>(end: targetAge),
                         duration: const Duration(milliseconds: 1400),
                         builder: (_, age, _) => Stack(
                           fit: StackFit.expand,
@@ -191,37 +192,56 @@ class _LiveState extends ConsumerState<FidelityLiveOutline> {
                               right: 0,
                               child: Center(
                                 child: TextButton(
-                                  onPressed: age == 1
+                                  onPressed: nodes > 0 && age == targetAge
                                       ? () => setState(() => reading = true)
                                       : null,
                                   child: Text(
-                                    age == 1
+                                    nodes > 0 && age == targetAge
                                         ? '进入阅读'
                                         : '树龄 ${(age * 100).round()}%',
                                   ),
                                 ),
                               ),
                             ),
-                            if (age == 1)
-                              const Positioned(
+                            if (nodes > 0 && age == targetAge)
+                              Positioned(
                                 top: 16,
                                 left: 16,
-                                child: Text('树龄 100%'),
+                                child: Text('树龄 ${(age * 100).round()}%'),
                               ),
                           ],
                         ),
                       )
                     else
-                      FidelityOutlineReading(
-                        overview: overview,
-                        key: ValueKey(widget.novelId),
-                        asset: widget.asset,
-                        twigs: widget.twigs,
-                        outline: outline,
-                        chapterId: current?.chapter.id,
-                        sectionId: sections[current?.chapter.id],
-                        onSelect: select,
-                        onOpen: (id) => select(id, twice: true),
+                      TweenAnimationBuilder<double>(
+                        tween: Tween<double>(end: targetAge),
+                        duration: const Duration(milliseconds: 1400),
+                        builder: (_, age, _) => FidelityOutlineReading(
+                          drawCurrentTree: growth == null || age == 1
+                              ? null
+                              : growth.reading(age),
+                          overview: overview,
+                          key: ValueKey(widget.novelId),
+                          asset: widget.asset,
+                          twigs: widget.twigs,
+                          outline: outline,
+                          chapterId: current?.chapter.id,
+                          sectionId: sections[current?.chapter.id],
+                          onSelect: select,
+                          onOpen: (id) => select(id, twice: true),
+                        ),
+                      ),
+                    if (!growing && growth != null)
+                      Positioned(
+                        top: 8,
+                        left: 8,
+                        child: TextButton(
+                          onPressed: () => setState(() {
+                            reading = false;
+                            overview = false;
+                          }),
+                          child: const Text('返回生长'),
+                        ),
                       ),
                     for (final section in [false, true])
                       Positioned(

@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 幼树章节阅读
+
+独立复验 V7 生长书首章即可进入阅读和返回生长。CurrentReadingTree 提供当前树龄绘制与试验挂点，四牌判断、排版和纸窗命中共用同一投影。挂点按木轴样本插值，尚未完成全龄实体接合验收。正式入口未切换，A2 未过，双端真机待测。运行 flutter test --no-pub tools/tree_scene/fidelity_review_app_test.dart tools/tree_scene/fidelity_outline_reading_test.dart tools/tree_scene/fidelity_reading_probe_test.dart tools/tree_scene/fidelity_late_test.dart 共 6 项通过，静态分析通过。early-preview.png 为 430×839 离线阅读画面缩图，依次 1、2、4、7 节点。实点首节核对 SectionPage ID，双章滑动检查激活牌，返回生长核对树龄。early-read-4.png 上枝右侧有竖向细纹，幼态托枝与主干粗细色差仍需复核。独立包 live-review/G1-live-reading-v7.apk 与同名 -source.zip 核验见 live-reading-v7-verified.json。打开生长书，新增章后待展开，进入阅读，新增节并点击纸窗，返回生长核对节点数。进程退出后复验数据清空。
+
 ### 2026-12-18 冠幅与根盘稳定性
 
 独立复验 V6 将冠梢、根盘与低枝端口的平移分开，新根先落地再展宽。544×723 离线实绘后段 91 帧，左右冠最大回缩分别从 19、25 降至 0、1 像素，根底范围从 654–666 收至 661–662。正式入口未切换，A2 未过，双端真机待测。旧版 .71 左冠回缩可复现。运行 flutter test --no-pub tools/tree_scene/fidelity_late_test.dart 检查 210 至 300 帧、网格翻折、低枝共点和成熟原稿。edges-V5.json、edges-V6.json 各行依次为帧号、冠左、冠右、根左、根右、底行，alpha≥128，冠 y<450，根 y>610。左右根最大回缩从 26、19 降至 0、0。edges-compare.png 上旧下新，每 .05 一帧。build/qa/edges-v6.mp4 为等步长树龄短片。live-review/G1-live-edges-v6.apk 及同名 -source.zip 核验见 live-edges-v6-verified.json。局部轮廓稳定不代表枝叶交接质感和真实交互验收通过。

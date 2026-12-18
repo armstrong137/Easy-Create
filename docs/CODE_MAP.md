@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 18:58:53　对应提交：e9ebf05 之后的工作区状态
+> 生成时间：2026-12-18 19:05:44　对应提交：b8898c4 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,22 +13,22 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     351
-  Nodes:     9,555
-  Edges:     31,426
-  DB Size:   41.48 MB
+  Nodes:     9,560
+  Edges:     31,452
+  DB Size:   41.98 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,040
+  function        2,041
   constant        2,020
-  method          1,992
-  import          1,517
+  method          1,993
+  import          1,519
   variable        1,010
   class           573
   file            342
   enum_member     32
-  type_alias      19
+  type_alias      20
   enum            8
   namespace       2
 
@@ -175,7 +175,7 @@ Project Structure (351 files):
 |   |   |   `-- starfield.dart (dart, 31 symbols)
 |   |   |-- outline
 |   |   |   |-- tree_scene
-|   |   |   |   |-- illustrated_art_asset.dart (dart, 59 symbols)
+|   |   |   |   |-- illustrated_art_asset.dart (dart, 60 symbols)
 |   |   |   |   |-- illustrated_art_tree.dart (dart, 27 symbols)
 |   |   |   |   |-- illustrated_tree_camera_layout.dart (dart, 15 symbols)
 |   |   |   |   |-- illustrated_tree_growth.dart (dart, 7 symbols)
@@ -429,7 +429,7 @@ Project Structure (351 files):
 |       |   |-- startup-diagnostics.test.js (javascript, 4 symbols)
 |       |   `-- tree-growth.test.js (javascript, 5 symbols)
 |       |-- fidelity_airy_crown_test.dart (dart, 22 symbols)
-|       |-- fidelity_book_growth.dart (dart, 19 symbols)
+|       |-- fidelity_book_growth.dart (dart, 23 symbols)
 |       |-- fidelity_bough_test.dart (dart, 13 symbols)
 |       |-- fidelity_bough.dart (dart, 27 symbols)
 |       |-- fidelity_bridge_test.dart (dart, 11 symbols)
@@ -463,7 +463,7 @@ Project Structure (351 files):
 |       |-- fidelity_reading_probe.dart (dart, 10 symbols)
 |       |-- fidelity_reference_detail_test.dart (dart, 11 symbols)
 |       |-- fidelity_reference_rest_test.dart (dart, 10 symbols)
-|       |-- fidelity_review_app_test.dart (dart, 17 symbols)
+|       |-- fidelity_review_app_test.dart (dart, 18 symbols)
 |       |-- fidelity_review_app.dart (dart, 29 symbols)
 |       |-- fidelity_review_gestures_test.dart (dart, 11 symbols)
 |       |-- fidelity_sapling_crown_test.dart (dart, 14 symbols)

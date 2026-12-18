@@ -16,6 +16,7 @@ class FidelityReadingProbe extends StatefulWidget {
     this.onlyAssigned = false,
     this.chapterPort,
     this.cameraPort,
+    this.drawCurrentTree,
     this.overview = false,
     this.drawBranches,
     this.activePlaques = const {},
@@ -29,6 +30,7 @@ class FidelityReadingProbe extends StatefulWidget {
   final Set<String> allIds;
   final bool onlyAssigned;
   final Offset? chapterPort, cameraPort;
+  final CurrentReadingTree? drawCurrentTree;
   final bool overview;
   final void Function(Canvas, Map<String, Offset>, Map<String, double>)?
   drawBranches;
@@ -106,6 +108,7 @@ class _ProbeState extends State<FidelityReadingProbe>
         asset: widget.asset,
         onlyAssigned: widget.onlyAssigned,
         chapterPort: widget.chapterPort,
+        drawCurrentTree: widget.drawCurrentTree,
         cameraPort: widget.cameraPort,
         overview: zoom,
         drawBranches: branches == null

@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_tree.dart';
 import 'package:novel_app/presentation/section/section_page.dart';
 import 'fidelity_review_app.dart';
+import 'fidelity_reading_probe.dart';
 
 void main() {
   testWidgets('独立包入口实载、改章名、进入小节及全景返回', (tester) async {
@@ -26,6 +27,14 @@ void main() {
         return ByteData.sublistView(File('$root/$path').readAsBytesSync());
       },
     );
+    await tester.runAsync(() async {
+      final bytes = await File(
+        'assets/fonts/LXGWWenKaiLite-Medium.ttf',
+      ).readAsBytes();
+      await (FontLoader(
+        'LXGWWenKai',
+      )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    });
     await tester.pumpWidget(const FidelityReviewApp());
     final surface = find.byType(IllustratedReadingSurface);
     for (var i = 0; i < 300 && surface.evaluate().isEmpty; i++) {
@@ -144,6 +153,59 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('树龄 ${i * 10}%'), findsOneWidget);
       capture(i);
+      if (i == 1 || i == 2 || i == 4 || i == 7) {
+        await tester.tap(find.text('进入阅读'));
+        await tester.pumpAndSettle();
+        expect(current().titles['chapter-b'], '第${(i + 1) ~/ 2}章');
+        expect(current().titles['section-b'], i.isEven ? '第一节' : null);
+        final frame = current();
+        expect(frame.drawCurrentTree, isNotNull);
+        final record = PictureRecorder();
+        final canvas = Canvas(record)
+          ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+        final paper = frame.asset.drawReading(
+          canvas,
+          size,
+          titles: frame.titles,
+          onlyAssigned: true,
+          drawCurrentTree: frame.drawCurrentTree,
+        );
+        expect(paper.keys, unorderedEquals(frame.titles.keys));
+        final shot = record.endRecording();
+        await tester.runAsync(() async {
+          final img = await shot.toImage(430, 839);
+          final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+          await File(
+            'build/qa/early-read-$i.png',
+          ).writeAsBytes(bytes!.buffer.asUint8List());
+          img.dispose();
+        });
+        shot.dispose();
+        expect(paper['chapter-b']!.paper.height, greaterThanOrEqualTo(120));
+        if (i == 2) {
+          final assigned = tester
+              .widget<FidelityReadingProbe>(find.byType(FidelityReadingProbe))
+              .labelIds['section-b'];
+          await tester.tapAt(paper['section-b']!.paper.center);
+          await tester.pump(const Duration(milliseconds: 350));
+          await tester.pumpAndSettle();
+          expect(find.byType(SectionPage), findsOneWidget);
+          final page = tester.widget<SectionPage>(find.byType(SectionPage));
+          expect('section:${page.sectionId}', assigned);
+          expect(page.initialTitle, '第一节');
+          Navigator.of(tester.element(find.byType(SectionPage))).pop();
+          await tester.pumpAndSettle();
+        }
+        if (i == 4) {
+          await tester.dragFrom(const Offset(80, 420), const Offset(0, 110));
+          await tester.pumpAndSettle();
+          expect(current().titles['chapter-a'], '第1章');
+          expect(current().activePlaques, contains('chapter-a'));
+        }
+        await tester.tap(find.text('返回生长'));
+        await tester.pumpAndSettle();
+        capture(i);
+      }
     }
     final picture = film.endRecording();
     await tester.runAsync(() async {

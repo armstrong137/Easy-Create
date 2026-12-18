@@ -10,6 +10,7 @@ class FidelityOutlineReading extends StatelessWidget {
     super.key,
     required this.asset,
     this.twigs,
+    this.drawCurrentTree,
     this.overview = false,
     required this.outline,
     required this.onOpen,
@@ -19,6 +20,7 @@ class FidelityOutlineReading extends StatelessWidget {
   });
   final IllustratedArtAsset asset;
   final FidelityTwigs? twigs;
+  final CurrentReadingTree? drawCurrentTree;
   final bool overview;
   final List<OutlineChapter> outline;
   final int? chapterId, sectionId;
@@ -35,7 +37,10 @@ class FidelityOutlineReading extends StatelessWidget {
     };
     return LayoutBuilder(
       builder: (context, constraints) {
-        final paired = asset.hasFourReadingSeats(constraints.biggest);
+        final paired = asset.hasFourReadingSeats(
+          constraints.biggest,
+          currentTree: drawCurrentTree,
+        );
         final seats = <String, String>{}, titles = <String, String>{};
         final active = <String>{};
         T bind<T>(
@@ -98,7 +103,8 @@ class FidelityOutlineReading extends StatelessWidget {
               : branches!.tree
                     .branch(index)
                     .portAt((extent - index).clamp(0.0, 1.0)),
-          cameraPort: camera,
+          cameraPort: drawCurrentTree == null ? camera : null,
+          drawCurrentTree: drawCurrentTree,
           overview: overview,
           drawBranches: index < 10
               ? null

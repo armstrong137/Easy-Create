@@ -7,6 +7,11 @@ import 'package:flutter/foundation.dart' show kIsWasm, kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show StringCharacters;
 
+typedef CurrentReadingTree = ({
+  void Function(ui.Canvas) draw,
+  Map<String, ui.Offset> ports,
+});
+
 typedef _ReadingPlacement = ({
   ui.Offset pivot,
   double scale,
@@ -54,6 +59,7 @@ _manifestReading(
   List<Map<String, dynamic>> plaques, {
   double? groundY,
   ui.Offset? upperChapterPort,
+  Map<String, ui.Offset>? currentPorts,
   bool four = false,
 }) {
   // 同时容纳上下两排时优先完整构图，保留每块牌的原定阅读尺寸。
@@ -74,6 +80,7 @@ _manifestReading(
       patches,
       plaques,
       groundY: groundY,
+      currentPorts: currentPorts,
       four: true,
     );
     if (full != null) return full;
@@ -108,7 +115,8 @@ _manifestReading(
     );
     anchors[id] = id == 'chapter-a' && upperChapterPort != null
         ? upperChapterPort
-        : IllustratedArtAsset._points(plaque['readingPort'] as List).single;
+        : currentPorts?[id] ??
+              IllustratedArtAsset._points(plaque['readingPort'] as List).single;
     pivots[id] = IllustratedArtAsset._points(
       plaque['framePort'] as List,
     ).single;
@@ -841,7 +849,10 @@ class IllustratedArtAsset {
     return null;
   }
 
-  bool hasFourReadingSeats(ui.Size viewport) =>
+  bool hasFourReadingSeats(
+    ui.Size viewport, {
+    CurrentReadingTree? currentTree,
+  }) =>
       _manifestReading(
         viewport,
         canvas,
@@ -849,6 +860,7 @@ class IllustratedArtAsset {
         _patches,
         _plaques,
         groundY: _readingGroundY,
+        currentPorts: currentTree?.ports,
       )?.placements.length ==
       4;
 
@@ -865,6 +877,7 @@ class IllustratedArtAsset {
     ui.Offset? chapterPort,
     ui.Offset? cameraPort,
     double overview = 0,
+    CurrentReadingTree? drawCurrentTree,
     void Function(ui.Canvas, Map<String, ui.Offset>)? drawBranches,
     void Function(ui.Canvas)? drawBehindTree,
     bool showDetail = true,
@@ -881,6 +894,7 @@ class IllustratedArtAsset {
       _plaques,
       groundY: _readingGroundY,
       upperChapterPort: upperChapterPort,
+      currentPorts: drawCurrentTree?.ports,
     );
     final (scale: projection, origin: cameraOrigin) = manifest != null
         ? (scale: manifest.scale, origin: manifest.origin)
@@ -1059,6 +1073,7 @@ class IllustratedArtAsset {
       activePlaques: activePlaques,
       showSupportGlow: showSupportGlow,
       reading: placements,
+      drawCurrentTree: drawCurrentTree,
       drawBranches: drawBranches,
       readingFont: 19 / projection,
       showDetail: showDetail,
@@ -1092,6 +1107,7 @@ class IllustratedArtAsset {
     Set<String> activePlaques = const {},
     bool showSupportGlow = false,
     Map<String, _ReadingPlacement>? reading,
+    CurrentReadingTree? drawCurrentTree,
     void Function(ui.Canvas, Map<String, ui.Offset>)? drawBranches,
     double? readingFont,
     bool showDetail = false,
@@ -1117,10 +1133,17 @@ class IllustratedArtAsset {
     final plaques = {for (final item in _plaques) item['framePatchId']: item};
     final byId = {for (final patch in _patches) patch['id']: patch};
     var drawingTree =
-        showDetail && reading != null && _readingDetail.isNotEmpty;
+        drawCurrentTree == null &&
+        showDetail &&
+        reading != null &&
+        _readingDetail.isNotEmpty;
     if (drawingTree) target.saveLayer(ui.Offset.zero & canvas, ui.Paint());
     final rest = _restComposite;
-    if (rest != null) {
+    if (drawCurrentTree != null) {
+      target.save();
+      drawCurrentTree.draw(target);
+      target.restore();
+    } else if (rest != null) {
       target.drawImage(
         rest,
         ui.Offset.zero,
@@ -1130,7 +1153,7 @@ class IllustratedArtAsset {
     for (final patch in _patches) {
       final plaque = plaques[patch['id']];
       final owner = _plaqueOwners[patch['id']];
-      if (rest != null && owner == null) continue;
+      if ((rest != null || drawCurrentTree != null) && owner == null) continue;
       if (drawingTree && owner != null) {
         for (final tile in _readingDetail) {
           final image = _pages[tile['id']]!;
