@@ -14,8 +14,11 @@ void main() {
     const root =
         'build/qa/fidelity-execution-baseline/wide-rest-review/project/tree_fidelity_candidate';
     const fringe = bool.fromEnvironment('FRINGE_STUDY');
-    const open = bool.fromEnvironment('OPEN_TRUNK_STUDY');
-    const out = open
+    const detailCore = bool.fromEnvironment('OPEN_CORE_STUDY');
+    const open = detailCore || bool.fromEnvironment('OPEN_TRUNK_STUDY');
+    const out = detailCore
+        ? 'build/qa/core104'
+        : open
         ? 'build/qa/open98'
         : fringe
         ? 'build/qa/composition-fringe'
@@ -61,13 +64,101 @@ void main() {
         (id) => load(id, dir: raw),
       );
       addTearDown(trunk.dispose);
+      final core = detailCore
+          ? await load('mature-open-core-v1', dir: raw)
+          : null;
+      final region = Rect.fromLTWH(
+        325 + 208 * 384 / trunk.donor.width,
+        365 + 524 * 640 / trunk.donor.height,
+        560 * 384 / trunk.donor.width,
+        560 * 640 / trunk.donor.height,
+      );
+      if (core != null) {
+        addTearDown(core.dispose);
+        expect(core.width / region.width, greaterThanOrEqualTo(900 * 6 / 1088));
+        expect(
+          core.height / region.height,
+          greaterThanOrEqualTo(900 * 6 / 1088),
+        );
+      }
       drawOpen = (c) {
         calls++;
         trunk.draw(c);
+        if (core == null) return;
+        // 木干内部直接采样补绘，外缘透明度沿用原木干。
+        final mask = Gradient.radial(
+          region.center,
+          region.width / 2,
+          const [Color(0xffffffff), Color(0x00ffffff)],
+          const [.73, 1],
+        );
+        c.saveLayer(region, Paint()..blendMode = BlendMode.srcATop);
+        c.drawImageRect(
+          core,
+          Offset.zero & Size(core.width.toDouble(), core.height.toDouble()),
+          region,
+          Paint()..filterQuality = FilterQuality.high,
+        );
+        c.drawRect(
+          region,
+          Paint()
+            ..shader = mask
+            ..blendMode = BlendMode.dstIn,
+        );
+        c.restore();
+        mask.dispose();
       };
       final rec = PictureRecorder();
       drawOpen(Canvas(rec));
       final pic = rec.endRecording();
+      if (core != null) {
+        const density = 900 * 6 / 1088;
+        final side = (region.width * density).ceil();
+        final pair = PictureRecorder();
+        final board = Canvas(pair);
+        late Uint8List baseline;
+        var changes = 0;
+        for (var i = 0; i < 2; i++) {
+          final sample = PictureRecorder();
+          final c = Canvas(sample)
+            ..scale(density)
+            ..translate(-region.left, -region.top);
+          if (i == 0) {
+            trunk.draw(c);
+          } else {
+            c.drawPicture(pic);
+          }
+          final shot = sample.endRecording();
+          final image = await shot.toImage(side, side);
+          final bytes = (await image.toByteData())!.buffer.asUint8List();
+          if (i == 0) {
+            baseline = bytes;
+          } else {
+            for (var j = 3; j < bytes.length; j += 4) {
+              if (bytes[j] != baseline[j]) throw StateError('木干轮廓改变 ${j ~/ 4}');
+              if (bytes[j - 3] != baseline[j - 3]) changes++;
+            }
+          }
+          board.drawImageRect(
+            image,
+            Rect.fromLTWH(0, 0, side.toDouble(), side.toDouble()),
+            Rect.fromLTWH(i * 540, 0, 540, 540),
+            Paint()..filterQuality = FilterQuality.medium,
+          );
+          shot.dispose();
+          image.dispose();
+        }
+        expect(changes, greaterThan(0));
+        final both = pair.endRecording();
+        final sample = await both.toImage(1080, 540);
+        await File('$out/core.png').writeAsBytes(
+          (await sample.toByteData(
+            format: ImageByteFormat.png,
+          ))!.buffer.asUint8List(),
+        );
+        sample.dispose();
+        both.dispose();
+      }
       final detail = PictureRecorder();
       final lens = Canvas(detail)
         ..drawColor(const Color(0xfff5ead0), BlendMode.src);

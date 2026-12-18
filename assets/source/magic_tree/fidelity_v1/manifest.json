@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 116,
+  "sourceVersionCount": 117,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -3306,6 +3306,34 @@
       "runtimeReady": false,
       "referencedImages": [
         "raw/mature-open-trunk-v1.png"
+      ]
+    },
+    {
+      "id": "mature-open-core-v1",
+      "path": "raw/mature-open-core-v1.png",
+      "sha256": "64d57ae8455dea4b724ad1a647fe58827eb39b0a1895d8a237bf94db164e0444",
+      "bytes": 3785027,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 291155,
+        "alphaOnePixels": 4172,
+        "solidAtLeast240Pixels": 1268690,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1202,
+          1253
+        ]
+      },
+      "prompt": "raw/mature-open-core-v1.prompt.txt",
+      "promptSha256": "905d0ac43c102ce7a9937f8ed18363607ff2e72af63861a8cf5331b70da23fa0",
+      "status": "qa_candidate",
+      "role": "宽屏中央木纹与金纹局部试绘",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/mature-open-core-v1-reference.png"
       ]
     }
   ],
