@@ -168,6 +168,157 @@ void main() {
             ).writeAsStringSync(jsonEncode(route));
             expect(route, isNotEmpty, reason: id);
             final split = route.indexWhere((p) => p[2] == 1);
+            // 两龄分别反投影到原稿，标出相同屏幕坐标下真正参与交接的纹素。
+            // 手工沿两龄原稿可见木轴布点，独立于透明度最短路。
+            final axes = const {
+              'left-middle-crown': [
+                [
+                  Offset(318, 742),
+                  Offset(339, 745),
+                  Offset(338, 723),
+                  Offset(352, 705),
+                ],
+                [
+                  Offset(188, 678),
+                  Offset(217, 686),
+                  Offset(240, 695),
+                  Offset(262, 708),
+                ],
+              ],
+              'rear-crown': [
+                [
+                  Offset(516, 405),
+                  Offset(534, 386),
+                  Offset(540, 369),
+                  Offset(547, 342),
+                  Offset(561, 331),
+                ],
+                [
+                  Offset(486, 315),
+                  Offset(497, 281),
+                  Offset(504, 259),
+                  Offset(506, 234),
+                  Offset(506, 209),
+                ],
+              ],
+              'right-front-crown': [
+                [
+                  Offset(714, 594),
+                  Offset(742, 585),
+                  Offset(771, 595),
+                  Offset(800, 599),
+                  Offset(828, 596),
+                ],
+                [
+                  Offset(726, 614),
+                  Offset(750, 624),
+                  Offset(777, 626),
+                  Offset(786, 628),
+                ],
+              ],
+            }[id]!;
+            final samples = [
+              for (final axis in axes)
+                [
+                  for (var i = 1; i < axis.length; i++)
+                    for (var j = 0; j < 32; j++)
+                      Offset.lerp(axis[i - 1], axis[i], j / 32)!,
+                  axis.last,
+                ],
+            ];
+            final gaps = <List<num>>[];
+            for (var t = 210; t <= 300; t++) {
+              final pose = tree.at(t / 300);
+              final projected = <List<Offset>>[];
+              for (final mesh in [pose.wood, pose.outer]) {
+                final uv = GrowthMesh(mesh.uv, mesh.uv, mesh.indices);
+                projected.add([
+                  for (final p in samples[projected.length])
+                    _carryPoint(uv, mesh, p),
+                ]);
+              }
+              var gap = double.infinity;
+              var a = 0, b = 0;
+              for (var i = 0; i < projected.first.length; i++) {
+                for (var j = 0; j < projected.last.length; j++) {
+                  final delta =
+                      (projected.first[i] - projected.last[j]).distance;
+                  if (delta < gap) {
+                    gap = delta;
+                    a = i;
+                    b = j;
+                  }
+                }
+              }
+              final p = samples.first[a], q = samples.last[b];
+              gaps.add([t, gap, p.dx, p.dy, q.dx, q.dy]);
+            }
+            File(
+              '${folder.path}/$id-wood.json',
+            ).writeAsStringSync(jsonEncode(gaps));
+            final audit = PictureRecorder();
+            final overlay = Canvas(audit)
+              ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+            final sources = <List<num>>[];
+            for (final side in [0, 1]) {
+              final mesh = side == 0 ? f.wood : f.outer;
+              final original = GrowthMesh(mesh.uv, mesh.uv, mesh.indices);
+              final points = <Offset>[];
+              for (final p in route.where((p) => p[2] == side)) {
+                final screen = Offset(p[0] + .5, p[1] + .5);
+                final uv = _carryPoint(mesh, original, screen);
+                expect(
+                  (_carryPoint(original, mesh, uv) - screen).distance,
+                  lessThan(1e-6),
+                );
+                points.add(uv);
+                sources.add([side, uv.dx, uv.dy]);
+              }
+              final joint = side == 0 ? points.last : points.first;
+              overlay.save();
+              overlay.translate(360.0 * side, 0);
+              overlay.clipRect(Offset.zero & const Size(360, 360));
+              overlay.translate(180 - joint.dx, 180 - joint.dy);
+              overlay.drawImage(
+                side == 0 ? middle : mature,
+                Offset.zero,
+                Paint(),
+              );
+              overlay.drawPoints(
+                PointMode.polygon,
+                points,
+                Paint()
+                  ..color = const Color(0xff00ffff)
+                  ..strokeWidth = 1.5,
+              );
+              overlay.drawPoints(
+                PointMode.polygon,
+                axes[side],
+                Paint()
+                  ..color = const Color(0xff68ff80)
+                  ..strokeWidth = 1.5,
+              );
+              overlay.drawCircle(
+                joint,
+                6,
+                Paint()
+                  ..style = PaintingStyle.stroke
+                  ..strokeWidth = 2
+                  ..color = const Color(0xffff3159),
+              );
+              overlay.restore();
+            }
+            final proof = audit.endRecording();
+            final preview = await proof.toImage(720, 360);
+            proof.dispose();
+            final png = await preview.toByteData(format: ImageByteFormat.png);
+            preview.dispose();
+            File(
+              '${folder.path}/$id-uv.png',
+            ).writeAsBytesSync(png!.buffer.asUint8List());
+            File(
+              '${folder.path}/$id-uv.json',
+            ).writeAsStringSync(jsonEncode(sources));
             final travel = <List<num>>[];
             for (var step = -12; step <= 12; step++) {
               final frame = tree.at((tick + step) / 300);
