@@ -1878,6 +1878,23 @@ class IllustratedArtAsset {
         ui.BlendMode.srcOver,
         ui.Paint()..shader = shader,
       );
+      if (placement != null && patch['pageId'] == 'paper' && usesWideChapters) {
+        // 纸面随木框开孔内凹，阴影沿同一纸窗裁切，标题与选中光留在上层。
+        final window = ui.Path()..addPolygon(xy, true);
+        final width = window.getBounds().shortestSide;
+        target.save();
+        target.clipPath(window);
+        target.drawPath(
+          window,
+          ui.Paint()
+            ..style = ui.PaintingStyle.stroke
+            ..strokeJoin = ui.StrokeJoin.round
+            ..strokeWidth = width * .105
+            ..maskFilter = ui.MaskFilter.blur(ui.BlurStyle.normal, width * .055)
+            ..color = const ui.Color(0xB04A240B),
+        );
+        target.restore();
+      }
       if (fade != null) {
         final youngJoin =
             plaque?['wideChapter'] == true && patch['id'] == 'chapter-a'

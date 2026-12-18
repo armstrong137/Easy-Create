@@ -95,6 +95,22 @@ void main() {
             ),
           );
           expect(seats, hasLength(4));
+          if (mode == 'scene' && zoom == 0 && dpr == 3) {
+            // 独立导出真实命中区域，供纸面变化越界检查使用。
+            final mask = PictureRecorder();
+            final surface = Canvas(mask)..scale(dpr.toDouble());
+            for (final path in paths.values) {
+              surface.drawPath(path, Paint()..color = const Color(0xffffffff));
+            }
+            final picture = mask.endRecording();
+            final image = await picture.toImage(w, h);
+            picture.dispose();
+            final bytes = await image.toByteData(format: ImageByteFormat.png);
+            image.dispose();
+            await File(
+              '$out/$key-paper.png',
+            ).writeAsBytes(bytes!.buffer.asUint8List());
+          }
           for (final e in seats.entries) {
             expect(paths[e.key]!.contains(e.value.paper.center), isTrue);
             for (final other in seats.entries) {

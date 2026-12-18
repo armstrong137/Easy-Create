@@ -1,0 +1,20 @@
+{
+  "360": {
+    "changed": 178937,
+    "outside": 0,
+    "beyondOne": 0,
+    "lightened": 120
+  },
+  "430": {
+    "changed": 233197,
+    "outside": 0,
+    "beyondOne": 0,
+    "lightened": 121
+  },
+  "900": {
+    "changed": 233176,
+    "outside": 0,
+    "beyondOne": 0,
+    "lightened": 235
+  }
+}
