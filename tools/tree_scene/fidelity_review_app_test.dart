@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data' show Uint32List;
 import 'dart:ui' as ui;
 import 'fidelity_book_growth.dart';
 import 'fidelity_live_outline.dart';
@@ -7,6 +8,7 @@ import 'dart:ui' show PictureRecorder;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_tree.dart';
 import 'package:novel_app/presentation/section/section_page.dart';
 import 'fidelity_review_app.dart';
@@ -60,7 +62,10 @@ void main() {
         'LXGWWenKai',
       )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
     });
-    await tester.pumpWidget(const FidelityReviewApp());
+    final screen = GlobalKey();
+    await tester.pumpWidget(
+      RepaintBoundary(key: screen, child: const FidelityReviewApp()),
+    );
     final surface = find.byType(IllustratedReadingSurface);
     for (var i = 0; i < 300 && surface.evaluate().isEmpty; i++) {
       await tester.runAsync(
@@ -78,6 +83,69 @@ void main() {
       final live = current();
       expect(live.asset.usesWideChapters, wide);
       expect(live.titles.length, 4);
+      if (wide && n == 10) {
+        for (final label in ['高清', '生长书', '新增章', '全景', '新增节']) {
+          final control = find.widgetWithText(TextButton, label);
+          final style = TextButtonTheme.of(tester.element(control)).style;
+          final background = style?.backgroundColor?.resolve({});
+          expect(background, isNotNull, reason: label);
+          expect(background!.a, greaterThanOrEqualTo(.9), reason: label);
+          expect(background.computeLuminance(), greaterThan(.7), reason: label);
+          final rect = tester.getRect(control);
+          expect(
+            rect.bottom <= 64 || rect.top >= size.height - 64,
+            isTrue,
+            reason: label,
+          );
+        }
+        final button = tester.getRect(find.widgetWithText(TextButton, '高清'));
+        final width = size.width.toInt() * 3;
+        Future<Uint32List> capture(String mode, {String? filename}) async {
+          expect(find.text(mode), findsOneWidget);
+          expect(current().titles, live.titles);
+          expect(current().chapterPort, live.chapterPort);
+          expect(current().cameraPort, live.cameraPort);
+          expect(current().activePlaques, live.activePlaques);
+          return (await tester.runAsync(() async {
+            final boundary =
+                screen.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary;
+            final img = await boundary.toImage(pixelRatio: 3);
+            final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+            await File(
+              '$output/compare-${filename ?? mode}.png',
+            ).writeAsBytes(bytes!.buffer.asUint8List());
+            final pixels = (await img.toByteData())!.buffer.asUint32List();
+            expect(img.width, width);
+            expect(img.height, size.height.toInt() * 3);
+            img.dispose();
+            return pixels;
+          }))!;
+        }
+
+        Future<Uint32List> switchTo(String from, String to) async {
+          await tester.tap(find.text(from));
+          await tester.pumpAndSettle();
+          return capture(to, filename: to == '高清' ? '复原' : null);
+        }
+
+        final hd = await capture('高清');
+        final master = await switchTo('高清', '母稿');
+        final layers = await switchTo('母稿', '分层');
+        final restored = await switchTo('分层', '高清');
+        var changes = 0;
+        for (var i = 0; i < hd.length; i++) {
+          if (hd[i] != restored[i]) fail('高清切换后未复原 $i');
+          if (button.contains(
+            Offset((i % width + .5) / 3, (i ~/ width + .5) / 3),
+          )) {
+            continue;
+          }
+          if (master[i] != layers[i]) fail('母稿与分层像素不同 $i');
+          if (hd[i] != master[i]) changes++;
+        }
+        expect(changes, greaterThan(1000));
+      }
       for (final zoom in [0.0, 1.0]) {
         final paths = <String, Path>{};
         final rec = PictureRecorder();

@@ -15,6 +15,17 @@ import 'fidelity_book_growth.dart';
 import 'fidelity_twigs.dart';
 import 'fidelity_live_outline.dart';
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
+import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_tree.dart'
+    show ReadingArtComparison;
+
+enum _Source {
+  detail('高清'),
+  master('母稿'),
+  layers('分层');
+
+  const _Source(this.label);
+  final String label;
+}
 
 void main() => runApp(const FidelityReviewApp());
 
@@ -34,7 +45,25 @@ class _ReviewState extends State<FidelityReviewApp> {
   bool growing = false;
   Future<BookGrowth>? growth;
   IllustratedArtAsset? asset;
-  ui.Image? master, support;
+  ui.Image? master, support, reference;
+  _Source source = _Source.detail;
+
+  // 原稿和地影在原生画布合成，确保与分层模式使用相同的栅格化路径。
+  Future<ui.Image> composeReference() async {
+    final shadow = await image('ground-contact');
+    final tree = master!;
+    final recorder = ui.PictureRecorder();
+    ui.Canvas(recorder)
+      ..drawImage(shadow, const ui.Offset(0, 1278), ui.Paint())
+      ..drawImage(tree, ui.Offset.zero, ui.Paint());
+    final picture = recorder.endRecording();
+    try {
+      return await picture.toImage(tree.width, tree.height);
+    } finally {
+      picture.dispose();
+      shadow.dispose();
+    }
+  }
 
   Future<ui.Image> image(String name) async {
     final bytes = await rootBundle.load('$root/$name.png');
@@ -81,6 +110,7 @@ class _ReviewState extends State<FidelityReviewApp> {
     );
     await asset!.prepareReadingFrames();
     master = await image('master');
+    if (asset!.usesWideChapters) reference = await composeReference();
     final sheet = await image('plaque-support-sheet-v1');
     try {
       support = await FidelityTwigs.branchBark(master!, sheet);
@@ -138,6 +168,7 @@ class _ReviewState extends State<FidelityReviewApp> {
         .then<void>((twigs) => twigs.disposeSupports(), onError: (_, _) {})
         .whenComplete(() {
           asset?.dispose();
+          reference?.dispose();
           master?.dispose();
           support?.dispose();
           return db.close();
@@ -171,7 +202,7 @@ class _ReviewState extends State<FidelityReviewApp> {
                 growth: pages,
                 onRenameChapter: (id) => rename(context, id),
               );
-              return Stack(
+              final review = Stack(
                 fit: StackFit.expand,
                 children: [
                   if (asset!.usesWideChapters)
@@ -184,7 +215,11 @@ class _ReviewState extends State<FidelityReviewApp> {
                       ),
                     ),
                   if (!growing)
-                    scene(null)
+                    ReadingArtComparison(
+                      showDetail: source == _Source.detail,
+                      master: source == _Source.master ? reference : null,
+                      child: scene(null),
+                    )
                   else
                     FutureBuilder<BookGrowth>(
                       future: growth,
@@ -199,6 +234,22 @@ class _ReviewState extends State<FidelityReviewApp> {
                         }
                         return scene(state.requireData);
                       },
+                    ),
+                  if (!growing && asset!.usesWideChapters)
+                    Positioned(
+                      top: 0,
+                      left: 8,
+                      child: TextButton(
+                        onPressed: () => setState(() {
+                          source =
+                              _Source.values[(source.index + 1) %
+                                  _Source.values.length];
+                        }),
+                        child: Text(
+                          source.label,
+                          style: const TextStyle(color: Color(0xff50351d)),
+                        ),
+                      ),
                     ),
                   Positioned(
                     top: 0,
@@ -215,6 +266,17 @@ class _ReviewState extends State<FidelityReviewApp> {
                     ),
                   ),
                 ],
+              );
+              if (!asset!.usesWideChapters) return review;
+              return TextButtonTheme(
+                data: TextButtonThemeData(
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xff50351d),
+                    backgroundColor: const Color(0xf5fff2d9),
+                    side: const BorderSide(color: Color(0x88794e21)),
+                  ),
+                ),
+                child: review,
               );
             },
           ),

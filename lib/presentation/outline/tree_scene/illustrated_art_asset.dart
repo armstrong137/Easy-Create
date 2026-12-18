@@ -1078,6 +1078,7 @@ class IllustratedArtAsset {
     ReadingBranches? drawBranches,
     void Function(ui.Canvas)? drawBehindTree,
     bool showDetail = true,
+    ui.Image? referenceTree,
     FidelityReadingView view = FidelityReadingView.lowerPair,
     bool showRootGlow = false,
     bool debugOverlay = false,
@@ -1532,7 +1533,8 @@ class IllustratedArtAsset {
       readingProjection: projection,
       fixedRoot: fixedRoot,
       slide: slide,
-      showDetail: showDetail && overview < 1,
+      referenceTree: referenceTree,
+      showDetail: referenceTree == null && showDetail && overview < 1,
       overview: overview,
       showRootGlow: showRootGlow,
       debugOverlay: debugOverlay,
@@ -1606,6 +1608,7 @@ class IllustratedArtAsset {
     ui.Offset? fixedRoot,
     double slide = 0,
     bool showDetail = false,
+    ui.Image? referenceTree,
     double overview = 0,
     bool showRootGlow = false,
     bool debugOverlay = false,
@@ -1724,7 +1727,7 @@ class IllustratedArtAsset {
     if (drawingTree || fronts.isNotEmpty) {
       target.saveLayer(ui.Offset.zero & canvas, ui.Paint());
     }
-    final rest = _restComposite;
+    final rest = referenceTree ?? _restComposite;
     if (drawCurrentTree != null) {
       target.save();
       drawCurrentTree.draw(target);

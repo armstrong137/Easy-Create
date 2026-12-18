@@ -289,6 +289,21 @@ class _StaticArtPainter extends CustomPainter {
       reference != oldDelegate.reference;
 }
 
+/// 独立复验在同一阅读帧切换树体来源，不替换焦点、枝牌或相机。
+class ReadingArtComparison extends InheritedWidget {
+  const ReadingArtComparison({
+    super.key,
+    required this.showDetail,
+    required this.master,
+    required super.child,
+  });
+  final bool showDetail;
+  final ui.Image? master;
+  @override
+  bool updateShouldNotify(ReadingArtComparison oldWidget) =>
+      oldWidget.showDetail != showDetail || oldWidget.master != master;
+}
+
 /// 直接用当帧绘制的纸窗做命中判断，避免转屏或生长时沿用旧矩形。
 class IllustratedReadingSurface extends StatefulWidget {
   const IllustratedReadingSurface({
@@ -333,7 +348,11 @@ class _ReadingSurfaceState extends State<IllustratedReadingSurface> {
   String? pressed, second;
   @override
   Widget build(BuildContext context) {
-    final painter = _ReadingPainter(widget, View.of(context).devicePixelRatio);
+    final painter = _ReadingPainter(
+      widget,
+      View.of(context).devicePixelRatio,
+      context.dependOnInheritedWidgetOfExactType<ReadingArtComparison>(),
+    );
     // 单击要等双击判定结束，必须保留落指那一帧的纸窗归属。
     return Listener(
       onPointerDown: (event) => pressed = painter.paperAt(event.localPosition),
@@ -356,7 +375,8 @@ class _ReadingSurfaceState extends State<IllustratedReadingSurface> {
 }
 
 class _ReadingPainter extends CustomPainter {
-  _ReadingPainter(this.surface, this.devicePixelRatio);
+  _ReadingPainter(this.surface, this.devicePixelRatio, this.comparison);
+  final ReadingArtComparison? comparison;
   final double devicePixelRatio;
   final IllustratedReadingSurface surface;
   final paths = <String, Path>{};
@@ -375,6 +395,8 @@ class _ReadingPainter extends CustomPainter {
       canvas,
       size,
       view: surface.view,
+      referenceTree: comparison?.master,
+      showDetail: comparison?.showDetail ?? true,
       showRootGlow: surface.showRootGlow,
       activePlaques: surface.activePlaques,
       debugOverlay: surface.debugOverlay,
