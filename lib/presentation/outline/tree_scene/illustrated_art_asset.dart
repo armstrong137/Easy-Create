@@ -2246,7 +2246,11 @@ class IllustratedArtAsset {
             placement.reveal == null) {
           // 光脉与框体共用变换，先铺窄光晕，再描亮裂隙，保留原始透明度。
           if (patch['supportVein'] case final List vein) {
-            _drawVein(target, vein);
+            _drawVein(
+              target,
+              vein,
+              soften: usesWideChapters && patch['id'] == 'chapter-b',
+            );
           }
         }
         // 右侧接枝伸入第三个木纹点，只在该接头附近渐隐，避免框尾悬在枝下。
@@ -2381,11 +2385,35 @@ class IllustratedArtAsset {
     }
   }
 
-  static void _drawVein(ui.Canvas target, List vein, {double halo = 6}) {
-    final line = ui.Path()
-      ..addPolygon([
-        for (final point in vein) _points(point as List).single,
-      ], false);
+  static void _drawVein(
+    ui.Canvas target,
+    List vein, {
+    double halo = 6,
+    bool soften = false,
+  }) {
+    final points = [for (final point in vein) _points(point as List).single];
+    final line = ui.Path();
+    ui.Gradient? core;
+    if (soften) {
+      // 用相邻木纹点的中点衔接曲线，让亮芯在框根和树皮处融入光晕。
+      final first = points.first, last = points.last;
+      line.moveTo(first.dx, first.dy);
+      for (var i = 1; i < points.length - 1; i++) {
+        final p = points[i];
+        final end = i == points.length - 2 ? last : (p + points[i + 1]) / 2;
+        line.quadraticBezierTo(p.dx, p.dy, end.dx, end.dy);
+      }
+      const gold = ui.Color(0xffffed79);
+      final clear = gold.withAlpha(0);
+      core = ui.Gradient.linear(
+        first,
+        last,
+        [clear, gold, gold, clear],
+        const [0, .20, .66, 1],
+      );
+    } else {
+      line.addPolygon(points, false);
+    }
     final paint = ui.Paint()
       ..style = ui.PaintingStyle.stroke
       ..strokeCap = ui.StrokeCap.round
@@ -2403,8 +2431,10 @@ class IllustratedArtAsset {
       paint
         ..strokeWidth = 1.7
         ..maskFilter = null
+        ..shader = core
         ..color = const ui.Color(0xffffed79),
     );
+    core?.dispose();
   }
 
   void _drawDebugOverlay(

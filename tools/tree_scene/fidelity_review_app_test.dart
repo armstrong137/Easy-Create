@@ -144,6 +144,27 @@ void main() {
           }
 
           final hd = await capture('高清');
+          if (size == const Size(430, 839)) {
+            // 第十章金线两头应融进木纹，中段仍能清楚看到亮芯。
+            int bright(int x) {
+              var count = 0;
+              for (var y = 2090; y < 2250; y++) {
+                for (var i = x - 6; i <= x + 6; i++) {
+                  final rgba = hd[y * width + i];
+                  if ((rgba & 255) >= 250 &&
+                      ((rgba >> 8) & 255) >= 225 &&
+                      ((rgba >> 16) & 255) < 160) {
+                    count++;
+                  }
+                }
+              }
+              return count;
+            }
+
+            expect(bright(410), lessThan(15));
+            expect(bright(490), greaterThan(50));
+            expect(bright(575), lessThan(15));
+          }
           final master = await switchTo('高清', '母稿');
           final layers = await switchTo('母稿', '分层');
           final restored = await switchTo('分层', '高清');
