@@ -11,7 +11,7 @@ import 'fidelity_twigs.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  test('四牌遮挡后的接枝可见量', () async {
+  test('双章与树冠单章的翻页边界、纸窗及托枝可见量', () async {
     const root =
         'build/qa/fidelity-execution-baseline/wide-rest-review/project/tree_fidelity_candidate';
     const out = 'build/qa/wide-rest';
@@ -52,6 +52,7 @@ void main() {
     // 保留四席、镜头和框体，逐条撤去托枝，只计最终画面可见的贡献。
     final pan = <String, Object>{};
     var failed = 0;
+    final jumps = <String, double>{};
     final visible = <String, Object>{};
     for (final size in const [
       Size(360, 800),
@@ -59,6 +60,7 @@ void main() {
       Size(900, 1280),
     ]) {
       // 相邻章节双向移镜，每段含起止帧。使用真实席位重新计算屏幕命中。
+      final rest = <int, Offset>{}, starts = <(int, int), Offset>{};
       var clipped = 0, worst = 0.0;
       for (var from = 1; from <= 29; from++) {
         for (final to in [
@@ -93,6 +95,9 @@ void main() {
               },
               cameraPort: Offset.lerp(start, canopy.port(to), tick / 8),
               drawBranches: (c, ports, matrix) {
+                final origin = Offset(matrix[12], matrix[13]);
+                if (tick == 0 && from != to) starts[(from, to)] = origin;
+                if (tick == 8) rest[to] = origin;
                 if (deep) {
                   expect(
                     (ports['chapter-b']! - canopy.port(to)).distance,
@@ -144,7 +149,11 @@ void main() {
       }
       pan[size.width.toString()] = {'clipped': clipped, 'maxOverflow': worst};
       failed += clipped;
-      for (final index in [1, 4, 9]) {
+      for (final e in starts.entries) {
+        jumps['$size-${e.key}'] = (e.value - rest[e.key.$1]!).distance;
+      }
+      for (final index in [1, 4, 9, 10, 14, 19, 24, 29]) {
+        final deep = index >= 10;
         final key = '${size.width.toInt()}-${index + 1}';
         final row = <String, Object>{};
         Future<Uint32List> capture(String? omit) async {
@@ -155,14 +164,20 @@ void main() {
             c,
             size,
             chapterPort: canopy.port(index),
+            onlyAssigned: true,
             titles: {
-              'chapter-a': '第$index章',
+              if (!deep) 'chapter-a': '第$index章',
               'chapter-b': '第${index + 1}章',
               'section-a': '第一节',
               'section-b': '第二节',
             },
             activePlaques: {'chapter-b', 'section-b'},
             drawBranches: (canvas, ports, m) {
+              if (deep) {
+                twigs.draw(canvas, [index], extent: 30, pixel: 1 / m[0]);
+                twigs.drawSupports(canvas, ports, progress: {?omit: 0});
+                return;
+              }
               final root = canopy.port(index);
               final delta =
                   (ports['chapter-a']! - canopy.port(index - 1)) * m[5];
@@ -196,8 +211,8 @@ void main() {
 
         final full = await capture(null);
         for (final slot in [
-          'chapter-a',
-          'chapter-b',
+          if (!deep) 'chapter-a',
+          if (!deep) 'chapter-b',
           'section-a',
           'section-b',
         ]) {
@@ -221,7 +236,8 @@ void main() {
       }
     }
     File('$out/pan.json').writeAsStringSync(jsonEncode(pan));
-    expect(failed, 0, reason: pan.toString());
+    File('$out/jump.json').writeAsStringSync(jsonEncode(jumps));
     File('$out/support.json').writeAsStringSync(jsonEncode(visible));
+    expect(failed, 0, reason: pan.toString());
   });
 }

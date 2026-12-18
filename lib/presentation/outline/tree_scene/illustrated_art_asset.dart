@@ -1583,10 +1583,14 @@ class IllustratedArtAsset {
       if (usesWideChapters &&
           maturity > 0 &&
           _plaqueOwners.isNotEmpty &&
-          reading.containsKey('chapter-a')) {
-        fronts['chapter-a'] = joints['chapter-a']!.translate(radius * .65, 0);
-        if (joints['chapter-b'] case final lower?) {
-          fronts['chapter-b'] = lower.translate(radius * .35, 0);
+          (reading.containsKey('chapter-a') ||
+              (drawCurrentTree == null && reading.containsKey('chapter-b')))) {
+        // 冠层单章直接连接母枝，只有节牌需要在叶冠前露出接头。
+        if (joints['chapter-a'] case final upper?) {
+          fronts['chapter-a'] = upper.translate(radius * .65, 0);
+          if (joints['chapter-b'] case final lower?) {
+            fronts['chapter-b'] = lower.translate(radius * .35, 0);
+          }
         }
         for (final id in ['section-a', 'section-b']) {
           if (joints[id] case final center?) fronts[id] = center;
