@@ -1,0 +1,17 @@
+{
+  "old21": {
+    "area": 7005,
+    "count": 6249,
+    "meanAbsLaplacian": 58.58713394143063
+  },
+  "soft21": {
+    "area": 15718,
+    "count": 14692,
+    "meanAbsLaplacian": 31.381840457391778
+  },
+  "wide-app/roots-21": {
+    "area": 15258,
+    "count": 13482,
+    "meanAbsLaplacian": 50.373831775700936
+  }
+}

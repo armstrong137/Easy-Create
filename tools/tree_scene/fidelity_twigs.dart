@@ -298,7 +298,7 @@ class FidelityTwigs {
       final shoulder = upperSection
           ? ((t - .48) / .3).clamp(0.0, 1.0) * taper * taper * (3 - 2 * taper)
           : 0.0;
-      // 双章节牌沿木心增粗，接点及余梢保持原截面，出生只揭开已伸展的部分。
+      // 节牌沿木心增粗，接点及余梢保持原截面，出生只揭开已伸展的部分。
       final reach = lowerSection ? t / .72 : t;
       final support = upperSection || lowerSection
           ? 3.6 * (reach * (1 - reach)).clamp(0.0, .25)
@@ -384,13 +384,17 @@ class FidelityTwigs {
           left: slot.startsWith('chapter-'),
           lowerChapter: slot == 'chapter-b',
           lowerSection: slot == 'section-b' && upperRoot != null,
-          upperSection: slot == 'section-a' && upperRoot != null,
+          upperSection: slot == 'section-a',
           chapterBend: slot.startsWith('chapter-') && lowerRoot != null
               ? attachment
               : 0,
         );
         // 按完整枝轴的设备投影选层，出生时不随揭开长度跳档。
-        final span = delta.distance.clamp(75.0, double.infinity) / pixel;
+        final length = delta.distance.clamp(75.0, double.infinity);
+        // 上节截面包含原宽、木心增量和肩部增量，三者合计最多 2.9 倍。
+        final span = slot == 'section-a'
+            ? length.clamp(210.0, double.infinity) * 2.9 / pixel
+            : length / pixel;
         // 根颈到梢端占原稿 1995 像素。只在下弯且整体缩小时使用，避免改动其他枝向。
         final descending =
             !slot.startsWith('chapter-') && delta.dx > 0 && delta.dy > 0;

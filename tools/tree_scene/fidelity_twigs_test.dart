@@ -58,15 +58,23 @@ void main() {
     Future<List<int>> renderSupport(
       Set<String> active,
       double growth,
-      double pixel,
-    ) async {
+      double pixel, {
+      bool upper = false,
+      bool paired = false,
+    }) async {
       final rec = PictureRecorder();
       candidate.drawSupports(
         Canvas(rec),
-        const {'chapter-b': Offset(25, 70), 'section-b': Offset(244, 171)},
+        upper
+            ? const {'chapter-b': Offset(25, 171), 'section-a': Offset(244, 30)}
+            : const {
+                'chapter-b': Offset(25, 70),
+                'section-b': Offset(244, 171),
+              },
+        upperRoot: paired ? const Offset(25, 30) : null,
         active: active,
         pixel: pixel,
-        progress: {'section-b': growth},
+        progress: {upper ? 'section-a' : 'section-b': growth},
       );
       final pic = rec.endRecording();
       final img = await pic.toImage(280, 210);
@@ -76,6 +84,11 @@ void main() {
       return bytes;
     }
 
+    // 枝长投影约 521 像素，展宽后的横截面需要原图采样。
+    expect(
+      await renderSupport({}, 1, .5, upper: true),
+      await renderSupport({}, 1, .1, upper: true),
+    );
     for (final (growth, pixel) in [
       (.35, 1.0),
       (1.0, 1.0),
@@ -84,6 +97,21 @@ void main() {
       (1.0, .15),
       (1.0, .1),
     ]) {
+      final single = await renderSupport({}, growth, pixel, upper: true);
+      final pair = await renderSupport(
+        {},
+        growth,
+        pixel,
+        upper: true,
+        paired: true,
+      );
+      expect(single.length, pair.length);
+      var solid = 0;
+      for (var i = 3; i < single.length; i += 4) {
+        if (single[i] != pair[i]) fail('上节托枝轮廓随章数改变 ${i ~/ 4}');
+        if (single[i] >= 200) solid++;
+      }
+      expect(solid, greaterThan(100));
       final before = await renderSupport({}, growth, pixel);
       final after = await renderSupport({'section-b'}, growth, pixel);
       expect(await renderSupport({'section-a'}, growth, pixel), before);
