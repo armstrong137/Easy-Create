@@ -302,6 +302,7 @@ class IllustratedReadingSurface extends StatefulWidget {
     this.onlyAssigned = false,
     this.chapterPort,
     this.cameraPort,
+    this.treeOrigin,
     this.drawCurrentTree,
     this.overview = 0,
     this.drawBranches,
@@ -317,7 +318,7 @@ class IllustratedReadingSurface extends StatefulWidget {
   final Map<String, double> progress;
   final bool firstPair;
   final bool onlyAssigned;
-  final Offset? chapterPort, cameraPort;
+  final Offset? chapterPort, cameraPort, treeOrigin;
   final CurrentReadingTree? drawCurrentTree;
   final double overview;
   final ReadingBranches? drawBranches;
@@ -381,6 +382,7 @@ class _ReadingPainter extends CustomPainter {
       onlyAssigned: surface.onlyAssigned,
       chapterPort: surface.chapterPort,
       cameraPort: surface.cameraPort,
+      treeOrigin: surface.treeOrigin,
       overview: surface.overview,
       drawBranches: surface.drawBranches,
       drawCurrentTree: surface.drawCurrentTree,

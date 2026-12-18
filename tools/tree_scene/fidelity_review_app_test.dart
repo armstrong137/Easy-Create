@@ -384,6 +384,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(current().chapterPort, end);
     expect(current().progress.values, everyElement(1.0));
+    if (wide) {
+      // 切回上一章，镜头尚未停稳就反向，检查实际组件接续当帧位置。
+      final initial = current().treeOrigin!;
+      await tester.dragFrom(const Offset(80, 420), const Offset(0, 110));
+      await tester.pump();
+      expect(current().titles['chapter-b'], '夜航');
+      expect((current().treeOrigin! - initial).distance, lessThan(.01));
+      await tester.pump(const Duration(milliseconds: 144));
+      final interrupted = current().treeOrigin!;
+      expect((interrupted - initial).distance, greaterThan(1));
+      await tester.dragFrom(const Offset(80, 420), const Offset(0, -110));
+      await tester.pump();
+      expect((current().treeOrigin! - interrupted).distance, lessThan(.01));
+      await tester.pumpAndSettle();
+      expect(current().chapterPort, end);
+      expect((current().treeOrigin! - initial).distance, lessThan(.01));
+    }
     await tester.tap(find.text('生长书'));
     for (var n = 0; n < 300 && find.text('树龄 0%').evaluate().isEmpty; n++) {
       await tester.runAsync(

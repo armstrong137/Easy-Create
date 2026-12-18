@@ -113,59 +113,65 @@ class FidelityOutlineReading extends StatefulWidget {
         final growingRoots = asset.usesWideChapters && index >= 0 && index < 10
             ? young?.ports
             : null;
-        Widget reading(Offset? camera, double extent) => FidelityReadingProbe(
-          chapterPort: index < 10
-              ? port
-              : branches!.tree
-                    .branch(index)
-                    .portAt((extent - index).clamp(0.0, 1.0)),
-          cameraPort: drawCurrentTree == null ? camera : null,
-          drawCurrentTree: pose,
-          overview: overview,
-          firstPair: asset.usesWideChapters && outline.length == 2,
-          drawBranches: index < 10 && port == null && growingRoots == null
-              ? null
-              : (canvas, ports, supports, pixel) {
-                  if (index >= 10) {
-                    branches!.draw(
-                      canvas,
-                      [index],
-                      extent: extent,
-                      pixel: pixel,
-                    );
-                  }
-                  branches!.drawSupports(
-                    canvas,
-                    ports,
-                    progress: supports,
-                    attachment: blend,
-                    growingRoots: growingRoots,
-                    lowerRoot:
-                        asset.usesWideChapters && index >= 0 && index < 10
-                        ? destination
-                        : null,
-                    upperRoot: index > 0 && index < 10
-                        ? branches.tree.port(index - 1)
-                        : null,
-                    sectionRoot: index < 10 && active.contains('chapter-a')
-                        ? branches.tree.port(index - 1)
-                        : null,
-                  );
-                },
-          asset: asset,
-          view: FidelityReadingView.lowerPair,
-          labelIds: seats,
-          titlesById: titles,
-          allIds: all,
-          onOpen: onOpen,
-          onSelect: onSelect,
-          onlyAssigned: true,
-          activePlaques: active,
-        );
+        Widget reading(Offset? camera, double extent, [Offset? origin]) =>
+            FidelityReadingProbe(
+              chapterPort: index < 10
+                  ? port
+                  : branches!.tree
+                        .branch(index)
+                        .portAt((extent - index).clamp(0.0, 1.0)),
+              cameraPort: drawCurrentTree == null ? camera : null,
+              treeOrigin: origin,
+              drawCurrentTree: pose,
+              overview: overview,
+              firstPair: asset.usesWideChapters && outline.length == 2,
+              drawBranches: index < 10 && port == null && growingRoots == null
+                  ? null
+                  : (canvas, ports, supports, pixel) {
+                      if (index >= 10) {
+                        branches!.draw(
+                          canvas,
+                          [index],
+                          extent: extent,
+                          pixel: pixel,
+                        );
+                      }
+                      branches!.drawSupports(
+                        canvas,
+                        ports,
+                        progress: supports,
+                        attachment: blend,
+                        growingRoots: growingRoots,
+                        lowerRoot:
+                            asset.usesWideChapters && index >= 0 && index < 10
+                            ? destination
+                            : null,
+                        upperRoot: index > 0 && index < 10
+                            ? branches.tree.port(index - 1)
+                            : null,
+                        sectionRoot: index < 10 && active.contains('chapter-a')
+                            ? branches.tree.port(index - 1)
+                            : null,
+                      );
+                    },
+              asset: asset,
+              view: FidelityReadingView.lowerPair,
+              labelIds: seats,
+              titlesById: titles,
+              allIds: all,
+              onOpen: onOpen,
+              onSelect: onSelect,
+              onlyAssigned: true,
+              activePlaques: active,
+            );
         final target = destination ?? asset.readingChapterPort;
         if (branches == null || target == null) {
           return reading(null, outline.length.toDouble());
         }
+        final origin =
+            asset.usesWideChapters && paired && young == null && index >= 0
+            ? asset.readingOrigin(constraints.biggest, target, seats.keys)
+            : null;
         // 数量仅驱动枝轴，翻页只改变镜头，纸牌仍按各自 ID 独立出生。
         return TweenAnimationBuilder<double>(
           tween: Tween<double>(end: outline.length.toDouble()),
@@ -174,7 +180,15 @@ class FidelityOutlineReading extends StatefulWidget {
             tween: Tween<Offset>(end: target),
             duration: const Duration(milliseconds: 320),
             curve: Curves.easeInOut,
-            builder: (_, camera, _) => reading(camera, extent),
+            builder: (_, camera, _) => origin == null
+                ? reading(camera, extent)
+                : TweenAnimationBuilder<Offset>(
+                    tween: Tween<Offset>(end: origin),
+                    duration: const Duration(milliseconds: 320),
+                    curve: Curves.easeInOut,
+                    builder: (_, position, _) =>
+                        reading(camera, extent, position),
+                  ),
           ),
         );
       },

@@ -91,6 +91,8 @@ class FidelityTwigs {
     final lower = ports['chapter-b'];
     if (lower == null) return;
 
+    final frame = ports is ReadingJoints ? ports.lowerFrame : null;
+    if (frame != null) lowerRoot = lower;
     for (final slot in [
       if (lowerRoot != null) 'chapter-b',
       if (upperRoot != null) 'chapter-a',
@@ -102,7 +104,7 @@ class FidelityTwigs {
         'chapter-b' => lowerRoot!,
         _ => sectionRoot ?? lowerRoot ?? lower,
       };
-      final end = ports[slot];
+      final end = slot == 'chapter-b' && frame != null ? frame : ports[slot];
       if (end == null) continue;
       final growth = progress[slot] ?? 1;
       if (growth <= 0) continue;

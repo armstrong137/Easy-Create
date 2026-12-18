@@ -14,7 +14,9 @@ typedef ReadingBranches =
 
 /// 一根托枝只录一次。树后合绘全部，框前局部遮罩只重放本席，避免邻枝穿出。
 class ReadingJoints extends MapView<String, ui.Offset> {
-  ReadingJoints._(super.map, this._centers);
+  ReadingJoints._(super.map, this._centers, this.lowerFrame);
+  // 翻章中下章仍登记真实枝端，框侧接点可以随镜头移动。
+  final ui.Offset? lowerFrame;
   final Map<String, ui.Offset> _centers;
   final _pictures = <String, ui.Picture>{};
 
@@ -1035,8 +1037,27 @@ class IllustratedArtAsset {
       )?.placements.length ==
       4;
 
+  // 复用实际排版计算地线和安全区修正后的镜头终点，不创建图层。
+  ui.Offset readingOrigin(
+    ui.Size viewport,
+    ui.Offset port,
+    Iterable<String> slots,
+  ) {
+    late ui.Offset result;
+    drawReading(
+      null,
+      viewport,
+      chapterPort: port,
+      onlyAssigned: true,
+      titles: {for (final slot in slots) slot: slot},
+      drawBranches: (_, _, _) {},
+      onLayout: (origin) => result = origin,
+    );
+    return result;
+  }
+
   Map<String, ({ui.Rect frame, ui.Rect paper, double fontSize})> drawReading(
-    ui.Canvas target,
+    ui.Canvas? target,
     ui.Size viewport, {
     Map<String, ui.Path>? paperPaths,
     bool onlyAssigned = false,
@@ -1048,6 +1069,8 @@ class IllustratedArtAsset {
     ui.Offset? upperChapterPort,
     ui.Offset? chapterPort,
     ui.Offset? cameraPort,
+    ui.Offset? treeOrigin,
+    void Function(ui.Offset)? onLayout,
     double overview = 0,
     CurrentReadingTree? drawCurrentTree,
     double devicePixelRatio = 1,
@@ -1085,7 +1108,7 @@ class IllustratedArtAsset {
         ? ui.Offset.zero
         : chapterPort - (seat.pivot + seat.shift);
     // 镜头单独补间，实体牌和点击路径仍锚定本章的世界挂点。
-    final cameraDelta = cameraPort == null || seat == null
+    final cameraDelta = treeOrigin != null || cameraPort == null || seat == null
         ? delta
         : cameraPort - (seat.pivot + seat.shift);
     var origin = cameraOrigin - cameraDelta * projection;
@@ -1391,6 +1414,30 @@ class IllustratedArtAsset {
         );
       }
     }
+    onLayout?.call(origin);
+    if (target == null) return sizes;
+    // 先按目标章节排版，再补偿镜头位移。纸窗、标题和热区沿用同一屏幕坐标。
+    ui.Offset? fixedRoot;
+    if (treeOrigin != null &&
+        treeOrigin != origin &&
+        usesWideChapters &&
+        drawCurrentTree == null &&
+        manifest?.placements.length == 4 &&
+        drawBranches != null) {
+      final offset = (origin - treeOrigin) / projection;
+      origin = treeOrigin;
+      placements.updateAll(
+        (_, s) => (
+          pivot: s.pivot,
+          shift: s.shift + offset,
+          scale: s.scale,
+          support: s.support,
+          reveal: s.reveal,
+          joint: s.joint,
+        ),
+      );
+      if (!placements.containsKey('chapter-a')) fixedRoot = chapterPort;
+    }
     target.save();
     if (overview > 0) {
       // 在阅读坐标中包住母稿和实际可见框，统一变换纸窗、文字和树体。
@@ -1454,6 +1501,7 @@ class IllustratedArtAsset {
             }
           : drawBranches,
       readingProjection: projection,
+      fixedRoot: fixedRoot,
       showDetail: showDetail && overview < 1,
       overview: overview,
       showRootGlow: showRootGlow,
@@ -1525,6 +1573,7 @@ class IllustratedArtAsset {
     double devicePixelRatio = 1,
     ReadingBranches? drawBranches,
     double? readingProjection,
+    ui.Offset? fixedRoot,
     bool showDetail = false,
     double overview = 0,
     bool showRootGlow = false,
@@ -1603,7 +1652,11 @@ class IllustratedArtAsset {
         // 回调使用设备投影计算抗锯齿宽度。记录一次，在两个互补裁区复用同帧指令。
         final matrix = target.getTransform();
         final recorder = ui.PictureRecorder();
-        if (fronts.isNotEmpty) recorded = ReadingJoints._(joints, fronts);
+        if (fronts.isNotEmpty) {
+          final end = fixedRoot == null ? null : joints['chapter-b'];
+          if (fixedRoot != null && end != null) joints['chapter-b'] = fixedRoot;
+          recorded = ReadingJoints._(joints, fronts, end);
+        }
         drawBranches(ui.Canvas(recorder), recorded ?? joints, matrix);
         branchPicture = recorder.endRecording();
         target.save();

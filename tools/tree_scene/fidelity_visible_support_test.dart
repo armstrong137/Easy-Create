@@ -60,7 +60,13 @@ void main() {
       Size(900, 1280),
     ]) {
       // 相邻章节双向移镜，每段含起止帧。使用真实席位重新计算屏幕命中。
+      Offset? woodAtOrigin;
       final rest = <int, Offset>{}, starts = <(int, int), Offset>{};
+      Offset destination(int index) => art.readingOrigin(
+        size,
+        canopy.port(index),
+        [if (index < 10) 'chapter-a', 'chapter-b', 'section-a', 'section-b'],
+      );
       var clipped = 0, worst = 0.0;
       for (var from = 1; from <= 29; from++) {
         for (final to in [
@@ -73,6 +79,10 @@ void main() {
           final start = from == to
               ? Offset.lerp(canopy.port(28), canopy.port(29), .45)!
               : canopy.port(from);
+          final begin = from == to
+              ? Offset.lerp(destination(28), destination(29), .45)!
+              : destination(from);
+          final end = destination(to);
           for (var tick = 0; tick <= 8; tick++) {
             final rec = PictureRecorder();
             final paths = <String, Path>{};
@@ -82,9 +92,11 @@ void main() {
                 ((from == 4 && to == 3) || (from == 9 && to == 10)) &&
                 tick % 4 == 0;
             if (capture) art.drawParchment(c, size, 1);
+            final position = Offset.lerp(begin, end, tick / 8)!;
             final seats = art.drawReading(
               c,
               size,
+              treeOrigin: position,
               chapterPort: canopy.port(to),
               onlyAssigned: true,
               titles: {
@@ -96,6 +108,19 @@ void main() {
               cameraPort: Offset.lerp(start, canopy.port(to), tick / 8),
               drawBranches: (c, ports, matrix) {
                 final origin = Offset(matrix[12], matrix[13]);
+                expect((origin - position).distance, lessThan(.01));
+                // 固定母稿木纹点在所有章节保持相同倍率，含切章首帧。
+                final wood =
+                    origin +
+                    Offset(
+                      500 * matrix[0] + 600 * matrix[4],
+                      500 * matrix[1] + 600 * matrix[5],
+                    );
+                woodAtOrigin ??= wood - origin;
+                expect(
+                  (wood - (position + woodAtOrigin!)).distance,
+                  lessThan(.01),
+                );
                 if (tick == 0 && from != to) starts[(from, to)] = origin;
                 if (tick == 8) rest[to] = origin;
                 if (deep) {
@@ -238,6 +263,7 @@ void main() {
     File('$out/pan.json').writeAsStringSync(jsonEncode(pan));
     File('$out/jump.json').writeAsStringSync(jsonEncode(jumps));
     File('$out/support.json').writeAsStringSync(jsonEncode(visible));
+    expect(jumps.values, everyElement(lessThan(.01)));
     expect(failed, 0, reason: pan.toString());
   });
 }
