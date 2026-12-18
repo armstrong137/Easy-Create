@@ -1,0 +1,56 @@
+[
+  {
+    "age": "middle",
+    "id": "left-middle-crown",
+    "exposed": 7716,
+    "missing": 0,
+    "internal": 0,
+    "nearest": null,
+    "bounds": null
+  },
+  {
+    "age": "middle",
+    "id": "rear-crown",
+    "exposed": 18735,
+    "missing": 0,
+    "internal": 0,
+    "nearest": null,
+    "bounds": null
+  },
+  {
+    "age": "middle",
+    "id": "right-front-crown",
+    "exposed": 4261,
+    "missing": 0,
+    "internal": 0,
+    "nearest": null,
+    "bounds": null
+  },
+  {
+    "age": "mature",
+    "id": "left-middle-crown",
+    "exposed": 10974,
+    "missing": 0,
+    "internal": 0,
+    "nearest": null,
+    "bounds": null
+  },
+  {
+    "age": "mature",
+    "id": "rear-crown",
+    "exposed": 12547,
+    "missing": 0,
+    "internal": 0,
+    "nearest": null,
+    "bounds": null
+  },
+  {
+    "age": "mature",
+    "id": "right-front-crown",
+    "exposed": 6118,
+    "missing": 0,
+    "internal": 0,
+    "nearest": null,
+    "bounds": null
+  }
+]

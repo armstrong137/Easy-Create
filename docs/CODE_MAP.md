@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 22:07:01　对应提交：320685a 之后的工作区状态
+> 生成时间：2026-12-18 22:16:50　对应提交：7c695af 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     354
-  Nodes:     9,655
-  Edges:     32,027
-  DB Size:   42.02 MB
+  Files:     355
+  Nodes:     9,703
+  Edges:     32,101
+  DB Size:   42.05 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,079
-  constant        2,025
+  function        2,083
+  constant        2,054
   method          2,003
-  import          1,556
-  variable        1,010
+  import          1,560
+  variable        1,020
   class           574
-  file            345
+  file            346
   enum_member     32
   type_alias      21
   enum            8
@@ -34,7 +34,7 @@ Nodes by Kind:
 
 Files by Language:
   dart            174
-  javascript      123
+  javascript      124
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (354 files):
+Project Structure (355 files):
 
 |-- .agents
 |   `-- skills
@@ -327,6 +327,7 @@ Project Structure (354 files):
 |       |   |-- audit-fidelity-art.mjs (javascript, 14 symbols)
 |       |   |-- audit-fidelity-art.test.mjs (javascript, 17 symbols)
 |       |   |-- audit-fidelity-combined-openings.mjs (javascript, 23 symbols)
+|       |   |-- audit-fidelity-crown-removal.mjs (javascript, 45 symbols)
 |       |   |-- audit-fidelity-hidden-layout.mjs (javascript, 16 symbols)
 |       |   |-- audit-fidelity-middle-canopy-joints.mjs (javascript, 27 symbols)
 |       |   |-- audit-reference-apertures.mjs (javascript, 38 symbols)
@@ -446,7 +447,7 @@ Project Structure (354 files):
 |       |-- fidelity_growth_test.dart (dart, 8 symbols)
 |       |-- fidelity_growth.dart (dart, 36 symbols)
 |       |-- fidelity_isolated_windows_test.dart (dart, 9 symbols)
-|       |-- fidelity_late_test.dart (dart, 24 symbols)
+|       |-- fidelity_late_test.dart (dart, 30 symbols)
 |       |-- fidelity_late.dart (dart, 24 symbols)
 |       |-- fidelity_live_crown.dart (dart, 10 symbols)
 |       |-- fidelity_live_outline_test.dart (dart, 47 symbols)

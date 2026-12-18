@@ -107,6 +107,14 @@ try {
     const extra = context(width, height, false);
     if (supplemental) extra.drawImage(await decode(supplemental), ...rear.donors[0].rect);
     const extraData = rgba(extra);
+    // 先合入后冠补稿，配准时才能从同一枝颈的补稿邻域取到完整木纹。
+    if (radius && supplemental) {
+      for (let i = 3; i < extraData.length; i += 4) {
+        if (rear.donor[i] < 128 && extraData[i] > rear.donor[i]) {
+          rear.donor.set(extraData.subarray(i - 3, i + 1), i - 3);
+        }
+      }
+    }
     // 只为实体内部的欠覆盖点找同一区域的邻近供体，固定在母稿 UV，不逐帧改变取样位置。
     for (const input of inputs) {
       if (!radius || !input.align) continue;

@@ -5093,7 +5093,7 @@
     }
   ],
   "middleReferenceHiddenExtensionsDraft": {
-    "donorAlignment": {"radiusPx": 3, "regions": ["left-middle-crown", "rear-crown"]},
+    "donorAlignment": {"radiusPx": 3, "regions": ["left-middle-crown", "rear-crown", "right-front-crown"]},
     "rearSupplement": "middle-rear-hidden-branches-v2",
     "sourceId": "middle-reference-bridge-v1",
     "masterSha256": "03e1dba5ef62e4ed9add5a352d4d414601c12fbc9f918836a4cba01d14754ee1",

@@ -46,6 +46,65 @@ void main() {
       jsonDecode(await File('$dir/late_sections.json').readAsString()),
     );
     final out = Directory('build/qa/late')..createSync(recursive: true);
+    // 用两龄实际绘制的三角索引反算枝颈，记录交接时两层位置差。
+    final layout = jsonDecode(
+      await File('$dir/art_layout.json').readAsString(),
+    );
+    final bindings = <String, Object>{};
+    final tracks = <String, List<List<num>>>{};
+    for (final age in ['middle', 'mature']) {
+      final regions =
+          layout['${age}ReferenceHiddenExtensionsDraft']['regions'] as List;
+      GrowthMesh mesh(LateFrame frame) =>
+          age == 'middle' ? frame.wood : frame.outer;
+      final source = mesh(tree.at(.7));
+      for (final region in regions) {
+        final name = "$age/${region['id']}";
+        final xy = region['pivot'];
+        final point = Offset(xy[0].toDouble(), xy[1].toDouble());
+        for (var i = 0; i < source.indices.length; i += 3) {
+          final ids = source.indices.sublist(i, i + 3);
+          final a = source.uv[ids.first];
+          final u = source.uv[ids[1]] - a, v = source.uv[ids[2]] - a;
+          double cross(Offset p, Offset q) => p.dx * q.dy - p.dy * q.dx;
+          final det = cross(u, v);
+          if (det == 0) continue;
+          final b = cross(point - a, v) / det, c = cross(u, point - a) / det;
+          if (b < 0 || c < 0 || b + c > 1) continue;
+          final weights = [1 - b - c, b, c];
+          Offset project(List<Offset> vertices) => List.generate(
+            3,
+            (k) => vertices[ids[k]] * weights[k],
+          ).reduce((p, q) => p + q);
+          expect((project(source.uv) - point).distance, lessThan(1e-6));
+          bindings[name] = {
+            'triangle': i ~/ 3,
+            'indices': ids,
+            'weights': weights,
+            'uv': xy,
+          };
+          final track = tracks[name] = <List<num>>[];
+          for (var tick = 210; tick <= 300; tick++) {
+            final p = project(mesh(tree.at(tick / 300)).positions);
+            if (age == 'middle' && tick == 210) {
+              final start = tree.trunk.project(point) + LateGrowth.shift;
+              expect((p - start).distance, lessThan(1e-6));
+            }
+            if (age == 'mature' && tick == 300) {
+              expect((p - point).distance, lessThan(1e-6));
+            }
+            track.add([tick, p.dx, p.dy]);
+          }
+          break;
+        }
+        expect(bindings.containsKey(name), isTrue, reason: name);
+      }
+    }
+    expect(bindings, hasLength(6));
+    File(
+      '${out.path}/crown-bindings.json',
+    ).writeAsStringSync(jsonEncode(bindings));
+    File('${out.path}/crown-tracks.json').writeAsStringSync(jsonEncode(tracks));
     if (const bool.fromEnvironment('LIVE_CROWN')) {
       final program = await FragmentProgram.fromAsset(
         'shaders/fidelity_canopy.frag',

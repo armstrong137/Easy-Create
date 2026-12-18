@@ -56,4 +56,6 @@ await Promise.all([['middle',''],['middle','-aligned'],['mature','-original'],['
     files.map(file=>[file,hash(join(folder,file))]))}));
   console.log(age+suffix, cached ? '核对并复用' : '重新绘制', audit.rows.length, negative ? '负例已拒绝' : '通过');
 }));
+// 小角度摆动不会露出所有枝颈，复用缓存时也要检查活动叶完全移出的情形。
+await import('./audit-fidelity-crown-removal.mjs');
 console.log('四组准备耗时（毫秒）', Math.round(performance.now()-start));
