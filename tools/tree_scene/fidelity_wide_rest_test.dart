@@ -128,8 +128,39 @@ void main() {
       }
     }
     expect(covered, greaterThan(1200));
+    // 分离高清页二次采样与供体纹理。按原页尺寸重采母稿，只沿用原页的覆盖遮罩。
+    const isolateSampling = bool.fromEnvironment('TREE_ISOLATE_SAMPLING');
+    final controls = <(Image, Rect)>[];
+    if (isolateSampling) {
+      for (final (tile, rect) in tiles) {
+        final rec = PictureRecorder();
+        final canvas = Canvas(rec);
+        final bounds = Rect.fromLTWH(
+          0,
+          0,
+          tile.width.toDouble(),
+          tile.height.toDouble(),
+        );
+        canvas.drawImageRect(
+          master,
+          rect,
+          bounds,
+          Paint()..filterQuality = FilterQuality.high,
+        );
+        canvas.drawImage(
+          tile,
+          Offset.zero,
+          Paint()..blendMode = BlendMode.dstIn,
+        );
+        final picture = rec.endRecording();
+        final control = await picture.toImage(tile.width, tile.height);
+        picture.dispose();
+        addTearDown(control.dispose);
+        controls.add((control, rect));
+      }
+    }
     // 直接读取原图与十张高清页，裸树和四牌共用该对照。调用方已隔离树层。
-    void drawSource(Canvas c, [FilterQuality? quality]) {
+    void drawSource(Canvas c, [FilterQuality? quality, bool control = false]) {
       // 静态直绘只对照两个稳定区间。过渡区另以同投影原始采样核对透明轮廓。
       final density = c.getTransform()[0];
       if (quality == null) expect(density <= 1.7 || density >= 1.95, isTrue);
@@ -141,7 +172,7 @@ void main() {
         Offset.zero,
         Paint()..filterQuality = FilterQuality.high,
       );
-      for (final (image, rect) in tiles) {
+      for (final (image, rect) in control ? controls : tiles) {
         c.drawImageRect(
           image,
           Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
@@ -279,6 +310,11 @@ void main() {
                 age: 1.0,
                 ports: const <String, Offset>{},
                 draw: (Canvas _) {},
+              ),
+              'control' || 'transparent-control' => (
+                age: 1.0,
+                ports: const <String, Offset>{},
+                draw: (Canvas c) => drawSource(c, null, true),
               ),
               'direct' || 'transparent-direct' => (
                 age: 1.0,
@@ -534,6 +570,10 @@ void main() {
       if (zoom == 0 && dpr == 3) {
         await render('direct');
         await render('transparent-direct');
+        if (isolateSampling) {
+          await render('control');
+          await render('transparent-control');
+        }
       }
       final sameSource = zoom == null || zoom == 0 && dpr == 3
           ? await differences('source-detail', 'runtime-detail')
