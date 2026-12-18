@@ -30,7 +30,6 @@ $spec+="  shaders:`n    - shaders/fidelity_canopy.frag`n"
 New-Item -ItemType Directory -Force "$target/shaders"|Out-Null
 Copy-Item shaders/fidelity_canopy.frag "$target/shaders"
 $spec+="  assets:`n    - tree_fidelity_candidate/`n  fonts:`n    - family: LXGWWenKai`n      fonts:`n        - asset: LXGWWenKaiLite-Medium.ttf"
-Set-Content "$target/pubspec.yaml" $spec -Encoding utf8
 node tools/tree_scene/scripts/export-fidelity-full-uv.mjs "$review/export" $mode
 if($LASTEXITCODE){throw '导出失败'}
 $source="$review/export/$bundle"
@@ -62,6 +61,17 @@ if($LASTEXITCODE){throw '冠层图集复核失败'}
 Copy-Item "$base/mature-canopy-joint-audit/canopy.png","$base/mature-canopy-joint-audit/canopy.json" "$target/$bundle"
 Copy-Item "$art/raw/mature-bare-candidate-v1.png" "$target/$bundle/bare.png"
 Copy-Item tools/tree_scene/fidelity_review_app.dart "$target/lib/main.dart"
+if($WideChapters){
+ # 增量复验目录可能保留旧主干页，只让当前清单与生长入口的依赖进入安装包。
+ $files=@($scene.pages.path)+@(
+  'tree_soil.json','art_layout.json','plaque-support-sheet-v1.png',
+  'current_age_ports.json','sapling_sections.json','late_sections.json',
+  'seed.png','middle.png','branch.png','canopy.png','canopy.json','bare.png'
+ )
+ $entries=($files|ForEach-Object {"    - $bundle/$_"}) -join "`n"
+ $spec=$spec.Replace("    - $bundle/",$entries)
+}
+Set-Content "$target/pubspec.yaml" $spec -Encoding utf8
 Push-Location $target
 try{
  flutter pub get --offline
