@@ -153,7 +153,7 @@ _manifestReading(
   });
   ui.Rect envelope(double projection) =>
       frames(projection).reduce((a, b) => a.expandToInclude(b));
-  if (four && currentPorts == null && plaques.first['wideChapter'] == true) {
+  if (four && plaques.first['wideChapter'] == true) {
     // 独立高清四牌试件以章框实宽定标，短托枝从各自实体挂点接到框底。
     final projection = base * 2;
     final rects = Map.fromIterables(bounds.keys, frames(projection));
@@ -873,6 +873,7 @@ class IllustratedArtAsset {
   int get pageCount =>
       _pages.length + _frameMips.length + (_restComposite == null ? 0 : 1);
   int get patchCount => _patches.length;
+  bool get usesWideChapters => _plaques.any((p) => p['wideChapter'] == true);
   int get plaqueCount => _plaques.length;
 
   Future<void> _composeRest() async {

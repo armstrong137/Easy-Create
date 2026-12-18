@@ -110,6 +110,10 @@ class FidelityOutlineReading extends StatefulWidget {
             : blend == 0 || destination == null
             ? null
             : Offset.lerp(pose.ports['chapter-b'], destination, blend);
+        final growingRoots =
+            asset.usesWideChapters && paired && index >= 0 && index < 10
+            ? young?.ports
+            : null;
         Widget reading(Offset? camera, double extent) => FidelityReadingProbe(
           chapterPort: index < 10
               ? port
@@ -119,7 +123,7 @@ class FidelityOutlineReading extends StatefulWidget {
           cameraPort: drawCurrentTree == null ? camera : null,
           drawCurrentTree: pose,
           overview: overview,
-          drawBranches: index < 10 && port == null
+          drawBranches: index < 10 && port == null && growingRoots == null
               ? null
               : (canvas, ports, supports, pixel) {
                   if (index >= 10) {
@@ -135,6 +139,7 @@ class FidelityOutlineReading extends StatefulWidget {
                     ports,
                     progress: supports,
                     attachment: blend,
+                    growingRoots: growingRoots,
                     upperRoot: index > 0 && index < 10
                         ? branches.tree.port(index - 1)
                         : null,

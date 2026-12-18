@@ -8,6 +8,10 @@ import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
 import 'fidelity_canopy.dart';
+import 'fidelity_book_growth.dart';
+import 'fidelity_growth.dart';
+import 'fidelity_late.dart';
+import 'fidelity_sapling.dart';
 import 'fidelity_twigs.dart';
 
 void main() {
@@ -69,6 +73,26 @@ void main() {
     final original = await longTitle('春江花月夜山水长卷甲');
     expect(listEquals(original, await longTitle('春江花月夜山水长卷乙')), isTrue);
     expect(listEquals(original, await longTitle('秋江花月夜山水长卷甲')), isFalse);
+    dynamic data(String name) =>
+        jsonDecode(File('$raw/$name.json').readAsStringSync());
+    final ages = data('current_age_ports')['ages'];
+    List<Offset> points(int i) => [
+      for (final p in ages[i]['points'])
+        Offset(p[0].toDouble(), p[1].toDouble() - (i == 1 ? 11 : 0)),
+    ];
+    final growth = BookGrowth(
+      LateGrowth(
+        SaplingGrowth(
+          SeedlingBridge(points(0), points(1)),
+          data('sapling_sections'),
+        ),
+        data('late_sections'),
+      ),
+      await image('$raw/${ages[0]['source']}'),
+      await image('$raw/${ages[1]['source']}'),
+      await image('$raw/raw/young-low-right-bough-v1.png'),
+      await image('$dir/master.png'),
+    );
     final rows = <List<Object>>[];
     for (final size in [
       const Size(360, 800),
@@ -110,6 +134,48 @@ void main() {
       );
       img.dispose();
       expect(boxes, hasLength(4));
+      for (final age in [.18, .3, .55, .7, .9, .95, .999, 1.0]) {
+        final young = growth.reading(age);
+        final blend = ((age - .9) * 10).clamp(0.0, 1.0);
+        final pose = asset.matureSeats(young, blend);
+        final recorder = PictureRecorder();
+        final current = asset.drawReading(
+          Canvas(recorder)..drawColor(const Color(0xfff5ead0), BlendMode.src),
+          size,
+          drawCurrentTree: pose,
+          drawBranches: (c, ports, _) => twigs.drawSupports(
+            c,
+            ports,
+            upperRoot: tree.port(3),
+            attachment: blend,
+            growingRoots: young.ports,
+          ),
+          chapterPort: Offset.lerp(
+            pose.ports['chapter-b'],
+            tree.port(4),
+            blend,
+          ),
+        );
+        final picture = recorder.endRecording();
+        if (size.width == 430) {
+          final page = await picture.toImage(430, 932);
+          await File('build/qa/wide-age-$age.png').writeAsBytes(
+            (await page.toByteData(
+              format: ImageByteFormat.png,
+            ))!.buffer.asUint8List(),
+          );
+          page.dispose();
+        }
+        picture.dispose();
+        expect(current.keys, unorderedEquals(boxes.keys), reason: '$size $age');
+        for (final e in boxes.entries) {
+          expect(
+            (current[e.key]!.paper.center - e.value.paper.center).distance,
+            lessThan(.001),
+            reason: '$size $age ${e.key}',
+          );
+        }
+      }
       for (final p in art['plaques']) {
         final id = p['id'] as String;
         final box = boxes[id]!;

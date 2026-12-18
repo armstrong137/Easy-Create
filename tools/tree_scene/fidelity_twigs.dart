@@ -67,6 +67,7 @@ class FidelityTwigs {
     Map<String, Offset> ports, {
     Map<String, double> progress = const {},
     double attachment = 1,
+    Map<String, Offset>? growingRoots,
     Offset? upperRoot,
     Offset? sectionRoot,
   }) {
@@ -83,7 +84,10 @@ class FidelityTwigs {
       if (end == null) continue;
       final growth = progress[slot] ?? 1;
       if (growth <= 0) continue;
-      final root = Offset.lerp(end, anchor, attachment)!;
+      // 幼树顶部仍是细叶，宽章框从下方已成形的主干向上分枝。
+      final growingRoot =
+          growingRoots?[slot == 'chapter-a' ? 'chapter-b' : slot];
+      final root = Offset.lerp(growingRoot ?? end, anchor, attachment)!;
       final delta = end - root;
       if (delta.distance < .001) continue;
       if (supportSheet case final sheet?) {

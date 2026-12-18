@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 20:35:18　对应提交：49355a7 之后的工作区状态
+> 生成时间：2026-12-18 20:38:56　对应提交：c699315 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,17 +13,17 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     353
-  Nodes:     9,620
-  Edges:     31,812
+  Nodes:     9,627
+  Edges:     31,849
   DB Size:   41.98 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,067
+  function        2,069
   constant        2,021
-  method          2,001
-  import          1,540
+  method          2,002
+  import          1,544
   variable        1,010
   class           574
   file            344
@@ -175,7 +175,7 @@ Project Structure (353 files):
 |   |   |   `-- starfield.dart (dart, 31 symbols)
 |   |   |-- outline
 |   |   |   |-- tree_scene
-|   |   |   |   |-- illustrated_art_asset.dart (dart, 72 symbols)
+|   |   |   |   |-- illustrated_art_asset.dart (dart, 73 symbols)
 |   |   |   |   |-- illustrated_art_tree.dart (dart, 27 symbols)
 |   |   |   |   |-- illustrated_tree_camera_layout.dart (dart, 15 symbols)
 |   |   |   |   |-- illustrated_tree_growth.dart (dart, 7 symbols)
@@ -475,7 +475,7 @@ Project Structure (353 files):
 |       |-- fidelity_transparent_candidate_test.dart (dart, 7 symbols)
 |       |-- fidelity_twigs_test.dart (dart, 11 symbols)
 |       |-- fidelity_twigs.dart (dart, 12 symbols)
-|       |-- fidelity_wide_chapters_test.dart (dart, 19 symbols)
+|       |-- fidelity_wide_chapters_test.dart (dart, 27 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
 |       |-- seeded_outline_preview.dart (dart, 13 symbols)
 |       `-- volume_mesh_preview.dart (dart, 38 symbols)
