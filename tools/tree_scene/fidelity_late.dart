@@ -38,7 +38,7 @@ class LateGrowth {
       // 顶梢先到达原冠高度，肩枝和根部沿用各自的展开进度。
       final tip = ((700 - y) / 460).clamp(0.0, 1.0);
       final rest = (1 - t) * (1 - t);
-      final lift = (1 - rise) * (1 - rest * rest) * tip * _ease(t / .45);
+      final lift = (1 - rise) * (1 - rest * rest) * tip;
       // 根趾先落地再向两侧伸展，避免接替旧根时悬空。
       final ground = ((y - 1150) / 175).clamp(0.0, 1.0);
       final center = Offset.lerp(
@@ -57,12 +57,18 @@ class LateGrowth {
         final base = s + s * (1 - s) * (y < 900 ? .85 : .32);
         final reach =
             1 - remaining * remaining * remaining * remaining * remaining;
+        // 左侧枝先向中龄侧冠展开，根盘和低枝挂点不提前。
+        final shoulder = ((911 - y) / 205).clamp(0.0, 1.0);
+        final advance = shoulder * (dx < 0 ? .65 : .38) + tip * .32;
         final spread =
-            base + (reach - base) * ((1080 - y) / 169).clamp(0.0, 1.0);
+            base +
+            (reach - base) * ((1080 - y) / 169).clamp(0.0, 1.0) +
+            (1 - reach) * reach * advance;
 
         // 冠内木轴随侧枝一起展宽，避免叶簇展开后中央木纹仍压成竖线。
         final trunkWidth = _ease(t);
-        final girth = trunkWidth +
+        final girth =
+            trunkWidth +
             (rise - trunkWidth) * ((500 - y) / 200).clamp(0.0, 1.0);
         uv.add(Offset(edge, y));
         xy.add(

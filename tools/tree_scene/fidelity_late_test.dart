@@ -898,6 +898,28 @@ void main() {
       expect(masks, lessThan(10), reason: '$age 轮廓差');
       expect(peak, lessThanOrEqualTo(3), reason: '$age 通道差');
     }
+    if (const bool.fromEnvironment('CROWN_OPENING')) {
+      final board = PictureRecorder();
+      final canvas = Canvas(board);
+      for (var i = 0; i < 10; i++) {
+        final frame = await render((210 + i * 3) / 300);
+        canvas.drawImageRect(
+          frame,
+          const Rect.fromLTWH(0, 0, 544, 464),
+          Rect.fromLTWH(i % 5 * 272.0, i ~/ 5 * 232.0, 272, 232),
+          Paint()..filterQuality = FilterQuality.high,
+        );
+        frame.dispose();
+      }
+      final picture = board.endRecording();
+      final result = await picture.toImage(1360, 464);
+      picture.dispose();
+      final bytes = await result.toByteData(format: ImageByteFormat.png);
+      result.dispose();
+      File(
+        '${out.path}/opening.png',
+      ).writeAsBytesSync(bytes!.buffer.asUint8List());
+    }
     if (const bool.fromEnvironment('EXPORT_FRAMES')) {
       for (var i = 0; i <= 300; i++) {
         final image = await render(i / 300);
