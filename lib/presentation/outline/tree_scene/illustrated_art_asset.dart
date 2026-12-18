@@ -1792,12 +1792,18 @@ class IllustratedArtAsset {
       matureCloseup(target);
       target.restore();
       if (overview > 0) {
-        // 冠顶先进入视口，按母稿高度逐步交回原位纹理，只在交界带混合。
-        final y = (canvas.height + 260) * overview / restoreAt;
-        final sweep = ui.Gradient.linear(
-          ui.Offset(0, y - 260),
-          ui.Offset(0, y),
-          const [ui.Color(0xffffffff), ui.Color(0x00ffffff)],
+        // 从冠顶中轴向两侧和根盘交接，避免整排叶片同时变淡。
+        const feather = 104.0;
+        final radius = (bounds.bottomRight - bounds.topCenter).distance;
+        final edge = (radius + feather) * overview / restoreAt;
+        final sweep = ui.Gradient.radial(
+          bounds.topCenter,
+          edge,
+          [
+            ui.Color.fromRGBO(255, 255, 255, math.min(1.0, edge / feather)),
+            const ui.Color(0x00ffffff),
+          ],
+          [math.max(0.0, 1 - feather / edge), 1],
         );
         target.drawRect(
           bounds,

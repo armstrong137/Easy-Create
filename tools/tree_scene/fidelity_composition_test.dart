@@ -216,11 +216,11 @@ void main() {
         final im = await frame.toImage(size.width.toInt(), size.height.toInt());
         frame.dispose();
         final i = (zoom * 20).round();
-        if (!control && size == phone && study && i % 4 == 0) {
+        if (film.isRecording && !control && size == phone && i % 4 == 0) {
           panels.drawImageRect(
             im,
             const Rect.fromLTWH(0, 0, 430, 839),
-            Rect.fromLTWH(i ~/ 4 * 215, 0, 215, 419.5),
+            Rect.fromLTWH(i ~/ 4 * 215, study ? 420 : 0, 215, 419.5),
             Paint()..filterQuality = FilterQuality.medium,
           );
         }
@@ -231,11 +231,23 @@ void main() {
 
       final report = <String, int>{};
       late Uint32List last;
-      for (int i = 0; i <= 20; i++) {
-        last = await render(i / 20);
+      for (final study in [false, true]) {
+        var translucent = 0;
+        for (int i = 0; i <= 20; i++) {
+          last = await render(i / 20, study: study);
+          if (i > 0 && i < 13) {
+            final count = last.where((pixel) {
+              final alpha = pixel >>> 24;
+              return alpha >= 40 && alpha <= 210;
+            }).length;
+            translucent += count;
+            report['$study-frame-$i'] = count;
+          }
+        }
+        report['$study-translucent'] = translucent;
       }
       final pic = film.endRecording();
-      final image = await pic.toImage(1290, 420);
+      final image = await pic.toImage(1290, 840);
       await File('$out/zoom.png').writeAsBytes(
         (await image.toByteData(
           format: ImageByteFormat.png,
@@ -267,6 +279,8 @@ void main() {
           report['$size-$study'] = delta;
         }
       }
+      // V102 窄框过渡十二帧累计 229773，限制整行叶片重新淡入。
+      expect(report['true-translucent'], lessThan(190000));
       await File('$out/zoom.json').writeAsString(jsonEncode(report));
     }
     final board = PictureRecorder();
