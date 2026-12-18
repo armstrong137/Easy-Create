@@ -1091,6 +1091,8 @@ class IllustratedArtAsset {
     FidelityReadingView view = FidelityReadingView.lowerPair,
     bool showRootGlow = false,
     bool debugOverlay = false,
+    // 独立成熟近景使用相同树体坐标，缩远后交回原位整树。
+    void Function(ui.Canvas)? matureCloseup,
     // 仅供同章承托构图对照，默认保留计划规定的章框宽度。
     bool supportStudy = false,
   }) {
@@ -1549,6 +1551,7 @@ class IllustratedArtAsset {
       fixedRoot: fixedRoot,
       slide: slide,
       referenceTree: referenceTree,
+      matureCloseup: matureCloseup,
       showDetail: referenceTree == null && showDetail && overview < 1,
       overview: overview,
       showRootGlow: showRootGlow,
@@ -1622,6 +1625,7 @@ class IllustratedArtAsset {
     double? readingProjection,
     ui.Offset? fixedRoot,
     double slide = 0,
+    void Function(ui.Canvas)? matureCloseup,
     bool showDetail = false,
     ui.Image? referenceTree,
     double overview = 0,
@@ -1739,16 +1743,59 @@ class IllustratedArtAsset {
         drawBranches(target, joints, matrix);
       }
     }
+    final rest = referenceTree ?? _restComposite;
     var drawingTree =
         drawCurrentTree == null &&
         showDetail &&
         reading != null &&
+        (matureCloseup == null || rest == null) &&
         _readingDetail.isNotEmpty;
     if (drawingTree || fronts.isNotEmpty) {
       target.saveLayer(ui.Offset.zero & canvas, ui.Paint());
     }
-    final rest = referenceTree ?? _restComposite;
-    if (drawCurrentTree != null) {
+    const restoreAt = .65;
+    if (matureCloseup != null &&
+        showDetail &&
+        drawCurrentTree == null &&
+        rest != null &&
+        overview < restoreAt) {
+      final bounds = ui.Offset.zero & canvas;
+      if (fronts.isEmpty) target.saveLayer(bounds, ui.Paint());
+      target.save();
+      target.clipRect(bounds);
+      matureCloseup(target);
+      target.restore();
+      if (overview > 0) {
+        // 冠顶先进入视口，按母稿高度逐步交回原位纹理，只在交界带混合。
+        final y = (canvas.height + 260) * overview / restoreAt;
+        final sweep = ui.Gradient.linear(
+          ui.Offset(0, y - 260),
+          ui.Offset(0, y),
+          const [ui.Color(0xffffffff), ui.Color(0x00ffffff)],
+        );
+        target.drawRect(
+          bounds,
+          ui.Paint()
+            ..shader = sweep
+            ..blendMode = ui.BlendMode.dstOut,
+        );
+        target.saveLayer(bounds, ui.Paint()..blendMode = ui.BlendMode.plus);
+        target.drawImage(
+          rest,
+          ui.Offset.zero,
+          ui.Paint()..filterQuality = ui.FilterQuality.high,
+        );
+        target.drawRect(
+          bounds,
+          ui.Paint()
+            ..shader = sweep
+            ..blendMode = ui.BlendMode.dstIn,
+        );
+        target.restore();
+        sweep.dispose();
+      }
+      if (fronts.isEmpty) target.restore();
+    } else if (drawCurrentTree != null) {
       target.save();
       drawCurrentTree.draw(target);
       target.restore();

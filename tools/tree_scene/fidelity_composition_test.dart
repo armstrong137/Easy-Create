@@ -51,6 +51,7 @@ void main() {
 
     final tree = await load('master');
     final canopy = FidelityCanopy(layout['matureChapterAddress']);
+    var calls = 0;
     void Function(Canvas)? drawOpen;
     if (open) {
       const raw = 'assets/source/magic_tree/fidelity_v1/raw';
@@ -79,6 +80,7 @@ void main() {
         ));
       }
       drawOpen = (Canvas c) {
+        calls++;
         final paint = Paint()..filterQuality = FilterQuality.high;
         c.drawImage(ground, const Offset(0, 1278), paint);
         c.drawImage(tree, Offset.zero, paint);
@@ -256,6 +258,122 @@ void main() {
     final twigs = FidelityTwigs(canopy, tree, supportSheet: matched);
     addTearDown(twigs.disposeSupports);
     await twigs.prepareSupports();
+    Map<String, ({Rect frame, Rect paper, double fontSize})> draw(
+      Canvas canvas,
+      Size size,
+      bool study,
+      Map<String, Path> paths, {
+      double zoom = 0,
+      bool control = false,
+    }) => art.drawReading(
+      canvas,
+      size,
+      overview: zoom,
+      supportStudy: study,
+      matureCloseup: control ? null : drawOpen,
+      paperPaths: paths,
+      chapterPort: canopy.port(9),
+      drawBranches: (c, ports, m) => twigs.drawSupports(
+        c,
+        ports,
+        pixel: 1 / m[0],
+        lowerRoot: canopy.port(9),
+        upperRoot: canopy.port(8),
+        active: const {'chapter-b', 'section-b'},
+      ),
+      titles: const {
+        'chapter-a': '第九章',
+        'chapter-b': '第十章',
+        'section-a': '第一节',
+        'section-b': '第二节',
+      },
+      activePlaques: const {'chapter-b', 'section-b'},
+    );
+
+    if (drawOpen != null) {
+      final film = PictureRecorder();
+      final panels = Canvas(film)
+        ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+      const phone = Size(430, 839);
+      Future<Uint32List> render(
+        double zoom, {
+        bool control = false,
+        Size size = phone,
+        bool study = true,
+      }) async {
+        final rec = PictureRecorder();
+        final paths = <String, Path>{};
+        final before = calls;
+        final boxes = draw(
+          Canvas(rec),
+          size,
+          study,
+          paths,
+          zoom: zoom,
+          control: control,
+        );
+        expect(boxes.length, 4);
+        expect(calls - before, !control && zoom < .65 ? 1 : 0);
+        for (final entry in boxes.entries) {
+          expect(paths[entry.key]!.contains(entry.value.paper.center), isTrue);
+        }
+        final frame = rec.endRecording();
+        final im = await frame.toImage(size.width.toInt(), size.height.toInt());
+        frame.dispose();
+        final i = (zoom * 20).round();
+        if (!control && size == phone && study && i % 4 == 0) {
+          panels.drawImageRect(
+            im,
+            const Rect.fromLTWH(0, 0, 430, 839),
+            Rect.fromLTWH(i ~/ 4 * 215, 0, 215, 419.5),
+            Paint()..filterQuality = FilterQuality.medium,
+          );
+        }
+        final pixels = (await im.toByteData())!.buffer.asUint32List();
+        im.dispose();
+        return pixels;
+      }
+
+      final report = <String, int>{};
+      late Uint32List last;
+      for (int i = 0; i <= 20; i++) {
+        last = await render(i / 20);
+      }
+      final pic = film.endRecording();
+      final image = await pic.toImage(1290, 420);
+      await File('$out/zoom.png').writeAsBytes(
+        (await image.toByteData(
+          format: ImageByteFormat.png,
+        ))!.buffer.asUint8List(),
+      );
+      image.dispose();
+      pic.dispose();
+      for (final size in const [
+        Size(360, 800),
+        phone,
+        Size(430, 932),
+        Size(900, 1280),
+      ]) {
+        for (final study in [false, true]) {
+          final master = await render(
+            1,
+            control: true,
+            size: size,
+            study: study,
+          );
+          final candidate = size == phone && study
+              ? last
+              : await render(1, size: size, study: study);
+          var delta = 0;
+          for (int i = 0; i < candidate.length; i++) {
+            if (candidate[i] != master[i]) delta++;
+          }
+          expect(delta, 0, reason: '全景应恢复原冠和四牌');
+          report['$size-$study'] = delta;
+        }
+      }
+      await File('$out/zoom.json').writeAsString(jsonEncode(report));
+    }
     final board = PictureRecorder();
     final panels = Canvas(board)
       ..drawColor(const Color(0xfff5ead0), BlendMode.src);
@@ -290,31 +408,7 @@ void main() {
       for (final study in [false, true]) {
         final rec = PictureRecorder();
         final paths = <String, Path>{};
-        final boxes = art.drawReading(
-          Canvas(rec)..scale(3),
-          size,
-          supportStudy: study,
-          drawCurrentTree: drawOpen == null
-              ? null
-              : (age: 1.0, ports: const {}, draw: drawOpen),
-          paperPaths: paths,
-          chapterPort: canopy.port(9),
-          drawBranches: (c, ports, m) => twigs.drawSupports(
-            c,
-            ports,
-            pixel: 1 / m[0],
-            lowerRoot: canopy.port(9),
-            upperRoot: canopy.port(8),
-            active: const {'chapter-b', 'section-b'},
-          ),
-          titles: const {
-            'chapter-a': '第九章',
-            'chapter-b': '第十章',
-            'section-a': '第一节',
-            'section-b': '第二节',
-          },
-          activePlaques: const {'chapter-b', 'section-b'},
-        );
+        final boxes = draw(Canvas(rec)..scale(3), size, study, paths);
         expect(boxes.length, 4);
         for (final e in boxes.entries) {
           final b = e.value;
