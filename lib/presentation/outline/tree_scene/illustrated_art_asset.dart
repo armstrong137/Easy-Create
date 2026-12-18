@@ -1194,27 +1194,32 @@ class IllustratedArtAsset {
             activePlaques.contains(plaque?['id']) &&
             placement != null &&
             placement.reveal == null) {
-          // 在独立框层内沿托枝向挂点收光，沿用木质透明度和末端遮罩。
-          final direction = plaque!['side'] == 'left' ? -1.0 : 1.0;
-          final center = placement.pivot + ui.Offset(18 * direction, -7);
-          final light = ui.Gradient.radial(
-            center,
-            52,
-            const [
-              ui.Color(0x99ffbf23),
-              ui.Color(0x55ff9f09),
-              ui.Color(0x00ff9900),
-            ],
-            const [0, .45, 1],
-          );
-          target.drawCircle(
-            center,
-            52,
-            ui.Paint()
-              ..shader = light
-              ..blendMode = ui.BlendMode.srcATop,
-          );
-          light.dispose();
+          // 光脉与框体共用变换，先铺窄光晕，再描亮裂隙，保留原始透明度。
+          if (patch['supportVein'] case final List vein) {
+            final line = ui.Path()
+              ..addPolygon([
+                for (final point in vein) _points(point as List).single,
+              ], false);
+            final paint = ui.Paint()
+              ..style = ui.PaintingStyle.stroke
+              ..strokeCap = ui.StrokeCap.round
+              ..strokeJoin = ui.StrokeJoin.round
+              ..blendMode = ui.BlendMode.srcATop;
+            target.drawPath(
+              line,
+              paint
+                ..strokeWidth = 12
+                ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 6)
+                ..color = const ui.Color(0xbaff9d00),
+            );
+            target.drawPath(
+              line,
+              paint
+                ..strokeWidth = 1.7
+                ..maskFilter = null
+                ..color = const ui.Color(0xffffed79),
+            );
+          }
         }
         final mask = ui.Gradient.linear(
           _points(fade.first as List).single,

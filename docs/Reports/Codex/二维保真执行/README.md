@@ -1889,3 +1889,9 @@ paired-review/G1-landscape.apk 及 G1-landscape-source.zip 通过 v2 验签、51
 [批准参考与 430×839 DPR3 实绘](support-light.png)。仅 tree_branches.json 对照启用，长按选择承托构图对照。框层内按挂点绘制暖光，再按原遮罩收尾。当前章和节分别开关对比，在成熟 430×839 一倍采样中，改动位于对应下半侧，alpha 不变、无纸窗差异。标准阅读同测开关零差。亮区仍偏平，未呈现参考树皮裂隙细亮纹，冠层拥挤及根部明暗差距仍在。
 
 PAIRED_SUPPORT 和 TREE_FIDELITY_BRANCH_STUDY 同开，纸窗、全 UV、安全区、阅读交互、候选预览共 17 项通过，64 窗四项异常为零，29 组原位零差。paired-review/G1-support-light-v1.apk 与同名 -source.zip 核验 51 项资源、100 文件，v2 验签通过，详见 support-light-v1-verified.json。独立调试签名，iOS 未编译，双端真机待测。
+
+### 2026-12-18 承托木纹光路
+
+[批准参考与分席光路](support-vein.png)。对照模式四席按各自纹理标注折线，每段 33 点检验原稿 alpha≥220。Flutter 在框层内绘制窄光晕和亮纹，随后套用末端遮罩。成熟 430×839 按席位单独点亮，变化位于对应框体一像素余量内，透明度相同，未进入任一纸窗。标准阅读下方两席开关零差。亮纹到接头收住，尚未延续到母干，仍与批准图有差距。
+
+沿用上节复验路径，Node 11 项、Flutter 17 项通过，静态分析无问题。64 窗四项异常为零，29 组原位零差。paired-review/G1-support-vein-v1.apk 和同名 -source.zip 核验 51 项资源及 100 文件，v2 验签通过，见 support-vein-v1-verified.json。独立调试签名，iOS 未编译，双端真机待测。

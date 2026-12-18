@@ -71,15 +71,17 @@ void main() {
     );
     addTearDown(asset.dispose);
     final paths = <String, Path>{};
+    final frames = <String, Rect>{};
     Future<ByteData> render(Set<String> active, {bool support = false}) async {
       final rec = PictureRecorder();
-      asset.drawReading(
+      final seats = asset.drawReading(
         Canvas(rec),
         size,
         paperPaths: paths,
         activePlaques: active,
         showSupportGlow: support,
       );
+      frames.addAll(seats.map((id, seat) => MapEntry(id, seat.frame)));
       final pic = rec.endRecording();
       final img = await pic.toImage(430, 839);
       pic.dispose();
@@ -102,21 +104,31 @@ void main() {
     expect(changed, greaterThan(500));
     expect(escaped, 0);
     expect(interior, 0);
-    for (final id in ['chapter-b', 'section-b']) {
+    for (final id in [
+      'chapter-b',
+      'section-b',
+      if (branches) ...['chapter-a', 'section-a'],
+    ]) {
       final before = id == 'chapter-b' ? lit : await render({id});
       final joined = await render({id}, support: true);
-      var wood = 0;
+      var wood = 0, bright = 0;
       for (var i = 0; i < before.lengthInBytes; i += 4) {
         if (before.getUint32(i) == joined.getUint32(i)) continue;
         final p = Offset((i ~/ 4) % 430 + .5, i ~/ (430 * 4) + .5);
         expect(joined.getUint8(i + 3), before.getUint8(i + 3));
         expect(before.getUint8(i + 3), greaterThan(0));
         expect(paths.values.any((path) => path.contains(p)), isFalse);
-        expect(p.dx, id == 'chapter-b' ? lessThan(215) : greaterThan(215));
-        expect(p.dy, greaterThan(419));
+        expect(frames[id]!.inflate(1).contains(p), isTrue, reason: "$id $p");
+        expect(p.dy, id.endsWith('-b') ? greaterThan(419) : lessThan(419));
+        if (joined.getUint8(i) > 225 &&
+            joined.getUint8(i + 1) > 180 &&
+            before.getUint8(i) < 200) {
+          bright++;
+        }
         wood++;
       }
       expect(wood, branches ? greaterThan(120) : 0);
+      if (branches) expect(bright, greaterThan(5), reason: id);
     }
   });
   if (paired) {

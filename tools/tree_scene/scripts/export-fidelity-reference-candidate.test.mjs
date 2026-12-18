@@ -282,6 +282,15 @@ test('承托构图两章均保留长枝和足够的纸窗采样', (t) => {
         assert.ok(image.data[(y * image.width + x) * 4 + 3] >= 240);
       }
       assert.ok(frame.supportFade);
+      assert.ok(frame.supportVein?.length >= 5);
+      const bark = PNG.sync.read(readFileSync(join(out, age, frame.pageId + '.png')));
+      for (const [i, point] of frame.supportVein.entries()) {
+        const prev = frame.supportVein[i - 1] ?? point;
+        for (let step = 0; step <= 32; step++) {
+          const [x, y] = point.map((v, k) => Math.round((prev[k] + (v - prev[k]) * step / 32 - frame.restXY[k]) / .2));
+          assert.ok(bark.data[(y * bark.width + x) * 4 + 3] >= 220, frame.pageId + ' ' + x + ',' + y);
+        }
+      }
     }
     assert.equal(sections.size, 2);
   }

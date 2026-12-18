@@ -243,6 +243,16 @@ for (const {age, sourceId, ports: registeredPorts} of candidates) {
     patch(id, i === 0 && upperPage ? upperPage.id : frame.page ?? frame.side,
       frame.pose.map(transform), frame.ring, frame.ringIndices, port);
     // 在源图坐标沿树皮走向收住托枝末端，纸窗和框身仍采样原图。
+    if (branches) {
+      // 逐张沿原生树皮裂隙标注，随框体使用同一变换。
+      const veins = [
+        [[678,1217],[727,1241],[750,1245],[786,1277],[810,1287],[838,1327],[850,1330],[877,1382],[910,1420]],
+        [[666,1090],[733,1119],[770,1148],[789,1152],[827,1198],[853,1210],[881,1250],[899,1255],[927,1291],[970,1320]],
+        [[235,1125],[289,1104],[322,1112],[373,1115],[413,1102],[460,1099],[495,1091]],
+        [[320,1100],[376,1089],[400,1095],[439,1111],[487,1118],[507,1111],[549,1109],[587,1091]],
+      ];
+      patches.at(-1).supportVein = veins[i].map(transform);
+    }
     if (branches && i >= 2) {
       patches.at(-1).supportFade = [[jx + 70, jy], [endX, jy]].map(transform);
     } else if ((paired || branches) && i < 2) {
