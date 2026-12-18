@@ -45,6 +45,7 @@ void main() {
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     var stemLoads = 0;
+    var rootLoads = 0;
     tester.binding.defaultBinaryMessenger.setMockMessageHandler(
       'flutter/assets',
       (data) async {
@@ -54,6 +55,9 @@ void main() {
         if (!path.startsWith('tree_fidelity_candidate/')) return null;
         if (RegExp(r'mature-open-(high|low|core)-v1').hasMatch(path)) {
           stemLoads++;
+        }
+        if (RegExp(r'mature-open-(west|east|neck|front)-v1').hasMatch(path)) {
+          rootLoads++;
         }
         return ByteData.sublistView(File('$root/$path').readAsBytesSync());
       },
@@ -195,31 +199,58 @@ void main() {
             expect(find.text('木干'), findsOneWidget);
           }
           final previousLoads = stemLoads;
-          await tester.tap(find.text('木干'));
-          for (var i = 0; i < 300 && find.text('精纹').evaluate().isEmpty; i++) {
-            await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 10)),
-            );
-            await tester.pump(const Duration(milliseconds: 16));
+          final previousRoots = rootLoads;
+          Future<Uint32List> loadMode(String from, String to) async {
+            await tester.tap(find.text(from));
+            for (var i = 0; i < 300 && find.text(to).evaluate().isEmpty; i++) {
+              await tester.runAsync(
+                () => Future<void>.delayed(const Duration(milliseconds: 10)),
+              );
+              await tester.pump(const Duration(milliseconds: 16));
+            }
+            await tester.pumpAndSettle();
+            return capture(to);
           }
-          await tester.pumpAndSettle();
-          final stem = await capture('精纹');
+
+          final stem = await loadMode('木干', '精纹');
+          expect(rootLoads, previousRoots);
           expect(stemLoads - previousLoads, 3);
           var changed = 0;
           for (var i = width * 64 * 3; i < stem.length - width * 64 * 3; i++) {
             if (stem[i] != trunk[i]) changed++;
           }
           expect(changed, greaterThan(0));
+          Uint32List? stemFull;
           if (size == const Size(430, 839)) {
             await tester.tap(find.text('全景'));
             await tester.pumpAndSettle();
             expect(current().overview, 1);
-            await capture('精纹', filename: '精纹全景');
+            stemFull = await capture('精纹', filename: '精纹全景');
             await tester.tap(find.text('返回章节'));
             await tester.pumpAndSettle();
             expect(current().overview, 0);
           }
-          final slim = await switchTo('精纹', '窄框');
+          final roots = await loadMode('精纹', '根盘');
+          expect(rootLoads - previousRoots, 4);
+          expect(stemLoads - previousLoads, 3);
+          var rootChanges = 0;
+          for (var i = width * 192; i < roots.length - width * 192; i++) {
+            if (roots[i] != stem[i]) rootChanges++;
+          }
+          expect(rootChanges, greaterThan(1000));
+          if (size == const Size(430, 839)) {
+            await tester.tap(find.text('全景'));
+            await tester.pumpAndSettle();
+            expect(current().overview, 1);
+            final full = await capture('根盘', filename: '根盘全景');
+            for (var i = width * 192; i < full.length; i++) {
+              if (full[i] != stemFull![i]) fail('根盘全景未恢复 $i');
+            }
+            await tester.tap(find.text('返回章节'));
+            await tester.pumpAndSettle();
+            expect(current().overview, 0);
+          }
+          final slim = await switchTo('根盘', '窄框');
           final liveSlim = current();
           expect(
             liveSlim.treeOrigin,

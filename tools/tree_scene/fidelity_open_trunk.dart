@@ -55,7 +55,33 @@ class FidelityOpenTrunk {
     }
   }
 
+  final rootTiles = <(Image, Rect)>[];
+  Future<void> loadRoots(Future<Image> Function(String) image) async {
+    const parts = [
+      ('west', 260.0, 928.0),
+      ('east', 570.0, 945.0),
+      ('neck', 411.0, 926.0),
+      ('front', 418.0, 1100.0),
+    ];
+    final pages = await Future.wait(
+      parts.map((part) => image('mature-open-${part.$1}-v1')),
+      cleanUp: (page) => page.dispose(),
+    );
+    for (final (i, (_, x, y)) in parts.indexed) {
+      rootTiles.add((pages[i], Rect.fromLTWH(x, y, 248, 248)));
+    }
+  }
+
+  void drawRoots(Canvas c) {
+    drawDetails(c);
+    drawTiles(c, rootTiles, roots: true);
+  }
+
   void clearDetails() {
+    for (final (image, _) in rootTiles) {
+      image.dispose();
+    }
+    rootTiles.clear();
     for (final (image, _) in details) {
       image.dispose();
     }

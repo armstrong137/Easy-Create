@@ -14,6 +14,7 @@ $package=& "$BuildTools/aapt.exe" dump badging $apkPath
 if($LASTEXITCODE -or !($package -match "^package: name='com\.easycreate\.fidelity_live'")){throw '复验应用标识不符'}
 $pages=(Get-Content "$project/$bundle/tree_soil.json" -Raw -Encoding utf8|ConvertFrom-Json).pages
 $expected=@($pages.path)+@(
+ 'mature-open-west-v1.png','mature-open-east-v1.png','mature-open-neck-v1.png','mature-open-front-v1.png',
  'mature-open-high-v1.png','mature-open-low-v1.png','mature-open-core-v1.png','mature-open-trunk-v1.png','mature-open-upper-v1.png','mature-left-airy-v1.png','mature-right-airy-v1.png',
  'tree_soil.json','art_layout.json','plaque-support-sheet-v1.png',
  'current_age_ports.json','sapling_sections.json','late_sections.json',

@@ -25,6 +25,7 @@ enum _Source {
   layers('分层'),
   trunk('木干'),
   stem('精纹'),
+  roots('根盘'),
   slim('窄框');
 
   const _Source(this.label);
@@ -52,31 +53,35 @@ class _ReviewState extends State<FidelityReviewApp> {
   FidelityOpenTrunk? trunk;
   ui.Image? master, support, reference;
   _Source source = _Source.detail;
-  bool loadingStem = false;
+  bool loadingTiles = false;
   Future<void> nextSource(BuildContext context) async {
     final next = _Source.values[(source.index + 1) % _Source.values.length];
-    if (next == _Source.stem) {
+    if (next == _Source.stem || next == _Source.roots) {
       final wood = trunk!;
-      setState(() => loadingStem = true);
+      setState(() => loadingTiles = true);
       try {
-        await wood.loadDetails(image);
+        if (next == _Source.roots) {
+          await wood.loadRoots(image);
+        } else {
+          await wood.loadDetails(image);
+        }
       } catch (error) {
         if (context.mounted) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(SnackBar(content: Text('精纹加载失败 $error')));
+          ).showSnackBar(SnackBar(content: Text('${next.label}加载失败 $error')));
         }
         return;
       } finally {
         if (mounted) {
-          setState(() => loadingStem = false);
+          setState(() => loadingTiles = false);
         } else {
           wood.clearDetails();
         }
       }
       if (!mounted) return;
     }
-    if (source == _Source.stem) {
+    if (source == _Source.roots) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         trunk?.clearDetails();
       });
@@ -259,10 +264,13 @@ class _ReviewState extends State<FidelityReviewApp> {
                       showDetail:
                           source == _Source.detail ||
                           source == _Source.stem ||
+                          source == _Source.roots ||
                           source == _Source.trunk ||
                           source == _Source.slim,
                       supportStudy: source == _Source.slim,
-                      matureCloseup: source == _Source.stem
+                      matureCloseup: source == _Source.roots
+                          ? trunk?.drawRoots
+                          : source == _Source.stem
                           ? trunk?.drawDetails
                           : source == _Source.trunk || source == _Source.slim
                           ? trunk?.draw
@@ -290,11 +298,11 @@ class _ReviewState extends State<FidelityReviewApp> {
                       top: 0,
                       left: 8,
                       child: TextButton(
-                        onPressed: loadingStem
+                        onPressed: loadingTiles
                             ? null
                             : () => nextSource(context),
                         child: Text(
-                          loadingStem ? '载入中' : source.label,
+                          loadingTiles ? '载入中' : source.label,
                           style: const TextStyle(color: Color(0xff50351d)),
                         ),
                       ),

@@ -79,28 +79,21 @@ void main() {
           expect(image.height / rect.height, greaterThanOrEqualTo(density));
         }
       }
-      final rootTiles = <(Image, Rect)>[];
       if (roots) {
-        for (final (name, x, y) in [
-          ('west', 260, 928),
-          ('east', 570, 945),
-          ('neck', 411, 926),
-          ('front', 418, 1100),
-        ]) {
-          final image = await load('mature-open-$name-v1', dir: raw);
-          addTearDown(image.dispose);
-          expect(image.width, greaterThanOrEqualTo(248 * density));
-          expect(image.height, greaterThanOrEqualTo(248 * density));
-          rootTiles.add((
-            image,
-            Rect.fromLTWH(x.toDouble(), y.toDouble(), 248, 248),
-          ));
+        await trunk.loadRoots((id) => load(id, dir: raw));
+        expect(trunk.rootTiles, hasLength(4));
+        for (final (image, rect) in trunk.rootTiles) {
+          expect(image.width / rect.width, greaterThanOrEqualTo(density));
+          expect(image.height / rect.height, greaterThanOrEqualTo(density));
         }
       }
       drawOpen = (c) {
         calls++;
-        trunk.drawDetails(c);
-        if (roots) FidelityOpenTrunk.drawTiles(c, rootTiles, roots: true);
+        if (roots) {
+          trunk.drawRoots(c);
+        } else {
+          trunk.drawDetails(c);
+        }
       };
       final rec = PictureRecorder();
       drawOpen(Canvas(rec));
@@ -235,6 +228,16 @@ void main() {
         );
         sample.dispose();
         both.dispose();
+      }
+      if (roots) {
+        final pages = [...trunk.details, ...trunk.rootTiles];
+        addTearDown(() {
+          trunk.clearDetails();
+          expect(pages, hasLength(7));
+          for (final (page, _) in pages) {
+            expect(page.debugDisposed, isTrue);
+          }
+        });
       }
       final detail = PictureRecorder();
       final lens = Canvas(detail)
