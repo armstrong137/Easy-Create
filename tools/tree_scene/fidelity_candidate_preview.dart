@@ -161,6 +161,7 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
       readingView: _age == 'seedling' ? null : _view,
       backgroundColor: _background,
       compareTree: _comparison != null,
+      activePlaques: const {'chapter-b', 'section-b'},
       debugOverlay: widget.debugOverlay,
       showRootGlow: widget.showRootGlow,
       referenceAsset: _comparison == 'master'

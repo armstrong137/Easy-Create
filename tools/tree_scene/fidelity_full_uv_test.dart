@@ -94,13 +94,19 @@ void main() {
                     art.overviewTop(size, scale),
                   );
                   c.scale(scale);
-                  art.draw(c, includePlaques: mode == 'scene', titles: titles);
+                  art.draw(
+                    c,
+                    includePlaques: mode == 'scene',
+                    activePlaques: const {'chapter-b', 'section-b'},
+                    titles: titles,
+                  );
                 } else {
                   art.drawReading(
                     c,
                     size,
                     view: view,
                     showDetail: mode == 'detail',
+                    activePlaques: const {'chapter-b', 'section-b'},
                     titles: titles,
                   );
                 }

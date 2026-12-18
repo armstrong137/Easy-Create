@@ -14,6 +14,7 @@ class IllustratedArtTree extends StatelessWidget {
     this.backgroundColor = const Color(0xFFF5EAD0),
     this.compareTree = false,
     this.showRootGlow = false,
+    this.activePlaques = const {},
     this.debugOverlay = false,
     this.referenceAsset,
   });
@@ -23,6 +24,7 @@ class IllustratedArtTree extends StatelessWidget {
   final Color backgroundColor;
   final bool compareTree;
   final bool showRootGlow;
+  final Set<String> activePlaques;
   final bool debugOverlay;
   final String? referenceAsset;
 
@@ -45,6 +47,7 @@ class IllustratedArtTree extends StatelessWidget {
             readingViewport: viewport,
             compareTree: compareTree,
             showRootGlow: showRootGlow,
+            activePlaques: activePlaques,
             debugOverlay: debugOverlay,
             referenceAsset: referenceAsset,
           ),
@@ -63,6 +66,7 @@ class _StaticArtScene extends StatefulWidget {
     required this.readingViewport,
     required this.compareTree,
     required this.showRootGlow,
+    required this.activePlaques,
     required this.debugOverlay,
     required this.referenceAsset,
   });
@@ -73,6 +77,7 @@ class _StaticArtScene extends StatefulWidget {
   final Size? readingViewport;
   final bool compareTree;
   final bool showRootGlow;
+  final Set<String> activePlaques;
   final bool debugOverlay;
   final String? referenceAsset;
 
@@ -179,6 +184,7 @@ class _StaticArtSceneState extends State<_StaticArtScene> {
                 readingView: widget.readingView,
                 compareTree: widget.compareTree,
                 showRootGlow: widget.showRootGlow,
+                activePlaques: widget.activePlaques,
                 debugOverlay: widget.debugOverlay,
                 reference: _reference,
               ),
@@ -199,6 +205,7 @@ class _StaticArtPainter extends CustomPainter {
     required this.readingView,
     required this.compareTree,
     required this.showRootGlow,
+    required this.activePlaques,
     required this.debugOverlay,
     this.reference,
   });
@@ -207,6 +214,7 @@ class _StaticArtPainter extends CustomPainter {
   final FidelityReadingView? readingView;
   final bool compareTree;
   final bool showRootGlow;
+  final Set<String> activePlaques;
   final bool debugOverlay;
   final ui.Image? reference;
 
@@ -223,6 +231,7 @@ class _StaticArtPainter extends CustomPainter {
         size,
         view: view,
         showRootGlow: showRootGlow,
+        activePlaques: activePlaques,
         debugOverlay: debugOverlay,
       );
       return;
@@ -236,6 +245,7 @@ class _StaticArtPainter extends CustomPainter {
     asset.draw(
       canvas,
       showRootGlow: showRootGlow,
+      activePlaques: activePlaques,
       debugOverlay: debugOverlay,
       titles: const {
         'chapter-a': '第一章',
@@ -253,6 +263,7 @@ class _StaticArtPainter extends CustomPainter {
       readingView != oldDelegate.readingView ||
       compareTree != oldDelegate.compareTree ||
       showRootGlow != oldDelegate.showRootGlow ||
+      activePlaques != oldDelegate.activePlaques ||
       debugOverlay != oldDelegate.debugOverlay ||
       reference != oldDelegate.reference;
 }

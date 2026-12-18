@@ -1818,3 +1818,9 @@ build/qa/late/unfold.mp4 为 301 帧实绘，220-check.jpg 左旧右新，roll.j
 2. build/qa/paired-full-uv/*-diff.png 为同镜头逐像素分类，先标红原位或无牌全景误差，再标青阅读补绘，最后标金接地影，黑色为以上均无。另读回 27 张 PNG 核对 results.json，红 0、青 4642075、金 241949 像素。重叠处只显示优先项。牌面差异独立用 48 窗检查，差异图不能证明章牌外观已获通过。
 3. paired-review/G1-taper.apk 为调试签名 release 复验包，签名 v2 与 39 项资源核验通过。G1-taper-source.zip 核验 88 项，哈希见 taper-verified.json。iOS 未编译，Android、iPhone 真机待测。下一步核对批准参考和同尺寸完整画面的冠形、根部、近景木纹与托枝粗细，不能只看零差图。
 4. 合并回归 406 通过、11 跳过，旧实时 3D 路径和成熟树安全边两项仍失败，见 build/qa/taper-suite.log。
+
+### 2026-12-18 当前章节点亮与阅读标题居中
+
+1. [近景并排图](light-compare.png) 左为批准直接承托图等比缩至 430 宽并补上下留白，右为桌面 Flutter 430×839 DPR3 完整下方双牌缩览。SHA256 5705F4E46DDDB829CEEFA812616A72E55C3D522F09BDA3168BDAD88E185AC890 。三龄全景见 build/qa/ages-now.png。宽冠方向保留。下章框依计划仍为 180 逻辑像素，外露枝条比参考短，根部明暗偏弱。下一项在保持纸窗与阅读尺寸下复核母枝位置及根部细节。参考有四牌，当前近景按席位分镜，不作同构图通过。
+2. 沿用 -PairedSupport 导出和 Flutter 双文件命令。暖光按实际窗边绘制，排除正文区。430 宽仅点亮第二章的对照中首次中央区域有 617 像素变化，最终中央与窗外均为零。全景和阅读复验图点亮第二章、第二节，未接正式数据。4 项专项通过，27 组原位零差。全库与保真合跑 407 通过、11 跳过，旧实时 3D 路径和成熟树安全边两项仍失败，见 build/qa/light-suite.log。
+3. paired-review/G1-light.apk 调试签名 release 复验包 v2 签名及 39 项资源核验通过，G1-light-source.zip 核验 88 文件，见 light-verified.json。iOS 未编译，双端真机待测。

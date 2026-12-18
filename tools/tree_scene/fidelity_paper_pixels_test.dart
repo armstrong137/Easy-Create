@@ -60,6 +60,47 @@ void main() {
     expect(ellipsis, greaterThan(0));
     expect(delta, 0);
   });
+  test('当前章暖光只落在该章纸窗内，保持正文和邻节不变', () async {
+    const size = Size(430, 839);
+    final asset = await IllustratedArtAsset.load(
+      manifestFor('candidate'),
+      read: read,
+      readingViewport: size,
+      readingView: FidelityReadingView.lowerPair,
+    );
+    addTearDown(asset.dispose);
+    final paths = <String, Path>{};
+    Future<ByteData> render(Set<String> active) async {
+      final rec = PictureRecorder();
+      asset.drawReading(
+        Canvas(rec),
+        size,
+        paperPaths: paths,
+        activePlaques: active,
+      );
+      final pic = rec.endRecording();
+      final img = await pic.toImage(430, 839);
+      pic.dispose();
+      final data = (await img.toByteData())!;
+      img.dispose();
+      return data;
+    }
+
+    final plain = await render({}), lit = await render({'chapter-b'});
+    final window = paths['chapter-b']!;
+    final center = window.getBounds().deflate(24);
+    var changed = 0, escaped = 0, interior = 0;
+    for (var i = 0; i < plain.lengthInBytes; i += 4) {
+      if (plain.getUint32(i) == lit.getUint32(i)) continue;
+      final p = Offset((i ~/ 4) % 430 + .5, i ~/ (430 * 4) + .5);
+      if (!window.contains(p)) escaped++;
+      if (center.contains(p)) interior++;
+      changed++;
+    }
+    expect(changed, greaterThan(500));
+    expect(escaped, 0);
+    expect(interior, 0);
+  });
   test('同帧四窗独立框、纸面、带树和文字逐像素核对', () async {
     final out = Directory(
       paired

@@ -647,6 +647,7 @@ class IllustratedArtAsset {
     ui.Canvas target,
     ui.Size viewport, {
     Map<String, ui.Path>? paperPaths,
+    Set<String> activePlaques = const {},
     Map<String, String> titles = const {},
     Map<String, double> growthProgress = const {},
     ui.Offset? upperChapterPort,
@@ -768,6 +769,7 @@ class IllustratedArtAsset {
     _draw(
       target,
       titles: visibleTitles,
+      activePlaques: activePlaques,
       reading: placements,
       readingFont: 19 / projection,
       showDetail: showDetail,
@@ -780,6 +782,7 @@ class IllustratedArtAsset {
 
   void draw(
     ui.Canvas target, {
+    Set<String> activePlaques = const {},
     bool includePlaques = true,
     Map<String, String> titles = const {},
     bool showRootGlow = false,
@@ -787,6 +790,7 @@ class IllustratedArtAsset {
   }) => _draw(
     target,
     includePlaques: includePlaques,
+    activePlaques: activePlaques,
     titles: titles,
     showRootGlow: showRootGlow,
     debugOverlay: debugOverlay,
@@ -796,6 +800,7 @@ class IllustratedArtAsset {
     ui.Canvas target, {
     bool includePlaques = true,
     required Map<String, String> titles,
+    Set<String> activePlaques = const {},
     Map<String, _ReadingPlacement>? reading,
     double? readingFont,
     bool showDetail = false,
@@ -1036,6 +1041,37 @@ class IllustratedArtAsset {
           final window = paper == null
               ? _boundPoints(plaque['paperBindings'] as List, xy, indices)
               : _points(paper['restXY'] as List);
+          if (activePlaques.contains(plaque['id'])) {
+            final path = ui.Path()..addPolygon(window, true);
+            final bounds = path.getBounds();
+            final radius = bounds.shortestSide * .035;
+            target.save();
+            target.clipPath(path, doAntiAlias: false);
+            // 不规则纸窗的内凹角不能把亮边带入正文。
+            target.clipRect(
+              bounds.deflate(bounds.shortestSide * .14),
+              clipOp: ui.ClipOp.difference,
+            );
+            target.drawPath(
+              path,
+              ui.Paint()
+                ..style = ui.PaintingStyle.stroke
+                ..strokeWidth = radius * 2
+                ..maskFilter = ui.MaskFilter.blur(
+                  ui.BlurStyle.normal,
+                  radius * .5,
+                )
+                ..color = const ui.Color(0xdfff990e),
+            );
+            target.drawPath(
+              path,
+              ui.Paint()
+                ..style = ui.PaintingStyle.stroke
+                ..strokeWidth = radius * .65
+                ..color = const ui.Color(0xffffef92),
+            );
+            target.restore();
+          }
           _drawLabel(
             target,
             title,
@@ -1131,19 +1167,16 @@ class IllustratedArtAsset {
           region.height * .8 / (overviewCells * 1.2),
         );
     if (font <= 0) return;
-    var y = region.top + region.height * 0.18;
     final capacity = fixedFont == null
         ? overviewCells
-        : ((region.bottom - y) / (font * 1.2)).floor();
+        : (region.height * .82 / (font * 1.2)).floor();
     if (capacity < 1) return;
     final visible = characters.take(capacity + 1).toList();
     if (visible.length > capacity) {
       visible.removeLast();
       visible.last = '…';
     }
-    if (fixedFont == null) {
-      y = region.center.dy - visible.length * font * .6;
-    }
+    var y = region.center.dy - visible.length * font * .6;
     target.save();
     target.clipPath(ui.Path()..addPolygon(window, true));
     for (final character in visible) {
