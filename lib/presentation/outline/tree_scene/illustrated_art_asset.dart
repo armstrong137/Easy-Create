@@ -378,6 +378,7 @@ class IllustratedArtAsset {
     this._rootGlow,
     this._overviewGround,
     this._readingGroundY,
+    this._rearCrown,
   );
   final ui.Size canvas;
   final String _manifestKey;
@@ -395,6 +396,7 @@ class IllustratedArtAsset {
   final ({ui.Offset center, ui.Offset radii, ui.Color color})? _rootGlow;
   final List<num>? _overviewGround;
   final double? _readingGroundY;
+  final ui.Path? _rearCrown;
   ui.Image? _restComposite;
   final _frameMips = <String, ui.Image>{};
 
@@ -448,6 +450,7 @@ class IllustratedArtAsset {
     Future<ByteData> Function(String key)? read,
     bool loadReadingDetail = false,
     bool wideReadingDetail = false,
+    Map<String, dynamic>? matureLayers,
     ui.Size? readingViewport,
     ui.Rect? cameraBounds,
     FidelityReadingView readingView = FidelityReadingView.lowerPair,
@@ -469,6 +472,17 @@ class IllustratedArtAsset {
     final data = jsonDecode(manifestText) as Map<String, dynamic>;
     if (data['schemaVersion'] != 1) {
       throw const FormatException('未知的候选资产版本');
+    }
+    ui.Path? rearCrown;
+    if (matureLayers != null) {
+      if (matureLayers['masterSha256'] != data['masterSha256']) {
+        throw const FormatException('后冠分区与母稿不匹配');
+      }
+      final polygon = matureLayers['visibleSource']['rear-crown'] as List;
+      rearCrown = ui.Path()
+        ..addPolygon([
+          for (final xy in polygon) _points(xy as List).single,
+        ], true);
     }
     final uri = Uri.file(manifest, windows: false);
     final pages = <String, ui.Image>{};
@@ -784,6 +798,7 @@ class IllustratedArtAsset {
               ),
         overviewGround,
         readingGroundY,
+        rearCrown,
       );
       if (composite == null) {
         await asset._composeRest();
@@ -1286,7 +1301,9 @@ class IllustratedArtAsset {
     }
     final plaques = {for (final item in _plaques) item['framePatchId']: item};
     final byId = {for (final patch in _patches) patch['id']: patch};
-    // 延伸木轴从母树背面穿出，前冠和树皮按原画透明度遮挡，纸窗仍在最前层。
+    // 沿导出时的后冠分区分两次裁剪，母稿始终只采样一次。
+    final rear = drawCurrentTree == null ? _rearCrown : null;
+    Map<String, ui.Offset>? frontPorts;
     if (drawBranches != null && reading != null) {
       ui.Offset contact(String id, _ReadingPlacement seat) {
         final port = seat.pivot + seat.shift;
@@ -1301,9 +1318,22 @@ class IllustratedArtAsset {
         return port + (inner - seat.pivot) * seat.scale;
       }
 
-      drawBranches(target, {
+      final joints = {
         for (final e in reading.entries) e.key: contact(e.key, e.value),
-      });
+      };
+      if (rear != null &&
+          rear.getBounds().overlaps(target.getLocalClipBounds())) {
+        frontPorts = joints;
+        target.save();
+        target.clipPath(
+          ui.Path.from(rear)
+            ..fillType = ui.PathFillType.evenOdd
+            ..addRect(target.getLocalClipBounds()),
+          doAntiAlias: false,
+        );
+      }
+      drawBranches(target, joints);
+      if (frontPorts != null) target.restore();
     }
     var drawingTree =
         drawCurrentTree == null &&
@@ -1405,6 +1435,13 @@ class IllustratedArtAsset {
         }
         target.restore();
         drawingTree = false;
+      }
+      if (frontPorts != null && owner != null) {
+        target.save();
+        target.clipPath(rear!, doAntiAlias: false);
+        drawBranches!(target, frontPorts);
+        target.restore();
+        frontPorts = null;
       }
       final placement = reading?[owner];
       if (reading != null && owner != null && placement == null) continue;

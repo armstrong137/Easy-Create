@@ -77,6 +77,7 @@ class _ReviewState extends State<FidelityReviewApp> {
     asset = await IllustratedArtAsset.load(
       '$root/tree_soil.json',
       loadReadingDetail: true,
+      matureLayers: layout['matureReferenceVisibleLayers'],
     );
     await asset!.prepareReadingFrames();
     master = await image('master');

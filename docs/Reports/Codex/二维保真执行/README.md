@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 成熟后冠分层
+
+独立复验 V19 读取同母稿 matureReferenceVisibleLayers 后冠分区，成熟阅读接枝在后冠前、其余树体后绘制。16 窗中 7 窗发生变化，未越出后冠与枝条遮罩。第 501 章五个发育阶段与前后绘对照共 3 像素 RGB 相差 1–2 级，alpha 一致。25 项回归通过。后冠可见时接枝回调执行两次，真机成本和整体视觉待验，正式入口未切换，G1、A2 未过。复跑 flutter test --no-pub tools/tree_scene/fidelity_live_outline_test.dart tools/tree_scene/fidelity_review_app_test.dart。live-rear-v19 下 rear-v19.png 为第 501 章旧版、新版、第 10 章新版。branch-visibility.json 第四列为后冠外差异，第六列为后冠内差异。rear-growth.json 依次为进度分子（分母 4）、前绘像素、后绘像素、RGB 微差、超差。独立包 build/qa/fidelity-execution-baseline/live-review/G1-live-rear-v19.apk。
+
 ### 2026-12-18 阅读枝条遮挡
 
 独立复验 V18 阅读接枝改在树体后方绘制，树皮和叶冠按原始透明度遮挡，框纸仍在最前层。千章回滑抽查 16 窗，对照同帧先画枝再画树的合成结果，旧版 15 窗合计差异 19437 像素，新版零差。25 项回归通过。当前按整树透明度遮挡，未分别区分后冠和前冠，未证明所有枝条可见或视觉合格。正式入口未切换，G1、A2 未过，双端待测。复跑 flutter test --no-pub tools/tree_scene/fidelity_live_outline_test.dart tools/tree_scene/fidelity_review_app_test.dart。live-depth-v18 下 branch-depth.png 左旧右新。branch-front.json 为 0a2606a 旧绘制顺序反例，branch-visibility.json 为新结果，列为章号、与不透明底图重叠的实体枝像素、全透明处可见实体枝像素、与指定层序差异、超出枝遮罩的变化数。独立包 build/qa/fidelity-execution-baseline/live-review/G1-live-depth-v18.apk。

@@ -1,3 +1,4 @@
+import 'dart:typed_data' show Float64List;
 import 'dart:io';
 import 'dart:convert';
 import 'dart:ui' as ui;
@@ -54,6 +55,7 @@ void main() {
       () => IllustratedArtAsset.load(
         '$root/tree_soil.json',
         loadReadingDetail: true,
+        matureLayers: layout['matureReferenceVisibleLayers'],
         readingViewport: size,
         cameraBounds: tree.ellipse,
         read: (p) async => ByteData.sublistView(await File(p).readAsBytes()),
@@ -89,6 +91,82 @@ void main() {
               ))
               .load(),
     );
+    // 同一根枝的每个像素只能取自前绘或后绘，分界处不能漏画或重复叠加。
+    await tester.runAsync(() async {
+      final rows = <List<int>>[];
+      for (final step in [0, 1, 2, 3, 4]) {
+        final g = step / 4;
+        final port = tree.branch(500).portAt(g);
+        Future<ByteData> sample(int order) async {
+          final rec = PictureRecorder();
+          final c = Canvas(rec)..scale(2);
+          void branch(Canvas canvas) {
+            twigs.draw(canvas, [500], extent: 500 + g);
+          }
+
+          late Float64List matrix;
+          art.drawReading(
+            c,
+            size,
+            chapterPort: port,
+            onlyAssigned: true,
+            drawBehindTree: (canvas) {
+              if (order == 0) branch(canvas);
+              if (order == 2) {
+                matrix = canvas.getTransform();
+              }
+            },
+            drawBranches: order == 1 ? (canvas, _) => branch(canvas) : null,
+          );
+          if (order == 2) {
+            c.scale(.5);
+            c.transform(matrix);
+            branch(c);
+          }
+          final pic = rec.endRecording();
+          final img = await pic.toImage(860, 1678);
+          pic.dispose();
+          final data = (await img.toByteData())!;
+          img.dispose();
+          return data;
+        }
+
+        final back = await sample(0),
+            split = await sample(1),
+            front = await sample(2);
+        var above = 0, below = 0, seams = 0, rounded = 0;
+        for (var i = 0; i < back.lengthInBytes; i += 4) {
+          final a = back.getUint32(i),
+              b = split.getUint32(i),
+              c = front.getUint32(i);
+          if (b != a && b != c) {
+            // 前绘对照经过 getTransform 回读，单独记录 RGB 量化误差，alpha 必须完全一致。
+            if (split.getUint8(i + 3) != front.getUint8(i + 3) ||
+                [0, 1, 2].any(
+                  (k) =>
+                      (split.getUint8(i + k) - front.getUint8(i + k)).abs() > 2,
+                )) {
+              seams++;
+            } else {
+              rounded++;
+            }
+          } else if (a != c) {
+            if (b == a) {
+              below++;
+            } else {
+              above++;
+            }
+          }
+        }
+        rows.add([step, above, below, rounded, seams]);
+      }
+      await File('build/qa/rear-growth.json').writeAsString(jsonEncode(rows));
+      for (final row in rows) {
+        expect(row.last, 0, reason: row.toString());
+      }
+      expect(rows.last[1], greaterThan(0));
+      expect(rows.last[2], greaterThan(0));
+    });
     final groundY =
         jsonDecode(
               File('$root/tree_soil.json').readAsStringSync(),
@@ -676,6 +754,13 @@ void main() {
         final baseRec = PictureRecorder(), maskRec = PictureRecorder();
         final branchCanvas = Canvas(maskRec);
         late Map<String, Offset> joints;
+        Path? rear;
+        final polygon = Path()
+          ..addPolygon([
+            for (final xy
+                in layout['matureReferenceVisibleLayers']['visibleSource']['rear-crown'])
+              Offset(xy[0].toDouble(), xy[1].toDouble()),
+          ], true);
         art.drawReading(
           Canvas(baseRec),
           size,
@@ -685,6 +770,8 @@ void main() {
           titles: current.titles,
           activePlaques: current.activePlaques,
           drawBranches: (target, ports) {
+            if (rear != null) return;
+            rear = polygon.transform(target.getTransform());
             joints = ports;
             branchCanvas.transform(target.getTransform());
             current.drawBranches!(branchCanvas, ports);
@@ -725,19 +812,26 @@ void main() {
         final base = await pixels(basePic);
         final mask = await pixels(maskRec.endRecording());
         final actual = await pixels(fullRec.endRecording());
-        var hidden = 0, visible = 0, overdraw = 0, escaped = 0;
+        var hidden = 0, visible = 0, overdraw = 0, escaped = 0, exposed = 0;
         for (var i = 0; i < base.lengthInBytes; i += 4) {
           final alpha = mask.getUint8(i + 3);
           final opaque = base.getUint8(i + 3) == 255;
           if (opaque && alpha >= 128) hidden++;
-          if (expected.getUint32(i) != actual.getUint32(i)) overdraw++;
+          if (expected.getUint32(i) != actual.getUint32(i)) {
+            final p = Offset((i ~/ 4) % 430 + .5, i ~/ 1720 + .5);
+            if (rear!.contains(p)) {
+              exposed++;
+            } else {
+              overdraw++;
+            }
+          }
           if (base.getUint32(i) == actual.getUint32(i)) continue;
           if (alpha == 0) escaped++;
           if (alpha >= 128 && base.getUint8(i + 3) == 0) visible++;
         }
-        visibility.add([number, hidden, visible, overdraw, escaped]);
+        visibility.add([number, hidden, visible, overdraw, escaped, exposed]);
       });
-      if ([1, 5, 10, 11, 100, 1000].contains(number)) {
+      if ([1, 5, 10, 11, 100, 501, 1000].contains(number)) {
         await tester.runAsync(() async {
           final img = await pic.toImage(430, 839);
           final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
@@ -824,6 +918,7 @@ void main() {
       expect(row[4], 0, reason: row.toString());
     }
     expect(visibility.any((row) => row[2] > 0), isTrue);
+    expect(visibility.singleWhere((r) => r.first == 501).last, greaterThan(0));
     File('build/qa/scale-window.json').writeAsStringSync(
       jsonEncode({
         'chapters': snapshot.length,
