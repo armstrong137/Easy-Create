@@ -108,6 +108,25 @@ void main() {
       ));
     }
     expect(tiles, hasLength(9));
+    // 直接读取原图与九张高清页，裸树和四牌共用该对照。调用方已隔离树层。
+    void drawSource(Canvas c) {
+      c.drawImage(
+        master,
+        Offset.zero,
+        Paint()..filterQuality = FilterQuality.high,
+      );
+      for (final (image, rect) in tiles) {
+        c.drawImageRect(
+          image,
+          Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+          rect,
+          Paint()
+            ..blendMode = BlendMode.srcATop
+            ..filterQuality = FilterQuality.low,
+        );
+      }
+    }
+
     final report = <String, Object>{};
     Future<void> check(String key, Size size, int dpr, double? zoom) async {
       final w = (size.width * dpr).round(), h = (size.height * dpr).round();
@@ -123,26 +142,7 @@ void main() {
         } else if (mode == 'source-detail') {
           if (camera != null) c.transform(camera!);
           c.saveLayer(Offset.zero & art.canvas, Paint());
-          c.drawImage(
-            master,
-            Offset.zero,
-            Paint()..filterQuality = FilterQuality.high,
-          );
-          for (final (image, rect) in tiles) {
-            c.drawImageRect(
-              image,
-              Rect.fromLTWH(
-                0,
-                0,
-                image.width.toDouble(),
-                image.height.toDouble(),
-              ),
-              rect,
-              Paint()
-                ..blendMode = BlendMode.srcATop
-                ..filterQuality = FilterQuality.low,
-            );
-          }
+          drawSource(c);
           c.restore();
         } else if (mode != 'master' && mode != 'layers') {
           c.scale(dpr.toDouble());
@@ -155,9 +155,19 @@ void main() {
           final seats = art.drawReading(
             c,
             size,
-            drawCurrentTree: mode == 'transparent-support'
-                ? (age: 1.0, ports: const <String, Offset>{}, draw: (_) {})
-                : null,
+            drawCurrentTree: switch (mode) {
+              'transparent-support' => (
+                age: 1.0,
+                ports: const <String, Offset>{},
+                draw: (Canvas _) {},
+              ),
+              'direct' || 'transparent-direct' => (
+                age: 1.0,
+                ports: const <String, Offset>{},
+                draw: drawSource,
+              ),
+              _ => null,
+            },
             overview: zoom!,
             chapterPort: canopy.port(9),
             showDetail:
@@ -395,6 +405,11 @@ void main() {
         // 根颈实木处接头渐入，往框身方向保留原画金纹。
         expect(peak(588), lessThan(64));
         expect(peak(610), greaterThan(160));
+      }
+      // 第十章四牌使用相同挂点、托枝和纸窗，只有树体改由原页直绘。
+      if (zoom == 0 && dpr == 3) {
+        await render('direct');
+        await render('transparent-direct');
       }
       final sameSource = zoom == null || zoom == 0 && dpr == 3
           ? await differences('source-detail', 'runtime-detail')

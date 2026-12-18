@@ -14,6 +14,10 @@ foreach($key in $cases){
   if($key -ne 'native'){
     $pairs+=@{name='detail';a='base';b='scene'},@{name='alpha';a='transparent-base';b='transparent-scene'}
   }
+  # 同源四牌单独比较，保留开关高清补绘的全部旧项。
+  if($key -like '*-near'){
+    $pairs+=@{name='same-source';a='direct';b='scene'},@{name='same-source-alpha';a='transparent-direct';b='transparent-scene'}
+  }
   foreach($pair in $pairs){
     $id="$key-$($pair.name)"
     $limits=@()

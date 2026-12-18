@@ -1,0 +1,33 @@
+{
+  "expected": "build/qa/direct76/negative-direct.png",
+  "actual": "build/qa/direct76/negative-scene.png",
+  "expectedSize": [
+    1290,
+    2796
+  ],
+  "actualSize": [
+    1290,
+    2796
+  ],
+  "thresholds": {
+    "maxError": 2,
+    "p99Error": 1,
+    "contourError": 1
+  },
+  "meanError": 0.5997712679242772,
+  "maxError": 152,
+  "p99Error": 31,
+  "changedPixelRatio": 0.05581423073937297,
+  "internalPixelCount": 2870580,
+  "internalMaxError": 152,
+  "internalP99Error": 35,
+  "foregroundMask": "build/qa/wide-rest/430-3x-near-transparent-base.png",
+  "interiorAlpha": 248,
+  "quantizationTolerance": 1,
+  "rawContourError": null,
+  "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+  "contourError": null,
+  "contourScope": "unavailable_opaque_inputs",
+  "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+  "passed": false
+}
