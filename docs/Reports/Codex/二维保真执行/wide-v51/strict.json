@@ -1,0 +1,200 @@
+[
+  {
+    "expected": "build/qa/wide-rest/360-3x-near-base.png",
+    "actual": "build/qa/wide-rest/360-3x-near-scene.png",
+    "expectedSize": [
+      1080,
+      2400
+    ],
+    "actualSize": [
+      1080,
+      2400
+    ],
+    "thresholds": {
+      "maxError": 2,
+      "p99Error": 1,
+      "contourError": 1
+    },
+    "meanError": 1.3452173032407408,
+    "maxError": 28,
+    "p99Error": 16,
+    "changedPixelRatio": 0.48391473765432097,
+    "internalPixelCount": 2005722,
+    "internalMaxError": 28,
+    "internalP99Error": 16,
+    "foregroundMask": "build/qa/wide-rest/360-3x-near-transparent-base.png",
+    "interiorAlpha": 248,
+    "quantizationTolerance": 1,
+    "rawContourError": null,
+    "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+    "contourError": null,
+    "contourScope": "unavailable_opaque_inputs",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": false
+  },
+  {
+    "expected": "build/qa/wide-rest/360-3x-near-transparent-base.png",
+    "actual": "build/qa/wide-rest/360-3x-near-transparent-scene.png",
+    "expectedSize": [
+      1080,
+      2400
+    ],
+    "actualSize": [
+      1080,
+      2400
+    ],
+    "thresholds": {
+      "maxError": 2,
+      "p99Error": 1,
+      "contourError": 1
+    },
+    "meanError": 1.2848831018518518,
+    "maxError": 127,
+    "p99Error": 16,
+    "changedPixelRatio": 0.28630208333333335,
+    "internalPixelCount": 2005722,
+    "internalMaxError": 28,
+    "internalP99Error": 17,
+    "foregroundMask": "build/qa/wide-rest/360-3x-near-transparent-base.png",
+    "interiorAlpha": 248,
+    "quantizationTolerance": 1,
+    "rawContourError": 1,
+    "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+    "contourError": 1,
+    "contourScope": "input_alpha_boundary",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": false
+  },
+  {
+    "expected": "build/qa/wide-rest/430-3x-near-base.png",
+    "actual": "build/qa/wide-rest/430-3x-near-scene.png",
+    "expectedSize": [
+      1290,
+      2796
+    ],
+    "actualSize": [
+      1290,
+      2796
+    ],
+    "thresholds": {
+      "maxError": 2,
+      "p99Error": 1,
+      "contourError": 1
+    },
+    "meanError": 1.4130836826695945,
+    "maxError": 27,
+    "p99Error": 16,
+    "changedPixelRatio": 0.49729985250246755,
+    "internalPixelCount": 2810956,
+    "internalMaxError": 27,
+    "internalP99Error": 16,
+    "foregroundMask": "build/qa/wide-rest/430-3x-near-transparent-base.png",
+    "interiorAlpha": 248,
+    "quantizationTolerance": 1,
+    "rawContourError": null,
+    "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+    "contourError": null,
+    "contourScope": "unavailable_opaque_inputs",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": false
+  },
+  {
+    "expected": "build/qa/wide-rest/430-3x-near-transparent-base.png",
+    "actual": "build/qa/wide-rest/430-3x-near-transparent-scene.png",
+    "expectedSize": [
+      1290,
+      2796
+    ],
+    "actualSize": [
+      1290,
+      2796
+    ],
+    "thresholds": {
+      "maxError": 2,
+      "p99Error": 1,
+      "contourError": 1
+    },
+    "meanError": 1.3529013624114183,
+    "maxError": 127,
+    "p99Error": 16,
+    "changedPixelRatio": 0.29715789999001896,
+    "internalPixelCount": 2810956,
+    "internalMaxError": 27,
+    "internalP99Error": 17,
+    "foregroundMask": "build/qa/wide-rest/430-3x-near-transparent-base.png",
+    "interiorAlpha": 248,
+    "quantizationTolerance": 1,
+    "rawContourError": 1,
+    "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+    "contourError": 1,
+    "contourScope": "input_alpha_boundary",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": false
+  },
+  {
+    "expected": "build/qa/wide-rest/900-3x-near-base.png",
+    "actual": "build/qa/wide-rest/900-3x-near-scene.png",
+    "expectedSize": [
+      2700,
+      3840
+    ],
+    "actualSize": [
+      2700,
+      3840
+    ],
+    "thresholds": {
+      "maxError": 2,
+      "p99Error": 1,
+      "contourError": 1
+    },
+    "meanError": 2.0590033516589505,
+    "maxError": 29,
+    "p99Error": 17,
+    "changedPixelRatio": 0.6187740162037038,
+    "internalPixelCount": 7541959,
+    "internalMaxError": 29,
+    "internalP99Error": 17,
+    "foregroundMask": "build/qa/wide-rest/900-3x-near-transparent-base.png",
+    "interiorAlpha": 248,
+    "quantizationTolerance": 1,
+    "rawContourError": null,
+    "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+    "contourError": null,
+    "contourScope": "unavailable_opaque_inputs",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": false
+  },
+  {
+    "expected": "build/qa/wide-rest/900-3x-near-transparent-base.png",
+    "actual": "build/qa/wide-rest/900-3x-near-transparent-scene.png",
+    "expectedSize": [
+      2700,
+      3840
+    ],
+    "actualSize": [
+      2700,
+      3840
+    ],
+    "thresholds": {
+      "maxError": 2,
+      "p99Error": 1,
+      "contourError": 1
+    },
+    "meanError": 2.0198294994212964,
+    "maxError": 128,
+    "p99Error": 17,
+    "changedPixelRatio": 0.4565179398148148,
+    "internalPixelCount": 7541959,
+    "internalMaxError": 30,
+    "internalP99Error": 17,
+    "foregroundMask": "build/qa/wide-rest/900-3x-near-transparent-base.png",
+    "interiorAlpha": 248,
+    "quantizationTolerance": 1,
+    "rawContourError": 1,
+    "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+    "contourError": 1,
+    "contourScope": "input_alpha_boundary",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": false
+  }
+]
