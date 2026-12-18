@@ -173,7 +173,8 @@ void main() {
     }
     expect(covered, greaterThan(1200));
     // 分离高清页二次采样与供体纹理。按原页尺寸重采母稿，只沿用原页的覆盖遮罩。
-    const grainProbe = bool.fromEnvironment('TREE_GRAIN_PROBE');
+    const directGrain = bool.fromEnvironment('TREE_DIRECT_GRAIN');
+    const grainProbe = directGrain || bool.fromEnvironment('TREE_GRAIN_PROBE');
     const isolateSampling =
         grainProbe || bool.fromEnvironment('TREE_ISOLATE_SAMPLING');
     final controls = <(Image, Rect)>[];
@@ -222,6 +223,12 @@ void main() {
           read: (key) async {
             final n = paths.indexOf(key.split('/').last);
             if (n < 0) return read(key);
+            if (directGrain && variant == 'grain') {
+              final id = manifest['readingDetail'][n]['id'];
+              return read(
+                'build/qa/direct-grain/tree_fidelity_candidate/$id.grain.png',
+              );
+            }
             final tile = tiles[n].$1;
             final base = (await controls[n].$1.toByteData())!.buffer
                 .asUint8List();

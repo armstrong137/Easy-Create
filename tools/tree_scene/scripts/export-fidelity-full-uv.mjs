@@ -6,9 +6,10 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 import { PNG } from 'pngjs';
-import { rebaseRootDetail, alignReadingTrunk, readingTrunkDetail } from './export-fidelity-reference-layers.mjs';
+import { maskGrainOverlaps, rebaseRootDetail, alignReadingTrunk, readingTrunkDetail } from './export-fidelity-reference-layers.mjs';
 
-const wide = process.argv[3] === '--wide-chapters';
+const probeGrain = process.argv[3] === '--direct-grain';
+const wide = probeGrain || process.argv[3] === '--wide-chapters';
 const paired = wide || process.argv[3] === '--paired-support';
 if (process.argv.length !== (paired ? 4 : 3)) throw Error('请指定三龄复验工程目录');
 const output = resolve(process.argv[2]);
@@ -144,6 +145,13 @@ try {
           if (createHash('sha256').update(bytes).digest('hex') !== record.sha256) throw Error(id + ' 木纹哈希不符');
           return PNG.sync.read(bytes);
         }
+        const probes = new Map();
+        function probe(id, {width, height}) {
+          if (!probeGrain) return null;
+          const image = new PNG({width, height});
+          probes.set(id, image);
+          return image;
+        }
         // 标准清单保持原页。高清阅读的主干与两肩统一提取双侧沟槽，配准参数只适用于主干。
         for (const part of ['trunk', 'left-shoulder', 'right-shoulder']) {
           const trunk = part === 'trunk';
@@ -155,14 +163,14 @@ try {
               page.path = 'wide-' + part + '.png';
               page.sha256 = createHash('sha256').update(data).digest('hex');
               writeFileSync(join(dir, page.path), data);
-            }, tile.id, null, true);
+            }, tile.id, null, true, probe(tile.id, page));
         }
         // 只在独立高清清单中引用新页，冻结产物继续由标准清单核验。
         for (const id of ['root-neck-detail', 'mature-left-root-current-detail',
           'mature-right-root-current-detail', 'mature-lower-trunk-detail']) {
           const page = scene.pages.find(p => p.id === id);
           const tile = PNG.sync.read(readFileSync(join(dir, page.path)));
-          rebaseRootDetail(body, tile, scene.readingDetail.find(t => t.id === id).rect);
+          rebaseRootDetail(body, tile, scene.readingDetail.find(t => t.id === id).rect, probe(id, tile));
           const data = PNG.sync.write(tile);
           page.path = 'wide-' + page.path;
           page.sha256 = createHash('sha256').update(data).digest('hex');
@@ -175,7 +183,7 @@ try {
             writeFileSync(join(dir, path), data);
             scene.pages.push({id, path, width: donor.width, height: donor.height,
               sha256: createHash('sha256').update(data).digest('hex')});
-          }, id, band, true));
+          }, id, band, true, probe(id, donor)));
         }
         // 正视母稿中央分叉下部，沿两干木缘排除左侧叶丛和右侧开孔。
         addGrain('central-fork', [448,392,192,192], [955,955],
@@ -187,6 +195,15 @@ try {
         addGrain('low-right-grain', [545,720,270,180], [1342,895],
           [[0,107,180],[38,78,180],[76,64,158],[109,50,131],[150,29,105],
           [174,20,74],[203,13,56],[231,20,40],[270,0,24]]);
+        if (probeGrain) {
+          maskGrainOverlaps(scene.readingDetail.map(({id, rect}) => ({
+            rect, grain: probes.get(id),
+            original: PNG.sync.read(readFileSync(join(dir, scene.pages.find(p => p.id === id).path))),
+          })));
+        }
+        for (const [id, image] of probes) {
+          writeFileSync(join(dir, id + '.grain.png'), PNG.sync.write(image));
+        }
       }
       const studyFile = join(dir, 'tree_branches.json');
       writeFileSync(studyFile, JSON.stringify(scene));

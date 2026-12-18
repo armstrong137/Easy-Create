@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-19 03:36:36　对应提交：a365b0c1 之后的工作区状态
+> 生成时间：2026-12-19 03:43:45　对应提交：2d73ca88 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,15 +13,15 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     359
-  Nodes:     9,842
-  Edges:     32,908
-  DB Size:   43.77 MB
+  Nodes:     9,848
+  Edges:     32,944
+  DB Size:   43.84 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,140
-  constant        2,077
+  function        2,144
+  constant        2,079
   method          2,019
   import          1,592
   variable        1,020
@@ -366,14 +366,14 @@ Project Structure (359 files):
 |       |   |-- compare-fidelity-png.test.mjs (javascript, 15 symbols)
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
 |       |   |-- export-fidelity-bright-root-candidate.mjs (javascript, 43 symbols)
-|       |   |-- export-fidelity-full-uv.mjs (javascript, 62 symbols)
+|       |   |-- export-fidelity-full-uv.mjs (javascript, 65 symbols)
 |       |   |-- export-fidelity-lower-wood-detail.mjs (javascript, 14 symbols)
 |       |   |-- export-fidelity-mature-side-roots.mjs (javascript, 20 symbols)
 |       |   |-- export-fidelity-middle-rear-canopy-detail.mjs (javascript, 54 symbols)
 |       |   |-- export-fidelity-middle-v3.mjs (javascript, 76 symbols)
 |       |   |-- export-fidelity-reference-candidate.mjs (javascript, 83 symbols)
-|       |   |-- export-fidelity-reference-candidate.test.mjs (javascript, 17 symbols)
-|       |   |-- export-fidelity-reference-layers.mjs (javascript, 17 symbols)
+|       |   |-- export-fidelity-reference-candidate.test.mjs (javascript, 18 symbols)
+|       |   |-- export-fidelity-reference-layers.mjs (javascript, 19 symbols)
 |       |   |-- export-fidelity-root-material-candidate.mjs (javascript, 66 symbols)
 |       |   |-- export-fidelity-root-neck-residual.mjs (javascript, 21 symbols)
 |       |   |-- export-fidelity-static-candidate.mjs (javascript, 89 symbols)

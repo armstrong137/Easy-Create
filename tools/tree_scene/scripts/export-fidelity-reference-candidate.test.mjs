@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 
-import { rebaseRootDetail, alignReadingTrunk, readingTrunkDetail, sample } from './export-fidelity-reference-layers.mjs';
+import { maskGrainOverlaps, encodeGrain, rebaseRootDetail, alignReadingTrunk, readingTrunkDetail, sample } from './export-fidelity-reference-layers.mjs';
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 
 test('从仓库源稿重建三龄静态候选', (t) => {
@@ -640,4 +640,36 @@ test('缩小前让窄高光直接透出母稿，避免暗邻色污染', () => {
   assert.equal(solid(49), 0);
   assert.equal(solid(51), 255);
   assert.equal(coverage(0)(49), 255);
+});
+
+test('木纹增量直接编码亮暗、饱和与半透明覆盖', () => {
+  for (const rgb of [[0, 40, 255], [21, 64, 90], [250, 240, 200]]) {
+    for (const delta of [[0,0,0], [12,12,12], [-14,-14,-14], [-3,5,1]]) {
+      for (const q of [0, 31, 128, 255]) {
+        const data = Buffer.alloc(4);
+        encodeGrain(data, 0, rgb, delta, q);
+        if (q === 0 || delta.every(x => !x)) assert.equal(data[3], 0);
+        for (let i = 0; i < 3; i++) {
+          const expected = Math.min(255, Math.max(0, rgb[i] + delta[i]));
+          const actual = (data[i] - rgb[i]) * data[3] / 255;
+          assert.ok(Math.abs(actual - (expected - rgb[i]) * q / 255) <= 1);
+        }
+      }
+    }
+  }
+});
+test('三页木纹按原图透过率遮挡，非重叠像素不动', () => {
+  function layer(x, width, alpha, cover) {
+    const grain = new PNG({width, height: 1}), original = new PNG({width, height: 1});
+    for (let i = 3; i < width * 4; i += 4) {
+      grain.data[i] = alpha;
+      original.data[i] = cover;
+    }
+    return {rect: [x,0,width,1], grain, original};
+  }
+  const layers = [layer(0,4,100,255), layer(1,3,55,155), layer(2,2,5,130)];
+  layers[2].original.data[7] = 255;
+  maskGrainOverlaps(layers);
+  assert.deepEqual([3,7,11,15].map(i => layers[0].grain.data[i]), [100,50,22,0]);
+  assert.deepEqual([3,7,11].map(i => layers[1].grain.data[i]), [55,28,0]);
 });

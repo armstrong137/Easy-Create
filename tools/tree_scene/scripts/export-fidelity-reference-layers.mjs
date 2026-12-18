@@ -184,7 +184,25 @@ function ridgeGain(peak, delta) {
   return peak * delta < 0 ? Math.max(0, Math.min(1, (25 - Math.abs(peak)) / 17)) : 1;
 }
 
-export function rebaseRootDetail(base, tile, [x0, y0, w, h]) {
+// 把有符号增量编码为直通 RGBA，选能容纳三通道增量的最小覆盖率。
+export function encodeGrain(data, i, rgb, delta, coverage) {
+  let opacity = 0;
+  for (let c = 0; c < 3; c++) {
+    const base = Math.max(0, Math.min(255, rgb[c]));
+    const room = delta[c] > 0 ? 255 - base : base;
+    if (room > 0) opacity = Math.max(opacity, Math.min(1, Math.abs(delta[c]) / room));
+  }
+  const alpha = Math.ceil(opacity * coverage);
+  data[i + 3] = alpha;
+  if (!alpha) return;
+  for (let c = 0; c < 3; c++) {
+    const base = Math.max(0, Math.min(255, rgb[c]));
+    const change = Math.max(-base, Math.min(255 - base, delta[c]));
+    data[i + c] = Math.round(base + change * coverage / alpha);
+  }
+}
+
+export function rebaseRootDetail(base, tile, [x0, y0, w, h], probe = null) {
   const {width, height, data} = tile;
   const xs = cubicAxis(width, x0, w, base.width);
   const ys = cubicAxis(height, y0, h, base.height);
@@ -218,6 +236,8 @@ export function rebaseRootDetail(base, tile, [x0, y0, w, h]) {
     const residual = [0, 1, 2].map(c => data[i + c] - Math.round(sample(base, sx, sy, c)));
     const delta = residual[0] * .2126 + residual[1] * .7152 + residual[2] * .0722;
     const gain = ridgeGain(peak, delta);
+    if (probe) encodeGrain(probe.data, i, colors.subarray(i, i + 3),
+      residual.map(v => gain * v), data[i + 3]);
     for (let c = 0; c < 3; c++) {
       data[i + c] = Math.min(255, Math.max(0, colors[i + c] + Math.round(gain * residual[c])));
     }
@@ -257,7 +277,7 @@ function barkWeight([r, g, b]) {
 }
 
 // 只把两份源图共有实体上的原生细纹加入阅读页。
-export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'reading-trunk-detail', woodBand = null, coherent = false) {
+export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'reading-trunk-detail', woodBand = null, coherent = false, probe = null) {
   const [x0, y0, sourceWidth, sourceHeight] = rect;
   const {width, height} = donor;
   if (width < minimumSize[0] || height < minimumSize[1]) {
@@ -351,6 +371,8 @@ export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'r
         // 窄高光集中于配准主干；两侧枝肩仍需完整木纹，避免缩小后变软。
         if (id === 'reading-trunk-detail') q *= protection.coverage;
         const grainDelta = residual * barkWeight(rgb) * protection.glow;
+        if (probe) encodeGrain(probe.data, i, rgb, [grainDelta, grainDelta, grainDelta],
+          Math.round(255 * q * q * (3 - 2 * q)));
         for (let ch = 0; ch < 3; ch++) {
           tile.data[i + ch] = Math.round(Math.min(255, Math.max(0, rgb[ch] + grainDelta)));
         }
@@ -374,4 +396,30 @@ export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'r
     (right - left) * sourceWidth / width, (bottom - top) * sourceHeight / height,
   ];
   return {id, rect, covered, contentRect};
+}
+
+// 前页改为增量后透过更多底纹。按原覆盖率与新透过率之比恢复下层的可见份额。
+export function maskGrainOverlaps(layers) {
+  for (let j = layers.length - 1; j > 0; j--) {
+    const {rect: [l,t,w,h], original, grain} = layers[j];
+    for (let i = 0; i < j; i++) {
+      const {rect: [x,y,u,v], grain: back} = layers[i];
+      if (x >= l+w || y >= t+h || x+u <= l || y+v <= t) continue;
+      for (let row = 0; row < back.height; row++) {
+        const dy = y + (row + .5) * v / back.height - t;
+        if (dy < 0 || dy >= h) continue;
+        const sy = dy * grain.height / h - .5;
+        for (let col = 0; col < back.width; col++) {
+          const k = (row * back.width + col) * 4 + 3;
+          if (!back.data[k]) continue;
+          const dx = x + (col + .5) * u / back.width - l;
+          if (dx < 0 || dx >= w) continue;
+          const sx = dx * grain.width / w - .5;
+          const cover = sample(original, sx, sy, 3);
+          const alpha = sample(grain, sx, sy, 3);
+          if (cover > alpha) back.data[k] = Math.round(back.data[k] * (255-cover) / (255-alpha));
+        }
+      }
+    }
+  }
 }
