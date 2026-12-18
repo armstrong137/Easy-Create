@@ -23,7 +23,8 @@ enum _Source {
   detail('高清'),
   master('母稿'),
   layers('分层'),
-  trunk('木干');
+  trunk('木干'),
+  slim('窄框');
 
   const _Source(this.label);
   final String label;
@@ -224,8 +225,12 @@ class _ReviewState extends State<FidelityReviewApp> {
                   if (!growing)
                     ReadingArtComparison(
                       showDetail:
-                          source == _Source.detail || source == _Source.trunk,
-                      matureCloseup: source == _Source.trunk
+                          source == _Source.detail ||
+                          source == _Source.trunk ||
+                          source == _Source.slim,
+                      supportStudy: source == _Source.slim,
+                      matureCloseup:
+                          source == _Source.trunk || source == _Source.slim
                           ? trunk?.draw
                           : null,
                       master: source == _Source.master ? reference : null,

@@ -8,6 +8,30 @@ import 'package:flutter/foundation.dart' show kIsWasm, kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show Matrix4, StringCharacters;
 
+List<String> readingTitleCells(String title, int capacity) {
+  if (capacity < 1) return [];
+  if (capacity == 3) {
+    final pair = RegExp(r'^第([0-9]{2})([章节])$').firstMatch(title);
+    if (pair != null) return ['第', pair[1]!, pair[2]!];
+  }
+  final characters = title.characters;
+  // 竖排编号不足一字一行时用纵中横排两位数字，避免相邻章节被省略成同一标题。
+  final number = RegExp(r'^第([0-9]{3,4})([章节])$').firstMatch(title);
+  final visible = number != null && title.length > capacity && capacity >= 4
+      ? [
+          '第',
+          number[1]!.substring(0, number[1]!.length - 2),
+          number[1]!.substring(number[1]!.length - 2),
+          number[2]!,
+        ]
+      : characters.take(capacity + 1).toList();
+  if (visible.length > capacity) {
+    visible.removeLast();
+    visible.last = '…';
+  }
+  return visible;
+}
+
 // 录制时画布处于树体坐标系，抗锯齿和像素核对使用实际设备投影。
 typedef ReadingBranches =
     void Function(ui.Canvas, Map<String, ui.Offset>, Float64List);
@@ -1050,8 +1074,9 @@ class IllustratedArtAsset {
   ui.Offset readingOrigin(
     ui.Size viewport,
     ui.Offset port,
-    Iterable<String> slots,
-  ) {
+    Iterable<String> slots, {
+    bool supportStudy = false,
+  }) {
     late ui.Offset result;
     drawReading(
       null,
@@ -1059,6 +1084,7 @@ class IllustratedArtAsset {
       chapterPort: port,
       onlyAssigned: true,
       titles: {for (final slot in slots) slot: slot},
+      supportStudy: supportStudy,
       drawBranches: (_, _, _) {},
       onLayout: (origin) => result = origin,
     );
@@ -2588,7 +2614,6 @@ class IllustratedArtAsset {
     double? fixedFont,
   ) {
     final region = (ui.Path()..addPolygon(bounds, true)).getBounds();
-    final characters = title.characters;
     // 全景固定四个字格，长标题保留前三个字素与省略号。
     const overviewCells = 4;
     final font =
@@ -2602,20 +2627,7 @@ class IllustratedArtAsset {
         ? overviewCells
         : (region.height * .82 / (font * 1.2)).floor();
     if (capacity < 1) return;
-    // 竖排编号不足一字一行时用纵中横排两位数字，避免相邻章节被省略成同一标题。
-    final number = RegExp(r'^第([0-9]{3,4})([章节])$').firstMatch(title);
-    final visible = number != null && title.length > capacity && capacity >= 4
-        ? [
-            '第',
-            number[1]!.substring(0, number[1]!.length - 2),
-            number[1]!.substring(number[1]!.length - 2),
-            number[2]!,
-          ]
-        : characters.take(capacity + 1).toList();
-    if (visible.length > capacity) {
-      visible.removeLast();
-      visible.last = '…';
-    }
+    final visible = readingTitleCells(title, capacity);
     var y = region.center.dy - visible.length * font * .6;
     target.save();
     target.clipPath(ui.Path()..addPolygon(window, true));

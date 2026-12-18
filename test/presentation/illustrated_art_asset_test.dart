@@ -10,6 +10,12 @@ import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('三格保留双位章节编号，宽窗和自定义标题维持原排法', () {
+    expect(readingTitleCells('第10章', 3), ['第', '10', '章']);
+    expect(readingTitleCells('第99节', 3), ['第', '99', '节']);
+    expect(readingTitleCells('第10章', 4), ['第', '1', '0', '章']);
+    expect(readingTitleCells('第10章外传', 3), ['第', '1', '…']);
+  });
   const run = bool.fromEnvironment('TREE_FIDELITY_EXPORTED_CANDIDATE');
   const directory = 'build/qa/fidelity-execution-baseline/static-art-candidate';
   test('阅读承托只为所属章牌加载并可回到全景原位', () async {

@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-19 04:38:05　对应提交：9f48a9d0 之后的工作区状态
+> 生成时间：2026-12-19 04:45:08　对应提交：ff12f8ac 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,21 +13,21 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     362
-  Nodes:     9,894
-  Edges:     33,134
-  DB Size:   44.27 MB
+  Nodes:     9,897
+  Edges:     33,169
+  DB Size:   44.41 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,156
+  function        2,157
   constant        2,082
   method          2,023
-  import          1,614
+  import          1,615
   variable        1,020
   class           578
   file            353
-  enum_member     36
+  enum_member     37
   type_alias      21
   enum            9
   namespace       2
@@ -183,7 +183,7 @@ Project Structure (362 files):
 |   |   |   `-- starfield.dart (dart, 31 symbols)
 |   |   |-- outline
 |   |   |   |-- tree_scene
-|   |   |   |   |-- illustrated_art_asset.dart (dart, 84 symbols)
+|   |   |   |   |-- illustrated_art_asset.dart (dart, 85 symbols)
 |   |   |   |   |-- illustrated_art_tree.dart (dart, 29 symbols)
 |   |   |   |   |-- illustrated_tree_camera_layout.dart (dart, 15 symbols)
 |   |   |   |   |-- illustrated_tree_growth.dart (dart, 7 symbols)
@@ -468,7 +468,7 @@ Project Structure (362 files):
 |       |-- fidelity_native_reading_detail_test.dart (dart, 23 symbols)
 |       |-- fidelity_open_trunk.dart (dart, 8 symbols)
 |       |-- fidelity_outline_reading_test.dart (dart, 20 symbols)
-|       |-- fidelity_outline_reading.dart (dart, 21 symbols)
+|       |-- fidelity_outline_reading.dart (dart, 22 symbols)
 |       |-- fidelity_paper_pixels_test.dart (dart, 21 symbols)
 |       |-- fidelity_preview.dart (dart, 29 symbols)
 |       |-- fidelity_reading_density_test.dart (dart, 17 symbols)
@@ -477,7 +477,7 @@ Project Structure (362 files):
 |       |-- fidelity_reference_detail_test.dart (dart, 11 symbols)
 |       |-- fidelity_reference_rest_test.dart (dart, 10 symbols)
 |       |-- fidelity_review_app_test.dart (dart, 53 symbols)
-|       |-- fidelity_review_app.dart (dart, 41 symbols)
+|       |-- fidelity_review_app.dart (dart, 42 symbols)
 |       |-- fidelity_review_gestures_test.dart (dart, 11 symbols)
 |       |-- fidelity_sapling_crown_test.dart (dart, 14 symbols)
 |       |-- fidelity_sapling_test.dart (dart, 17 symbols)

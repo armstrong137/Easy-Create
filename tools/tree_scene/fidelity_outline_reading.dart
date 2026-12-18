@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:novel_app/domain/entities/outline_chapter.dart';
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
 import 'fidelity_reading_probe.dart';
+import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_tree.dart'
+    show ReadingArtComparison;
 
 /// 用正式仓库的大纲快照驱动独立阅读镜头，焦点切换不改变出生记录。
 class FidelityOutlineReading extends StatefulWidget {
@@ -170,9 +172,21 @@ class FidelityOutlineReading extends StatefulWidget {
         if (branches == null || target == null) {
           return reading(null, outline.length.toDouble());
         }
+        // 镜头补间和当帧纸窗共用同一双章构图，冠层单章沿用原布局。
+        final study =
+            seats.containsKey('chapter-a') &&
+            context
+                    .dependOnInheritedWidgetOfExactType<ReadingArtComparison>()
+                    ?.supportStudy ==
+                true;
         final origin =
             asset.usesWideChapters && paired && young == null && index >= 0
-            ? asset.readingOrigin(constraints.biggest, target, seats.keys)
+            ? asset.readingOrigin(
+                constraints.biggest,
+                target,
+                seats.keys,
+                supportStudy: study,
+              )
             : null;
         // 数量仅驱动枝轴，翻页只改变镜头，纸牌仍按各自 ID 独立出生。
         return TweenAnimationBuilder<double>(

@@ -296,13 +296,16 @@ class ReadingArtComparison extends InheritedWidget {
     required this.showDetail,
     required this.master,
     this.matureCloseup,
+    this.supportStudy = false,
     required super.child,
   });
   final bool showDetail;
+  final bool supportStudy;
   final ui.Image? master;
   final void Function(Canvas)? matureCloseup;
   @override
   bool updateShouldNotify(ReadingArtComparison oldWidget) =>
+      oldWidget.supportStudy != supportStudy ||
       oldWidget.showDetail != showDetail ||
       oldWidget.master != master ||
       oldWidget.matureCloseup != matureCloseup;
@@ -403,6 +406,9 @@ class _ReadingPainter extends CustomPainter {
       size,
       view: surface.view,
       referenceTree: comparison?.master,
+      supportStudy:
+          comparison?.supportStudy == true &&
+          surface.titles.containsKey('chapter-a'),
       matureCloseup: surface.titles.containsKey('chapter-a')
           ? comparison?.matureCloseup
           : null,

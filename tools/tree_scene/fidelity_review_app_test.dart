@@ -190,7 +190,54 @@ void main() {
             await tester.pumpAndSettle();
             expect(find.text('木干'), findsOneWidget);
           }
-          final restored = await switchTo('木干', '高清');
+          final slim = await switchTo('木干', '窄框');
+          final liveSlim = current();
+          expect(
+            liveSlim.treeOrigin,
+            liveSlim.asset.readingOrigin(
+              size,
+              liveSlim.chapterPort!,
+              liveSlim.titles.keys,
+              supportStudy: true,
+            ),
+          );
+          if (size == const Size(430, 839)) {
+            await tester.tap(find.text('全景'));
+            await tester.pumpAndSettle();
+            expect(current().overview, 1);
+            await capture('窄框', filename: '窄框全景');
+            await tester.tap(find.text('返回章节'));
+            await tester.pumpAndSettle();
+            final boxes = liveSlim.asset.drawReading(
+              null,
+              size,
+              chapterPort: liveSlim.chapterPort,
+              drawBranches: (_, _, _) {},
+              supportStudy: true,
+            );
+            await tester.tapAt(boxes['section-a']!.paper.center);
+            await tester.pump(const Duration(milliseconds: 350));
+            await tester.pumpAndSettle();
+            expect(find.textContaining('第10章 · 第2节'), findsWidgets);
+            Navigator.of(tester.element(find.byType(SectionPage))).pop();
+            await tester.pumpAndSettle();
+            await tester.dragFrom(const Offset(80, 420), const Offset(0, 110));
+            await tester.pumpAndSettle();
+            expect(current().titles['chapter-b'], '第9章');
+            await tester.dragFrom(const Offset(80, 420), const Offset(0, -110));
+            await tester.pumpAndSettle();
+            expect(current().titles['chapter-b'], '第10章');
+            expect(current().titles['section-b'], '第2节');
+            expect(current().activePlaques, contains('section-b'));
+            await tester.dragFrom(
+              const Offset(335, 420),
+              const Offset(0, -110),
+            );
+            await tester.pumpAndSettle();
+            expect(current().titles, live.titles);
+          }
+          final restored = await switchTo('窄框', '高清');
+          var changedSlim = 0;
           var changedTrunk = 0;
           var changes = 0;
           for (var i = 0; i < hd.length; i++) {
@@ -200,12 +247,14 @@ void main() {
             )) {
               continue;
             }
+            if (slim[i] != trunk[i]) changedSlim++;
             if (trunk[i] != hd[i]) changedTrunk++;
             if (master[i] != layers[i]) fail('母稿与分层像素不同 $i');
             if (hd[i] != master[i]) changes++;
           }
           expect(changes, greaterThan(1000));
           expect(changedTrunk, greaterThan(10000));
+          expect(changedSlim, greaterThan(10000));
         }
 
         await compareAt(const Size(360, 800), '360-');
