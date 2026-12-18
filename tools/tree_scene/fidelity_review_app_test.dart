@@ -46,6 +46,98 @@ void main() {
     expect(find.textContaining('复验加载失败'), findsNothing);
     IllustratedReadingSurface current() =>
         tester.widget<IllustratedReadingSurface>(surface);
+    for (var n = 29; n >= 2; n--) {
+      await tester.dragFrom(const Offset(80, 420), const Offset(0, 110));
+      await tester.pumpAndSettle();
+      if (![10, 5, 2].contains(n)) continue;
+      final live = current();
+      expect(live.titles.length, 4);
+      for (final zoom in [0.0, 1.0]) {
+        final paths = <String, Path>{};
+        final rec = PictureRecorder();
+        final canvas = Canvas(rec)
+          ..scale(3)
+          ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+        final seats = live.asset.drawReading(
+          canvas,
+          size,
+          chapterPort: live.chapterPort,
+          cameraPort: live.cameraPort,
+          overview: zoom,
+          titles: live.titles,
+          onlyAssigned: true,
+          activePlaques: live.activePlaques,
+          drawBranches: live.drawBranches,
+          paperPaths: paths,
+          devicePixelRatio: 3,
+        );
+        final pic = rec.endRecording();
+        await tester.runAsync(() async {
+          final image = await pic.toImage(1290, 2517);
+          await File('build/qa/four-$n-${zoom.toInt()}.png').writeAsBytes(
+            (await image.toByteData(
+              format: ui.ImageByteFormat.png,
+            ))!.buffer.asUint8List(),
+          );
+          image.dispose();
+        });
+        pic.dispose();
+        final isolated = PictureRecorder();
+        final contacts = <String, Offset>{};
+        live.asset.drawReading(
+          Canvas(isolated)..scale(3),
+          size,
+          chapterPort: live.chapterPort,
+          cameraPort: live.cameraPort,
+          overview: zoom,
+          titles: live.titles,
+          onlyAssigned: true,
+          drawCurrentTree: (age: 1.0, ports: const {}, draw: (_) {}),
+          drawBranches: (c, ports) {
+            final m = c.getTransform();
+            for (final e in ports.entries) {
+              contacts[e.key] = Offset(
+                m[12] + m[0] * e.value.dx,
+                m[13] + m[5] * e.value.dy,
+              );
+            }
+          },
+        );
+        final frames = isolated.endRecording();
+        await tester.runAsync(() async {
+          final image = await frames.toImage(1290, 2517);
+          final data = (await image.toByteData())!;
+          image.dispose();
+          expect(contacts.length, 4);
+          for (final e in contacts.entries) {
+            final p = e.value;
+            final alpha = data.getUint8(
+              (p.dy.floor() * 1290 + p.dx.floor()) * 4 + 3,
+            );
+            if (e.key != 'chapter-b') {
+              expect(
+                alpha,
+                greaterThanOrEqualTo(200),
+                reason: [n, zoom, e.key].toString(),
+              );
+            }
+          }
+        });
+        frames.dispose();
+        for (final e in seats.entries) {
+          expect(paths[e.key]!.contains(e.value.paper.center), isTrue);
+          for (final other in seats.entries) {
+            if (other.key != e.key) {
+              expect(other.value.frame.overlaps(e.value.paper), isFalse);
+            }
+          }
+        }
+      }
+    }
+    for (var n = 2; n < 30; n++) {
+      await tester.dragFrom(const Offset(80, 420), const Offset(0, -110));
+      await tester.pumpAndSettle();
+    }
     final scene = current();
     // 使用复验包的一体式枝牌，单独实绘各席位，避免母树或另一块牌掩盖空帧。
     await tester.runAsync(() async {

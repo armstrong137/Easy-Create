@@ -21,6 +21,55 @@ void main() {
     final page = (await codec.getNextFrame()).image;
     codec.dispose();
     addTearDown(page.dispose);
+    final supportCodec = await instantiateImageCodec(
+      await File('$root/raw/plaque-support-sheet-v1.png').readAsBytes(),
+    );
+    final support = (await supportCodec.getNextFrame()).image;
+    supportCodec.dispose();
+    addTearDown(support.dispose);
+    final joined = FidelityTwigs(tree, page, supportSheet: support);
+    const neck = Offset(240, 560);
+    for (final (slot, end) in [
+      ('chapter-a', const Offset(214, 65)),
+      ('section-a', const Offset(306, 190)),
+      ('section-b', const Offset(293, 537)),
+    ]) {
+      for (final growth in [.01, .25, .5, .75, 1.0]) {
+        final mesh = joined.supportMesh(
+          neck,
+          end,
+          growth,
+          left: slot == 'chapter-a',
+        );
+        expect(minArea(mesh, mesh), greaterThan(0));
+        expect(mesh.uv.last.dx, closeTo(2172 * growth, .001));
+      }
+      final rec = PictureRecorder();
+      joined.drawSupports(Canvas(rec), {
+        'chapter-b': neck,
+        slot: end,
+      }, upperRoot: neck);
+      final pic = rec.endRecording();
+      final img = await pic.toImage(520, 640);
+      pic.dispose();
+      final pixels = (await img.toByteData())!;
+      img.dispose();
+      // 不画树干和章框，沿四邻域检查木纹实体能否从根颈走到梢端。
+      int at(Offset p) => p.dy.round() * 520 + p.dx.round();
+      final queue = <int>[at(neck)];
+      final seen = <int>{queue.first};
+      expect(pixels.getUint8(4 * queue.first + 3), greaterThanOrEqualTo(128));
+      for (var i = 0; i < queue.length; i++) {
+        final p = queue[i];
+        for (final q in [p - 1, p + 1, p - 520, p + 520]) {
+          if (q < 0 || q >= 520 * 640 || (q % 520 - p % 520).abs() > 1) {
+            continue;
+          }
+          if (pixels.getUint8(4 * q + 3) >= 128 && seen.add(q)) queue.add(q);
+        }
+      }
+      expect(seen.contains(at(end)), isTrue, reason: slot);
+    }
     final twigs = FidelityTwigs(tree, page);
     expect(twigs.chain(10), isEmpty);
     expect(twigs.chain(999), hasLength(4));

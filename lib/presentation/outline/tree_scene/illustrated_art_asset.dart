@@ -1389,9 +1389,21 @@ class IllustratedArtAsset {
         drawingTree = false;
       }
       if (pendingBranches && owner != null) {
+        ui.Offset contact(String id, _ReadingPlacement seat) {
+          final port = seat.pivot + seat.shift;
+          // 下章直接锚定母枝，另三席让接枝深入木纹，避开半透明的根颈末端。
+          final vein = byId[id]?['supportVein'];
+          if (id == 'chapter-b' || vein is! List || vein.length < 3) {
+            return port;
+          }
+          final inner = _points(
+            vein[id == 'chapter-a' ? vein.length - 2 : 1] as List,
+          ).single;
+          return port + (inner - seat.pivot) * seat.scale;
+        }
+
         drawBranches!(target, {
-          for (final e in reading!.entries)
-            e.key: e.value.pivot + e.value.shift,
+          for (final e in reading!.entries) e.key: contact(e.key, e.value),
         });
         pendingBranches = false;
       }

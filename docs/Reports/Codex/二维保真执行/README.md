@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 四牌接枝实绘
+
+独立复验 V17 沿曲线采样托枝原画，限制短枝变细。下章保持母枝地址，上章与两节接枝伸入框侧木纹。430×839 DPR3 第 2、5、10 章近景和全景共 18 个接枝端点框侧 alpha 至少 200，四窗中心命中且无其他框遮挡。三种独立托枝像素连通，五档网格无翻折。22 项回归通过。高位双枝仍显细长，整体视觉未通过，正式入口未切换，G1、A2 未过，真机待测。复跑 flutter test --no-pub tools/tree_scene/fidelity_review_app_test.dart tools/tree_scene/fidelity_twigs_test.dart。live-joints-v17 下 four-joint.png 左旧右新，four-before.png 和 four-check.png 依次为第 2、5、10 章近景及第 10 章全景。独立包 build/qa/fidelity-execution-baseline/live-review/G1-live-joints-v17.apk。
+
 ### 2026-12-18 全景原位对照
 
 独立复验 V16 实际阅读页缩到全景后直接使用原位合层，过渡中在独立树层按预乘颜色混合近景补绘和原位合层。430×932 DPR3 裸树相对母稿加接地阴影，差异像素 373695 降至 0，最大轮廓偏移 56 降至 0。三视口 DPR1/3 全景树体零差，22 项测试通过。未包含枝牌、真机或批准参考的整体视觉验收，正式入口未切换，G1、A2 未过。复跑 flutter test --no-pub tools/tree_scene/fidelity_live_rest_test.dart，使用 live-review/project 的 tree_fidelity_candidate 资源，直接合成 ground-contact.png（0,1278）与 master.png。live-rest-v16 下 before 为 44eae3f 修前实测，after 为修后结果，原始采集路径复跑会覆盖。overview-heat.png 依次为全景树体、修前和修后热图。镜头中段另验三个进度的预乘通道范围。独立包 build/qa/fidelity-execution-baseline/live-review/G1-live-rest-v16.apk。

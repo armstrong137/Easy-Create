@@ -22,6 +22,45 @@ class FidelityTwigs {
     return _mesh(tree.branch(index), progress);
   }
 
+  // 原图两处实体截面锁定根颈和梢端，沿法向弯曲，保持每个截面的木纹与透明边。
+  GrowthMesh supportMesh(
+    Offset root,
+    Offset end,
+    double growth, {
+    required bool left,
+  }) {
+    const neck = Offset(85, 287), tip = Offset(2080, 88);
+    final delta = end - root;
+    final normal = Offset(-delta.dy, delta.dx);
+    final bend = (left ? -1 : 1) * (-delta.dy / delta.distance).clamp(0.0, 1.0);
+    final uv = <Offset>[], xy = <Offset>[], indices = <int>[];
+    final girth = (210 / delta.distance).clamp(1.0, 2.8);
+    final limit = 2172 * growth;
+    final cuts = <double>[
+      0,
+      for (var i = 0; i <= 32; i++) neck.dx + (tip.dx - neck.dx) * i / 32,
+      2172,
+    ];
+    for (final cut in cuts) {
+      final x = cut.clamp(0.0, limit);
+      final t = (x - neck.dx) / (tip.dx - neck.dx);
+      final axis = neck.dy + (tip.dy - neck.dy) * t;
+      final curve = bend * t * (1 - t) * (left ? .54 - .79 * t : .28 - .72 * t);
+      final j = xy.length;
+      for (final y in [0.0, 386.0]) {
+        uv.add(Offset(x, y));
+        xy.add(
+          root +
+              delta * t +
+              normal * (curve + girth * (y - axis) / (tip.dx - neck.dx)),
+        );
+      }
+      if (j > 0) indices.addAll([j - 2, j, j + 1, j - 2, j + 1, j - 1]);
+      if (cut >= limit) break;
+    }
+    return GrowthMesh(uv, xy, indices);
+  }
+
   // 节牌由本章实体挂点伸出，沿成熟木轴取样。
   void drawSupports(
     Canvas canvas,
@@ -48,23 +87,8 @@ class FidelityTwigs {
       final delta = end - root;
       if (delta.distance < .001) continue;
       if (supportSheet case final sheet?) {
-        // 上半幅的根颈与梢端取自实体像素，保留原比例和木纹。
-        const neck = Offset(85, 287), tip = Offset(2080, 88);
-        const source = Rect.fromLTWH(0, 0, 2172, 386);
-        final scale = delta.distance / (tip - neck).distance;
-        canvas.save();
-        canvas.translate(root.dx, root.dy);
-        canvas.rotate(delta.direction - (tip - neck).direction);
-        canvas.scale(scale);
-        canvas.translate(-neck.dx, -neck.dy);
-        final band = Rect.fromLTWH(0, 0, source.width * growth, source.height);
-        canvas.drawImageRect(
-          sheet,
-          band,
-          band,
-          Paint()..filterQuality = FilterQuality.high,
-        );
-        canvas.restore();
+        final mesh = supportMesh(root, end, growth, left: slot == 'chapter-a');
+        mesh.draw(canvas, sheet);
         continue;
       }
       final side = Offset(-delta.dy, delta.dx);
