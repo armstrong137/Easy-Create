@@ -1,0 +1,29 @@
+{
+  "expected": "build/qa/rest-master.png",
+  "actual": "build/qa/rest-live.png",
+  "expectedSize": [
+    1290,
+    2796
+  ],
+  "actualSize": [
+    1290,
+    2796
+  ],
+  "thresholds": {
+    "maxError": 2,
+    "p99Error": 1,
+    "contourError": 1
+  },
+  "meanError": 2.436758769449158,
+  "maxError": 255,
+  "p99Error": 248,
+  "changedPixelRatio": 0.10360731277239911,
+  "interiorAlpha": 254,
+  "quantizationTolerance": 1,
+  "rawContourError": 56,
+  "colorThresholdScope": "whole_image",
+  "contourError": 56,
+  "contourScope": "input_alpha_boundary",
+  "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+  "passed": false
+}

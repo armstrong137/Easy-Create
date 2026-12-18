@@ -1227,7 +1227,8 @@ class IllustratedArtAsset {
       devicePixelRatio: devicePixelRatio,
       drawBranches: drawBranches,
       readingFont: 19 / projection,
-      showDetail: showDetail,
+      showDetail: showDetail && overview < 1,
+      overview: overview,
       showRootGlow: showRootGlow,
       debugOverlay: debugOverlay,
     );
@@ -1263,6 +1264,7 @@ class IllustratedArtAsset {
     void Function(ui.Canvas, Map<String, ui.Offset>)? drawBranches,
     double? readingFont,
     bool showDetail = false,
+    double overview = 0,
     bool showRootGlow = false,
     bool debugOverlay = false,
   }) {
@@ -1366,6 +1368,22 @@ class IllustratedArtAsset {
               }
             }
           }
+        }
+        // 缩回全景时在独立树层内按预乘颜色加权，避免两次叠画加深半透明叶缘。
+        if (overview > 0 && rest != null) {
+          final alpha = (255 * overview).round();
+          target.drawColor(
+            ui.Color.fromARGB(alpha, 0, 0, 0),
+            ui.BlendMode.dstOut,
+          );
+          target.drawImage(
+            rest,
+            ui.Offset.zero,
+            ui.Paint()
+              ..filterQuality = ui.FilterQuality.high
+              ..color = ui.Color.fromARGB(alpha, 255, 255, 255)
+              ..blendMode = ui.BlendMode.plus,
+          );
         }
         target.restore();
         drawingTree = false;

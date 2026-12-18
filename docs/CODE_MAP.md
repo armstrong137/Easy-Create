@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 19:57:42　对应提交：d51802f 之后的工作区状态
+> 生成时间：2026-12-18 20:01:49　对应提交：44eae3f 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     351
-  Nodes:     9,584
-  Edges:     31,649
+  Files:     352
+  Nodes:     9,593
+  Edges:     31,670
   DB Size:   41.98 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,054
+  function        2,056
   constant        2,020
   method          2,000
-  import          1,522
+  import          1,528
   variable        1,010
   class           574
-  file            342
+  file            343
   enum_member     32
   type_alias      20
   enum            8
   namespace       2
 
 Files by Language:
-  dart            171
+  dart            172
   javascript      123
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (351 files):
+Project Structure (352 files):
 
 |-- .agents
 |   `-- skills
@@ -453,6 +453,7 @@ Project Structure (351 files):
 |       |-- fidelity_live_outline.dart (dart, 23 symbols)
 |       |-- fidelity_live_preview_test.dart (dart, 10 symbols)
 |       |-- fidelity_live_preview.dart (dart, 25 symbols)
+|       |-- fidelity_live_rest_test.dart (dart, 10 symbols)
 |       |-- fidelity_mesh_occlusion_test.dart (dart, 17 symbols)
 |       |-- fidelity_native_reading_detail_test.dart (dart, 23 symbols)
 |       |-- fidelity_outline_reading_test.dart (dart, 20 symbols)

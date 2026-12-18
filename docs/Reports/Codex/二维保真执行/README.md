@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 全景原位对照
+
+独立复验 V16 实际阅读页缩到全景后直接使用原位合层，过渡中在独立树层按预乘颜色混合近景补绘和原位合层。430×932 DPR3 裸树相对母稿加接地阴影，差异像素 373695 降至 0，最大轮廓偏移 56 降至 0。三视口 DPR1/3 全景树体零差，22 项测试通过。未包含枝牌、真机或批准参考的整体视觉验收，正式入口未切换，G1、A2 未过。复跑 flutter test --no-pub tools/tree_scene/fidelity_live_rest_test.dart，使用 live-review/project 的 tree_fidelity_candidate 资源，直接合成 ground-contact.png（0,1278）与 master.png。live-rest-v16 下 before 为 44eae3f 修前实测，after 为修后结果，原始采集路径复跑会覆盖。overview-heat.png 依次为全景树体、修前和修后热图。镜头中段另验三个进度的预乘通道范围。独立包 build/qa/fidelity-execution-baseline/live-review/G1-live-rest-v16.apk。
+
 ### 2026-12-18 双章近景地线与全景边界
 
 独立复验 V15 双章优先使用顶部安全区外的余量，再围绕下章挂点调整树体投影，保持纸窗和字号。近景缩小上限暂取 20%。四视口 36 组全景母稿均在画内，22 组近景满足地线下 16 像素，14 组高位窗口未满足。第五章成熟过渡 49 次采样地线合格，21 项测试通过。正式入口未切换，G1、A2 未过，双端真机待测。复跑 flutter test --no-pub tools/tree_scene/fidelity_live_outline_test.dart tools/tree_scene/fidelity_review_app_test.dart。trunk-ground.json 每行依次为宽、高、下章编号、近景地线、全景地线。ground-trunk.png 为第 1、5、10 章，ground-after.png 和 ground-track.json 为第五章成熟过程，32ms 相邻纸窗中心最大单轴变化 1.91 逻辑像素。build/qa/fidelity-execution-baseline/live-review/G1-live-ground-v15.apk 的摘要见 live-ground-v15-verified.json。
