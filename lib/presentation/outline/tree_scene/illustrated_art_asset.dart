@@ -308,12 +308,23 @@ ui.Rect _detailRect(Map<String, dynamic> tile, {bool content = false}) {
     height,
   ] = ((content ? tile['contentRect'] ?? tile['rect'] : tile['rect']) as List)
       .cast<num>();
-  return ui.Rect.fromLTWH(
+  final rect = ui.Rect.fromLTWH(
     x.toDouble(),
     y.toDouble(),
     width.toDouble(),
     height.toDouble(),
   );
+  // 疏枝后绘的纹理与前景开口各有边界，任一可见都需保留此层。
+  if ((content ? tile['crownCut'] : null) case final List cut) {
+    return rect.expandToInclude(_crownPath(cut).getBounds());
+  }
+  return rect;
+}
+
+ui.Path _crownPath(List cut) {
+  return ui.Path()..addPolygon([
+    for (final point in cut) IllustratedArtAsset._points(point as List).single,
+  ], true);
 }
 
 /// 静态候选专用加载器，复用每页解码图像。
@@ -1016,10 +1027,7 @@ class IllustratedArtAsset {
           final cut = tile['crownCut'] as List?;
           if (cut != null) {
             // 在树体独立层开出枝间空隙，前方枝肩遮住新枝根部。
-            final path = ui.Path()
-              ..addPolygon([
-                for (final point in cut) _points(point as List).single,
-              ], true);
+            final path = _crownPath(cut);
             target.drawPath(path, ui.Paint()..blendMode = ui.BlendMode.clear);
           }
           target.drawImageRect(

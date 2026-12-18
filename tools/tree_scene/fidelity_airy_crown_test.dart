@@ -7,9 +7,32 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  const root =
+      'build/qa/fidelity-execution-baseline/paired-review/project/tree_fidelity_candidate';
+  test('疏枝纹理在屏外而遮挡仍可见时保留该层', () async {
+    const file = '$root/tree_airy.json';
+    final scene = jsonDecode(await File(file).readAsString());
+    final right = (scene['readingDetail'] as List).singleWhere(
+      (p) => p['id'] == 'mature-right-airy-v1',
+    );
+    right['rect'] = [820, 335, 266, 266];
+    final loaded = <String>[];
+    final asset = await IllustratedArtAsset.load(
+      file,
+      readingViewport: const Size(360, 744),
+      loadReadingDetail: true,
+      read: (path) async {
+        if (path == file) {
+          return ByteData.sublistView(utf8.encode(jsonEncode(scene)));
+        }
+        loaded.add(path);
+        return ByteData.sublistView(await File(path).readAsBytes());
+      },
+    );
+    addTearDown(asset.dispose);
+    expect(loaded, contains('$root/mature-right-airy-v1.png'));
+  });
   test('成熟双冠原位疏枝搭接', () async {
-    const root =
-        'build/qa/fidelity-execution-baseline/paired-review/project/tree_fidelity_candidate';
     Future<Image> load(String path) async {
       final codec = await instantiateImageCodec(await File(path).readAsBytes());
       final image = (await codec.getNextFrame()).image;
@@ -61,8 +84,10 @@ void main() {
       const Size(360, 744),
       const Size(430, 839),
       const Size(900, 1280),
+      const Size(756, 369),
     ]) {
       late Rect region, rightRegion;
+      late List<Offset> join;
       final windows = <String, Path>{};
       Future<ByteData> render(bool replace, {bool reduced = false}) async {
         final art = await IllustratedArtAsset.load(
@@ -86,6 +111,19 @@ void main() {
           size,
           paperPaths: windows,
           drawBehindTree: (c) {
+            final matrix = c.getTransform();
+            join = [
+              for (final point in const [
+                Offset(666, 570),
+                Offset(670, 561),
+                Offset(675, 554),
+                Offset(680, 548),
+                Offset(690, 542),
+                Offset(700, 535),
+                Offset(706, 532),
+              ])
+                point * matrix[0] + Offset(matrix[12], matrix[13]),
+            ];
             expect(c.getTransform()[0] * 425, lessThanOrEqualTo(airy.width));
             expect(
               c.getTransform()[0] * rightWidth,
@@ -103,7 +141,7 @@ void main() {
           },
           activePlaques: const {'chapter-b', 'section-b'},
         );
-        expect(seats.length, 4);
+        expect(seats.length, size.width > size.height ? 2 : 4);
         final picture = recorder.endRecording();
         final shot = await picture.toImage(
           (size.width * 3).round(),
@@ -123,6 +161,21 @@ void main() {
       }
 
       final before = await render(false), after = await render(true);
+      // 宽屏完整露出接头，沿木肩到新枝的中心线检查连续实体。
+      if (size.width == 900) {
+        final stride = (size.width * 3).round();
+        for (var j = 1; j < join.length; j++) {
+          final steps = (join[j] - join[j - 1]).distance.ceil();
+          for (var k = 0; k <= steps; k++) {
+            final p = Offset.lerp(join[j - 1], join[j], k / steps)!;
+            expect(windows.values.any((w) => w.contains(p / 3)), isFalse);
+            final alpha = after.getUint8(
+              (p.dy.floor() * stride + p.dx.floor()) * 4 + 3,
+            );
+            expect(alpha, greaterThanOrEqualTo(230), reason: '木肩接缝 $p');
+          }
+        }
+      }
       final reduced = await render(true, reduced: true);
       var samples = 0, directEnergy = 0, reducedEnergy = 0;
       for (var i = 4; i < after.lengthInBytes; i += 4) {
