@@ -47,6 +47,64 @@ void main() {
     IllustratedReadingSurface current() =>
         tester.widget<IllustratedReadingSurface>(surface);
     final scene = current();
+    // 使用复验包的一体式枝牌，单独实绘各席位，避免母树或另一块牌掩盖空帧。
+    await tester.runAsync(() async {
+      final strip = PictureRecorder();
+      final grid = Canvas(strip)
+        ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+      const slots = ['chapter-a', 'chapter-b', 'section-a', 'section-b'];
+      const stages = [0.0, .25, .65, .8, 1.0];
+      for (final slot in slots) {
+        var previous = -1;
+        for (final g in stages) {
+          final rec = PictureRecorder();
+          final paths = <String, Path>{};
+          final seats = scene.asset.drawReading(
+            Canvas(rec),
+            size,
+            titles: {slot: '夜航'},
+            onlyAssigned: true,
+            paperPaths: paths,
+            growthProgress: {slot: g},
+            drawCurrentTree: (age: 1.0, ports: const {}, draw: (_) {}),
+          );
+          final pic = rec.endRecording();
+          final img = await pic.toImage(430, 839);
+          pic.dispose();
+          final bytes = (await img.toByteData())!;
+          var area = 0;
+          for (var i = 3; i < bytes.lengthInBytes; i += 4) {
+            if (bytes.getUint8(i) >= 128) area++;
+          }
+          if (g == 0) expect(area, 0);
+          expect(area, greaterThan(previous), reason: '$slot 进度 $g 可见像素');
+          previous = area;
+          expect(paths.containsKey(slot), g > .65);
+          final center = seats[slot]!.frame.center;
+          grid.drawImageRect(
+            img,
+            Rect.fromCenter(center: center, width: 200, height: 260),
+            Rect.fromLTWH(
+              stages.indexOf(g) * 200.0,
+              slots.indexOf(slot) * 260.0,
+              200,
+              260,
+            ),
+            Paint(),
+          );
+          img.dispose();
+        }
+      }
+      final pic = strip.endRecording();
+      final img = await pic.toImage(1000, 1040);
+      pic.dispose();
+      final png = (await img.toByteData(format: ui.ImageByteFormat.png))!;
+      await File(
+        'build/qa/live-plaque-birth.png',
+      ).writeAsBytes(png.buffer.asUint8List());
+      img.dispose();
+    });
+
     expect(scene.titles, {
       'chapter-b': '第30章',
       'section-a': '第2节',
@@ -87,6 +145,78 @@ void main() {
     await tester.tap(find.text('返回章节'));
     await tester.pumpAndSettle();
     expect(current().titles['chapter-b'], '夜航');
+    // 成熟树不改变章数，实际新增一节并沿同一条时间轴复验。
+    final chapterPort = current().chapterPort;
+    await tester.tap(find.text('新增节'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    final states = <int>{};
+    final sequence = PictureRecorder();
+    final timeline = Canvas(sequence)
+      ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+    var elapsed = 0;
+    for (final ms in [0, 350, 910, 1120, 1400]) {
+      if (ms != 0) await tester.pump(Duration(milliseconds: ms - elapsed));
+      elapsed = ms;
+      final frame = current();
+      expect(frame.chapterPort, chapterPort);
+      expect(frame.progress['chapter-b'], 1);
+      expect(frame.titles['section-a'], '第3节');
+      final recorder = PictureRecorder();
+      final paths = <String, Path>{};
+      final slots = frame.asset.drawReading(
+        Canvas(recorder),
+        size,
+        chapterPort: frame.chapterPort,
+        cameraPort: frame.cameraPort,
+        drawBranches: frame.drawBranches,
+        activePlaques: frame.activePlaques,
+        titles: frame.titles,
+        onlyAssigned: true,
+        growthProgress: frame.progress,
+        paperPaths: paths,
+      );
+      final picture = recorder.endRecording();
+      timeline.save();
+      timeline.translate(states.length * 430.0, 0);
+      timeline.clipRect(Offset.zero & size);
+      timeline.drawPicture(picture);
+      timeline.restore();
+      final hash = await tester.runAsync(() async {
+        final image = await picture.toImage(430, 839);
+        final bytes = (await image.toByteData())!;
+        image.dispose();
+        return Object.hashAll(bytes.buffer.asUint8List());
+      });
+      picture.dispose();
+      states.add(hash!);
+      final paper = slots['section-b']!.paper;
+      expect(paths.containsKey('section-b'), ms > 910, reason: '$ms 毫秒纸窗');
+      if (ms > 910) {
+        expect(
+          paths['section-b']!.contains(
+            paper.bottomCenter - const Offset(0, 20),
+          ),
+          isTrue,
+        );
+        expect(
+          paths['section-b']!.contains(paper.topCenter + const Offset(0, 20)),
+          ms == 1400,
+        );
+      }
+    }
+    expect(states, hasLength(5));
+    final sequencePic = sequence.endRecording();
+    await tester.runAsync(() async {
+      final film = await sequencePic.toImage(2150, 839);
+      final png = (await film.toByteData(format: ui.ImageByteFormat.png))!;
+      await File(
+        'build/qa/chapter30-section-birth.png',
+      ).writeAsBytes(png.buffer.asUint8List());
+      film.dispose();
+    });
+    sequencePic.dispose();
+    await tester.pumpAndSettle();
     await tester.tap(find.text('新增章'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));

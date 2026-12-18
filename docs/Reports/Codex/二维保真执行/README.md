@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 一体式托枝出生与成熟树新增节
+
+独立复验 V11 修复一体式枝牌前 65% 无托枝的问题。IllustratedArtAsset 用 supportVein 接框点划分托枝和框身，托枝固定在母枝挂点伸展，纸窗与热区随后同步展开，标题在完成后显示。正式入口未切换，G2、A2 未通过，双端真机待测。此前分离式枝牌测试未覆盖复验包。新回归先在 chapter-a 进度 .25 复现 0 可见像素。运行 flutter test --no-pub tools/tree_scene/fidelity_review_app_test.dart 重采。live-plaque-birth.png 依次为上下章牌及上下节牌，列为 0、25%、65%、80%、100%，隔离母树后各行像素面积严格递增。chapter30-section-birth.png 取内存库第 30 章新增第 4 节后的组件参数，按 0、350、910、1120、1400 毫秒重绘，检测章挂点、像素差异和纸窗上下命中。9 项相关回归及静态分析通过。live-review/G1-live-birth-v11.apk 与同名 -source.zip 核验见 live-birth-v11-verified.json。未证明正式数据持久化、全龄实体接合与真机性能。
+
 ### 2026-12-18 幼龄托枝和纹理采样
 
 独立复验 V10b 让下章牌托枝随幼干粗度收束，接头局部暖色随树龄减退至 .42。沿轴细分修正尖角。阅读组件按设备像素比与绘制倍率选原图或预滤波层，只有独立复验入口准备该层。正式入口未切换，A2 未过，双端真机待测。运行 flutter test --no-pub tools/tree_scene/fidelity_review_app_test.dart 复测。wood-3-v10.png 为同一首章 DPR3 局部，左旧网格与成年材质，右细分与幼龄材质。young-joint.png 为低密度前后对照。reading-sampling.json 记录细分后两处 15×15 均值亮度差从 78.11 到 32.38，以及首章区域对四倍重绘面积均值的平均通道误差从 5.12 降到 2.63。预滤波仅在投影不超过纹理尺寸时使用，四张额外 RGBA 页约 1.5 MiB，释放随图集。9 项回归与静态分析通过，未测设备开销。live-review/G1-live-wood-v10b.apk 与同名 -source.zip 为本轮复验版，签名和归档核验见 live-wood-v10b-verified.json。旧 V10 包缺少尖角修复，不用于复验。局部亮度改善仍有木纹风格差异。

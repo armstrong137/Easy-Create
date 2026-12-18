@@ -19,6 +19,7 @@ typedef _ReadingPlacement = ({
   ui.Offset shift,
   double support,
   ui.Rect? reveal,
+  ui.Offset? joint,
 });
 
 enum FidelityReadingView { lowerPair, upperChapter, upperSection }
@@ -268,6 +269,7 @@ _manifestReading(
         id: (
           support: 1,
           reveal: null,
+          joint: null,
           pivot: pivots[id]!,
           scale: scales[id]! / projection,
           shift: anchors[id]! - pivots[id]!,
@@ -1035,17 +1037,30 @@ class IllustratedArtAsset {
       }
       final progress = growthProgress[id] ?? 1.0;
       final fraction = ((progress - .65) / .35).clamp(0.0, 1.0);
+      // 一体式框的托枝与纸窗共用纹理，从托枝接框处向上展开。
+      ui.Offset? joint;
+      if (progress < 1 && plaque['branchStudy'] == true) {
+        final patch = _patches.singleWhere(
+          (p) => p['id'] == plaque['framePatchId'],
+        );
+        if (patch['supportVein'] case final List vein) {
+          final tip = plaque['side'] == 'left' ? vein.first : vein.last;
+          joint = _points(tip as List).single;
+        }
+      }
+      final base = joint?.dy ?? frame.bottom;
       final reveal = progress >= 1
           ? null
           : ui.Rect.fromLTRB(
               frame.left,
-              frame.bottom - frame.height * fraction,
+              base - (base - frame.top) * fraction,
               frame.right,
-              frame.bottom,
+              base + (frame.bottom - base) * fraction,
             );
       placements[id] = (
         support: (progress / .65).clamp(0.0, 1.0),
         reveal: reveal,
+        joint: joint,
         pivot: pivot,
         scale: scale,
         shift: screenShift / projection,
@@ -1287,6 +1302,7 @@ class IllustratedArtAsset {
       final placement = reading?[owner];
       if (reading != null && owner != null && placement == null) continue;
       if (!includePlaques && owner != null) continue;
+      if (placement?.support == 0) continue;
       var xy = _points(patch['restXY'] as List);
       if (patch['supportAxis'] case final List axis when placement != null) {
         final [root, tip] = _points(axis);
@@ -1298,7 +1314,7 @@ class IllustratedArtAsset {
                 (_points(point).single - placement.pivot) * placement.scale,
           _ => tip + placement.shift,
         };
-        if (placement.support == 0) continue;
+
         final after = (end - root) * placement.support;
         final square = before.distanceSquared;
         final real = (after.dx * before.dx + after.dy * before.dy) / square;
@@ -1478,9 +1494,30 @@ class IllustratedArtAsset {
         final pivot = placement.pivot;
         final moved = pivot + placement.shift;
         target.translate(moved.dx, moved.dy);
-        target.scale(placement.scale);
-        target.translate(-pivot.dx, -pivot.dy);
-        if (placement.reveal case final clip?) target.clipRect(clip);
+        if (placement.joint case final tip? when plaque != null) {
+          // 缩放原生托枝时保持根部不动，完成后保留整枝，仅展开框身。
+          target.scale(placement.scale * placement.support);
+          target.translate(-pivot.dx, -pivot.dy);
+          final left = plaque['side'] == 'left';
+          final bounds = ui.Rect.fromPoints(xy[0], xy[2]);
+          final branch = ui.Rect.fromLTRB(
+            left ? tip.dx : bounds.left,
+            bounds.top,
+            left ? bounds.right : tip.dx,
+            bounds.bottom,
+          );
+          final radius = (tip - pivot).distance * (left ? .22 : .14);
+          target.clipPath(
+            ui.Path()
+              ..addRect(branch)
+              ..addOval(ui.Rect.fromCircle(center: tip, radius: radius))
+              ..addRect(placement.reveal!),
+          );
+        } else {
+          target.scale(placement.scale);
+          target.translate(-pivot.dx, -pivot.dy);
+          if (placement.reveal case final clip?) target.clipRect(clip);
+        }
       }
       final clip = patch['frameClip'] as Map?;
       if (clip != null) {
