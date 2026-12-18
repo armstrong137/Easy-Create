@@ -134,14 +134,18 @@ try {
         // 只在独立疏冠清单中定义两侧冠层遮挡，原位和承托基线不改动。
         const source = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
         const records = JSON.parse(readFileSync(new URL('manifest.json', source))).sources;
-        function addCrown(id, x, y, span, crownCut) {
+        function addReadingPage(id) {
           const record = records.find(p => p.id === id);
           const bytes = readFileSync(new URL(record.path, source));
-          if (createHash('sha256').update(bytes).digest('hex') !== record.sha256) throw Error('疏冠源稿哈希不符');
+          if (createHash('sha256').update(bytes).digest('hex') !== record.sha256) throw Error('阅读源稿哈希不符');
           const {width, height} = PNG.sync.read(bytes);
           const path = id + '.png';
           writeFileSync(join(dir, path), bytes);
           scene.pages.push({id, path, width, height, sha256: record.sha256});
+          return {width, height, record};
+        }
+        function addCrown(id, x, y, span, crownCut) {
+          const {width, height, record} = addReadingPage(id);
           scene.readingDetail.push({id, rect: [x, y, span, span * height / width],
             covered: record.alpha.total - record.alpha.zeroPixels, crownCut});
         }
@@ -157,6 +161,14 @@ try {
         const airyFile = join(dir, 'tree_airy.json');
         writeFileSync(airyFile, JSON.stringify(scene));
         auditFidelityArt(airyFile);
+        // 只取地表周围的有效带，等比投影到地线内，保留疏冠原清单。
+        const soil = 'mature-ground-soil-v1';
+        const {width, record} = addReadingPage(soil);
+        scene.readingDetail.push({id: soil, rect: [178, 1280, 580, 208 * 580 / width],
+          soilSource: [0, 264, width, 208], covered: record.alpha.solidAtLeast240Pixels});
+        const soilFile = join(dir, 'tree_soil.json');
+        writeFileSync(soilFile, JSON.stringify(scene));
+        auditFidelityArt(soilFile);
       }
     }
   }

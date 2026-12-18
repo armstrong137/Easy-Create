@@ -87,6 +87,7 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
   late String? _comparison = widget.comparison;
   bool _branches = false;
   bool _airy = false;
+  bool _soil = false;
 
   Future<void> _selectShot() async {
     final shot =
@@ -109,6 +110,7 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
                     setState(() {
                       _branches = !_branches;
                       _airy = false;
+                      _soil = false;
                       _view = FidelityReadingView.lowerPair;
                       _comparison = null;
                     });
@@ -121,10 +123,22 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
                     Navigator.pop(context);
                     setState(() {
                       _airy = !_airy;
+                      _soil = false;
                       _comparison = null;
                     });
                   },
                   child: Text(_airy ? '恢复原冠' : '双冠疏枝对照'),
+                ),
+              if (_airy)
+                SimpleDialogOption(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    setState(() {
+                      _soil = !_soil;
+                      _comparison = null;
+                    });
+                  },
+                  child: Text(_soil ? '恢复双冠' : '根盘碎土对照'),
                 ),
               if (widget.bundledMasters)
                 for (final (mode, label) in [
@@ -182,6 +196,7 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
     setState(() {
       _branches = shot.branches;
       if (!_branches) _airy = false;
+      if (!_airy) _soil = false;
       _age = shot.age;
       _view = shot.view;
       _background = shot.background;
@@ -190,7 +205,9 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
 
   @override
   Widget build(BuildContext context) {
-    final file = _airy
+    final file = _soil
+        ? 'tree_soil.json'
+        : _airy
         ? 'tree_airy.json'
         : _branches
         ? 'tree_branches.json'

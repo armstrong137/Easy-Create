@@ -86,12 +86,20 @@ void main() {
       const Size(900, 1280),
       const Size(756, 369),
     ]) {
-      late Rect region, rightRegion;
+      late Rect region, rightRegion, ground;
       late List<Offset> join;
       final windows = <String, Path>{};
-      Future<ByteData> render(bool replace, {bool reduced = false}) async {
+      Future<ByteData> render(
+        bool replace, {
+        bool reduced = false,
+        bool soil = false,
+      }) async {
         final art = await IllustratedArtAsset.load(
-          replace ? file : '$root/tree_branches.json',
+          soil
+              ? '$root/tree_soil.json'
+              : replace
+              ? file
+              : '$root/tree_branches.json',
           readingViewport: size,
           loadReadingDetail: true,
           read: (path) async {
@@ -112,6 +120,12 @@ void main() {
           paperPaths: windows,
           drawBehindTree: (c) {
             final matrix = c.getTransform();
+            ground =
+                (Path()..addRect(const Rect.fromLTRB(178, 1280, 758, 1336)))
+                    .transform(matrix)
+                    .getBounds()
+                    .inflate(3);
+            expect(matrix[0] * 580, lessThanOrEqualTo(2172));
             join = [
               for (final point in const [
                 Offset(666, 570),
@@ -152,7 +166,7 @@ void main() {
         if (!reduced) {
           final bytes = await shot.toByteData(format: ImageByteFormat.png);
           await File(
-            'build/qa/airy-${size.width.toInt()}-$replace.png',
+            'build/qa/airy-${size.width.toInt()}-${soil ? "soil" : replace}.png',
           ).writeAsBytes(bytes!.buffer.asUint8List());
         }
         final pixels = await shot.toByteData();
@@ -161,6 +175,21 @@ void main() {
       }
 
       final before = await render(false), after = await render(true);
+      final earthy = await render(true, soil: true);
+      var changed = 0;
+      final width = (size.width * 3).round();
+      for (var i = 0; i < after.lengthInBytes; i += 4) {
+        if (after.getUint32(i) == earthy.getUint32(i)) continue;
+        final point = Offset((i ~/ 4) % width + .5, (i ~/ 4) ~/ width + .5);
+        if (!ground.contains(point) ||
+            point.dy >= (size.height - 8) * 3 ||
+            windows.values.any((w) => w.contains(point / 3))) {
+          fail('地表越界 $point');
+        }
+        changed++;
+      }
+      stdout.writeln('$size 碎土变化 $changed');
+      expect(changed, size.width > size.height ? equals(0) : greaterThan(0));
       // 宽屏完整露出接头，沿木肩到新枝的中心线检查连续实体。
       if (size.width == 900) {
         final stride = (size.width * 3).round();
@@ -227,5 +256,5 @@ void main() {
       expect(clear, greaterThan(added));
       expect(rightClear, greaterThan(rightAdded));
     }
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }

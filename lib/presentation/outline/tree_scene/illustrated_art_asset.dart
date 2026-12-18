@@ -1024,6 +1024,21 @@ class IllustratedArtAsset {
       if (drawingTree && owner != null) {
         for (final tile in _readingDetail) {
           final image = _pages[tile['id']]!;
+          if (tile['soilSource'] case final List band) {
+            final [x, y, w, h] = band.cast<num>();
+            target.drawImageRect(
+              image,
+              ui.Rect.fromLTWH(
+                x.toDouble(),
+                y.toDouble(),
+                w.toDouble(),
+                h.toDouble(),
+              ),
+              _detailRect(tile),
+              ui.Paint()..filterQuality = ui.FilterQuality.high,
+            );
+            continue;
+          }
           final cut = tile['crownCut'] as List?;
           if (cut != null) {
             // 在树体独立层开出枝间空隙，前方枝肩遮住新枝根部。

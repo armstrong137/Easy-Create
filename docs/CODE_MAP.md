@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 17:57:44　对应提交：6138dfa 之后的工作区状态
+> 生成时间：2026-12-18 18:03:51　对应提交：a897288 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,15 +13,15 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     343
-  Nodes:     9,394
-  Edges:     30,775
-  DB Size:   40.57 MB
+  Nodes:     9,397
+  Edges:     30,786
+  DB Size:   40.61 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  constant        2,016
-  function        2,014
+  constant        2,018
+  function        2,015
   method          1,972
   import          1,423
   variable        1,010
@@ -357,7 +357,7 @@ Project Structure (343 files):
 |       |   |-- compare-fidelity-png.test.mjs (javascript, 15 symbols)
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
 |       |   |-- export-fidelity-bright-root-candidate.mjs (javascript, 43 symbols)
-|       |   |-- export-fidelity-full-uv.mjs (javascript, 45 symbols)
+|       |   |-- export-fidelity-full-uv.mjs (javascript, 48 symbols)
 |       |   |-- export-fidelity-lower-wood-detail.mjs (javascript, 14 symbols)
 |       |   |-- export-fidelity-mature-side-roots.mjs (javascript, 20 symbols)
 |       |   |-- export-fidelity-middle-rear-canopy-detail.mjs (javascript, 54 symbols)
