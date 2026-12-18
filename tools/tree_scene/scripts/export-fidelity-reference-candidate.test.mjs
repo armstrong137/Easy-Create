@@ -267,7 +267,17 @@ test('双牌按席位分配长短承托，保留两块原生高清框和纸窗',
     const art = JSON.parse(readFileSync(file));
     for (const [id, page] of [['chapter-a', 'left'], ['chapter-b', 'lower-left']]) {
       const plaque = art.plaques.find(p => p.id === id);
-      assert.equal(art.patches.find(p => p.id === plaque.framePatchId).pageId, page);
+      const patch = art.patches.find(p => p.id === plaque.framePatchId);
+      assert.equal(patch.pageId, page);
+      const [start, end] = patch.supportFade;
+      for (const axis of [0, 1]) {
+        assert.ok(start[axis] < plaque.framePort[axis]);
+        assert.ok(end[axis] > plaque.framePort[axis]);
+      }
+      if (age === 'mature' && id === 'chapter-a') {
+        assert.deepEqual(plaque.framePort, [398, 555]);
+        assert.ok(plaque.readingPort[0] > 420);
+      }
       assert.ok(plaque.readingRingWidth / .2 >= 540);
     }
   }

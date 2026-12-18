@@ -85,6 +85,25 @@ void main() {
     for (final age in ['middle', 'candidate']) {
       final manifest = manifestFor(age);
       final data = jsonDecode(await File(manifest).readAsString());
+      if (paired) {
+        for (final plaque in data['plaques']) {
+          if (plaque['side'] != 'left') continue;
+          final patch = (data['patches'] as List).singleWhere(
+            (p) => p['id'] == plaque['framePatchId'],
+          );
+          final fade = patch['supportFade'];
+          final port = plaque['framePort'];
+          // 收尾区不得进入纸窗，也不能完全抹掉挂点。
+          final paper = (data['patches'] as List).singleWhere(
+            (p) => p['id'] == plaque['paperPatchId'],
+          );
+          final xy = paper['restXY'];
+          for (var k = 0; k < xy.length; k += 2) {
+            expect(xy[k] + xy[k + 1], lessThan(fade[0][0] + fade[0][1]));
+          }
+          expect(port[0] + port[1], lessThan(fade[1][0] + fade[1][1]));
+        }
+      }
       final pages = {for (final page in data['pages']) page['path']: page};
       final papers = {
         for (final plaque in data['plaques'])

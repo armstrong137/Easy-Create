@@ -205,8 +205,15 @@ for (const {age, sourceId, ports: registeredPorts} of candidates) {
     patch(paperId, 'paper', frame.hole.map(transform), paperUv, frame.paperIndices, port);
     patch(id, i === 0 && upperPage ? upperPage.id : frame.page ?? frame.side,
       frame.ring.map(transform), frame.ring, frame.ringIndices, port);
+    // 在源图坐标沿树皮走向收住托枝末端，纸窗和框身仍采样原图。
+    if (paired && i < 2) {
+      patches.at(-1).supportFade = (i === 0
+        ? [[913, 1263], [1019, 1369]]
+        : [[798, 1413], [837, 1452]]).map(transform);
+    }
     plaques.push({id, side: frame.side, framePatchId: id, paperPatchId: paperId, supportPortId: port,
-      framePort: [x, y], readingPort: registeredPorts[id].reading,
+      framePort: [x, y], readingPort: paired && age === 'mature' && i === 0
+        ? [435, 565] : registeredPorts[id].reading,
       readingBounds: [l, t, r - l, b - t], readingRingWidth: frame.ringWidth * .2,
       textBindings: frame.bindings, paperBindings: frame.bindings});
   }

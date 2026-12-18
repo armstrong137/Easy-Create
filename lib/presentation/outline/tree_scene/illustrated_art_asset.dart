@@ -1003,11 +1003,30 @@ class IllustratedArtAsset {
           );
         target.clipPath(outside);
       }
+      final fade = patch['supportFade'] as List?;
+      if (fade != null) {
+        // 单独合成章框，避免末端遮罩擦除下方的树皮和纸面。
+        target.saveLayer(ui.Rect.fromPoints(xy[0], xy[2]), ui.Paint());
+      }
       target.drawVertices(
         mesh,
         ui.BlendMode.srcOver,
         ui.Paint()..shader = shader,
       );
+      if (fade != null) {
+        final mask = ui.Gradient.linear(
+          _points(fade.first as List).single,
+          _points(fade.last as List).single,
+          const [ui.Color(0xFFFFFFFF), ui.Color(0x00FFFFFF)],
+        );
+        target.drawPaint(
+          ui.Paint()
+            ..blendMode = ui.BlendMode.dstIn
+            ..shader = mask,
+        );
+        mask.dispose();
+        target.restore();
+      }
       mesh.dispose();
       shader.dispose();
       if (plaque != null) {

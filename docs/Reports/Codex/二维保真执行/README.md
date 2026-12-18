@@ -1805,3 +1805,9 @@ build/qa/late/unfold.mp4 为 301 帧实绘，220-check.jpg 左旧右新，roll.j
 1. 在项目根执行 ./tools/tree_scene/scripts/stage-fidelity-full-uv.ps1 -PairedSupport。新目录 build/qa/fidelity-execution-baseline/paired-review/project。运行 node --test tools/tree_scene/scripts/export-fidelity-reference-candidate.test.mjs，9 项通过。
 2. 执行 flutter test --no-pub --dart-define=PAIRED_SUPPORT=true tools/tree_scene/fidelity_paper_pixels_test.dart tools/tree_scene/fidelity_full_uv_test.dart，3 项通过。中龄和成熟双牌按实绘框边界与源环宽换算，360、430 宽分别为 151.2、180。横屏另查留边和纸窗高，未按竖屏宽度签收。48 窗无框内残留、纸面孔洞、树体遮盖和文字越界。27 组原位零差，阅读补绘轮廓最多差 1 像素。全库及保真合并回归 406 通过、11 跳过、原实时路径及旧成熟图安全边两项失败。
 3. 新工程按三龄静态复验开关执行 release 构建。paired-review/G1-paired.apk 调试签名 v2、39 个打包文件核验通过，G1-paired-source.zip 核对 88 文件，哈希见同目录 verified.json。iOS 未编译，双端真机待测。下一步核对成熟接头前景遮挡和上章底托粗度，保留新纸窗与下章框宽。未通过整体视觉。
+
+### 2026-12-18 双牌托枝末端复验
+
+1. 沿用上一节的 -PairedSupport 导出及两条测试命令。成熟上章阅读挂点从 (398,555) 调整到 (435,565)，全景未动。先试曲线硬裁，430 宽 DPR3 原尺寸裁片 build/qa/hard-tip.png 可见斜切边，已弃用。当前双章框只在独立图层内按 supportFade 两端点收淡。用 build/qa/paired-full-uv/candidate-430-upperChapter-detail.png 的 (790,1570) 起 500×400 区域复查，见 build/qa/upper-tip.png。仍需处理底托粗度和木纹走向。
+2. 导出 9 项、Flutter 专项 3 项通过，检查两龄收尾范围不入纸窗。48 窗框内残留、孔洞、遮盖和文字越界均为零，27 组 rest 零差，alpha 最多差 1。全库与保真合跑 406 通过、11 跳过，旧实时 3D 路径与成熟树安全边测试仍失败，见 build/qa/join-suite.log。
+3. 同目录 paired-review/G1-join.apk 为独立调试签名的 release 候选，v2 签名及 39 项资源校验通过。G1-join-source.zip 核验 88 文件。哈希在 join-verified.json。旧 paired 包未覆盖。真机待测，重点测 saveLayer 成本、母干过渡及横屏接头。iOS 未编译。
