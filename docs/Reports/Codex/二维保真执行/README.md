@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 连续挂点和生长中阅读
+
+独立复验 V9 上排挂点先跟随幼苗 UV，再交接到中龄分叉。左右托枝可在幼干交接，框体仍与对侧整枝检查间距。270 帧 1047 个挂点中心 alpha 不足 200 的样本由 44 降到 0。正式入口未切换，A2 未过，双端真机待测。运行 flutter test --no-pub tools/tree_scene/fidelity_review_app_test.dart 复测，port-track-v9.json 为 [帧号,席位,x,y,中心 alpha,9×9 内 alpha≥200 数量]。第 30 至 299 帧按帧号/300 取树龄，最低 247 与 73/81，见 port-track-summary.json。430×839 从第 60 帧起逐帧核对四牌布局可用性，阅读内新增第二章与首节，点击展开中的纸窗核对实际 SectionPage ID。early-ports-v9.png 为前四节点。9 项相关回归与静态分析通过。live-review/G1-live-ports-v9.apk 及同名 -source.zip 核验见 live-ports-v9-verified.json。透明度不区分叶片和木体，托枝与幼干粗细色差、其他视口的全程接合仍需复核。
+
 ### 2026-12-18 幼苗木轴收束与节牌挂点
 
 独立复验 V8 在幼苗收束时沿木心截面移动，增加三个中间姿态，分开校准上下节牌挂点。树龄 .40 上枝检查区的旧层外露从 1162 降到 20 像素。第 1 至 9 个节点的可用挂点通过透明度回归。正式入口未切换，A2 未过，双端真机待测。wood-compare.png 左旧右新，固定第 4 节点阅读镜头，单独比较木轴修正。early-preview-v8.png 含节牌校准。wood-leakage-v8.json 从 .390 到 .420 每 .001 记录母稿区域 (360,300,320,500) 幼苗 alpha≥128 且中龄 alpha<128 的像素数。运行 flutter test --no-pub tools/tree_scene/fidelity_sapling_test.dart tools/tree_scene/fidelity_review_app_test.dart 可复查两层和 32 个可用挂点中心 alpha≥200。9 项相关回归及静态分析通过。live-review/G1-live-joints-v8.apk 与同名 -source.zip 核验见 live-joints-v8-verified.json。单点有覆盖不保证整段托枝接入木体，需继续查节点间连续接合及托枝色差。

@@ -57,8 +57,8 @@ class BookGrowth {
     const upperSection = [
       540,
       540,
-      554,
-      506,
+      542,
+      542,
       545,
       550,
       556,
@@ -71,15 +71,51 @@ class BookGrowth {
     final i = step.floor().clamp(0, 9);
     double axis(List<int> x) => x[i] + (x[i + 1] - x[i]) * (step - i);
     final x = axis(lower), shoulder = axis(upper);
+    // 上排随幼苗同一 UV 顶点上移，待中龄分叉展开后再交给新木轴。
+    final seedPose = age <= .18 ? seedlingPose(age) : null;
+    final sapling = age > .18 && age < .3 ? tree.early.at(age) : null;
+    Offset upperPort(double sourceX, Offset end) {
+      if (age >= .3) return end;
+      final uv = Offset(sourceX, 300);
+      final Offset point;
+      if (seedPose != null) {
+        point =
+            const Offset(544, 1325) +
+            (seedPose.project(uv) - const Offset(523.5, 1316)) *
+                (810 / 1222 * 1088 / 1254);
+      } else {
+        final mesh = sapling!.young;
+        point = mesh.positions[mesh.uv.indexOf(uv)];
+      }
+      return Offset.lerp(point, end, ((age - .27) / .03).clamp(0.0, 1.0))!;
+    }
+
+    // 幼干前两次弯曲的峰值在节点中间。
+    double bend(double peak) => (1 - (age - peak).abs() / .05).clamp(0.0, 1.0);
     final width =
         ((age - .2) / .2).clamp(0.0, 1.0) * ((1 - age) / .2).clamp(0.0, 1.0);
     return (
-      draw: (canvas) => tree.draw(canvas, age, seed, middle, branch, master),
+      draw: (canvas) {
+        if (sapling != null) {
+          sapling.draw(canvas, seed, middle);
+        } else {
+          tree.draw(canvas, age, seed, middle, branch, master);
+        }
+      },
       ports: {
         'chapter-b': Offset(x - 35 * width, 1000),
-        'section-b': Offset(axis(lowerSection), 975),
-        'chapter-a': Offset(shoulder, 535),
-        'section-a': Offset(axis(upperSection), 555),
+        'section-b': Offset(
+          axis(lowerSection) + 7 * bend(.15) - 6 * bend(.25),
+          975,
+        ),
+        'chapter-a': upperPort(490, Offset(shoulder, 535)),
+        'section-a': upperPort(
+          575,
+          Offset(
+            axis(upperSection),
+            555 + 63 * ((.4 - age) / .05).clamp(0.0, 1.0),
+          ),
+        ),
       },
     );
   }

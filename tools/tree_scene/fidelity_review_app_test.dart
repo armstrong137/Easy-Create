@@ -156,41 +156,96 @@ void main() {
                 as BookGrowthPainter)
             .assets;
     await tester.runAsync(() async {
-      for (var count = 1; count < 10; count++) {
-        final tree = pages.reading(count / 10);
+      final rows = <List<Object>>[];
+      for (var tick = 30; tick < 300; tick++) {
+        final tree = pages.reading(tick / 300);
+        if (tick >= 60) {
+          expect(
+            scene.asset.hasFourReadingSeats(size, currentTree: tree),
+            isTrue,
+            reason: '第 $tick 帧双章丢失',
+          );
+        }
         final rec = PictureRecorder();
-        tree.draw(Canvas(rec));
+        tree.draw(Canvas(rec)..translate(-360, -500));
         final picture = rec.endRecording();
-        final image = await picture.toImage(1088, 1446);
+        final image = await picture.toImage(320, 550);
         picture.dispose();
         final bytes = (await image.toByteData())!;
         image.dispose();
         for (final entry in tree.ports.entries) {
-          // 一章才能新增节，两节才能占用上节牌。
-          if (count < 2 && entry.key != 'chapter-b') continue;
-          if (count < 3 && entry.key == 'section-a') continue;
+          if (tick <= 30 && entry.key != 'chapter-b') continue;
+          if (tick <= 60 && entry.key == 'section-a') continue;
           final p = entry.value;
-          final alpha = bytes.getUint8(
-            (p.dy.round() * 1088 + p.dx.round()) * 4 + 3,
-          );
-          expect(
-            alpha,
-            greaterThanOrEqualTo(200),
-            reason: '节点 $count 挂点 ${entry.key}',
-          );
+          int alpha(int x, int y) =>
+              bytes.getUint8(((y - 500) * 320 + x - 360) * 4 + 3);
+          final x = p.dx.round(), y = p.dy.round();
+          var hits = 0;
+          for (var u = x - 4; u <= x + 4; u++) {
+            for (var v = y - 4; v <= y + 4; v++) {
+              if (alpha(u, v) >= 200) hits++;
+            }
+          }
+          final reason = '第 $tick 帧 ${entry.key}';
+          expect(alpha(x, y), greaterThanOrEqualTo(200), reason: reason);
+          expect(hits, greaterThanOrEqualTo(70), reason: reason);
+          rows.add([tick, entry.key, x, y, alpha(x, y), hits]);
         }
       }
+      await File('build/qa/port-track.json').writeAsString(jsonEncode(rows));
     });
     for (var i = 1; i <= 10; i++) {
+      if (i == 3 || i == 4) {
+        await tester.tap(find.text('进入阅读'));
+        await tester.pumpAndSettle();
+      }
       await tester.tap(find.text(i.isOdd ? '新增章' : '新增节'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 16));
       await tester.pump(const Duration(milliseconds: 700));
-      expect(find.text('树龄 ${i * 10 - 5}%'), findsOneWidget);
+      if (i == 3 || i == 4) {
+        final moving = current();
+        final slot = i == 3 ? 'chapter-b' : 'section-b';
+        expect(moving.progress[slot], closeTo(.5, .03));
+        if (i == 3) {
+          expect(moving.titles['chapter-a'], '第1章');
+        }
+        final actual = moving.drawCurrentTree!.ports[slot]!;
+        final expected = pages.reading((i - .5) / 10).ports[slot]!;
+        expect((actual - expected).distance, lessThan(2));
+        if (i == 4) {
+          await tester.pump(const Duration(milliseconds: 550));
+          final live = current();
+          final record = PictureRecorder();
+          final seats = live.asset.drawReading(
+            Canvas(record),
+            size,
+            titles: live.titles,
+            onlyAssigned: true,
+            drawCurrentTree: live.drawCurrentTree,
+            growthProgress: live.progress,
+          );
+          record.endRecording().dispose();
+          final assigned = tester
+              .widget<FidelityReadingProbe>(find.byType(FidelityReadingProbe))
+              .labelIds[slot];
+          await tester.tapAt(seats[slot]!.paper.center);
+          await tester.pump(const Duration(milliseconds: 350));
+          await tester.pumpAndSettle();
+          final page = tester.widget<SectionPage>(find.byType(SectionPage));
+          expect('section:${page.sectionId}', assigned);
+          Navigator.of(tester.element(find.byType(SectionPage))).pop();
+        }
+        await tester.pumpAndSettle();
+        expect(current().progress[slot], 1);
+        await tester.tap(find.text('返回生长'));
+      } else {
+        expect(find.text('树龄 ${i * 10 - 5}%'), findsOneWidget);
+      }
       await tester.pumpAndSettle();
       expect(find.text('树龄 ${i * 10}%'), findsOneWidget);
       capture(i);
-      if (i == 1 || i == 2 || i == 4 || i == 7) {
+      if (i == 1 || i == 2 || i == 3 || i == 4 || i == 7) {
         await tester.tap(find.text('进入阅读'));
         await tester.pumpAndSettle();
         expect(current().titles['chapter-b'], '第${(i + 1) ~/ 2}章');

@@ -223,7 +223,33 @@ _manifestReading(
     }
     final placed = frames(projection).toList();
     for (var i = 0; i < placed.length; i++) {
-      if (placed.take(i).any(placed[i].inflate(4).overlaps)) return null;
+      for (var j = 0; j < i; j++) {
+        if (!placed[i].inflate(4).overlaps(placed[j])) continue;
+        // 幼干两侧的托枝根部允许在树皮内交接，框体与对侧整枝仍需留出间距。
+        final a = visible.elementAt(i), b = visible.elementAt(j);
+        if (currentPorts == null ||
+            a['side'] == b['side'] ||
+            a['branchStudy'] != true ||
+            b['branchStudy'] != true) {
+          return null;
+        }
+        ui.Rect ring(int k, Map<String, dynamic> plaque) {
+          final r = placed[k];
+          final width =
+              (plaque['readingRingWidth'] as num) * scales[plaque['id']]!;
+          return ui.Rect.fromLTWH(
+            plaque['side'] == 'left' ? r.left : r.right - width,
+            r.top,
+            width.toDouble(),
+            r.height,
+          );
+        }
+
+        if (ring(i, a).inflate(4).overlaps(placed[j]) ||
+            ring(j, b).inflate(4).overlaps(placed[i])) {
+          return null;
+        }
+      }
     }
   }
   var origin = viewport.center(ui.Offset.zero) - frame.center;

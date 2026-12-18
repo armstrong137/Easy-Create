@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 19:11:17　对应提交：959abaa 之后的工作区状态
+> 生成时间：2026-12-18 19:19:51　对应提交：759a2b2 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,14 +13,14 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     351
-  Nodes:     9,561
-  Edges:     31,465
+  Nodes:     9,565
+  Edges:     31,499
   DB Size:   41.98 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,042
+  function        2,046
   constant        2,020
   method          1,993
   import          1,519
@@ -175,7 +175,7 @@ Project Structure (351 files):
 |   |   |   `-- starfield.dart (dart, 31 symbols)
 |   |   |-- outline
 |   |   |   |-- tree_scene
-|   |   |   |   |-- illustrated_art_asset.dart (dart, 60 symbols)
+|   |   |   |   |-- illustrated_art_asset.dart (dart, 62 symbols)
 |   |   |   |   |-- illustrated_art_tree.dart (dart, 27 symbols)
 |   |   |   |   |-- illustrated_tree_camera_layout.dart (dart, 15 symbols)
 |   |   |   |   |-- illustrated_tree_growth.dart (dart, 7 symbols)
@@ -429,7 +429,7 @@ Project Structure (351 files):
 |       |   |-- startup-diagnostics.test.js (javascript, 4 symbols)
 |       |   `-- tree-growth.test.js (javascript, 5 symbols)
 |       |-- fidelity_airy_crown_test.dart (dart, 22 symbols)
-|       |-- fidelity_book_growth.dart (dart, 23 symbols)
+|       |-- fidelity_book_growth.dart (dart, 27 symbols)
 |       |-- fidelity_bough_test.dart (dart, 13 symbols)
 |       |-- fidelity_bough.dart (dart, 27 symbols)
 |       |-- fidelity_bridge_test.dart (dart, 11 symbols)
@@ -463,7 +463,7 @@ Project Structure (351 files):
 |       |-- fidelity_reading_probe.dart (dart, 10 symbols)
 |       |-- fidelity_reference_detail_test.dart (dart, 11 symbols)
 |       |-- fidelity_reference_rest_test.dart (dart, 10 symbols)
-|       |-- fidelity_review_app_test.dart (dart, 18 symbols)
+|       |-- fidelity_review_app_test.dart (dart, 20 symbols)
 |       |-- fidelity_review_app.dart (dart, 29 symbols)
 |       |-- fidelity_review_gestures_test.dart (dart, 11 symbols)
 |       |-- fidelity_sapling_crown_test.dart (dart, 14 symbols)

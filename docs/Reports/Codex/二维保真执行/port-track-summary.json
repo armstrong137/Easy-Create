@@ -1,0 +1,30 @@
+{
+  "chapter-b": {
+    "samples": 270,
+    "v8CenterFailures": 0,
+    "v8AreaFailures": 0,
+    "v9MinAlpha": 251,
+    "v9MinArea": 80
+  },
+  "section-b": {
+    "samples": 269,
+    "v8CenterFailures": 0,
+    "v8AreaFailures": 24,
+    "v9MinAlpha": 250,
+    "v9MinArea": 73
+  },
+  "chapter-a": {
+    "samples": 269,
+    "v8CenterFailures": 31,
+    "v8AreaFailures": 33,
+    "v9MinAlpha": 247,
+    "v9MinArea": 79
+  },
+  "section-a": {
+    "samples": 239,
+    "v8CenterFailures": 13,
+    "v8AreaFailures": 23,
+    "v9MinAlpha": 247,
+    "v9MinArea": 73
+  }
+}
