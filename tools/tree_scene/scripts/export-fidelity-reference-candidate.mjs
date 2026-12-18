@@ -111,11 +111,13 @@ function frameGeometry(bytes, [seedX, seedY]) {
   return {width, height, bounds, ringWidth: ringRight - ringLeft, hole, ring, ringIndices, paperIndices, bindings};
 }
 
+const paired = process.argv.includes('--paired-support');
 const frames = [
-  process.argv.includes('--long-support')
+  paired || process.argv.includes('--long-support')
     ? {side: 'left', bytes: input('chapter-long-support-v1'), seed: [340, 507], join: [970, 1320]}
     : {side: 'left', bytes: input('chapter-compact-support-v1'), seed: [504, 687], join: [1022, 1040]},
   {side: 'right', bytes: input('section-compact-support-v1'), seed: [698, 673], join: [153, 1016]},
+  ...(paired ? [{side: 'left', page: 'lower-left', bytes: input('chapter-paired-support-v1'), seed: [450, 700], join: [815, 1430]}] : []),
 ].map(frame => ({...frame, ...frameGeometry(frame.bytes, frame.seed)}));
 function fadeUpperSupport(frame) {
   const image = PNG.sync.read(frame.bytes);
@@ -185,13 +187,13 @@ for (const {age, sourceId, ports: registeredPorts} of candidates) {
   const body = page('master', master), sheet = page('paper', paperBytes);
   const box = rect(body.width, body.height);
   patch('master', 'master', box, box, quad);
-  for (const frame of frames) page(frame.side, frame.bytes);
+  for (const frame of frames) page(frame.page ?? frame.side, frame.bytes);
   const upperPage = upperJoinFade && age === 'mature'
     ? page('left-upper-fade', fadeUpperSupport(frames[0]))
     : null;
 
   for (const [i, id] of plaqueIds.entries()) {
-    const frame = frames[i < 2 ? 0 : 1], [x, y] = registeredPorts[id].overview, [jx, jy] = frame.join;
+    const frame = frames[paired && i === 1 ? 2 : i < 2 ? 0 : 1], [x, y] = registeredPorts[id].overview, [jx, jy] = frame.join;
     const port = id + '-mother-port', u = x / body.width, v = y / body.height;
     ports.push({id: port, patchId: 'master', widthPx: 13, triangle: u >= v ? 0 : 1,
       barycentric: u >= v ? [1 - u, u - v, v] : [1 - v, u, v - u]});
@@ -201,7 +203,7 @@ for (const {age, sourceId, ports: registeredPorts} of candidates) {
     const paperId = id + '-paper';
     const paperUv = frame.hole.map(([a, b]) => [a / frame.width * sheet.width, b / frame.height * sheet.height]);
     patch(paperId, 'paper', frame.hole.map(transform), paperUv, frame.paperIndices, port);
-    patch(id, i === 0 && upperPage ? upperPage.id : frame.side,
+    patch(id, i === 0 && upperPage ? upperPage.id : frame.page ?? frame.side,
       frame.ring.map(transform), frame.ring, frame.ringIndices, port);
     plaques.push({id, side: frame.side, framePatchId: id, paperPatchId: paperId, supportPortId: port,
       framePort: [x, y], readingPort: registeredPorts[id].reading,

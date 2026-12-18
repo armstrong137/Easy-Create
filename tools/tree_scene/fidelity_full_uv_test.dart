@@ -9,10 +9,13 @@ import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test('三龄复验包实际全景与同镜头对照，三种阅读镜头分别统计补绘', () async {
-    const root =
-        'build/qa/fidelity-execution-baseline/mobile-component-review-full-uv/project';
-    final out = Directory('build/qa/full-uv-views')
-      ..createSync(recursive: true);
+    const paired = bool.fromEnvironment('PAIRED_SUPPORT');
+    const root = paired
+        ? 'build/qa/fidelity-execution-baseline/paired-review/project'
+        : 'build/qa/fidelity-execution-baseline/mobile-component-review-full-uv/project';
+    final out = Directory(
+      paired ? 'build/qa/paired-full-uv' : 'build/qa/full-uv-views',
+    )..createSync(recursive: true);
     Future<ByteData> read(String path) async =>
         ByteData.sublistView(await File(path).readAsBytes());
     await (FontLoader(

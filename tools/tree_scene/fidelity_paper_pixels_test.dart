@@ -8,9 +8,12 @@ import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const longSupport = bool.fromEnvironment('LONG_SUPPORT');
+  const paired = bool.fromEnvironment('PAIRED_SUPPORT');
+  const longSupport = !paired && bool.fromEnvironment('LONG_SUPPORT');
   const root = longSupport
       ? 'build/qa/long-support'
+      : paired
+      ? 'build/qa/fidelity-execution-baseline/paired-review/project'
       : 'build/qa/fidelity-execution-baseline/mobile-component-review-full-uv/project';
   String manifestFor(String age) {
     final folder = longSupport
@@ -59,7 +62,11 @@ void main() {
   });
   test('同帧四窗独立框、纸面、带树和文字逐像素核对', () async {
     final out = Directory(
-      longSupport ? 'build/qa/long-support-views' : 'build/qa/paper-pixels',
+      paired
+          ? 'build/qa/paired-support-views'
+          : longSupport
+          ? "$root-views"
+          : 'build/qa/paper-pixels',
     )..createSync(recursive: true);
     final rows = <Map<String, dynamic>>[];
     final blank = <(int, int), ByteData>{};
@@ -95,6 +102,7 @@ void main() {
         for (final view in [null, ...FidelityReadingView.values]) {
           final width = (size.width * 3).round(),
               height = (size.height * 3).round();
+          double? ringWidth;
           final paths = <String, Path>{};
           Future<ByteData> capture(String mode) async {
             final art = await IllustratedArtAsset.load(
@@ -153,18 +161,35 @@ void main() {
                     ], true);
                 }
               } else {
-                art.drawReading(
+                final metrics = art.drawReading(
                   c,
                   size,
                   view: view,
                   titles: labels,
                   paperPaths: paths,
                 );
+                if (paired &&
+                    view == FidelityReadingView.lowerPair &&
+                    size.height > size.width) {
+                  final chapter = (data["plaques"] as List).singleWhere(
+                    (p) => p["id"] == "chapter-b",
+                  );
+                  final ring =
+                      metrics["chapter-b"]!.frame.width *
+                      chapter["readingRingWidth"] /
+                      chapter["readingBounds"][2];
+                  ringWidth = ring;
+                  expect(
+                    ring,
+                    closeTo(math.min(180, size.width * .42), .01),
+                    reason: "$age $size 下章有效框宽",
+                  );
+                }
               }
               final pic = rec.endRecording();
               final img = await pic.toImage(width, height);
               pic.dispose();
-              if (longSupport && mode == "title") {
+              if ((paired || longSupport) && mode == "title") {
                 final png = await img.toByteData(format: ImageByteFormat.png);
                 await File(
                   "${out.path}/$age-${size.width.toInt()}-${view?.name ?? "overview"}.png",
@@ -266,6 +291,8 @@ void main() {
               'width': size.width,
               'view': view?.name ?? 'overview',
               'id': ids[k],
+              if (ringWidth != null && ids[k] == 'chapter-b')
+                'ringWidth': ringWidth,
               ...stats[k],
               'escaped': escaped,
             });

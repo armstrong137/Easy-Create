@@ -1797,3 +1797,11 @@ build/qa/late/unfold.mp4 为 301 帧实绘，220-check.jpg 左旧右新，roll.j
 1. 执行 node tools/tree_scene/scripts/export-fidelity-reference-candidate.mjs build/qa/long-support --layered --middle-layers --long-support --ground-contact --reading-root-framing，再执行 Copy-Item assets/fonts/LXGWWenKaiLite-Medium.ttf build/qa/long-support。运行 flutter test --no-pub --dart-define=LONG_SUPPORT=true tools/tree_scene/fidelity_paper_pixels_test.dart。去掉开关复查原包。两次均通过。Node 导出 8 项通过。
 2. 原算法 360×744 中龄双牌在物理 x=0、y=583 仍有框体 alpha 190。新算法仅在空间不足时为节牌和母枝挂点预留宽度，保持等比。两龄在 360×744、430×839、756×369 的阅读画面逐行检查左右边缘框体 alpha 小于 128，纸窗高至少 120，字高设置 19。48 处内窗框残留、纸面漏洞、树体遮挡和文字越界均为零。按实际布局公式，360 和 430 宽时成熟双牌章框约 98.6、133.2，中龄约 104.4、140.2。低于原预算 151.2、180，此候选不能签收。后续按可用宽度单独设计双牌托枝长度和接头粗度，保留上章长托枝对照。
 3. 用上节脚本指定 -target build/qa/fidelity-execution-baseline/long-support-preview/project，再将 long-support 下 middle、mature 目录内文件分别覆盖该独立工程的 tree_fidelity_middle、tree_fidelity_candidate，按上节两个开关构建。旧细节页虽仍随包但新清单只引用当前候选页，非高清细节验收。G1-long-support.apk 调试密钥签名 v2 与 41 项文件核验通过。iOS 未编译，双端均待测。
+
+### 2026-12-18 上章长托与下章短托
+
+[四镜头](双牌分席实绘.png) 从左到右为成熟全景、下双牌、上章、中龄下双牌。采用 430×839 DPR3 实绘透明帧加羊皮底缩略展示。[纸窗记录](双牌分席纸窗.json) 和 [原位记录](双牌分席原位.json) 保留原始测量。旧版 360 中龄双牌的实际下章框宽为 104.40。新源稿 chapter-paired-support-v1 为 1024×1536，框带有效宽 812，开孔种子 (450,700)，枝端 (815,1430)。上章仍用长托，下章单独用短托，未裁原图。合入同母稿高清页，排除旧中龄框接头。默认导出不变。
+
+1. 在项目根执行 ./tools/tree_scene/scripts/stage-fidelity-full-uv.ps1 -PairedSupport。新目录 build/qa/fidelity-execution-baseline/paired-review/project。运行 node --test tools/tree_scene/scripts/export-fidelity-reference-candidate.test.mjs，9 项通过。
+2. 执行 flutter test --no-pub --dart-define=PAIRED_SUPPORT=true tools/tree_scene/fidelity_paper_pixels_test.dart tools/tree_scene/fidelity_full_uv_test.dart，3 项通过。中龄和成熟双牌按实绘框边界与源环宽换算，360、430 宽分别为 151.2、180。横屏另查留边和纸窗高，未按竖屏宽度签收。48 窗无框内残留、纸面孔洞、树体遮盖和文字越界。27 组原位零差，阅读补绘轮廓最多差 1 像素。全库及保真合并回归 406 通过、11 跳过、原实时路径及旧成熟图安全边两项失败。
+3. 新工程按三龄静态复验开关执行 release 构建。paired-review/G1-paired.apk 调试签名 v2、39 个打包文件核验通过，G1-paired-source.zip 核对 88 文件，哈希见同目录 verified.json。iOS 未编译，双端真机待测。下一步核对成熟接头前景遮挡和上章底托粗度，保留新纸窗与下章框宽。未通过整体视觉。

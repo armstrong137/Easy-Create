@@ -253,3 +253,22 @@ test('长承托章框使用实像挂点和独立开孔网格', (t) => {
     assert.ok(art.plaques[0].readingRingWidth / .2 >= 540);
   }
 });
+
+test('双牌按席位分配长短承托，保留两块原生高清框和纸窗', (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'tree-paired-'));
+  t.after(() => rmSync(out, {recursive: true, force: true}));
+  execFileSync(process.execPath, [
+    fileURLToPath(new URL('export-fidelity-reference-candidate.mjs', import.meta.url)),
+    out, '--layered', '--middle-layers', '--paired-support',
+  ]);
+  for (const age of ['mature', 'middle']) {
+    const file = join(out, age, 'tree_art.json');
+    auditFidelityArt(file);
+    const art = JSON.parse(readFileSync(file));
+    for (const [id, page] of [['chapter-a', 'left'], ['chapter-b', 'lower-left']]) {
+      const plaque = art.plaques.find(p => p.id === id);
+      assert.equal(art.patches.find(p => p.id === plaque.framePatchId).pageId, page);
+      assert.ok(plaque.readingRingWidth / .2 >= 540);
+    }
+  }
+});

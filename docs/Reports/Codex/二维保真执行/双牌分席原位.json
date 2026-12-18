@@ -1,0 +1,227 @@
+[
+  {
+    "id": "seedling-360-overview",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "plaques": 0,
+    "detail": 0,
+    "alpha": 0
+  },
+  {
+    "id": "seedling-756-overview",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "plaques": 0,
+    "detail": 0,
+    "alpha": 0
+  },
+  {
+    "id": "seedling-430-overview",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "plaques": 0,
+    "detail": 0,
+    "alpha": 0
+  },
+  {
+    "id": "middle-360-overview",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "plaques": 116530,
+    "detail": 0,
+    "alpha": 0
+  },
+  {
+    "id": "middle-360-lowerPair",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "detail": 317688,
+    "alpha": 0
+  },
+  {
+    "id": "middle-360-upperChapter",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "detail": 147071,
+    "alpha": 1
+  },
+  {
+    "id": "middle-360-upperSection",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "detail": 170236,
+    "alpha": 1
+  },
+  {
+    "id": "middle-756-overview",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "plaques": 69401,
+    "detail": 0,
+    "alpha": 0
+  },
+  {
+    "id": "middle-756-lowerPair",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "detail": 103776,
+    "alpha": 1
+  },
+  {
+    "id": "middle-756-upperChapter",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "detail": 52534,
+    "alpha": 1
+  },
+  {
+    "id": "middle-756-upperSection",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "detail": 71420,
+    "alpha": 1
+  },
+  {
+    "id": "middle-430-overview",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "plaques": 166351,
+    "detail": 0,
+    "alpha": 0
+  },
+  {
+    "id": "middle-430-lowerPair",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "detail": 400305,
+    "alpha": 0
+  },
+  {
+    "id": "middle-430-upperChapter",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "detail": 199154,
+    "alpha": 1
+  },
+  {
+    "id": "middle-430-upperSection",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "detail": 238792,
+    "alpha": 1
+  },
+  {
+    "id": "candidate-360-overview",
+    "rest": 0,
+    "shadow": 29680,
+    "overview": 0,
+    "plaques": 116023,
+    "detail": 0,
+    "alpha": 0
+  },
+  {
+    "id": "candidate-360-lowerPair",
+    "rest": 0,
+    "shadow": 57310,
+    "overview": 0,
+    "detail": 495578,
+    "alpha": 1
+  },
+  {
+    "id": "candidate-360-upperChapter",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "detail": 114859,
+    "alpha": 1
+  },
+  {
+    "id": "candidate-360-upperSection",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "detail": 212625,
+    "alpha": 1
+  },
+  {
+    "id": "candidate-756-overview",
+    "rest": 0,
+    "shadow": 17719,
+    "overview": 0,
+    "plaques": 68979,
+    "detail": 0,
+    "alpha": 0
+  },
+  {
+    "id": "candidate-756-lowerPair",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "detail": 83521,
+    "alpha": 1
+  },
+  {
+    "id": "candidate-756-upperChapter",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "detail": 151574,
+    "alpha": 1
+  },
+  {
+    "id": "candidate-756-upperSection",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "detail": 183740,
+    "alpha": 0
+  },
+  {
+    "id": "candidate-430-overview",
+    "rest": 0,
+    "shadow": 42643,
+    "overview": 0,
+    "plaques": 165385,
+    "detail": 0,
+    "alpha": 0
+  },
+  {
+    "id": "candidate-430-lowerPair",
+    "rest": 0,
+    "shadow": 94669,
+    "overview": 0,
+    "detail": 1073360,
+    "alpha": 0
+  },
+  {
+    "id": "candidate-430-upperChapter",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "detail": 155494,
+    "alpha": 1
+  },
+  {
+    "id": "candidate-430-upperSection",
+    "rest": 0,
+    "shadow": 0,
+    "overview": 0,
+    "detail": 321595,
+    "alpha": 1
+  }
+]

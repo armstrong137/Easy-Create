@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 99,
+  "sourceVersionCount": 100,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -2831,6 +2831,34 @@
       "promptSha256": "99fe7d41e81f84635e3698f75aa5c8a9d336326c59e2b8319875f815187d06f2",
       "status": "qa_candidate",
       "role": "窄章框与长承托枝候选，纸窗残留须用环网格排除，未接入正式页面",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/chapter-long-support-v1-reference.png"
+      ]
+    },
+    {
+      "id": "chapter-paired-support-v1",
+      "path": "raw/chapter-paired-support-v1.png",
+      "sha256": "3a7c45c630e57ebb2d8eaed679fba33ccd5dfc2abffae529baea27622df91035",
+      "bytes": 2045329,
+      "width": 1024,
+      "height": 1536,
+      "alpha": {
+        "zeroPixels": 1125390,
+        "alphaOnePixels": 30943,
+        "solidAtLeast240Pixels": 385655,
+        "total": 1572864,
+        "boundsAtAlpha8": [
+          42,
+          32,
+          870,
+          1473
+        ]
+      },
+      "prompt": "raw/chapter-paired-support-v1.prompt.txt",
+      "promptSha256": "e5172db0c1c4ba78c7bc116fadeca5b650e94fd40da2531b98ec7ded81ec9a3d",
+      "status": "qa_candidate",
+      "role": "双牌下章短底托候选，仅供独立复验",
       "runtimeReady": false,
       "referencedImages": [
         "review-inputs/chapter-long-support-v1-reference.png"

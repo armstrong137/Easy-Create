@@ -1,4 +1,8 @@
-param([string]$target='build/qa/fidelity-execution-baseline/mobile-component-review-full-uv/project')
+param([string]$target,[switch]$PairedSupport)
+if(!$target){
+ $name=if($PairedSupport){"paired-review"}else{"mobile-component-review-full-uv"}
+ $target="build/qa/fidelity-execution-baseline/$name/project"
+}
 $ErrorActionPreference='Stop'
 $scene='lib/presentation/outline/tree_scene'
 $art='assets/source/magic_tree/fidelity_v1'
@@ -24,7 +28,8 @@ foreach($file in 'assets/source/magic_tree/references/树形正视图.png',"$art
 Copy-Item tools/tree_scene/fidelity_candidate_preview.dart "$target/lib/main.dart"
 Copy-Item tools/tree_scene/fidelity_candidate_query_*.dart "$target/lib"
 Copy-Item "$scene/illustrated_art_*.dart" "$target/$scene"
-node tools/tree_scene/scripts/export-fidelity-full-uv.mjs $target
+$options = @(if($PairedSupport){"--paired-support"})
+node tools/tree_scene/scripts/export-fidelity-full-uv.mjs $target @options
 if ($LASTEXITCODE){throw "导出失败"}
 $ages=(Get-Content "$art/current_age_ports.json" -Encoding utf8 -Raw|ConvertFrom-Json).ages
 foreach($i in 0..2){
