@@ -140,6 +140,7 @@ class FidelityOutlineReading extends StatefulWidget {
                         canvas,
                         ports,
                         pixel: pixel,
+                        active: asset.usesWideChapters ? active : const {},
                         progress: supports,
                         attachment: blend,
                         growingRoots: growingRoots,

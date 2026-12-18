@@ -189,6 +189,7 @@ void main() {
             drawBranches: (c, ports, matrix) => twigs.drawSupports(
               c,
               joints = ports,
+              active: const {'chapter-b', 'section-b'},
               pixel: 1 / matrix[0],
               upperRoot: canopy.port(8),
               lowerRoot: canopy.port(9),
@@ -269,6 +270,7 @@ void main() {
           twigs.drawSupports(
             Canvas(branch)..transform(camera!),
             joints,
+            active: const {'chapter-b', 'section-b'},
             pixel: 1 / camera![0],
             upperRoot: canopy.port(8),
             lowerRoot: canopy.port(9),

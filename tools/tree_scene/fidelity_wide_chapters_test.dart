@@ -55,6 +55,8 @@ void main() {
       await image('$dir/master.png'),
       supportSheet: await image('$raw/raw/plaque-support-sheet-v1.png'),
     );
+    addTearDown(twigs.disposeSupports);
+    await twigs.prepareSupports();
     Future<Uint8List> longTitle(String title) async {
       final recorder = PictureRecorder();
       asset.drawReading(
@@ -129,6 +131,7 @@ void main() {
           twigs.drawSupports(
             c,
             ports,
+            active: const {'chapter-b', 'section-b'},
             upperRoot: tree.port(3),
             lowerRoot: tree.port(4),
           );

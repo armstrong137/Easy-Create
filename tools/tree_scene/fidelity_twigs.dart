@@ -89,9 +89,83 @@ class FidelityTwigs {
   final Image? supportSheet;
   Image? _filtered;
   final _levels = <Image>[];
+  final _lit = <Image, Image>{};
+
+  // 与托枝共用 UV，沿原稿木心绘制。各采样层只在准备阶段合成一次。
+  Future<void> _prepareLight(Image image, double scale) async {
+    const spine = <double>[
+      282,
+      284,
+      281,
+      290,
+      295,
+      310,
+      310,
+      306,
+      313,
+      306,
+      294,
+      292,
+      268,
+      249,
+      236,
+      222,
+      226,
+      228,
+      235,
+      230,
+      216,
+      197,
+      178,
+      169,
+      167,
+      156,
+      151,
+      163,
+      154,
+      137,
+      118,
+      104,
+      91,
+    ];
+    final line = Path()
+      ..addPolygon([
+        for (var i = 0; i < spine.length; i++)
+          Offset(85 + 1995 * i / 32, spine[i]),
+      ], false);
+    final rec = PictureRecorder();
+    final c = Canvas(rec)
+      ..drawImage(image, Offset.zero, Paint())
+      ..scale(scale);
+    final light = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round
+      ..blendMode = BlendMode.srcATop;
+    c.drawPath(
+      line,
+      light
+        ..strokeWidth = 36
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16)
+        ..color = const Color(0x32ff9800),
+    );
+    c.drawPath(
+      line,
+      light
+        ..strokeWidth = 3
+        ..maskFilter = null
+        ..color = const Color(0x27ffed79),
+    );
+    final pic = rec.endRecording();
+    try {
+      _lit[image] = await pic.toImage(image.width, (388 * scale).ceil());
+    } finally {
+      pic.dispose();
+    }
+  }
 
   // 每次减半取相邻四点均值，避免直接把长枝跳采到很小的尺寸。
-  Future<void> prepareSupports() async {
+  Future<void> prepareSupports({bool lighting = true}) async {
     var image = supportSheet!;
     // 右下托枝末段沿木轴压缩更强，保留原尺寸，分别预滤轴向和横截面。
     final rec = PictureRecorder();
@@ -122,9 +196,19 @@ class FidelityTwigs {
         pic.dispose();
       }
     }
+    if (!lighting) return;
+    await _prepareLight(supportSheet!, 1);
+    await _prepareLight(_filtered!, 1);
+    for (var i = 0; i < _levels.length; i++) {
+      await _prepareLight(_levels[i], 1 / (2 << i));
+    }
   }
 
   void disposeSupports() {
+    for (final image in _lit.values) {
+      image.dispose();
+    }
+    _lit.clear();
     for (final level in _levels) {
       level.dispose();
     }
@@ -215,6 +299,7 @@ class FidelityTwigs {
     Canvas canvas,
     Map<String, Offset> ports, {
     Map<String, double> progress = const {},
+    Set<String> active = const {},
     double attachment = 1,
     double pixel = 1,
     Map<String, Offset>? growingRoots,
@@ -280,6 +365,8 @@ class FidelityTwigs {
             for (final p in mesh.uv) p.scale(scale, scale),
           ], mesh.indices);
         }
+
+        if (active.contains(slot)) texture = _lit[texture] ?? texture;
 
         if (ports is ReadingJoints) {
           ports.drawSupport(canvas, slot, drawSupport);

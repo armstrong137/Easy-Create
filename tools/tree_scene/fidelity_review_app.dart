@@ -89,7 +89,7 @@ class _ReviewState extends State<FidelityReviewApp> {
     }
     final twigs = FidelityTwigs(tree, master!, supportSheet: support);
     try {
-      await twigs.prepareSupports();
+      await twigs.prepareSupports(lighting: asset!.usesWideChapters);
       return twigs;
     } catch (_) {
       twigs.disposeSupports();

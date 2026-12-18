@@ -207,6 +207,7 @@ void main() {
                 twigs.drawSupports(
                   canvas,
                   ports,
+                  active: const {'chapter-b', 'section-b'},
                   pixel: 1 / m[0],
                   progress: {?omit: 0},
                 );
@@ -223,6 +224,7 @@ void main() {
               twigs.drawSupports(
                 canvas,
                 ports,
+                active: const {'chapter-b', 'section-b'},
                 pixel: 1 / m[0],
                 upperRoot: canopy.port(index - 1),
                 lowerRoot: root,

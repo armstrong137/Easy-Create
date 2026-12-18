@@ -55,6 +55,47 @@ void main() {
     final candidate = FidelityTwigs(tree, page, supportSheet: matched);
     addTearDown(candidate.disposeSupports);
     await candidate.prepareSupports();
+    Future<List<int>> renderSupport(
+      Set<String> active,
+      double growth,
+      double pixel,
+    ) async {
+      final rec = PictureRecorder();
+      candidate.drawSupports(
+        Canvas(rec),
+        const {'chapter-b': Offset(25, 70), 'section-b': Offset(244, 171)},
+        active: active,
+        pixel: pixel,
+        progress: {'section-b': growth},
+      );
+      final pic = rec.endRecording();
+      final img = await pic.toImage(280, 210);
+      pic.dispose();
+      final bytes = (await img.toByteData())!.buffer.asUint8List();
+      img.dispose();
+      return bytes;
+    }
+
+    for (final (growth, pixel) in [
+      (.35, 1.0),
+      (1.0, 1.0),
+      (1.0, .5),
+      (1.0, .25),
+      (1.0, .15),
+      (1.0, .1),
+    ]) {
+      final before = await renderSupport({}, growth, pixel);
+      final after = await renderSupport({'section-b'}, growth, pixel);
+      expect(await renderSupport({'section-a'}, growth, pixel), before);
+      var warm = 0;
+      for (var i = 0; i < before.length; i += 4) {
+        if (before[i + 3] != after[i + 3]) {
+          fail('光纹改变托枝透明度 $i ${before[i + 3]} ${after[i + 3]}');
+        }
+        if (after[i] - before[i] > 20 && after[i + 1] > before[i + 1]) warm++;
+      }
+      expect(warm, greaterThan(100));
+    }
     Future<void> compareSampling(FidelityTwigs branch, Image texture) async {
       // 同一托枝八倍实绘后对每格取面积均值，排除透明边，只量木纹缩小误差。
       // 第十章下节按 430 宽三倍密度的实测投影，分别截取梢端、根部和中段。
