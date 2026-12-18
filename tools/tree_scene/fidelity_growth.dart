@@ -101,11 +101,13 @@ void drawGrowthMesh(
   List<Offset> uv,
   List<int> indices, {
   LiveCrown? crown,
+  List<Color>? colors,
 }) {
   final mesh = Vertices(
     VertexMode.triangles,
     positions,
     textureCoordinates: uv,
+    colors: colors,
     indices: indices,
   );
   final shader = ImageShader(
@@ -117,7 +119,7 @@ void drawGrowthMesh(
   );
   void paint(FragmentShader? local) => canvas.drawVertices(
     mesh,
-    BlendMode.srcOver,
+    colors == null ? BlendMode.srcOver : BlendMode.modulate,
     Paint()..shader = local ?? shader,
   );
   try {

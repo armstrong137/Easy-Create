@@ -172,10 +172,38 @@ void main() {
             lowerChapter: lower,
           )
           .positions;
+      if (lower) {
+        // 渐隐区结束截面的木心不得远离接点。
+        final joint = Offset.lerp(xy[66], xy[67], 88 / 386)!;
+        final tail = Offset.lerp(xy[68], xy[69], (88 - 199 * 12 / 1995) / 386)!;
+        expect((tail - joint).distance, lessThan(6));
+      }
       return (xy[67] - xy[66]).distance * 47 / 386;
     }
 
     expect(tipWidth(true), greaterThanOrEqualTo(tipWidth(false) * 1.5));
+    // 揭开余梢时不能先到终点再原地换纹理。
+    var previous = 0.0;
+    for (final growth in [.96, .97, .98, .99, 1.0]) {
+      const end = Offset(385, 1031.7);
+      final mesh = joined.supportMesh(
+        const Offset(456, 558),
+        end,
+        growth,
+        left: true,
+        chapterBend: 1,
+        lowerChapter: true,
+      );
+      final axis = 88 - 199 * (mesh.uv.last.dx - 2080) / 1995;
+      final tail = Offset.lerp(
+        mesh.positions[mesh.positions.length - 2],
+        mesh.positions.last,
+        axis / 386,
+      )!;
+      final distance = (tail - end).distance;
+      expect(distance, greaterThan(previous));
+      previous = distance;
+    }
     // 高位章节补偿地线时，接枝有可能从上向下进入框尾。
     for (final end in const [
       Offset(-120, -470),
@@ -188,7 +216,7 @@ void main() {
       Offset(0, 450),
       Offset(-118, 784),
     ]) {
-      for (final growth in [.01, .25, .5, .75, 1.0]) {
+      for (final growth in [.01, .25, .5, .75, .96, .99, 1.0]) {
         for (final blend in [0.0, .5, 1.0]) {
           for (final lower in [false, true]) {
             final mesh = joined.supportMesh(
@@ -231,7 +259,7 @@ void main() {
       final lower = slot == 'chapter-b';
       final neck = Offset(240, lower ? 80 : 560);
       final height = lower ? 960 : 640;
-      for (final growth in [.01, .25, .5, .75, 1.0]) {
+      for (final growth in [.01, .25, .5, .75, .96, .99, 1.0]) {
         final mesh = joined.supportMesh(
           neck,
           end,
@@ -256,6 +284,15 @@ void main() {
       pic.dispose();
       final pixels = (await img.toByteData())!;
       img.dispose();
+      // 竖直下章 450 单位长，12 个源像素投影为 2.71，第四行开始应完全透明。
+      if (lower && end == const Offset(240, 530)) {
+        var peak = 0;
+        for (var i = 4 * 534 * 520 + 3; i < pixels.lengthInBytes; i += 4) {
+          final alpha = pixels.getUint8(i);
+          if (alpha > peak) peak = alpha;
+        }
+        expect(peak, 0);
+      }
       // 不画树干和章框，沿四邻域检查木纹实体能否从根颈走到梢端。
       int at(Offset p) => p.dy.round() * 520 + p.dx.round();
       final queue = <int>[at(neck)];

@@ -260,6 +260,8 @@ class FidelityTwigs {
     final cuts = <double>[
       0,
       for (var i = 0; i <= 32; i++) neck.dx + (tip.dx - neck.dx) * i / 32,
+      // 接点后保留 12 像素原画作为渐隐区，余梢仍沿原木轴投影。
+      if (lowerChapter && chapterBend > 0) tip.dx + 12,
       2172,
     ];
     for (final cut in cuts) {
@@ -363,13 +365,28 @@ class FidelityTwigs {
           scale *= .5;
         }
         void drawSupport(Canvas target) {
-          if (scale == 1) {
-            mesh.draw(target, texture);
-            return;
-          }
-          drawGrowthMesh(target, texture, mesh.positions, [
-            for (final p in mesh.uv) p.scale(scale, scale),
-          ], mesh.indices);
+          final fade =
+              slot == 'chapter-b' && attachment > 0 && delta.distance > 75;
+          final strength =
+              attachment * ((delta.distance - 75) / 75).clamp(0.0, 1.0);
+          drawGrowthMesh(
+            target,
+            texture,
+            mesh.positions,
+            scale == 1
+                ? mesh.uv
+                : [for (final p in mesh.uv) p.scale(scale, scale)],
+            mesh.indices,
+            colors: fade
+                ? [
+                    for (final p in mesh.uv)
+                      const Color(0xffffffff).withValues(
+                        alpha:
+                            1 - strength * ((p.dx - 2080) / 12).clamp(0.0, 1.0),
+                      ),
+                  ]
+                : null,
+          );
         }
 
         if (active.contains(slot)) texture = _lit[texture] ?? texture;
