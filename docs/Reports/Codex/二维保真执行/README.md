@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 新旧冠层交接
+
+独立复验 V5 按成熟冠高约束中龄抽高，旧冠保持高度至新冠接替。544×723 离线实绘第 126 至 300 帧按 alpha≥128 量测，冠顶最大回落为 0 像素。正式入口未切换，A2 未过，双端真机待测。新增回归在旧版 .74 复现失败。修复后 5 项测试及静态分析通过。沿用下方导出命令，crown-top-v5.json 各行为 [帧号,冠顶像素行]，第 126、210、260、300 帧为 63、48、46、45。crown-v5.png 从 .70 起每 .05 取样。build/qa/crown-v5.mp4 为等步长树龄短片，未测设备帧率。live-review/G1-live-crown-v5.apk 和同名 -source.zip 的 31 项资源、177 项归档文件及 APK v2 签名已核对，见 live-crown-v5-verified.json。仍需检查后期左右冠幅及根盘过渡。
+
 ### 2026-12-18 中龄展冠与木体接头
 
 独立复验 V4 的中龄网格从 .42 至 .70 同步抬冠、展枝、增粗，根盘固定。后段沿用同一母干三角定位低右枝。301 帧离线扫描发现 .70 至 .90 冠顶回落 20 像素，待修。正式入口未切换，A2 未过，双端真机待测。在 build/qa/fidelity-execution-baseline/live-review 下保留 G1-live-middle-v4.apk 和同名 -source.zip。签名 v2、31 项资源及 177 项源码包文件已核验，摘要见 live-middle-v4-verified.json。mid-pair.png 上旧下新，依次为 .4、.5、.6、.7。360、430、900、1088 宽成熟帧与母稿一致。用 flutter test --no-pub --dart-define=EXPORT_FRAMES=true tools/tree_scene/fidelity_late_test.dart 重采。544×723 下按 alpha≥128 统计，第 126、210、270、300 帧冠顶 y 为 63、33、53、45。短片为等步长树龄采样。

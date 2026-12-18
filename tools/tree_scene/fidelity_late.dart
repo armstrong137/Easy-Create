@@ -35,7 +35,11 @@ class LateGrowth {
       final source = trunk.project(Offset(u, v)) + shift;
       // 顶冠从中龄分叉内部展开，纵向升幅与横向展枝同步，避免幼态长出垂直叶带。
       final rise = y <= 911 ? 1 - (1 - t) * (1 - t) * (1 - t) : _ease(t);
-      final center = Offset.lerp(source, Offset(x, y), rise)!;
+      // 顶梢先到达原冠高度，肩枝和根部沿用各自的展开进度。
+      final tip = ((700 - y) / 460).clamp(0.0, 1.0);
+      final rest = (1 - t) * (1 - t);
+      final lift = (1 - rise) * (1 - rest * rest) * tip * _ease(t / .45);
+      final center = Offset.lerp(source, Offset(x, y), rise + lift)!;
       final first = xy.length;
       for (final edge in [0.0, x - r, x, x + r, 1088.0]) {
         final dx = edge - x;
@@ -87,11 +91,14 @@ class LateGrowth {
     // 老组织沿现有木轴被包入新皮，保证原母干三角的重心始终等于低枝根部。
     Offset inner(Offset p) {
       final d = p - origin;
-      return root +
+      // 母干下移时保留旧冠的高度，直至新冠接替。
+      final hold = ((700 - p.dy) / 360).clamp(0.0, 1.0);
+      return root -
+          Offset(0, (root.dy - origin.dy) * hold) +
           Offset.lerp(
             d,
             Offset(d.dx * .075 + d.dy * .065, d.dy * .62),
-            inside,
+            inside * (1 - hold * (1 - _ease((t - .6) / .35))),
           )!;
     }
 

@@ -340,6 +340,7 @@ void main() {
       1 - 1e-8,
       1.0,
     ]..sort();
+    var highest = 723;
     var slot = 0;
     for (final age in samples) {
       final image = await render(age);
@@ -347,6 +348,15 @@ void main() {
         preview.drawImage(image, Offset(544.0 * slot++, 0), Paint());
       }
       final bytes = (await image.toByteData())!;
+      if (age >= .42) {
+        var offset = 3;
+        while (offset < bytes.lengthInBytes && bytes.getUint8(offset) < 128) {
+          offset += 4;
+        }
+        final top = offset ~/ (image.width * 4);
+        if (top < highest) highest = top;
+        expect(top, lessThanOrEqualTo(highest + 1), reason: '树龄 $age 冠顶回落');
+      }
       var union = 0, common = 0, extra = 0;
       for (var j = 3; j < bytes.lengthInBytes; j += 4) {
         final a = bytes.getUint8(j) >= 128, b = original.getUint8(j) >= 128;
