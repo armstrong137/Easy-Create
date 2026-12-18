@@ -243,6 +243,7 @@ class FidelityTwigs {
     bool lowerChapter = false,
     bool upperSection = false,
     bool lowerSection = false,
+    bool crownLower = false,
   }) {
     const neck = Offset(85, 287), tip = Offset(2080, 88);
     final delta = end - root;
@@ -271,15 +272,16 @@ class FidelityTwigs {
 
     final bow = Offset.lerp(settle, drop, turn)!;
     final limit = 2172 * growth;
+    final section = upperSection || lowerSection || crownLower;
     final cuts = <double>[
       0,
       for (var i = 0; i <= 32; i++) neck.dx + (tip.dx - neck.dx) * i / 32,
       // 接点后保留 12 像素原画作为渐隐区，余梢仍沿原木轴投影。
-      if ((lowerChapter && chapterBend > 0) || lowerSection) tip.dx + 12,
+      if ((lowerChapter && chapterBend > 0) || section) tip.dx + 12,
       2172,
     ];
     // 上节末端短距离收窄。横向分段避免跨整张纹理的三角对角线拉歪木纹。
-    final strips = upperSection || lowerSection ? 20 : 1;
+    final strips = section ? 20 : 1;
     for (final cut in cuts) {
       final x = cut.clamp(0.0, limit);
       final t = (x - neck.dx) / (tip.dx - neck.dx);
@@ -300,7 +302,7 @@ class FidelityTwigs {
           : 0.0;
       // 节牌沿木心增粗，接点及余梢保持原截面，出生只揭开已伸展的部分。
       final reach = lowerSection ? t / .72 : t;
-      final support = upperSection || lowerSection
+      final support = section
           ? 3.6 * (reach * (1 - reach)).clamp(0.0, .25)
           : 0.0;
       // 下节木心从下方进入框底，收住接点上方的余梢，保留木心和下缘。
@@ -377,14 +379,20 @@ class FidelityTwigs {
       final delta = end - root;
       if (delta.distance < .001) continue;
       if (supportSheet case final sheet?) {
+        final crown = ports is ReadingJoints && !ports.containsKey('chapter-a');
+        final lower = slot == 'section-b' && upperRoot != null;
+        // 冠层下节横向接入，增粗延伸到末段，不使用上节的肩部偏移。
+        final crownLower = crown && slot == 'section-b';
+        final upper = slot == 'section-a';
         final mesh = supportMesh(
           root,
           end,
           growth,
           left: slot.startsWith('chapter-'),
           lowerChapter: slot == 'chapter-b',
-          lowerSection: slot == 'section-b' && upperRoot != null,
-          upperSection: slot == 'section-a',
+          lowerSection: lower,
+          upperSection: upper,
+          crownLower: crownLower,
           chapterBend: slot.startsWith('chapter-') && lowerRoot != null
               ? attachment
               : 0,
@@ -392,7 +400,7 @@ class FidelityTwigs {
         // 按完整枝轴的设备投影选层，出生时不随揭开长度跳档。
         final length = delta.distance.clamp(75.0, double.infinity);
         // 上节截面包含原宽、木心增量和肩部增量，三者合计最多 2.9 倍。
-        final span = slot == 'section-a'
+        final span = upper || crownLower
             ? length.clamp(210.0, double.infinity) * 2.9 / pixel
             : length / pixel;
         // 根颈到梢端占原稿 1995 像素。只在下弯且整体缩小时使用，避免改动其他枝向。
@@ -406,9 +414,11 @@ class FidelityTwigs {
           scale *= .5;
         }
         void drawSupport(Canvas target) {
-          final lower = slot == 'section-b' && upperRoot != null;
           final fade =
-              (slot == 'chapter-b' || lower) &&
+              (slot == 'chapter-b' ||
+                  lower ||
+                  crownLower ||
+                  (crown && upper)) &&
               attachment > 0 &&
               delta.distance > 75;
           final strength =

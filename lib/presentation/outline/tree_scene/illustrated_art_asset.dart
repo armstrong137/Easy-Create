@@ -2399,13 +2399,23 @@ class IllustratedArtAsset {
         );
         mask.dispose();
 
-        if (joined && patch['id'] == 'section-b' && maturity > 0) {
+        // 冠层上节从下方接入，在第三个木纹点之前收住向左伸出的框尾。
+        final crown = reading?['chapter-a'] == null && drawCurrentTree == null;
+        final crownUpper = crown && patch['id'] == 'section-a';
+        if (joined &&
+            (crownUpper || patch['id'] == 'section-b') &&
+            maturity > 0) {
           // 下节牌的斜向遮罩只收下缘，沿木轴再将亮纹逐渐接入树皮。
           // 固定节框的接头与遮罩同移，沿用原来的母干交接位置。
           final inset = slide / (placement.scale * readingProjection!);
+          final (from, to) = switch ((crownUpper, crown)) {
+            (true, _) => (1.0, 5.0),
+            (_, true) => (6.0, 11.0),
+            _ => (inset - 4, inset + 12),
+          };
           final seam = ui.Gradient.linear(
-            start + ui.Offset(inset - 4, 0),
-            start + ui.Offset(inset + 12, 0),
+            start + ui.Offset(from, 0),
+            start + ui.Offset(to, 0),
             [
               const ui.Color(0xFFFFFFFF).withValues(alpha: 1 - maturity),
               const ui.Color(0xFFFFFFFF),

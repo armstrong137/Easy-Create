@@ -283,6 +283,7 @@ void main() {
         ]) {
           final other = await capture(slot);
           var count = 0;
+          var left = size.width.toInt(), right = -1;
           for (var i = 0; i < full.length; i++) {
             if (full[i] == other[i]) continue;
             for (final shift in [0, 8, 16]) {
@@ -290,11 +291,22 @@ void main() {
                       .abs() >
                   8) {
                 count++;
+                final x = i % size.width.toInt();
+                left = math.min(left, x);
+                right = math.max(right, x);
                 break;
               }
             }
           }
           expect(count, greaterThan(0), reason: '$key $slot 托枝全部遮挡');
+          if (deep && slot == 'section-b') {
+            row['lowerSpan'] = right - left + 1;
+            if (key == '430-20') {
+              // V114 细枝可见 707 点，须增加木质覆盖且不能靠拉长枝条达标。
+              expect(right - left + 1, lessThanOrEqualTo(120));
+              expect(count, greaterThan(707));
+            }
+          }
           if (slot == 'section-a' && key == '430-10') {
             // 上节上移后不能比原位 V74 露出的实体托枝更少。
             expect(count, greaterThanOrEqualTo(248));
