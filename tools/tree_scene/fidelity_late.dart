@@ -149,9 +149,12 @@ class LateGrowth {
       final crown = ((790 + 210 * side - p.dy) / 110).clamp(0.0, 1.0);
       final foot = ((p.dy - 990) / 78).clamp(0.0, 1.0);
       final release = _ease((t - .6) / .35);
+      // 冠下旧干随新干向左弯入，避开上方树冠、低枝根部和根盘。
+      final neck = _ease((p.dy - 450) / 160) * (1 - _ease((p.dy - 610) / 140));
+      final bend = 20 * neck * (1 - side) * _ease((t - .17) / .19);
       return root -
           Offset(
-                (root.dx - origin.dx) * (crown + foot),
+                (root.dx - origin.dx) * (crown + foot) + bend,
                 (root.dy - origin.dy) * (hold + foot),
               ) *
               (1 - release) +
@@ -171,8 +174,11 @@ class LateGrowth {
           ? const Offset(-10, 0)
           : branchAxis[col == branchAxis.length - 1 ? col : col - 1] -
                 branchAxis.first;
-      final depth = b.uv[i].dy - 787;
-      tips.add(root + Offset.lerp(d, aim + Offset(0, depth * .01), _ease(t))!);
+      // 沿低枝自身的斜轴量厚度，母枝展宽时把旧枝收入木心。
+      final depth = b.uv[i].dy - 787 + (b.uv[i].dx - 141) * .42;
+      tips.add(
+        root + Offset.lerp(d, aim + Offset(0, depth * .01), _ease(t / .42))!,
+      );
     }
     final under = early.innerEnd;
     return LateFrame(

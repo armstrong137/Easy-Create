@@ -533,6 +533,56 @@ void main() {
         mature,
         bare: bare,
       );
+      // 相同投影分层检查八成近景中的旧枝外露。
+      final layers = PictureRecorder();
+      final board45 = Canvas(layers)
+        ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+      final pose45 = tree.at(.8);
+      for (var i = 0; i < 4; i++) {
+        board45.save();
+        board45.translate(i % 2 * 520.0, i ~/ 2 * 480.0);
+        board45.clipRect(const Rect.fromLTWH(0, 0, 520, 480));
+        board45.translate(-350, -390);
+        if (i == 0 || i == 3) pose45.twig.draw(board45, branch);
+        if (i == 1 || i == 3) {
+          pose45.inner.draw(board45, seed);
+          pose45.wood.draw(board45, middle);
+        }
+        if (i >= 2)
+          pose45.outer.draw(
+            board45,
+            mature,
+            crown: skeleton.pose(0, 0, 0, age: .8),
+          );
+        board45.restore();
+      }
+      final lp = layers.endRecording();
+      final li = await lp.toImage(1040, 960);
+      lp.dispose();
+      final pixels = (await li.toByteData())!;
+      int exposed(int x0, int y0, int x1, int y1) {
+        var count = 0;
+        for (var y = y0; y < y1; y++) {
+          for (var x = x0; x < x1; x++) {
+            final i = ((480 + y) * 1040 + x) * 4;
+            for (var c = 0; c < 3; c++) {
+              if ((pixels.getUint8(i + c) - pixels.getUint8(i + c + 520 * 4))
+                      .abs() >=
+                  8) {
+                count++;
+                break;
+              }
+            }
+          }
+        }
+        return count;
+      }
+
+      expect(exposed(300, 390, 412, 476), 0, reason: '旧低枝露出');
+      expect(exposed(200, 130, 284, 241), lessThan(4079), reason: '旧干外露未改善');
+      final lb = await li.toByteData(format: ImageByteFormat.png);
+      li.dispose();
+      File('${out.path}/layers.png').writeAsBytesSync(lb!.buffer.asUint8List());
       final stages = PictureRecorder();
       final stage = Canvas(stages)
         ..drawColor(const Color(0xfff5ead0), BlendMode.src);
