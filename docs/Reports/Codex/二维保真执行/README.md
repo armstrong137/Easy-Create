@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 复验包纸窗双击
+
+独立复验入口与生长样件共用 IllustratedReadingSurface，按当帧纸窗判定双击。开启复验控制后，阅读模式显示命中的标题与席位，长按仍切换对照。未接正式数据库和编辑器，G1、A2 未通过，Android 与 iPhone 真机待测。中龄承托、成熟承托、双冠和碎土各测四种视口，每份清单共 14 个可见席位，每席 5 个窗内点与 4 个透明角，共 504 次双击。另用复验工程真实资源加载成熟阅读入口，逐席核对提示并长按打开菜单。运行 flutter test --no-pub --dart-define=PAIRED_SUPPORT=true --dart-define=TREE_FIDELITY_BRANCH_STUDY=true tools/tree_scene/fidelity_reading_probe_test.dart tools/tree_scene/fidelity_review_gestures_test.dart tools/tree_scene/fidelity_candidate_preview_test.dart，14 项通过。复验包 paired-review/G1-reading-hit-v1.apk 和同名 -source.zip 见 [校验记录](reading-hit-v1-verified.json)。镜头补间和正式业务 ID 仍待验证。
+
 ### 2026-12-18 根盘地表对照
 
 成熟阅读新增根盘碎土对照。长按依次选承托构图对照、双冠疏枝对照、根盘碎土对照。tree_soil.json 独立加载透明地表，原双冠与正式入口不变。G1、A2 未通过，Android 和 iPhone 真机待测。受测 DPR3 视口 360×744、430×839、900×1280、756×369 分别改变 47023、69210、228598、0 像素，纸窗和底部 8 逻辑像素无变化。20 项桌面回归通过。见 [左原右新](soil-compare.png) 和 [包校验](airy-soil-v1-verified.json)。复验工程 paired-review/G1-airy-soil-v1.apk 与同名 -source.zip 已逐项核对 56 个资源和 105 个文件。仍需对照批准图确认土层厚度和根趾遮挡。

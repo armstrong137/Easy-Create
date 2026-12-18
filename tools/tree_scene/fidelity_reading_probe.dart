@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_tree.dart';
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
 
 /// 无数据库阅读样件，使用当前绘制帧的纸窗响应双击。
@@ -59,58 +60,18 @@ class _ProbeState extends State<FidelityReadingProbe>
 
   @override
   Widget build(BuildContext context) {
-    final painter = _ReadingPainter(
-      widget.asset,
-      widget.view,
-      {
+    return IllustratedReadingSurface(
+      asset: widget.asset,
+      view: widget.view,
+      onOpen: (id) => widget.onOpen(widget.labelIds[id] ?? id),
+      progress: {
         for (final entry in widget.labelIds.entries)
           entry.key: active[entry.value]?.value ?? 1.0,
       },
-      {
+      titles: {
         for (final entry in widget.labelIds.entries)
           entry.key: ?widget.titlesById[entry.value],
       },
     );
-    String? pending;
-    return GestureDetector(
-      onDoubleTapDown: (details) =>
-          pending = painter.paperAt(details.localPosition),
-      onDoubleTap: () {
-        if (pending case final id?) widget.onOpen(widget.labelIds[id] ?? id);
-      },
-      child: CustomPaint(painter: painter, child: const SizedBox.expand()),
-    );
   }
-}
-
-class _ReadingPainter extends CustomPainter {
-  _ReadingPainter(this.asset, this.view, this.progress, this.titles);
-  final Map<String, String> titles;
-  final Map<String, double> progress;
-  final IllustratedArtAsset asset;
-  final FidelityReadingView view;
-  final paths = <String, Path>{};
-  String? paperAt(Offset point) {
-    for (final id in paths.keys.toList().reversed) {
-      if (paths[id]!.contains(point)) return id;
-    }
-    return null;
-  }
-
-  @override
-  bool hitTest(Offset position) => paperAt(position) != null;
-  @override
-  void paint(Canvas canvas, Size size) {
-    asset.drawReading(
-      canvas,
-      size,
-      view: view,
-      paperPaths: paths,
-      growthProgress: progress,
-      titles: titles,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_ReadingPainter oldDelegate) => true;
 }

@@ -17,6 +17,7 @@ class IllustratedArtTree extends StatelessWidget {
     this.activePlaques = const {},
     this.debugOverlay = false,
     this.referenceAsset,
+    this.onOpen,
   });
 
   final String manifest;
@@ -27,6 +28,7 @@ class IllustratedArtTree extends StatelessWidget {
   final Set<String> activePlaques;
   final bool debugOverlay;
   final String? referenceAsset;
+  final ValueChanged<String>? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +52,7 @@ class IllustratedArtTree extends StatelessWidget {
             activePlaques: activePlaques,
             debugOverlay: debugOverlay,
             referenceAsset: referenceAsset,
+            onOpen: onOpen,
           ),
         );
       },
@@ -69,6 +72,7 @@ class _StaticArtScene extends StatefulWidget {
     required this.activePlaques,
     required this.debugOverlay,
     required this.referenceAsset,
+    required this.onOpen,
   });
 
   final String manifest;
@@ -80,6 +84,7 @@ class _StaticArtScene extends StatefulWidget {
   final Set<String> activePlaques;
   final bool debugOverlay;
   final String? referenceAsset;
+  final ValueChanged<String>? onOpen;
 
   @override
   State<_StaticArtScene> createState() => _StaticArtSceneState();
@@ -176,6 +181,22 @@ class _StaticArtSceneState extends State<_StaticArtScene> {
   @override
   Widget build(BuildContext context) {
     final asset = _asset;
+    if (asset != null &&
+        widget.readingView != null &&
+        !widget.compareTree &&
+        _reference == null &&
+        widget.onOpen != null) {
+      return RepaintBoundary(
+        child: IllustratedReadingSurface(
+          asset: asset,
+          view: widget.readingView!,
+          onOpen: widget.onOpen!,
+          showRootGlow: widget.showRootGlow,
+          activePlaques: widget.activePlaques,
+          debugOverlay: widget.debugOverlay,
+        ),
+      );
+    }
     return RepaintBoundary(
       child: asset != null
           ? CustomPaint(
@@ -266,4 +287,71 @@ class _StaticArtPainter extends CustomPainter {
       activePlaques != oldDelegate.activePlaques ||
       debugOverlay != oldDelegate.debugOverlay ||
       reference != oldDelegate.reference;
+}
+
+/// 直接用当帧绘制的纸窗做命中判断，避免转屏或生长时沿用旧矩形。
+class IllustratedReadingSurface extends StatelessWidget {
+  const IllustratedReadingSurface({
+    super.key,
+    required this.asset,
+    required this.view,
+    required this.onOpen,
+    this.progress = const {},
+    this.titles = const {},
+    this.showRootGlow = false,
+    this.activePlaques = const {},
+    this.debugOverlay = false,
+  });
+  final IllustratedArtAsset asset;
+  final FidelityReadingView view;
+  final ValueChanged<String> onOpen;
+  final Map<String, double> progress;
+  final Map<String, String> titles;
+  final bool showRootGlow, debugOverlay;
+  final Set<String> activePlaques;
+  @override
+  Widget build(BuildContext context) {
+    final painter = _ReadingPainter(this);
+    String? pending;
+    return GestureDetector(
+      onDoubleTapDown: (details) =>
+          pending = painter.paperAt(details.localPosition),
+      onDoubleTap: () {
+        if (pending case final id?) onOpen(id);
+      },
+      child: CustomPaint(painter: painter, child: const SizedBox.expand()),
+    );
+  }
+}
+
+class _ReadingPainter extends CustomPainter {
+  _ReadingPainter(this.surface);
+  final IllustratedReadingSurface surface;
+  final paths = <String, Path>{};
+  String? paperAt(Offset point) {
+    for (final id in paths.keys.toList().reversed) {
+      if (paths[id]!.contains(point)) return id;
+    }
+    return null;
+  }
+
+  @override
+  bool hitTest(Offset position) => paperAt(position) != null;
+  @override
+  void paint(Canvas canvas, Size size) {
+    surface.asset.drawReading(
+      canvas,
+      size,
+      view: surface.view,
+      showRootGlow: surface.showRootGlow,
+      activePlaques: surface.activePlaques,
+      debugOverlay: surface.debugOverlay,
+      paperPaths: paths,
+      growthProgress: surface.progress,
+      titles: surface.titles,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ReadingPainter oldDelegate) => true;
 }

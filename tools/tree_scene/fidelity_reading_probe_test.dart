@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
+import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_tree.dart';
 import 'fidelity_reading_probe.dart';
 
 void main() {
@@ -19,63 +20,75 @@ void main() {
   birthTest();
   for (final age in ['middle', 'candidate']) {
     if (const bool.fromEnvironment('PAIRED_SUPPORT')) {
-      testWidgets('四牌转屏后按真实纸窗双击对应标签 $age', (tester) async {
-        const root =
-            'build/qa/fidelity-execution-baseline/paired-review/project';
-        const file = bool.fromEnvironment('TREE_FIDELITY_BRANCH_STUDY')
+      for (final file in [
+        const bool.fromEnvironment('TREE_FIDELITY_BRANCH_STUDY')
             ? 'tree_branches.json'
-            : 'tree_art.json';
-        const ids = {
-          'chapter-a': 'c9',
-          'chapter-b': 'c10',
-          'section-a': 's1',
-          'section-b': 's2',
-        };
-        addTearDown(() => tester.binding.setSurfaceSize(null));
-        IllustratedArtAsset? previous;
-        addTearDown(() => previous?.dispose());
-        for (final size in [
-          const Size(360, 744),
-          const Size(756, 369),
-          const Size(430, 839),
-          const Size(900, 1280),
-        ]) {
-          final asset = (await tester.runAsync(
-            () => IllustratedArtAsset.load(
-              '$root/tree_fidelity_$age/$file',
-              readingViewport: size,
-              reuse: previous,
-              read: (path) async =>
-                  ByteData.sublistView(await File(path).readAsBytes()),
-            ),
-          ))!;
-          final hits = <String>[];
-          await tester.binding.setSurfaceSize(size);
-          await tester.pumpWidget(
-            FidelityReadingProbe(
-              asset: asset,
-              view: FidelityReadingView.lowerPair,
-              labelIds: ids,
-              onOpen: hits.add,
-            ),
-          );
-          previous?.dispose();
-          previous = asset;
-          final rec = PictureRecorder();
-          final seats = asset.drawReading(Canvas(rec), size);
-          rec.endRecording().dispose();
-          expect(seats.length, size.width > size.height ? 2 : 4);
-          for (final seat in seats.entries) {
-            hits.clear();
-            await tester.tapAt(seat.value.paper.center);
-            await tester.pump(const Duration(milliseconds: 80));
-            await tester.tapAt(seat.value.paper.center);
-            await tester.pump(const Duration(milliseconds: 350));
-            expect(hits, [ids[seat.key]], reason: '$size ${seat.key}');
+            : 'tree_art.json',
+        if (age == 'candidate') ...['tree_airy.json', 'tree_soil.json'],
+      ]) {
+        testWidgets('四牌转屏后按真实纸窗双击对应标签 $age $file', (tester) async {
+          const root =
+              'build/qa/fidelity-execution-baseline/paired-review/project';
+
+          const ids = {
+            'chapter-a': 'c9',
+            'chapter-b': 'c10',
+            'section-a': 's1',
+            'section-b': 's2',
+          };
+          addTearDown(() => tester.binding.setSurfaceSize(null));
+          IllustratedArtAsset? previous;
+          addTearDown(() => previous?.dispose());
+          for (final size in [
+            const Size(360, 744),
+            const Size(756, 369),
+            const Size(430, 839),
+            const Size(900, 1280),
+          ]) {
+            final asset = (await tester.runAsync(
+              () => IllustratedArtAsset.load(
+                '$root/tree_fidelity_$age/$file',
+                readingViewport: size,
+                reuse: previous,
+                read: (path) async =>
+                    ByteData.sublistView(await File(path).readAsBytes()),
+              ),
+            ))!;
+            final hits = <String>[];
+            await tester.binding.setSurfaceSize(size);
+            await tester.pumpWidget(
+              file == 'tree_branches.json' || file == 'tree_art.json'
+                  ? FidelityReadingProbe(
+                      asset: asset,
+                      view: FidelityReadingView.lowerPair,
+                      labelIds: ids,
+                      onOpen: hits.add,
+                    )
+                  : IllustratedReadingSurface(
+                      asset: asset,
+                      view: FidelityReadingView.lowerPair,
+                      onOpen: (id) => hits.add(ids[id]!),
+                    ),
+            );
+            previous?.dispose();
+            previous = asset;
+            final rec = PictureRecorder();
+            final seats = asset.drawReading(Canvas(rec), size);
+            rec.endRecording().dispose();
+            expect(seats.length, size.width > size.height ? 2 : 4);
+            for (final seat in seats.entries) {
+              await checkPaper(
+                tester,
+                seat.value.paper,
+                hits,
+                ids[seat.key]!,
+                size,
+              );
+            }
           }
-        }
-        await tester.pumpWidget(const SizedBox.shrink());
-      });
+          await tester.pumpWidget(const SizedBox.shrink());
+        });
+      }
     }
     testWidgets('两种方向逐窗双击并排除透明外角 $age', (tester) async {
       const base =
@@ -103,42 +116,7 @@ void main() {
           recorder.endRecording().dispose();
           expect(seats.length, view == FidelityReadingView.lowerPair ? 2 : 1);
           for (final entry in seats.entries) {
-            final paper = entry.value.paper;
-            final inner = Rect.fromCenter(
-              center: paper.center,
-              width: paper.width * .55,
-              height: paper.height * .55,
-            );
-            Future<void> check(Offset p, bool inside) async {
-              hits.clear();
-              await tester.tapAt(p);
-              await tester.pump(const Duration(milliseconds: 80));
-              await tester.tapAt(p);
-              await tester.pump(const Duration(milliseconds: 350));
-              expect(
-                hits,
-                inside ? [entry.key] : <String>[],
-                reason: '$size ${entry.key} $p',
-              );
-            }
-
-            for (final p in [
-              paper.center,
-              inner.topLeft,
-              inner.topRight,
-              inner.bottomLeft,
-              inner.bottomRight,
-            ]) {
-              await check(p, true);
-            }
-            for (final p in [
-              paper.topLeft,
-              paper.topRight,
-              paper.bottomLeft,
-              paper.bottomRight,
-            ]) {
-              await check(Offset.lerp(p, paper.center, .005)!, false);
-            }
+            await checkPaper(tester, entry.value.paper, hits, entry.key, size);
           }
         }
         await tester.pumpWidget(const SizedBox.shrink());
@@ -269,4 +247,44 @@ void birthTest() {
     result.dispose();
     expect(frames.toSet(), hasLength(5));
   });
+}
+
+Future<void> checkPaper(
+  WidgetTester tester,
+  Rect paper,
+  List<String> hits,
+  String id,
+  Size size,
+) async {
+  final inner = Rect.fromCenter(
+    center: paper.center,
+    width: paper.width * .55,
+    height: paper.height * .55,
+  );
+  Future<void> check(Offset p, bool inside) async {
+    hits.clear();
+    await tester.tapAt(p);
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tapAt(p);
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(hits, inside ? [id] : <String>[], reason: '$size $id $p');
+  }
+
+  for (final p in [
+    paper.center,
+    inner.topLeft,
+    inner.topRight,
+    inner.bottomLeft,
+    inner.bottomRight,
+  ]) {
+    await check(p, true);
+  }
+  for (final p in [
+    paper.topLeft,
+    paper.topRight,
+    paper.bottomLeft,
+    paper.bottomRight,
+  ]) {
+    await check(Offset.lerp(p, paper.center, .005)!, false);
+  }
 }

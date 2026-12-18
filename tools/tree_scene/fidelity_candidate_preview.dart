@@ -213,6 +213,24 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
         ? 'tree_branches.json'
         : 'tree_art.json';
     final tree = IllustratedArtTree(
+      onOpen: widget.controls
+          ? (id) {
+              final title = const {
+                'chapter-a': '第一章',
+                'chapter-b': '第二章',
+                'section-a': '第一节',
+                'section-b': '第二节',
+              }[id];
+              ScaffoldMessenger.of(context)
+                ..removeCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text('命中 $title（$id）'),
+                    duration: const Duration(seconds: 1),
+                  ),
+                );
+            }
+          : null,
       manifest: switch (_age) {
         'seedling' => 'tree_fidelity_seedling/tree_art.json',
         'middle' => 'tree_fidelity_middle/$file',
