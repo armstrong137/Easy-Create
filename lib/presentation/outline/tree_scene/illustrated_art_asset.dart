@@ -1143,6 +1143,8 @@ class IllustratedArtAsset {
         manifest?.placements.length == 4 &&
         visibleTitles.containsKey('chapter-a') &&
         visibleTitles.containsKey('chapter-b');
+    final reach = ((viewport.width - 430) / 4).clamp(0.0, 120.0);
+    var slide = 0.0;
     final frameDelta = widePair ? cameraDelta : delta;
     for (final plaque in _plaques) {
       final id = plaque['id'] as String;
@@ -1177,7 +1179,6 @@ class IllustratedArtAsset {
             );
       // 双章有独立接枝时，两列各取宽屏新增留白的四分之一。深层单章仍锁在母枝。
       if (widePair) {
-        final reach = ((viewport.width - 430) / 4).clamp(0.0, 120.0);
         screenShift = screenShift.translate(
           plaque['side'] == 'left' ? -reach : reach,
           0,
@@ -1333,18 +1334,29 @@ class IllustratedArtAsset {
             paperPaths!['chapter-b'] = path;
           }
         }
-        if (usesWideChapters && overflow > rise) {
+        // 双章近景给下章托枝至少留一个标题字宽，宽屏扣掉两列已有的外移量。
+        final maturity = (((drawCurrentTree?.age ?? 1.0) - .9) * 10).clamp(
+          0.0,
+          1.0,
+        );
+        slide = widePair && !solo
+            ? math.max(0.0, sizes['chapter-b']!.fontSize - reach) * maturity
+            : 0.0;
+        if (usesWideChapters && (overflow > rise || slide > 0)) {
           // 高清章框以原倍率抬高树体，反向补偿牌面，接枝从原木轴延伸到新接点。
           // 继承单章的整像素地线，随换排消除舍入差，避免树体瞬移。
           final rounding = firstPair && drawCurrentTree != null && growth < .65
               ? (overflow.ceilToDouble() - overflow) * (1 - growth / .65)
               : 0.0;
-          final lift = overflow - rise + rounding;
-          origin = origin.translate(0, -lift);
+          final lift = math.max(0.0, overflow - rise) + rounding;
+          origin = origin.translate(slide, -lift);
           placements.updateAll(
             (_, seat) => (
               pivot: seat.pivot,
-              shift: seat.shift.translate(0, lift / projection),
+              shift: seat.shift.translate(
+                -slide / projection,
+                lift / projection,
+              ),
               scale: seat.scale,
               support: seat.support,
               reveal: seat.reveal,
@@ -1502,6 +1514,7 @@ class IllustratedArtAsset {
           : drawBranches,
       readingProjection: projection,
       fixedRoot: fixedRoot,
+      slide: slide,
       showDetail: showDetail && overview < 1,
       overview: overview,
       showRootGlow: showRootGlow,
@@ -1574,6 +1587,7 @@ class IllustratedArtAsset {
     ReadingBranches? drawBranches,
     double? readingProjection,
     ui.Offset? fixedRoot,
+    double slide = 0,
     bool showDetail = false,
     double overview = 0,
     bool showRootGlow = false,
@@ -1622,7 +1636,10 @@ class IllustratedArtAsset {
           _ => usesWideChapters ? 2 : 1,
         };
         final inner = _points(vein[index] as List).single;
-        return port + (inner - seat.pivot) * seat.scale;
+        final joint = port + (inner - seat.pivot) * seat.scale;
+        return id == 'section-b' && slide > 0
+            ? joint.translate(slide / readingProjection!, 0)
+            : joint;
       }
 
       final joints = {
@@ -2195,9 +2212,11 @@ class IllustratedArtAsset {
 
         if (joined && patch['id'] == 'section-b' && maturity > 0) {
           // 下节牌的斜向遮罩只收下缘，沿木轴再将亮纹逐渐接入树皮。
+          // 固定节框的接头与遮罩同移，沿用原来的母干交接位置。
+          final inset = slide / (placement.scale * readingProjection!);
           final seam = ui.Gradient.linear(
-            start + const ui.Offset(-4, 0),
-            start + const ui.Offset(12, 0),
+            start + ui.Offset(inset - 4, 0),
+            start + ui.Offset(inset + 12, 0),
             [
               const ui.Color(0xFFFFFFFF).withValues(alpha: 1 - maturity),
               const ui.Color(0xFFFFFFFF),

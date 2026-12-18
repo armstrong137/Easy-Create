@@ -206,6 +206,9 @@ void main() {
               final root = canopy.port(index);
               final delta =
                   (ports['chapter-a']! - canopy.port(index - 1)) * m[5];
+              final reach = (root.dx - ports['chapter-b']!.dx) * m[0];
+              row['lowerReach'] = reach;
+              expect(reach, greaterThanOrEqualTo(27.99), reason: key);
               row['upper'] = [delta.dx, delta.dy];
               row['drop'] = (ports['chapter-b']!.dy - root.dy) * m[5];
               twigs.drawSupports(
