@@ -452,6 +452,30 @@ test('高清木纹保留叶色、金纹和深阴影，树皮仍有新亮纹', ()
   }
 });
 
+test('光脉边缘保留母稿采样，远端树皮仍增加亮纹，透明金色不遮挡', () => {
+  const base = new PNG({width: 96, height: 96});
+  base.data.fill(Buffer.from([153, 129, 87, 255]));
+  for (let y = 0; y < 96; y++) {
+    base.data.set([241, 180, 42, 255], (y * 96 + 47) * 4);
+    base.data.set([241, 180, 42, 0], (y * 96 + 69) * 4);
+  }
+  function render(peak) {
+    const donor = new PNG({width: 96, height: 96});
+    for (let i = 0; i < 96 * 96; i++) {
+      const v = [48, 70].some(x => Math.abs(i % 96 - x) <= 3) ? peak : 100;
+      donor.data.set([v, v, v, 255], i * 4);
+    }
+    let tile;
+    readingTrunkDetail(base, donor, [0, 0, 96, 96], [96, 96],
+      (_, bytes) => { tile = PNG.sync.read(bytes); }, 'reading-trunk-detail', null, true);
+    return x => tile.data[(48 * 96 + x) * 4];
+  }
+  const flat = render(100), grain = render(180);
+  assert.equal(grain(47), flat(47));
+  assert.equal(grain(48), flat(48));
+  assert.equal(grain(70), flat(70) + 16);
+});
+
 test('高清木纹只补足同方向缺少的起伏，保留平坦处的新脊线', () => {
   const base = new PNG({width: 96, height: 96});
   const donor = new PNG({width: 96, height: 96});

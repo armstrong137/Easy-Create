@@ -155,7 +155,7 @@ function cubicAxis(count, start, span, limit) {
       const j = Math.floor(x) + offset, d = Math.abs(j - x);
       const weight = d < 1 ? (16 + d * d * (21 * d - 36)) / 18
         : (32 + d * (-60 + d * (36 - 7 * d))) / 18;
-      return {index: Math.min(limit - 1, Math.max(0, j)), weight};
+      return {index: Math.min(limit - 1, Math.max(0, j)), weight, distance: d};
     });
   });
 }
@@ -191,6 +191,19 @@ export function rebaseRootDetail(base, tile, [x0, y0, w, h]) {
       data[i + c] = Math.min(255, Math.max(0, color + residual));
     }
   }
+}
+
+// 复用双三次采样的邻域，在母稿一像素内保护光脉，至两像素恢复木纹。
+function glowClearance(base, cols, rows) {
+  let nearest = 4;
+  for (const row of rows) for (const col of cols) {
+    const k = (row.index * base.width + col.index) * 4;
+    const p = base.data;
+    if (p[k + 3] < 248 || p[k] < 180 || p[k + 1] < 105 ||
+        p[k] - p[k + 2] < 85 || p[k + 1] - p[k + 2] < 40) continue;
+    nearest = Math.min(nearest, row.distance ** 2 + col.distance ** 2);
+  }
+  return Math.max(0, Math.sqrt(nearest) - 1);
 }
 
 // 本版母稿的橄榄色叶片、金色光脉和深阴影不承接供体木纹。边界渐变只作用于新增亮度。
@@ -297,7 +310,7 @@ export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'r
       const residual = Math.max(-16, Math.min(16, detail));
       if (coherent) {
         const rgb = cubicRGB(base, xs[x], ys[y]);
-        const grainDelta = residual * barkWeight(rgb);
+        const grainDelta = residual * barkWeight(rgb) * glowClearance(base, xs[x], ys[y]);
         for (let ch = 0; ch < 3; ch++) {
           tile.data[i + ch] = Math.round(Math.min(255, Math.max(0, rgb[ch] + grainDelta)));
         }
