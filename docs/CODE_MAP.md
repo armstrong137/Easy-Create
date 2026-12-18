@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 17:17:51　对应提交：bfeb8fa 之后的工作区状态
+> 生成时间：2026-12-18 17:25:24　对应提交：1d6390f 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,16 +13,16 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     342
-  Nodes:     9,373
-  Edges:     30,688
-  DB Size:   40.27 MB
+  Nodes:     9,375
+  Edges:     30,703
+  DB Size:   40.30 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  constant        2,012
+  constant        2,013
   function        2,006
-  method          1,971
+  method          1,972
   import          1,416
   variable        1,010
   class           564
@@ -175,7 +175,7 @@ Project Structure (342 files):
 |   |   |   `-- starfield.dart (dart, 31 symbols)
 |   |   |-- outline
 |   |   |   |-- tree_scene
-|   |   |   |   |-- illustrated_art_asset.dart (dart, 53 symbols)
+|   |   |   |   |-- illustrated_art_asset.dart (dart, 54 symbols)
 |   |   |   |   |-- illustrated_art_tree.dart (dart, 18 symbols)
 |   |   |   |   |-- illustrated_tree_camera_layout.dart (dart, 15 symbols)
 |   |   |   |   |-- illustrated_tree_growth.dart (dart, 7 symbols)
@@ -357,7 +357,7 @@ Project Structure (342 files):
 |       |   |-- compare-fidelity-png.test.mjs (javascript, 15 symbols)
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
 |       |   |-- export-fidelity-bright-root-candidate.mjs (javascript, 43 symbols)
-|       |   |-- export-fidelity-full-uv.mjs (javascript, 39 symbols)
+|       |   |-- export-fidelity-full-uv.mjs (javascript, 40 symbols)
 |       |   |-- export-fidelity-lower-wood-detail.mjs (javascript, 14 symbols)
 |       |   |-- export-fidelity-mature-side-roots.mjs (javascript, 20 symbols)
 |       |   |-- export-fidelity-middle-rear-canopy-detail.mjs (javascript, 54 symbols)

@@ -102,9 +102,30 @@ try {
       const studyPorts = age === 'middle'
         ? [[462, 400], [446, 920], [548, 402], [530, 794]]
         : anchors;
-      scene.plaques = variant.plaques.map((p, i) => ({
-        ...attach(p, studyPorts[i]), branchStudy: true,
-      }));
+      // 母干纹路以母稿像素标注，起点复用实体挂点，不随牌面单独缩放。
+      const grain = age === 'middle' ? [
+        [[477,414],[486,422],[479,440],[471,454],[467,473],[472,496]],
+        [[454,903],[455,882],[463,866],[467,849],[463,831]],
+        [[525,415],[513,418],[506,422]],
+        [[517,809],[508,827],[505,833]],
+      ] : [
+        [[465,583],[461,596],[473,615],[480,636]],
+        [[453,977],[455,955],[466,935],[474,908],[481,889]],
+        [[523,576],[521,605],[511,620],[506,635]],
+        [[520,950],[516,928],[509,911],[505,887],[496,868]],
+      ];
+      scene.plaques = variant.plaques.map((p, i) => {
+        const trunkVein = [studyPorts[i], ...grain[i]];
+        for (let j = 1; j < trunkVein.length; j++) {
+          const [x, y] = trunkVein[j - 1], [u, v] = trunkVein[j];
+          const steps = Math.ceil(Math.hypot(u - x, v - y));
+          for (let k = 1; k <= steps; k++) {
+            const a = Math.round(x + (u - x) * k / steps), b = Math.round(y + (v - y) * k / steps);
+            if (body.data[(b * body.width + a) * 4 + 3] < 230) throw Error(age + p.id + ' 光路离开实体 ' + [a, b]);
+          }
+        }
+        return {...attach(p, studyPorts[i]), branchStudy: true, trunkVein};
+      });
       const studyFile = join(dir, 'tree_branches.json');
       writeFileSync(studyFile, JSON.stringify(scene));
       auditFidelityArt(studyFile);

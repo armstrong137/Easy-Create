@@ -61,76 +61,136 @@ void main() {
     expect(ellipsis, greaterThan(0));
     expect(delta, 0);
   });
-  test('当前章暖光只落在该章纸窗内，保持正文和邻节不变', () async {
-    const size = Size(430, 839);
-    final asset = await IllustratedArtAsset.load(
-      manifestFor('candidate'),
-      read: read,
-      readingViewport: size,
-      readingView: FidelityReadingView.lowerPair,
-    );
-    addTearDown(asset.dispose);
-    final paths = <String, Path>{};
-    final frames = <String, Rect>{};
-    Future<ByteData> render(Set<String> active, {bool support = false}) async {
-      final rec = PictureRecorder();
-      final seats = asset.drawReading(
-        Canvas(rec),
-        size,
-        paperPaths: paths,
-        activePlaques: active,
-        showSupportGlow: support,
+  for (final age in ['candidate', if (branches) 'middle']) {
+    test('当前章暖光 $age 区分纸窗和木质，保留透明度与邻牌', () async {
+      const size = Size(430, 839);
+      final asset = await IllustratedArtAsset.load(
+        manifestFor(age),
+        read: read,
+        readingViewport: size,
+        readingView: FidelityReadingView.lowerPair,
+        loadReadingDetail: true,
       );
-      frames.addAll(seats.map((id, seat) => MapEntry(id, seat.frame)));
-      final pic = rec.endRecording();
-      final img = await pic.toImage(430, 839);
-      pic.dispose();
-      final data = (await img.toByteData())!;
-      img.dispose();
-      return data;
-    }
-
-    final plain = await render({}), lit = await render({'chapter-b'});
-    final window = paths['chapter-b']!;
-    final center = window.getBounds().deflate(24);
-    var changed = 0, escaped = 0, interior = 0;
-    for (var i = 0; i < plain.lengthInBytes; i += 4) {
-      if (plain.getUint32(i) == lit.getUint32(i)) continue;
-      final p = Offset((i ~/ 4) % 430 + .5, i ~/ (430 * 4) + .5);
-      if (!window.contains(p)) escaped++;
-      if (center.contains(p)) interior++;
-      changed++;
-    }
-    expect(changed, greaterThan(500));
-    expect(escaped, 0);
-    expect(interior, 0);
-    for (final id in [
-      'chapter-b',
-      'section-b',
-      if (branches) ...['chapter-a', 'section-a'],
-    ]) {
-      final before = id == 'chapter-b' ? lit : await render({id});
-      final joined = await render({id}, support: true);
-      var wood = 0, bright = 0;
-      for (var i = 0; i < before.lengthInBytes; i += 4) {
-        if (before.getUint32(i) == joined.getUint32(i)) continue;
-        final p = Offset((i ~/ 4) % 430 + .5, i ~/ (430 * 4) + .5);
-        expect(joined.getUint8(i + 3), before.getUint8(i + 3));
-        expect(before.getUint8(i + 3), greaterThan(0));
-        expect(paths.values.any((path) => path.contains(p)), isFalse);
-        expect(frames[id]!.inflate(1).contains(p), isTrue, reason: "$id $p");
-        expect(p.dy, id.endsWith('-b') ? greaterThan(419) : lessThan(419));
-        if (joined.getUint8(i) > 225 &&
-            joined.getUint8(i + 1) > 180 &&
-            before.getUint8(i) < 200) {
-          bright++;
+      addTearDown(asset.dispose);
+      final paths = <String, Path>{};
+      final frames = <String, Rect>{};
+      final trunkBounds = <String, Rect>{};
+      final manifest = jsonDecode(await File(manifestFor(age)).readAsString());
+      // 框体外接矩形含透明区，另渲染仅有托枝光的同源清单来隔离母干贡献。
+      IllustratedArtAsset? frameOnly;
+      if (branches) {
+        final copy = jsonDecode(jsonEncode(manifest));
+        for (final plaque in copy['plaques']) {
+          plaque.remove('trunkVein');
         }
-        wood++;
+        frameOnly = await IllustratedArtAsset.load(
+          manifestFor(age),
+          read: (path) async => path == manifestFor(age)
+              ? ByteData.sublistView(utf8.encode(jsonEncode(copy)))
+              : read(path),
+          readingViewport: size,
+          loadReadingDetail: true,
+        );
+        addTearDown(frameOnly.dispose);
       }
-      expect(wood, branches ? greaterThan(120) : 0);
-      if (branches) expect(bright, greaterThan(5), reason: id);
-    }
-  });
+      Future<ByteData> render(
+        Set<String> active, {
+        bool support = false,
+        bool frameLightOnly = false,
+      }) async {
+        final rec = PictureRecorder();
+        final seats = (frameLightOnly ? frameOnly! : asset).drawReading(
+          Canvas(rec),
+          size,
+          paperPaths: paths,
+          activePlaques: active,
+          showSupportGlow: support,
+          drawBehindTree: (canvas) {
+            for (final plaque in manifest['plaques']) {
+              if (plaque['trunkVein'] case final List points) {
+                final path = Path()
+                  ..addPolygon([
+                    for (final p in points)
+                      Offset(p[0].toDouble(), p[1].toDouble()),
+                  ], false);
+                trunkBounds[plaque['id']] = path
+                    .transform(canvas.getTransform())
+                    .getBounds()
+                    .inflate(24);
+              }
+            }
+          },
+        );
+        frames.addAll(seats.map((id, seat) => MapEntry(id, seat.frame)));
+        final pic = rec.endRecording();
+        final img = await pic.toImage(430, 839);
+        pic.dispose();
+        final data = (await img.toByteData())!;
+        img.dispose();
+        return data;
+      }
+
+      final plain = await render({}), lit = await render({'chapter-b'});
+      final window = paths['chapter-b']!;
+      final center = window.getBounds().deflate(24);
+      var changed = 0, escaped = 0, interior = 0;
+      for (var i = 0; i < plain.lengthInBytes; i += 4) {
+        if (plain.getUint32(i) == lit.getUint32(i)) continue;
+        final p = Offset((i ~/ 4) % 430 + .5, i ~/ (430 * 4) + .5);
+        if (!window.contains(p)) escaped++;
+        if (center.contains(p)) interior++;
+        changed++;
+      }
+      expect(changed, greaterThan(500));
+      expect(escaped, 0);
+      expect(interior, 0);
+      for (final id in [
+        'chapter-b',
+        'section-b',
+        if (branches) ...['chapter-a', 'section-a'],
+      ]) {
+        final before = id == 'chapter-b' ? lit : await render({id});
+        final joined = await render({id}, support: true);
+        final frameLight = branches
+            ? await render({id}, support: true, frameLightOnly: true)
+            : joined;
+        var wood = 0, bright = 0, trunk = 0;
+        for (var i = 0; i < before.lengthInBytes; i += 4) {
+          if (before.getUint32(i) == joined.getUint32(i)) continue;
+          final p = Offset((i ~/ 4) % 430 + .5, i ~/ (430 * 4) + .5);
+          expect(joined.getUint8(i + 3), before.getUint8(i + 3));
+          expect(before.getUint8(i + 3), greaterThan(0));
+          expect(paths.values.any((path) => path.contains(p)), isFalse);
+          if (frameLight.getUint32(i) != before.getUint32(i)) {
+            expect(frames[id]!.inflate(1).contains(p), isTrue);
+          }
+          if (frameLight.getUint32(i) != joined.getUint32(i)) {
+            trunk++;
+            expect(trunkBounds[id]!.contains(p), isTrue, reason: "$id $p");
+            expect(
+              frames.entries
+                  .where((e) => e.key != id)
+                  .any((e) => e.value.contains(p)),
+              reason: "$id $p $frames",
+              isFalse,
+            );
+          }
+          expect(p.dy, id.endsWith('-b') ? greaterThan(419) : lessThan(419));
+          if (joined.getUint8(i) > 225 &&
+              joined.getUint8(i + 1) > 180 &&
+              before.getUint8(i) < 200) {
+            bright++;
+          }
+          wood++;
+        }
+        expect(wood, branches ? greaterThan(120) : 0);
+        if (branches) {
+          expect(bright, greaterThan(5), reason: id);
+          expect(trunk, greaterThan(15), reason: id);
+        }
+      }
+    });
+  }
   if (paired) {
     test('双章双节在手机和宽屏共用阅读镜头，短横屏保留下方双牌', () async {
       for (final age in ['middle', 'candidate']) {

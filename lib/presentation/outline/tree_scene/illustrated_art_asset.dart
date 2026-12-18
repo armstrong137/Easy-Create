@@ -1027,6 +1027,24 @@ class IllustratedArtAsset {
               ..filterQuality = ui.FilterQuality.low,
           );
         }
+        // 母干亮纹只叠在高清阅读层，原位和无补绘对照保持原样。
+        if (showSupportGlow && includePlaques) {
+          for (final item in _plaques) {
+            final seat = reading?[item['id']];
+            if (seat == null ||
+                seat.reveal != null ||
+                !activePlaques.contains(item['id'])) {
+              continue;
+            }
+            if (item['trunkVein'] case final List vein) {
+              // 深层阅读借用其他挂点时跳过原址光路。
+              if (seat.pivot + seat.shift ==
+                  _points(vein.first as List).single) {
+                _drawVein(target, vein, halo: 3);
+              }
+            }
+          }
+        }
         target.restore();
         drawingTree = false;
       }
@@ -1196,29 +1214,7 @@ class IllustratedArtAsset {
             placement.reveal == null) {
           // 光脉与框体共用变换，先铺窄光晕，再描亮裂隙，保留原始透明度。
           if (patch['supportVein'] case final List vein) {
-            final line = ui.Path()
-              ..addPolygon([
-                for (final point in vein) _points(point as List).single,
-              ], false);
-            final paint = ui.Paint()
-              ..style = ui.PaintingStyle.stroke
-              ..strokeCap = ui.StrokeCap.round
-              ..strokeJoin = ui.StrokeJoin.round
-              ..blendMode = ui.BlendMode.srcATop;
-            target.drawPath(
-              line,
-              paint
-                ..strokeWidth = 12
-                ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 6)
-                ..color = const ui.Color(0xbaff9d00),
-            );
-            target.drawPath(
-              line,
-              paint
-                ..strokeWidth = 1.7
-                ..maskFilter = null
-                ..color = const ui.Color(0xffffed79),
-            );
+            _drawVein(target, vein);
           }
         }
         final mask = ui.Gradient.linear(
@@ -1291,6 +1287,32 @@ class IllustratedArtAsset {
     if (includePlaques && debugOverlay) {
       _drawDebugOverlay(target, byId, reading);
     }
+  }
+
+  static void _drawVein(ui.Canvas target, List vein, {double halo = 6}) {
+    final line = ui.Path()
+      ..addPolygon([
+        for (final point in vein) _points(point as List).single,
+      ], false);
+    final paint = ui.Paint()
+      ..style = ui.PaintingStyle.stroke
+      ..strokeCap = ui.StrokeCap.round
+      ..strokeJoin = ui.StrokeJoin.round
+      ..blendMode = ui.BlendMode.srcATop;
+    target.drawPath(
+      line,
+      paint
+        ..strokeWidth = halo * 2
+        ..maskFilter = ui.MaskFilter.blur(ui.BlurStyle.normal, halo)
+        ..color = const ui.Color(0xbaff9d00),
+    );
+    target.drawPath(
+      line,
+      paint
+        ..strokeWidth = 1.7
+        ..maskFilter = null
+        ..color = const ui.Color(0xffffed79),
+    );
   }
 
   void _drawDebugOverlay(
