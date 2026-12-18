@@ -242,6 +242,7 @@ class FidelityTwigs {
     double chapterBend = 0,
     bool lowerChapter = false,
     bool upperSection = false,
+    bool lowerSection = false,
   }) {
     const neck = Offset(85, 287), tip = Offset(2080, 88);
     final delta = end - root;
@@ -256,6 +257,19 @@ class FidelityTwigs {
             (delta.dy * .88).clamp(0.0, delta.dx * 2),
           )
         : Offset.zero;
+    // 下节框底的木纹向右上扬，接入前将枝轴收平再抬起。翻页经过水平和竖直时连续退回原截面。
+    final turn = lowerSection && delta.dx > 0 && delta.dy > 0
+        ? (delta.dx * 5 / delta.distance).clamp(0.0, 1.0) *
+              (delta.dy * 3 / delta.distance).clamp(0.0, 1.0)
+        : 0.0;
+    final across = Offset.lerp(
+      normal,
+      const Offset(-.5, 1) * delta.distance,
+      turn,
+    )!;
+    final drop = Offset(settle.dx, delta.dy + .25 * (delta.dx - settle.dx));
+
+    final bow = Offset.lerp(settle, drop, turn)!;
     final limit = 2172 * growth;
     final cuts = <double>[
       0,
@@ -275,6 +289,10 @@ class FidelityTwigs {
       final remaining = delta.dy.abs() * (1 - t);
       final arch = Offset(1.5 * t * remaining / (1 + remaining.abs() / 40), 0);
       final axisShift = Offset.lerp(normal * curve, arch, chapterBend)!;
+      // 越过接点的余梢沿终点切线延伸，避免弧线回卷。
+      final arc = t <= 1 || turn == 0
+          ? bow * (t * (1 - t))
+          : Offset.lerp(settle * t, drop, turn)! * (1 - t);
       // 上节的细梢在接框前单独展宽，母枝和末端收回到原画截面。
       final taper = ((1 - t) / .18).clamp(0.0, 1.0);
       final shoulder = upperSection
@@ -295,9 +313,9 @@ class FidelityTwigs {
         xy.add(
           root +
               delta * t +
-              settle * (t * (1 - t)) +
+              arc +
               axisShift +
-              normal *
+              across *
                   (girth *
                       ((y - axis) * (1 + collar) + shoulder * (y - axis - 18)) /
                       (tip.dx - neck.dx)),
@@ -354,6 +372,7 @@ class FidelityTwigs {
           growth,
           left: slot.startsWith('chapter-'),
           lowerChapter: slot == 'chapter-b',
+          lowerSection: slot == 'section-b' && upperRoot != null,
           upperSection: slot == 'section-a' && upperRoot != null,
           chapterBend: slot.startsWith('chapter-') && lowerRoot != null
               ? attachment

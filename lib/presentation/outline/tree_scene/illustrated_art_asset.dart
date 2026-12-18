@@ -1703,7 +1703,12 @@ class IllustratedArtAsset {
           }
         }
         for (final id in ['section-a', 'section-b']) {
-          if (joints[id] case final center?) fronts[id] = center;
+          if (joints[id] case final center?) {
+            // 双章下节托枝从下方接框，只在框尾露出，避免金纹盖住根颈。
+            fronts[id] = id == 'section-b' && joints.containsKey('chapter-a')
+                ? center.translate(radius * .35, 0)
+                : center;
+          }
         }
       }
       if (fronts.isNotEmpty ||

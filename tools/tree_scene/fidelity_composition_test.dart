@@ -12,7 +12,8 @@ void main() {
   test('批准承托与高清双章留白对照', () async {
     const root =
         'build/qa/fidelity-execution-baseline/wide-rest-review/project/tree_fidelity_candidate';
-    const out = 'build/qa/composition';
+    const fringe = bool.fromEnvironment('FRINGE_STUDY');
+    const out = fringe ? 'build/qa/composition-fringe' : 'build/qa/composition';
     Directory(out).createSync(recursive: true);
     Future<ByteData> read(String key) async =>
         ByteData.sublistView(await File(key).readAsBytes());
@@ -20,8 +21,11 @@ void main() {
       'LXGWWenKai',
     )..addFont(read('assets/fonts/LXGWWenKaiLite-Medium.ttf'))).load();
     final layout = jsonDecode(File('$root/art_layout.json').readAsStringSync());
+    const scene = fringe
+        ? 'build/qa/direct-grain/tree_fidelity_candidate/tree_fringe.json'
+        : '$root/tree_soil.json';
     final art = await IllustratedArtAsset.load(
-      '$root/tree_soil.json',
+      scene,
       read: read,
       loadReadingDetail: true,
       matureLayers: layout['matureReferenceVisibleLayers'],
@@ -74,9 +78,7 @@ void main() {
 
     panel(ref, 0);
     final rows = <String, Object>{};
-    final manifest = jsonDecode(
-      await File('$root/tree_soil.json').readAsString(),
-    );
+    final manifest = jsonDecode(await File(scene).readAsString());
     for (final size in const [
       Size(360, 800),
       Size(430, 839),
@@ -161,6 +163,19 @@ void main() {
           if (size.height == 839) {
             panel(im, study ? 728 : 364);
             if (study) {
+              final crop = PictureRecorder();
+              Canvas(crop)
+                ..drawColor(const Color(0xfff5ead0), BlendMode.src)
+                ..drawImage(im, const Offset(-720, -1510), Paint());
+              final view = crop.endRecording();
+              final image = await view.toImage(570, 580);
+              await File('$out/joint.png').writeAsBytes(
+                (await image.toByteData(
+                  format: ImageByteFormat.png,
+                ))!.buffer.asUint8List(),
+              );
+              image.dispose();
+              view.dispose();
               final paper = boxes['section-b']!.paper;
               final data = (await im.toByteData())!;
               int wood = 0;

@@ -160,6 +160,40 @@ void main() {
 
     await compareSampling(joined, support);
     await compareSampling(candidate, matched);
+    // 实绘第十章的下节牌向右下落，接框末段应沿木框底缘向右上扬。
+    for (final end in [
+      const Offset(127.7, 566.3),
+      const Offset(186.6, 567),
+      const Offset(151, 491),
+    ]) {
+      final mesh = joined.supportMesh(
+        Offset.zero,
+        end,
+        1,
+        left: false,
+        lowerSection: true,
+      );
+      Offset axis(int i) => Offset.lerp(
+        mesh.positions[2 * i + 2],
+        mesh.positions[2 * i + 3],
+        (287 - 199 * i / 32) / 386,
+      )!;
+      expect((axis(0) - Offset.zero).distance, lessThan(.001));
+      expect((axis(32) - end).distance, lessThan(.001));
+      expect(axis(31).dy, greaterThan(end.dy));
+      expect(axis(31).dx, lessThan(end.dx));
+    }
+    for (var i = 1; i < 100; i++) {
+      final end = Offset(i.toDouble(), 100.0 - i);
+      final mesh = joined.supportMesh(
+        Offset.zero,
+        end,
+        1,
+        left: false,
+        lowerSection: true,
+      );
+      expect(minArea(mesh, mesh), greaterThan(0), reason: '下节托枝 $end');
+    }
     // 在每个网格单元中点，对角线插值应接近相邻截面的中点，避免木纹被扯出锯齿。
     final upper = joined.supportMesh(
       Offset.zero,
@@ -285,6 +319,7 @@ void main() {
           lowerChapter: lower,
           chapterBend: lower ? 1 : 0,
           upperSection: slot == 'section-a',
+          lowerSection: slot == 'section-b',
         );
         expect(minArea(mesh, mesh), greaterThan(0));
         expect(mesh.uv.last.dx, closeTo(2172 * growth, .001));
