@@ -318,6 +318,35 @@ void main() {
         }
       }
     }
+    // 按实绘像素并排检查阅读主干、根颈和左根，不再缩放截图。
+    final recorder = PictureRecorder();
+    final detailBoard = Canvas(recorder);
+    final matrix = (report['430-3x-near'] as Map)['matrix'] as Float64List;
+    const centers = [Offset(544, 665), Offset(540, 1130), Offset(353, 1200)];
+    for (final (col, mode) in ['base', 'scene'].indexed) {
+      final codec = await instantiateImageCodec(
+        await File('$out/430-3x-near-$mode.png').readAsBytes(),
+      );
+      final frame = (await codec.getNextFrame()).image;
+      codec.dispose();
+      for (final (row, point) in centers.indexed) {
+        final x = (point.dx * matrix[0] + matrix[12]).roundToDouble();
+        final y = (point.dy * matrix[5] + matrix[13]).roundToDouble();
+        detailBoard.drawImageRect(
+          frame,
+          Rect.fromLTWH(x - 160, y - 120, 320, 240),
+          Rect.fromLTWH(col * 320.0, row * 240.0, 320, 240),
+          Paint()..filterQuality = FilterQuality.none,
+        );
+      }
+      frame.dispose();
+    }
+    final crops = recorder.endRecording();
+    final proof = await crops.toImage(640, 720);
+    crops.dispose();
+    final png = await proof.toByteData(format: ImageByteFormat.png);
+    proof.dispose();
+    File('$out/wood-review.png').writeAsBytesSync(png!.buffer.asUint8List());
     // 同一块画布核对批准参考与本次实绘。仅供观察，像素验收使用前面的原尺寸数据。
     const refs = 'assets/source/magic_tree/references';
     final review = PictureRecorder();
