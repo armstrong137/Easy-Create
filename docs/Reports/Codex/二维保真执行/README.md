@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 高清近景保留母稿轮廓 V26
+
+V26 高清复验沿用母稿冠层和根盘，保留七块高清木纹。疏冠开口、碎土仍在独立导出目录。13 组原位树体零差。近景羊皮底四牌开关补绘，三视口 DPR3 最大通道差 26、27、28，超过 32 的像素均为零；透明底最大 alpha 差 1，轮廓位移 1、1、0 物理像素。不是完整近景零差。入口交互及矩阵复验通过，27 个包内资源和签名已核对。G1 和 A2 仍待整体视觉评审，正式入口未切换，双端真机待测。复跑 tools/tree_scene/scripts/stage-fidelity-live-outline.ps1 -WideChapters，运行 flutter test --no-pub --dart-define=WIDE_CHAPTERS=true tools/tree_scene/fidelity_review_app_test.dart 和 flutter test --no-pub tools/tree_scene/fidelity_wide_rest_test.dart。新工程 build/qa/fidelity-execution-baseline/wide-rest-review/project，APK 在上一级 G1-wide-v26.apk。包内兼容文件名 tree_soil.json 对应导出的 tree_branches.json。wide-v26/compare.png 左 V25 右 V26。report.json 分别记录羊皮底色差和透明底 alpha；contours.json 取 compare-fidelity-png.mjs 对 transparent-base 和 transparent-scene 的轮廓结果，仅轮廓指标，不表示补绘 RGB 满足原位标准。七页像素密度每母稿像素 5.35 至 5.98，最高投影 4.96，未覆盖区域不能据此认定清晰度合格。
+
 ### V25 四牌视口与近景补绘差异审查
 
 V25 四牌实际矩阵复验。原生 1088×1446 及三视口 DPR1/3 全景、近景共 13 组，关闭补绘的同源树体与母稿合接地影 RGBA 零差。开启补绘后 430 宽 DPR3 近景相对关补绘改变 1874879 像素，其中 197458 像素最大通道差超过 32。热图高差集中于左右冠开口和根土。原位保真不能证明补绘已获认可，G1、A2 未过，正式入口未切换，双端真机待测。用 V21 命令准备 wide-review 工程后运行 flutter test --no-pub tools/tree_scene/fidelity_wide_rest_test.dart。wide-rest-v25/report.json 的 rest 统计同矩阵透明树体，detail 统计羊皮底四牌开关补绘。运行 node tools/tree_scene/scripts/compare-fidelity-png.mjs 时以同名前缀的 master 和 layers 为输入，前者也作 --foreground-mask，阈值 2/1/1。母稿主体大量 alpha=253，内部统计默认 254，仅作辅助，全图另逐像素核验。base 和 scene 使用默认零阈值，差异为未通过对照，不能用来签收。comparison.json 的 over2 和 over32 为热图红通道超过对应值的像素数。g1-diff.png 从左至右为原位误差、补绘差异、未补绘和补绘。g1-near 与 g1-overview 依次为 360、430 和 900 宽第九、十章，采集手动指定双章双节及同源承托，不含系统栏。

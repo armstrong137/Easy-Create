@@ -16,7 +16,7 @@ void main() {
   testWidgets('独立包入口实载、改章名、进入小节及全景返回', (tester) async {
     const wide = bool.fromEnvironment('WIDE_CHAPTERS');
     const root = wide
-        ? 'build/qa/fidelity-execution-baseline/wide-review/project'
+        ? 'build/qa/fidelity-execution-baseline/wide-rest-review/project'
         : 'build/qa/fidelity-execution-baseline/live-review/project';
     const output = wide ? 'build/qa/wide-app' : 'build/qa';
     Directory(output).createSync(recursive: true);

@@ -12,7 +12,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test('高清复验包按四牌实际镜头核对原位树体与补绘', () async {
     const root =
-        'build/qa/fidelity-execution-baseline/wide-review/project/tree_fidelity_candidate';
+        'build/qa/fidelity-execution-baseline/wide-rest-review/project/tree_fidelity_candidate';
     const out = 'build/qa/wide-rest';
     Directory(out).createSync(recursive: true);
     Future<ByteData> read(String key) async =>
@@ -62,10 +62,11 @@ void main() {
       Future<Uint32List> render(String mode) async {
         final rec = PictureRecorder();
         final c = Canvas(rec);
-        if (mode == 'scene' || mode == 'base') {
-          c
-            ..scale(dpr.toDouble())
-            ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+        if (mode != 'master' && mode != 'layers') {
+          c.scale(dpr.toDouble());
+          if (!mode.startsWith('transparent')) {
+            c.drawColor(const Color(0xfff5ead0), BlendMode.src);
+          }
           final paths = <String, Path>{};
           final seats = art.drawReading(
             c,
@@ -73,7 +74,7 @@ void main() {
             devicePixelRatio: dpr.toDouble(),
             overview: zoom!,
             chapterPort: canopy.port(9),
-            showDetail: mode == 'scene',
+            showDetail: mode == 'scene' || mode == 'transparent-scene',
             paperPaths: paths,
             activePlaques: {'chapter-b', 'section-b'},
             titles: {
@@ -139,25 +140,53 @@ void main() {
         return data;
       }
 
+      var alphaChanges = 0, maxAlpha = 0, crossings = 0, maxColor = 0;
       Future<int> differences(String a, String b) async {
         final first = await render(a), second = await render(b);
         var count = 0;
         for (var i = 0; i < first.length; i++) {
-          if (first[i] != second[i]) count++;
+          if (first[i] == second[i]) continue;
+          count++;
+          if (a == 'scene') {
+            for (var shift = 0; shift < 24; shift += 8) {
+              final error =
+                  (((first[i] >> shift) & 255) - ((second[i] >> shift) & 255))
+                      .abs();
+              if (error > maxColor) maxColor = error;
+            }
+          }
+          if (a == 'transparent-scene' &&
+              (first[i] >> 24) != (second[i] >> 24)) {
+            final a8 = first[i] >> 24, b8 = second[i] >> 24;
+            final error = (a8 - b8).abs();
+            if (error > maxAlpha) maxAlpha = error;
+            if ((a8 >= 128) != (b8 >= 128)) crossings++;
+            alphaChanges++;
+          }
         }
         return count;
       }
 
       final detail = zoom == null ? 0 : await differences('scene', 'base');
+      if (zoom != null) {
+        await differences('transparent-scene', 'transparent-base');
+      }
       final rest = await differences('master', 'layers');
       report[key] = {
         'size': [w, h],
         'matrix': camera,
         'rest': rest,
         'detail': detail,
+        'alphaChanges': alphaChanges,
+        'maxAlpha': maxAlpha,
+        'maxColor': maxColor,
+        'crossings': crossings,
       };
       File('$out/report.json').writeAsStringSync(jsonEncode(report));
       expect(rest, 0, reason: key);
+      // 原位逐像素零差；另查近景开关补绘后的量化差与明显改色。
+      expect(maxAlpha, lessThanOrEqualTo(1), reason: key);
+      expect(maxColor, lessThanOrEqualTo(32), reason: key);
       expect(detail, zoom == 0 ? greaterThan(0) : equals(0), reason: key);
     }
 

@@ -1,7 +1,7 @@
 param([switch]$WideChapters)
 $ErrorActionPreference='Stop'
 $base='build/qa/fidelity-execution-baseline'
-$review=if($WideChapters){"$base/wide-review"}else{"$base/live-review"}
+$review=if($WideChapters){"$base/wide-rest-review"}else{"$base/live-review"}
 $target="$review/project"
 $mode=if($WideChapters){'--wide-chapters'}else{'--paired-support'}
 $bundle='tree_fidelity_candidate'
@@ -32,8 +32,10 @@ node tools/tree_scene/scripts/export-fidelity-full-uv.mjs "$review/export" $mode
 if($LASTEXITCODE){throw '导出失败'}
 $source="$review/export/$bundle"
 New-Item -ItemType Directory -Force "$target/$bundle"|Out-Null
-Copy-Item "$source/tree_soil.json" "$target/$bundle"
-$scene=Get-Content "$source/tree_soil.json" -Raw -Encoding utf8|ConvertFrom-Json
+# 高清阅读沿用母稿轮廓，保留七块木纹。疏冠和碎土单独留在导出目录作对照。
+$manifest=if($WideChapters){'tree_branches.json'}else{'tree_soil.json'}
+Copy-Item "$source/$manifest" "$target/$bundle/tree_soil.json"
+$scene=Get-Content "$source/$manifest" -Raw -Encoding utf8|ConvertFrom-Json
 foreach($page in $scene.pages){
  $file="$source/$($page.path)"
  if($page.path -eq 'master.png'){$file="$art/raw/mature-reference-cutout-v1.png"}
