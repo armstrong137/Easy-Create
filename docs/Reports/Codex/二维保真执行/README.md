@@ -1824,3 +1824,10 @@ build/qa/late/unfold.mp4 为 301 帧实绘，220-check.jpg 左旧右新，roll.j
 1. [近景并排图](light-compare.png) 左为批准直接承托图等比缩至 430 宽并补上下留白，右为桌面 Flutter 430×839 DPR3 完整下方双牌缩览。SHA256 5705F4E46DDDB829CEEFA812616A72E55C3D522F09BDA3168BDAD88E185AC890 。三龄全景见 build/qa/ages-now.png。宽冠方向保留。下章框依计划仍为 180 逻辑像素，外露枝条比参考短，根部明暗偏弱。下一项在保持纸窗与阅读尺寸下复核母枝位置及根部细节。参考有四牌，当前近景按席位分镜，不作同构图通过。
 2. 沿用 -PairedSupport 导出和 Flutter 双文件命令。暖光按实际窗边绘制，排除正文区。430 宽仅点亮第二章的对照中首次中央区域有 617 像素变化，最终中央与窗外均为零。全景和阅读复验图点亮第二章、第二节，未接正式数据。4 项专项通过，27 组原位零差。全库与保真合跑 407 通过、11 跳过，旧实时 3D 路径和成熟树安全边两项仍失败，见 build/qa/light-suite.log。
 3. paired-review/G1-light.apk 调试签名 release 复验包 v2 签名及 39 项资源核验通过，G1-light-source.zip 核验 88 文件，见 light-verified.json。iOS 未编译，双端真机待测。
+
+### 2026-12-18 宽屏自适应阅读
+
+1. [中龄与成熟四牌阅读](four-dpr.png) 为 900×1280 DPR3 Flutter 实绘缩览，SHA256 A4008B0679B3F26AE6DB35E6E7E829336A54388FC20EED6E4131D9219B7AE2CE 。原图在 build/qa/paired-full-uv 下的 middle-900-lowerPair-detail.png、candidate-900-lowerPair-detail.png。沿用 lowerPair 参数，长按菜单选「自适应阅读」。先按实体挂点和托枝完整框界求投影，保留上下 64、左右 6 和框间 4 逻辑像素。容纳不了四牌时退到双牌，单章、单节仍可单独复核。
+2. 复用 -PairedSupport 导出。运行 flutter test --no-pub --dart-define=PAIRED_SUPPORT=true tools/tree_scene/fidelity_candidate_preview_test.dart tools/tree_scene/fidelity_paper_pixels_test.dart tools/tree_scene/fidelity_full_uv_test.dart。10 项通过。主工程菜单测试只核实切换，主工程未带独立素材会报告加载失败。文件直读实绘另测 900×1280、852×1204 四牌及 430×932、900×600 双牌，检查同帧纸窗、字号、留边、遮挡。29 组原位零差，56 窗框内残留、孔洞、遮盖、文字越界均为零。
+3. paired-review/G1-four.apk 为调试签名 release 包，v2 签名与 39 项资源已核验。G1-four-source.zip 共 88 文件，见 four-verified.json。独立入口与画笔源码哈希已对齐。iOS 未编译，双端真机待测。窄屏不能直接复用宽屏构图，上章框及长托枝向左占用约 315 逻辑像素，仍需在原阅读预算内另做短托枝构图。
+4. 全库与保真合跑 407 通过、11 跳过，旧实时 3D 路径和成熟树安全边两项仍失败，见 build/qa/four-suite.log。

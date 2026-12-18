@@ -52,8 +52,12 @@ void main() {
           const Size(360, 744),
           const Size(756, 369),
           const Size(430, 839),
+          if (paired && !seed) const Size(900, 1280),
         ]) {
           for (final view in [null, if (!seed) ...FidelityReadingView.values]) {
+            if (size.width == 900 && view != FidelityReadingView.lowerPair) {
+              continue;
+            }
             final art = await IllustratedArtAsset.load(
               '$dir/tree_art.json',
               read: read,

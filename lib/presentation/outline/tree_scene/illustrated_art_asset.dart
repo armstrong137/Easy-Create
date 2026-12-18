@@ -17,6 +17,13 @@ typedef _ReadingPlacement = ({
 
 enum FidelityReadingView { lowerPair, upperChapter, upperSection }
 
+const _allTitles = {
+  'chapter-a': '第一章',
+  'chapter-b': '第二章',
+  'section-a': '第一节',
+  'section-b': '第二节',
+};
+
 Map<String, String> _readingTitles(FidelityReadingView view) => switch (view) {
   FidelityReadingView.lowerPair => const {
     'chapter-b': '第二章',
@@ -47,8 +54,31 @@ _manifestReading(
   List<Map<String, dynamic>> plaques, {
   double? groundY,
   ui.Offset? upperChapterPort,
+  bool four = false,
 }) {
-  final titles = _readingTitles(view);
+  // 同时容纳上下两排时优先完整构图，保留每块牌的原定阅读尺寸。
+  if (!four &&
+      view == FidelityReadingView.lowerPair &&
+      upperChapterPort == null &&
+      viewport.height >= 2 * 120 + 128 &&
+      plaques.length == 4 &&
+      plaques.every(
+        (p) =>
+            p['readingSupportPatchId'] == null &&
+            p['readingFramePageId'] == null,
+      )) {
+    final full = _manifestReading(
+      viewport,
+      canvas,
+      view,
+      patches,
+      plaques,
+      groundY: groundY,
+      four: true,
+    );
+    if (full != null) return full;
+  }
+  final titles = four ? _allTitles : _readingTitles(view);
   final visible = plaques.where((plaque) => titles.containsKey(plaque['id']));
   if (visible.isEmpty ||
       visible.any(
@@ -90,21 +120,32 @@ _manifestReading(
         ? _readingFrameWidth(viewport) / ringWidth
         : 122 / _patchBounds(paper).height;
     final availableHeight = viewport.height - 128;
+    if (four && preferredScale * bounds[id]!.height > availableHeight) {
+      return null;
+    }
     // 固定宽度的章框在短横屏可能高于阅读留边内的可用空间。
     scales[id] = availableHeight > 0
         ? math.min(preferredScale, availableHeight / bounds[id]!.height)
         : preferredScale;
   }
-  ui.Rect envelope(double projection) => bounds.entries
-      .map((entry) {
-        final id = entry.key;
-        final frame = entry.value;
-        final topLeft =
-            anchors[id]! * projection +
-            (frame.topLeft - pivots[id]!) * scales[id]!;
-        return topLeft & (frame.size * scales[id]!);
-      })
-      .reduce((a, b) => a.expandToInclude(b));
+  Iterable<ui.Rect> frames(double projection) => bounds.entries.map((entry) {
+    final id = entry.key;
+    final frame = entry.value;
+    final topLeft =
+        anchors[id]! * projection + (frame.topLeft - pivots[id]!) * scales[id]!;
+    return topLeft & (frame.size * scales[id]!);
+  });
+  ui.Rect envelope(double projection) =>
+      frames(projection).reduce((a, b) => a.expandToInclude(b));
+  if (four) {
+    // 上排挂点之间的距离随倍率增大。最小倍率已超宽时直接回到双牌。
+    const left = 'chapter-a', right = 'section-a';
+    final gap = anchors[right]!.dx - anchors[left]!.dx;
+    final reach =
+        (pivots[left]!.dx - bounds[left]!.left) * scales[left]! +
+        (bounds[right]!.right - pivots[right]!.dx) * scales[right]!;
+    if (gap >= 0 && gap * base + reach > viewport.width - 12) return null;
+  }
   // 双牌在最小投影下仍超宽时，给节牌和两个实体挂点留足空间。
   if (view == FidelityReadingView.lowerPair && bounds.length == 2) {
     const chapter = "chapter-b", section = "section-b";
@@ -130,6 +171,16 @@ _manifestReading(
   ) {
     projection = base * (1 + step / 100);
     frame = envelope(projection);
+  }
+  if (four) {
+    if (frame.width > viewport.width - 12 ||
+        frame.height > viewport.height - 128) {
+      return null;
+    }
+    final placed = frames(projection).toList();
+    for (var i = 0; i < placed.length; i++) {
+      if (placed.take(i).any(placed[i].inflate(4).overlaps)) return null;
+    }
   }
   var origin = viewport.center(ui.Offset.zero) - frame.center;
   if (view == FidelityReadingView.lowerPair && groundY != null) {
@@ -679,9 +730,12 @@ class IllustratedArtAsset {
           );
     final sizes = <String, ({ui.Rect frame, ui.Rect paper, double fontSize})>{};
     final placements = <String, _ReadingPlacement>{};
-    final visibleTitles = _readingTitles(
-      view,
-    ).map((id, fallback) => MapEntry(id, titles[id] ?? fallback));
+    final defaults = manifest?.placements.length == 4
+        ? _allTitles
+        : _readingTitles(view);
+    final visibleTitles = defaults.map(
+      (id, fallback) => MapEntry(id, titles[id] ?? fallback),
+    );
     for (final plaque in _plaques) {
       final id = plaque['id'] as String;
       if (!visibleTitles.containsKey(id)) continue;

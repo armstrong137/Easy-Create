@@ -103,12 +103,12 @@ void main() {
     final scene = find.byType(IllustratedArtTree);
     await tester.longPress(scene);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('中龄 · 下方双牌'));
+    await tester.tap(find.text('中龄 · 自适应阅读'));
     await tester.pumpAndSettle();
     final middle = tester.widget<IllustratedArtTree>(scene);
     expect(middle.manifest, 'tree_fidelity_middle/tree_art.json');
     expect(middle.readingView, FidelityReadingView.lowerPair);
-    expect(find.text('中龄 · 下方双牌'), findsNothing);
+    expect(find.text('中龄 · 自适应阅读'), findsNothing);
 
     await tester.longPress(scene);
     await tester.pumpAndSettle();

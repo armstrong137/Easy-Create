@@ -101,6 +101,76 @@ void main() {
     expect(escaped, 0);
     expect(interior, 0);
   });
+  if (paired) {
+    test('双章双节在宽屏共用阅读镜头，空间不足保留下方双牌', () async {
+      for (final age in ['middle', 'candidate']) {
+        for (final size in [
+          const Size(900, 1280),
+          const Size(852, 1204),
+          const Size(430, 932),
+          const Size(900, 600),
+        ]) {
+          final art = await IllustratedArtAsset.load(
+            manifestFor(age),
+            read: read,
+            readingViewport: size,
+            loadReadingDetail: true,
+          );
+          try {
+            final paths = <String, Path>{};
+            final rec = PictureRecorder();
+            final seats = art.drawReading(
+              Canvas(rec),
+              size,
+              paperPaths: paths,
+              activePlaques: const {'chapter-b', 'section-b'},
+            );
+            final pic = rec.endRecording();
+            try {
+              final wide = size.height >= 1200;
+              expect(seats.length, wide ? 4 : 2, reason: '$age $size');
+              expect(paths.keys, unorderedEquals(seats.keys));
+              for (final entry in seats.entries) {
+                final seat = entry.value;
+                expect(seat.frame.left, greaterThanOrEqualTo(5.99));
+                expect(seat.frame.right, lessThanOrEqualTo(size.width - 5.99));
+                expect(seat.frame.top, greaterThanOrEqualTo(63.99));
+                expect(
+                  seat.frame.bottom,
+                  lessThanOrEqualTo(size.height - 63.99),
+                );
+                expect(seat.fontSize, greaterThanOrEqualTo(18));
+                expect(seat.paper.height, greaterThanOrEqualTo(120));
+                expect(paths[entry.key]!.contains(seat.paper.center), isTrue);
+                for (final other in seats.entries) {
+                  if (other.key == entry.key) continue;
+                  expect(
+                    other.value.frame.overlaps(seat.paper.inflate(4)),
+                    isFalse,
+                  );
+                }
+              }
+              if (wide) {
+                final image = await pic.toImage(
+                  size.width.toInt(),
+                  size.height.toInt(),
+                );
+                final png = await image.toByteData(format: ImageByteFormat.png);
+                image.dispose();
+                await File(
+                  'build/qa/$age-${size.width.toInt()}-four.png',
+                ).writeAsBytes(png!.buffer.asUint8List());
+              }
+            } finally {
+              pic.dispose();
+            }
+          } finally {
+            art.dispose();
+          }
+        }
+      }
+    });
+  }
   test('同帧四窗独立框、纸面、带树和文字逐像素核对', () async {
     final out = Directory(
       paired
@@ -158,8 +228,12 @@ void main() {
         const Size(360, 744),
         const Size(756, 369),
         const Size(430, 839),
+        if (paired) const Size(900, 1280),
       ]) {
         for (final view in [null, ...FidelityReadingView.values]) {
+          if (size.width == 900 && view != FidelityReadingView.lowerPair) {
+            continue;
+          }
           final width = (size.width * 3).round(),
               height = (size.height * 3).round();
           double? ringWidth;
@@ -269,7 +343,7 @@ void main() {
               title = await capture('title');
           expect(
             paths.length,
-            view == null
+            view == null || size.width == 900
                 ? 4
                 : view == FidelityReadingView.lowerPair
                 ? 2
@@ -363,7 +437,7 @@ void main() {
     await File(
       '${out.path}/results.json',
     ).writeAsString(const JsonEncoder.withIndent('  ').convert(rows));
-    expect(rows, hasLength(48));
+    expect(rows, hasLength(paired ? 56 : 48));
     for (final row in rows) {
       for (final key in ['frame', 'holes', 'covered', 'escaped']) {
         expect(row[key], 0, reason: row.toString());

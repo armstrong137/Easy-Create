@@ -113,7 +113,7 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
                 for (final (view, label) in [
                   (null, '全景'),
                   if (age != 'seedling') ...[
-                    (FidelityReadingView.lowerPair, '下方双牌'),
+                    (FidelityReadingView.lowerPair, '自适应阅读'),
                     (FidelityReadingView.upperChapter, '上方章牌'),
                     (FidelityReadingView.upperSection, '上方节牌'),
                   ],
