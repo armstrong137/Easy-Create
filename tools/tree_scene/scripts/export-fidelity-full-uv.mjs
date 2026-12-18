@@ -88,14 +88,16 @@ try {
         cpSync(join(source, page.path), join(dir, page.path));
       }
       writeFileSync(file, JSON.stringify(art));
-      // 承托构图与标准阅读分开，复用同一份树体、纸面、节牌与高清补绘。
+      // 承托构图与标准阅读分开，复用同一份树体、纸面与高清补绘。
       const study = join(work, 'branches', age);
       const variant = JSON.parse(readFileSync(join(study, 'tree_art.json')));
-      const extra = variant.pages.find(p => p.id === 'slender-left');
-      cpSync(join(study, extra.path), join(dir, extra.path));
       const {compactReading, ...scene} = art;
-      scene.pages = scene.pages.filter(p => !['compact-left', 'oak-left', 'lower-left'].includes(p.id));
-      scene.pages.push(extra);
+      scene.pages = scene.pages.filter(p => !['compact-left', 'oak-left', 'lower-left', 'right'].includes(p.id));
+      for (const id of ['slender-left', 'bud-right', 'flat-right']) {
+        const extra = variant.pages.find(p => p.id === id);
+        cpSync(join(study, extra.path), join(dir, extra.path));
+        scene.pages.push(extra);
+      }
       scene.patches = scene.patches.map(p => variant.patches.find(q => q.id === p.id) ?? p);
       const studyPorts = age === 'middle'
         ? [[462, 400], [446, 920], [548, 402], [530, 794]]

@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 102,
+  "sourceVersionCount": 104,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -2917,6 +2917,60 @@
       "referencedImages": [
         "review-inputs/chapter-slender-support-reference.png"
       ]
+    },
+    {
+      "id": "section-flat-support-v1",
+      "path": "raw/section-flat-support-v1.png",
+      "sha256": "638fadbc1d9d483e876c3e8fd5aca80de7cc0a5f03130637f210084c0362fc6c",
+      "bytes": 999409,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 1153538,
+        "alphaOnePixels": 138462,
+        "solidAtLeast240Pixels": 230879,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          47,
+          52,
+          1205,
+          1188
+        ]
+      },
+      "prompt": "raw/section-flat-support-v1.prompt.txt",
+      "promptSha256": "29d53212c47c88069725996f636e9dd0a9635ffa3913bfc4fbef5103ca8cd505",
+      "status": "qa_candidate",
+      "role": "承托构图下节横托枝",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/chapter-slender-support-reference.png"
+      ]
+    },
+    {
+      "id": "section-bud-support-v1",
+      "path": "raw/section-bud-support-v1.png",
+      "sha256": "fab4181a5bf80751cf4bcae7b0808f7753095c7336c63390fd65490cea0d32ff",
+      "bytes": 762221,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 1323706,
+        "alphaOnePixels": 22967,
+        "solidAtLeast240Pixels": 198261,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          58,
+          12,
+          1201,
+          1207
+        ]
+      },
+      "prompt": "raw/section-bud-support-v1.prompt.txt",
+      "promptSha256": "d2e359882011d8e1e3bddf9a19e336f98b05dd18099e1c10399d4a1f58df79b8",
+      "status": "qa_candidate",
+      "role": "承托构图上节芽枝",
+      "runtimeReady": false,
+      "referencedImages": []
     }
   ],
   "knownRisks": [

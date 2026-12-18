@@ -284,6 +284,8 @@ void main() {
                         'left-upper-fade',
                         'lower-left',
                         'slender-left',
+                        'bud-right',
+                        'flat-right',
                         'compact-left',
                         'oak-left',
                         'right',

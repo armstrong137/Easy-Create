@@ -1853,3 +1853,13 @@ build/qa/late/unfold.mp4 为 301 帧实绘，220-check.jpg 左旧右新，roll.j
 3. 运行 flutter test --no-pub --dart-define=PAIRED_SUPPORT=true --dart-define=TREE_FIDELITY_BRANCH_STUDY=true tools/tree_scene/fidelity_candidate_preview_test.dart tools/tree_scene/fidelity_paper_pixels_test.dart tools/tree_scene/fidelity_reading_probe_test.dart tools/tree_scene/fidelity_full_uv_test.dart。16 项通过。菜单只测开关，实绘按文件加载。build/qa/branch-support-views 中 64 窗无残留、孔洞、遮盖、越界。branch-full-uv 中 29 组原位零差，只有自适应阅读使用对照清单。Node 导出回归 11 项通过。
 4. paired-review/G1-branches.apk 为调试签名独立 release 包，v2 与 47 项资源校验通过。G1-branches-source.zip 核验 96 文件，见 branches-verified.json。iOS 未编译，双端真机待测。
 5. 全库与保真合跑 408 通过、11 跳过，旧实时 3D 路径和成熟树安全边两项仍失败，见 build/qa/branch-suite.log。
+
+### 2026-12-18 上下节牌分稿
+
+[左侧批准参考与右侧 Flutter 对照](sections-compare.png) SHA256 3A2970E8C24FC1CBD84315A752761E590DBC5DDE4929315BC307E3A5CCB8067E
+
+沿用上节命令重新导出、暂存和测试。长按选择「承托构图对照」，再切回「恢复标准阅读」。右上芽枝、右下平枝的框宽从约 93 分别收至 67.26、76.50，纸窗宽 51.06、53.82，高 122，单位为逻辑像素。DPR3 采样倍率约 0.408、0.454。中龄及成熟标准清单与 G1-branches-source.zip 逐字节一致。
+
+Node 11 项、Flutter 专项 16 项通过，静态分析未发现问题。64 窗的框残留、孔洞、越界、遮盖均为零，29 组原位误差为零。全库合跑 408 通过、11 跳过，实时 3D 单路径与成熟树安全边仍失败，见 build/qa/section-suite.log。
+
+build/qa/fidelity-execution-baseline/paired-review 下 G1-sections.apk 为调试签名 release 复验包，v2 及 51 项资源已核验，G1-sections-source.zip 核验 100 文件，摘要见 sections-verified.json。iOS 未编译。下一步比对节牌尺寸、托枝走势、冠层密度与根部明暗。窄章框仍不满足标准阅读宽度，G1/A2 未通过，双端真机待测。

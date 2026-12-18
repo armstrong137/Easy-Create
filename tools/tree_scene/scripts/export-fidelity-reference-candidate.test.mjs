@@ -264,15 +264,26 @@ test('承托构图两章均保留长枝和足够的纸窗采样', (t) => {
   ]);
   for (const age of ['middle', 'mature']) {
     const art = JSON.parse(readFileSync(join(out, age, 'tree_art.json')));
-    for (const plaque of art.plaques.slice(0, 2)) {
+    const sections = new Set();
+    for (const plaque of art.plaques) {
       const frame = art.patches.find(p => p.id === plaque.id);
       const paper = art.patches.find(p => p.id === plaque.paperPatchId);
       const ys = paper.restXY.filter((_, i) => i % 2);
       const height = Math.max(...ys) - Math.min(...ys);
       assert.ok(height / .2 >= 122 * 3);
-      assert.ok((plaque.framePort[0] - plaque.readingBounds[0] - plaque.readingRingWidth) * 122 / height > 50);
+      const [left, , width] = plaque.readingBounds;
+      const reach = plaque.side === 'left' ? plaque.framePort[0] - left : left + width - plaque.framePort[0];
+      assert.ok((reach - plaque.readingRingWidth) * 122 / height > 50);
+      if (plaque.side === 'right') {
+        sections.add(frame.pageId);
+        assert.ok(plaque.readingRingWidth * 122 / height < 80);
+        const image = PNG.sync.read(readFileSync(join(out, age, frame.pageId + '.png')));
+        const [x, y] = plaque.framePort.map((v, k) => Math.round((v - frame.restXY[k]) / .2));
+        assert.ok(image.data[(y * image.width + x) * 4 + 3] >= 240);
+      }
       assert.ok(frame.supportFade);
     }
+    assert.equal(sections.size, 2);
   }
 });
 

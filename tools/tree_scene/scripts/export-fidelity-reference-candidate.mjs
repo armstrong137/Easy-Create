@@ -143,10 +143,13 @@ const frames = [
   paired || branches || process.argv.includes('--long-support')
     ? {side: 'left', bytes: input('chapter-long-support-v1'), seed: [340, 507], join: [970, 1320]}
     : {side: 'left', bytes: input('chapter-compact-support-v1'), seed: [504, 687], join: [1022, 1040]},
-  {side: 'right', bytes: input('section-compact-support-v1'), seed: [698, 673], join: [153, 1016]},
+  branches
+    ? {side: 'right', page: 'bud-right', bytes: input('section-bud-support-v1'), seed: [850, 600], join: [235, 1125]}
+    : {side: 'right', bytes: input('section-compact-support-v1'), seed: [698, 673], join: [153, 1016]},
   ...(paired ? [{side: 'left', page: 'lower-left', bytes: input('chapter-paired-support-v1'), seed: [450, 700], join: [815, 1430]}] : []),
   ...(phone ? [{side: 'left', page: 'oak-left', bytes: input('chapter-oak-support-v1'), seed: [500, 600], join: [1158, 1130]}] : []),
   ...(branches ? [{side: 'left', page: 'slender-left', bytes: input('chapter-slender-support-v1'), seed: [300, 500], join: [910, 1420]}] : []),
+  ...(branches ? [{side: 'right', page: 'flat-right', bytes: input('section-flat-support-v1'), seed: [900, 600], join: [320, 1100]}] : []),
 ].map((frame, i) => ({...frame, ...frameGeometry(frame.bytes, frame.seed, (paired || branches) && i === 0)}));
 function fadeUpperSupport(frame) {
   const image = PNG.sync.read(frame.bytes);
@@ -223,20 +226,25 @@ for (const {age, sourceId, ports: registeredPorts} of candidates) {
 
   for (const [i, id] of plaqueIds.entries()) {
     const alternate = branches ? i === 0 : (paired || phone) && i === 1;
-    const frame = frames[alternate ? 2 : i < 2 ? 0 : 1], [x, y] = registeredPorts[id].overview, [jx, jy] = frame.join;
+    const frame = frames[branches && i === 3 ? 3 : alternate ? 2 : i < 2 ? 0 : 1];
+    const [x, y] = registeredPorts[id].overview, [jx, jy] = frame.join;
     const port = id + '-mother-port', u = x / body.width, v = y / body.height;
     ports.push({id: port, patchId: 'master', widthPx: 13, triangle: u >= v ? 0 : 1,
       barycentric: u >= v ? [1 - u, u - v, v] : [1 - v, u, v - u]});
     const transform = ([a, b]) => [x + (a - jx) * .2, y + (b - jy) * .2];
     const [left, top, right, bottom] = frame.bounds;
-    const [l, t] = transform([left, top]), [r, b] = transform([right, bottom]);
+    // 节牌接入母枝后，完全透明的枝尾不参与镜头包围盒。
+    const endX = branches && i >= 2 ? jx - 70 : left;
+    const [l, t] = transform([endX, top]), [r, b] = transform([right, bottom]);
     const paperId = id + '-paper';
     const paperUv = frame.hole.map(([a, b]) => [a / frame.width * sheet.width, b / frame.height * sheet.height]);
     patch(paperId, 'paper', frame.hole.map(transform), paperUv, frame.paperIndices, port);
     patch(id, i === 0 && upperPage ? upperPage.id : frame.page ?? frame.side,
       frame.pose.map(transform), frame.ring, frame.ringIndices, port);
     // 在源图坐标沿树皮走向收住托枝末端，纸窗和框身仍采样原图。
-    if ((paired || branches) && i < 2) {
+    if (branches && i >= 2) {
+      patches.at(-1).supportFade = [[jx + 70, jy], [endX, jy]].map(transform);
+    } else if ((paired || branches) && i < 2) {
       patches.at(-1).supportFade = (!alternate
         ? [[913, 1263], [1019, 1369]]
         : branches ? [[855, 1360], [964, 1480]]
