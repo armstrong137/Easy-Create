@@ -64,8 +64,16 @@ class FidelityOpenTrunk {
 
   void drawDetails(Canvas c) {
     draw(c);
-    // 补绘只影响木干内部，三段在原稿重叠区内交接。
-    for (final (image, rect) in details) {
+    drawTiles(c, details);
+  }
+
+  // 补绘不改变原有轮廓，根肩避开木干接片，前根在接地影前收束。
+  static void drawTiles(
+    Canvas c,
+    List<(Image, Rect)> tiles, {
+    bool roots = false,
+  }) {
+    for (final (image, rect) in tiles) {
       c.saveLayer(rect, Paint()..blendMode = BlendMode.srcATop);
       c.drawImageRect(
         image,
@@ -83,7 +91,7 @@ class FidelityOpenTrunk {
         mask.dispose();
       }
 
-      if (details.length > 1) {
+      if (tiles.length > 1) {
         const colors = [
           Color(0x00ffffff),
           Color(0xffffffff),
@@ -101,8 +109,18 @@ class FidelityOpenTrunk {
         maskWith(
           Gradient.linear(
             // 留出原始木干上下接片的交接带。
-            Offset(rect.center.dx, rect.top.clamp(384.0, 962.0)),
-            Offset(rect.center.dx, rect.bottom.clamp(384.0, 962.0)),
+            Offset(
+              rect.center.dx,
+              roots
+                  ? rect.top.clamp(974.0, 1318.0)
+                  : rect.top.clamp(384.0, 962.0),
+            ),
+            Offset(
+              rect.center.dx,
+              roots
+                  ? rect.bottom.clamp(974.0, 1318.0)
+                  : rect.bottom.clamp(384.0, 962.0),
+            ),
             colors,
             const [0, .1, .9, 1],
           ),

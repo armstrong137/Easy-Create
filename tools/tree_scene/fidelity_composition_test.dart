@@ -14,10 +14,13 @@ void main() {
     const root =
         'build/qa/fidelity-execution-baseline/wide-rest-review/project/tree_fidelity_candidate';
     const fringe = bool.fromEnvironment('FRINGE_STUDY');
-    const stem = bool.fromEnvironment('OPEN_STEM_STUDY');
+    const roots = bool.fromEnvironment('OPEN_ROOT_STUDY');
+    const stem = roots || bool.fromEnvironment('OPEN_STEM_STUDY');
     const detailCore = stem || bool.fromEnvironment('OPEN_CORE_STUDY');
     const open = detailCore || bool.fromEnvironment('OPEN_TRUNK_STUDY');
-    const out = stem
+    const out = roots
+        ? 'build/qa/root107'
+        : stem
         ? 'build/qa/stem105'
         : detailCore
         ? 'build/qa/core104'
@@ -76,18 +79,43 @@ void main() {
           expect(image.height / rect.height, greaterThanOrEqualTo(density));
         }
       }
+      final rootTiles = <(Image, Rect)>[];
+      if (roots) {
+        for (final (name, x, y) in [
+          ('west', 260, 928),
+          ('east', 570, 945),
+          ('neck', 411, 926),
+          ('front', 418, 1100),
+        ]) {
+          final image = await load('mature-open-$name-v1', dir: raw);
+          addTearDown(image.dispose);
+          expect(image.width, greaterThanOrEqualTo(248 * density));
+          expect(image.height, greaterThanOrEqualTo(248 * density));
+          rootTiles.add((
+            image,
+            Rect.fromLTWH(x.toDouble(), y.toDouble(), 248, 248),
+          ));
+        }
+      }
       drawOpen = (c) {
         calls++;
         trunk.drawDetails(c);
+        if (roots) FidelityOpenTrunk.drawTiles(c, rootTiles, roots: true);
       };
       final rec = PictureRecorder();
       drawOpen(Canvas(rec));
       final pic = rec.endRecording();
       if (detailCore) {
-        final region = stem
+        final region = roots
+            ? const Rect.fromLTWH(248, 908, 576, 456)
+            : stem
             ? const Rect.fromLTWH(325, 365, 384, 640)
             : trunk.details.single.$2;
-        final height = stem ? 900 : 540;
+        final height = roots
+            ? 428
+            : stem
+            ? 900
+            : 540;
         final rows = stem
             ? (region.height * density).ceil()
             : (region.width * density).ceil();
@@ -104,7 +132,11 @@ void main() {
             ..scale(density)
             ..translate(-region.left, -region.top);
           if (i == 0) {
-            trunk.draw(c);
+            if (roots) {
+              trunk.drawDetails(c);
+            } else {
+              trunk.draw(c);
+            }
           } else {
             c.drawPicture(pic);
           }
@@ -114,6 +146,36 @@ void main() {
           if (i == 0) {
             baseline = bytes;
           } else {
+            if (roots) {
+              final first = ((1320 - region.top) * density).ceil() * side * 4;
+              for (var j = first; j < bytes.length; j++) {
+                if (bytes[j] != baseline[j]) throw StateError('地线下方像素改变 $j');
+              }
+              for (final center in const [
+                Offset(398, 1050),
+                Offset(640, 1085),
+                Offset(535, 1030),
+                Offset(530, 1260),
+              ]) {
+                final pos = (center - region.topLeft) * density;
+                var count = 0;
+                for (
+                  var y = pos.dy.floor() - 30;
+                  y < pos.dy.floor() + 30;
+                  y++
+                ) {
+                  for (
+                    var x = pos.dx.floor() - 30;
+                    x < pos.dx.floor() + 30;
+                    x++
+                  ) {
+                    final j = (y * side + x) * 4;
+                    if (bytes[j] != baseline[j]) count++;
+                  }
+                }
+                expect(count, greaterThan(0), reason: '补绘没有覆盖 $center');
+              }
+            }
             for (var j = 3; j < bytes.length; j += 4) {
               if (bytes[j] != baseline[j]) throw StateError('木干轮廓改变 ${j ~/ 4}');
               if (bytes[j - 3] != baseline[j - 3]) changes++;
@@ -126,10 +188,21 @@ void main() {
             Paint()..filterQuality = FilterQuality.medium,
           );
           if (stem) {
-            for (final (index, y) in [568, 1030, 1470].indexed) {
-              final center =
-                  Offset(390, y.toDouble()) *
-                  (density * 384 / trunk.donor.width);
+            final centers = roots
+                ? [
+                    for (final p in const [
+                      Offset(157, 146),
+                      Offset(391, 170),
+                      Offset(286, 368),
+                    ])
+                      p * density,
+                  ]
+                : [
+                    for (final y in [568, 1030, 1470])
+                      Offset(390, y.toDouble()) *
+                          (density * 384 / trunk.donor.width),
+                  ];
+            for (final (index, center) in centers.indexed) {
               closeup.drawImageRect(
                 image,
                 Rect.fromCenter(center: center, width: 480, height: 220),

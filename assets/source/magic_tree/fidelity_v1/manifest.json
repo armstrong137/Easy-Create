@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 119,
+  "sourceVersionCount": 123,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -3390,6 +3390,118 @@
       "runtimeReady": false,
       "referencedImages": [
         "review-inputs/mature-open-low-v1-reference.png"
+      ]
+    },
+    {
+      "id": "mature-open-front-v1",
+      "path": "raw/mature-open-front-v1.png",
+      "sha256": "9aa958824228dcee27008132c60631a783472ca4013887848f34853ff47ebfa6",
+      "bytes": 3112354,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 149078,
+        "alphaOnePixels": 8396,
+        "solidAtLeast240Pixels": 1402030,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1253,
+          1153
+        ]
+      },
+      "prompt": "raw/mature-open-front-v1.prompt.txt",
+      "promptSha256": "287cf49421717258fcf58dbbab1cc03c5a91e8d3ddb5d5f2c92121ebef62b021",
+      "status": "qa_candidate",
+      "role": "宽屏中央前根局部试绘",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/mature-open-front-v1-reference.png"
+      ]
+    },
+    {
+      "id": "mature-open-west-v1",
+      "path": "raw/mature-open-west-v1.png",
+      "sha256": "8bb5c99e5d9af4194897bbc9a38d7636e0fc2e288747071c79137804ea3436aa",
+      "bytes": 3050119,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 363735,
+        "alphaOnePixels": 5074,
+        "solidAtLeast240Pixels": 1198329,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1253,
+          1253
+        ]
+      },
+      "prompt": "raw/mature-open-west-v1.prompt.txt",
+      "promptSha256": "028071aa13dd31415f8a8b18401e2cd84dece12f34ca4e392d928d1274d232fd",
+      "status": "qa_candidate",
+      "role": "宽屏左根肩局部试绘",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/mature-open-west-v1-reference.png"
+      ]
+    },
+    {
+      "id": "mature-open-east-v1",
+      "path": "raw/mature-open-east-v1.png",
+      "sha256": "593c492dc32197b6dbb44ac67b779a8d55cae53275fdfa85e4690e7af5f11277",
+      "bytes": 1660407,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 975898,
+        "alphaOnePixels": 5249,
+        "solidAtLeast240Pixels": 583423,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1035,
+          1253
+        ]
+      },
+      "prompt": "raw/mature-open-east-v1.prompt.txt",
+      "promptSha256": "dacde49be1d0a5f8b0e9be9e35a99085852777484a0f8a50c9faa2ab90af2d2d",
+      "status": "qa_candidate",
+      "role": "宽屏右根肩局部试绘",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/mature-open-east-v1-reference.png"
+      ]
+    },
+    {
+      "id": "mature-open-neck-v1",
+      "path": "raw/mature-open-neck-v1.png",
+      "sha256": "92f030a2ea249164dcb8c906c39cdc919cc5fdb2aadcbecb0b9d549490d97b54",
+      "bytes": 3467615,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 145387,
+        "alphaOnePixels": 3805,
+        "solidAtLeast240Pixels": 1417464,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          0,
+          0,
+          1253,
+          1253
+        ]
+      },
+      "prompt": "raw/mature-open-neck-v1.prompt.txt",
+      "promptSha256": "c37fe15d1adffaf91979159084094a9484d9f322c0a60f311fa449af1450f77b",
+      "status": "qa_candidate",
+      "role": "宽屏中央根颈局部试绘",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/mature-open-neck-v1-reference.png"
       ]
     }
   ],
