@@ -295,13 +295,17 @@ class ReadingArtComparison extends InheritedWidget {
     super.key,
     required this.showDetail,
     required this.master,
+    this.matureCloseup,
     required super.child,
   });
   final bool showDetail;
   final ui.Image? master;
+  final void Function(Canvas)? matureCloseup;
   @override
   bool updateShouldNotify(ReadingArtComparison oldWidget) =>
-      oldWidget.showDetail != showDetail || oldWidget.master != master;
+      oldWidget.showDetail != showDetail ||
+      oldWidget.master != master ||
+      oldWidget.matureCloseup != matureCloseup;
 }
 
 /// 直接用当帧绘制的纸窗做命中判断，避免转屏或生长时沿用旧矩形。
@@ -399,6 +403,9 @@ class _ReadingPainter extends CustomPainter {
       size,
       view: surface.view,
       referenceTree: comparison?.master,
+      matureCloseup: surface.titles.containsKey('chapter-a')
+          ? comparison?.matureCloseup
+          : null,
       showDetail: comparison?.showDetail ?? true,
       showRootGlow: surface.showRootGlow,
       activePlaques: surface.activePlaques,

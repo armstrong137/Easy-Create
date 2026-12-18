@@ -167,7 +167,31 @@ void main() {
           }
           final master = await switchTo('高清', '母稿');
           final layers = await switchTo('母稿', '分层');
-          final restored = await switchTo('分层', '高清');
+          final trunk = await switchTo('分层', '木干');
+          if (size == const Size(430, 839)) {
+            await tester.tap(find.text('全景'));
+            await tester.pumpAndSettle();
+            expect(current().overview, 1);
+            await capture('木干', filename: '木干全景');
+            await tester.tap(find.text('返回章节'));
+            await tester.pumpAndSettle();
+            expect(current().overview, 0);
+            final section = current().asset.drawReading(
+              null,
+              size,
+              chapterPort: current().chapterPort,
+              drawBranches: (_, _, _) {},
+            )['section-b']!;
+            await tester.tapAt(section.paper.center);
+            await tester.pump(const Duration(milliseconds: 350));
+            await tester.pumpAndSettle();
+            expect(find.textContaining('第10章 · 第3节'), findsWidgets);
+            Navigator.of(tester.element(find.byType(SectionPage))).pop();
+            await tester.pumpAndSettle();
+            expect(find.text('木干'), findsOneWidget);
+          }
+          final restored = await switchTo('木干', '高清');
+          var changedTrunk = 0;
           var changes = 0;
           for (var i = 0; i < hd.length; i++) {
             if (hd[i] != restored[i]) fail('高清切换后未复原 $i');
@@ -176,10 +200,12 @@ void main() {
             )) {
               continue;
             }
+            if (trunk[i] != hd[i]) changedTrunk++;
             if (master[i] != layers[i]) fail('母稿与分层像素不同 $i');
             if (hd[i] != master[i]) changes++;
           }
           expect(changes, greaterThan(1000));
+          expect(changedTrunk, greaterThan(10000));
         }
 
         await compareAt(const Size(360, 800), '360-');

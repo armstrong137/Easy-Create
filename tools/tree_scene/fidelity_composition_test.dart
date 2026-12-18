@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
 import 'fidelity_canopy.dart';
+import 'fidelity_open_trunk.dart';
 import 'fidelity_twigs.dart';
 
 void main() {
@@ -45,7 +46,7 @@ void main() {
       );
       final img = (await codec.getNextFrame()).image;
       codec.dispose();
-      addTearDown(img.dispose);
+      if (dir == root) addTearDown(img.dispose);
       return img;
     }
 
@@ -55,120 +56,14 @@ void main() {
     void Function(Canvas)? drawOpen;
     if (open) {
       const raw = 'assets/source/magic_tree/fidelity_v1/raw';
-      // 仅复核成熟阅读近景；不替代成长网格或整树全景。
-      final donor = await load('mature-open-trunk-v1.png', dir: raw);
-      final upper = await load('mature-open-upper-v1.png', dir: raw);
-      final left = await load('mature-left-airy-v1.png', dir: raw);
-      final right = await load('mature-right-airy-v1.png', dir: raw);
-      final ground = await load('ground-contact');
-      final detailPages = <(Image, Rect)>[];
-      final source = jsonDecode(await File(scene).readAsString());
-      for (final layer in source['readingDetail']) {
-        final rect = (layer['rect'] as List).cast<num>();
-        if (rect[1] + rect[3] < 962) continue;
-        final page = (source['pages'] as List).singleWhere(
-          (p) => p['id'] == layer['id'],
-        );
-        detailPages.add((
-          await load(page['path']),
-          Rect.fromLTWH(
-            rect[0].toDouble(),
-            rect[1].toDouble(),
-            rect[2].toDouble(),
-            rect[3].toDouble(),
-          ),
-        ));
-      }
-      drawOpen = (Canvas c) {
+      final trunk = await FidelityOpenTrunk.load(
+        art,
+        (id) => load(id, dir: raw),
+      );
+      addTearDown(trunk.dispose);
+      drawOpen = (c) {
         calls++;
-        final paint = Paint()..filterQuality = FilterQuality.high;
-        c.drawImage(ground, const Offset(0, 1278), paint);
-        c.drawImage(tree, Offset.zero, paint);
-        // 与阅读组件同序补回根颈原位细节，树体透明轮廓由母稿控制。
-        for (final (image, rect) in detailPages) {
-          c.drawImageRect(
-            image,
-            Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
-            rect,
-            Paint()
-              ..blendMode = BlendMode.srcATop
-              ..filterQuality = FilterQuality.medium,
-          );
-        }
-        const band = Rect.fromLTRB(0, 0, 1088, 1005);
-        final mask = Gradient.linear(
-          band.topCenter,
-          band.bottomCenter,
-          const [Color(0xffffffff), Color(0x00ffffff)],
-          const [962 / 1005, 980 / 1005],
-        );
-        c.drawRect(
-          band,
-          Paint()
-            ..shader = mask
-            ..blendMode = BlendMode.dstOut,
-        );
-        final upperRect = Rect.fromLTWH(
-          329,
-          391 - 384 * upper.height / upper.width,
-          384,
-          384 * upper.height / upper.width,
-        );
-        final seam = Gradient.linear(
-          const Offset(0, 378),
-          const Offset(0, 384),
-          const [Color(0xffffffff), Color(0x00ffffff)],
-        );
-        c.saveLayer(upperRect, Paint()..blendMode = BlendMode.plus);
-        c.drawImageRect(
-          upper,
-          Offset.zero & Size(upper.width.toDouble(), upper.height.toDouble()),
-          upperRect,
-          paint,
-        );
-        c.drawRect(
-          upperRect,
-          Paint()
-            ..shader = seam
-            ..blendMode = BlendMode.dstIn,
-        );
-        c.restore();
-        const dst = Rect.fromLTWH(325, 365, 384, 640);
-        c.saveLayer(dst, Paint()..blendMode = BlendMode.plus);
-        c.drawImageRect(
-          donor,
-          Offset.zero & Size(donor.width.toDouble(), donor.height.toDouble()),
-          dst,
-          paint,
-        );
-        c.drawRect(
-          dst,
-          Paint()
-            ..shader = seam
-            ..blendMode = BlendMode.dstOut,
-        );
-        seam.dispose();
-        c.drawRect(
-          dst,
-          Paint()
-            ..shader = mask
-            ..blendMode = BlendMode.dstIn,
-        );
-        c.restore();
-        mask.dispose();
-        paint.blendMode = BlendMode.dstOver;
-        c.drawImageRect(
-          left,
-          Offset.zero & Size(left.width.toDouble(), left.height.toDouble()),
-          const Rect.fromLTWH(195, 383, 405, 202.5),
-          paint,
-        );
-        c.drawImageRect(
-          right,
-          Offset.zero & Size(right.width.toDouble(), right.height.toDouble()),
-          const Rect.fromLTWH(535, 452, 310, 310),
-          paint,
-        );
+        trunk.draw(c);
       };
       final rec = PictureRecorder();
       drawOpen(Canvas(rec));
@@ -246,7 +141,7 @@ void main() {
         );
       }
       // 两张接片的手机三倍密度采样预算，宽屏仅作构图预览。
-      for (final image in [donor, upper]) {
+      for (final image in [trunk.donor, trunk.upper]) {
         expect(image.width / 384, greaterThanOrEqualTo(430 * 6 / 1088));
       }
     }

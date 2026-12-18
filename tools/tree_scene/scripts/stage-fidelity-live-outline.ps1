@@ -21,7 +21,7 @@ if(!$gradle.Contains('applicationId = "com.easycreate.fidelity_live"') -or !$xco
 $xml=Resolve-Path "$target/android/app/src/main/AndroidManifest.xml"
 [IO.File]::WriteAllText($xml,[IO.File]::ReadAllText($xml).Replace('android:label="novel_app"','android:label="魔树阅读复验"'))
 Copy-Item lib/* "$target/lib" -Recurse -Force
-foreach($name in 'canopy','growth','sapling','late','bough','book_growth','live_crown','twigs','reading_probe','outline_reading','live_outline'){
+foreach($name in 'canopy','growth','sapling','late','bough','book_growth','live_crown','twigs','open_trunk','reading_probe','outline_reading','live_outline'){
  Copy-Item "tools/tree_scene/fidelity_$name.dart" "$target/lib"
 }
 Copy-Item pubspec.lock,assets/fonts/LXGWWenKaiLite-Medium.ttf $target
@@ -63,7 +63,15 @@ Copy-Item "$art/raw/mature-bare-candidate-v1.png" "$target/$bundle/bare.png"
 Copy-Item tools/tree_scene/fidelity_review_app.dart "$target/lib/main.dart"
 if($WideChapters){
  # 增量复验目录可能保留旧主干页，只让当前清单与生长入口的依赖进入安装包。
- $files=@($scene.pages.path)+@(
+ $records=(Get-Content "$art/manifest.json" -Raw -Encoding utf8|ConvertFrom-Json).sources
+ $openFiles=foreach($id in 'mature-open-trunk-v1','mature-open-upper-v1','mature-left-airy-v1','mature-right-airy-v1'){
+  $entry=$records|Where-Object id -eq $id
+  $file="$art/$($entry.path)"
+  if((Get-FileHash $file).Hash -ne $entry.sha256){throw "木干对照原画不符 $id"}
+  Copy-Item $file "$target/$bundle/$id.png"
+  "$id.png"
+ }
+ $files=@($scene.pages.path)+$openFiles+@(
   'tree_soil.json','art_layout.json','plaque-support-sheet-v1.png',
   'current_age_ports.json','sapling_sections.json','late_sections.json',
   'seed.png','middle.png','branch.png','canopy.png','canopy.json','bare.png'

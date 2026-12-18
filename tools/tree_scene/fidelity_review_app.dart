@@ -13,6 +13,7 @@ import 'package:novel_app/presentation/outline/outline_page.dart'
 import 'fidelity_canopy.dart';
 import 'fidelity_book_growth.dart';
 import 'fidelity_twigs.dart';
+import 'fidelity_open_trunk.dart';
 import 'fidelity_live_outline.dart';
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_tree.dart'
@@ -21,7 +22,8 @@ import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_tree.d
 enum _Source {
   detail('高清'),
   master('母稿'),
-  layers('分层');
+  layers('分层'),
+  trunk('木干');
 
   const _Source(this.label);
   final String label;
@@ -45,6 +47,7 @@ class _ReviewState extends State<FidelityReviewApp> {
   bool growing = false;
   Future<BookGrowth>? growth;
   IllustratedArtAsset? asset;
+  FidelityOpenTrunk? trunk;
   ui.Image? master, support, reference;
   _Source source = _Source.detail;
 
@@ -110,7 +113,10 @@ class _ReviewState extends State<FidelityReviewApp> {
     );
     await asset!.prepareReadingFrames();
     master = await image('master');
-    if (asset!.usesWideChapters) reference = await composeReference();
+    if (asset!.usesWideChapters) {
+      reference = await composeReference();
+      trunk = await FidelityOpenTrunk.load(asset!, image);
+    }
     final sheet = await image('plaque-support-sheet-v1');
     try {
       support = await FidelityTwigs.branchBark(master!, sheet);
@@ -167,6 +173,7 @@ class _ReviewState extends State<FidelityReviewApp> {
     ready
         .then<void>((twigs) => twigs.disposeSupports(), onError: (_, _) {})
         .whenComplete(() {
+          trunk?.dispose();
           asset?.dispose();
           reference?.dispose();
           master?.dispose();
@@ -216,7 +223,11 @@ class _ReviewState extends State<FidelityReviewApp> {
                     ),
                   if (!growing)
                     ReadingArtComparison(
-                      showDetail: source == _Source.detail,
+                      showDetail:
+                          source == _Source.detail || source == _Source.trunk,
+                      matureCloseup: source == _Source.trunk
+                          ? trunk?.draw
+                          : null,
                       master: source == _Source.master ? reference : null,
                       child: scene(null),
                     )
