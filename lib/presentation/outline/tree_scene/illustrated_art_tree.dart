@@ -298,6 +298,7 @@ class IllustratedReadingSurface extends StatefulWidget {
     required this.onOpen,
     this.onSelect,
     this.progress = const {},
+    this.firstPair = false,
     this.onlyAssigned = false,
     this.chapterPort,
     this.cameraPort,
@@ -314,6 +315,7 @@ class IllustratedReadingSurface extends StatefulWidget {
   final ValueChanged<String> onOpen;
   final ValueChanged<String>? onSelect;
   final Map<String, double> progress;
+  final bool firstPair;
   final bool onlyAssigned;
   final Offset? chapterPort, cameraPort;
   final CurrentReadingTree? drawCurrentTree;
@@ -384,6 +386,7 @@ class _ReadingPainter extends CustomPainter {
       drawCurrentTree: surface.drawCurrentTree,
       devicePixelRatio: devicePixelRatio,
       growthProgress: surface.progress,
+      firstPair: surface.firstPair,
       titles: surface.titles,
     );
   }

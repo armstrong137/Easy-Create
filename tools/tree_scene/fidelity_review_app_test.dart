@@ -421,15 +421,50 @@ void main() {
       }
       await File('$output/port-track.json').writeAsString(jsonEncode(rows));
     });
+    Offset firstCenter(String id) {
+      final live = current();
+      final rec = PictureRecorder();
+      final paths = <String, Path>{};
+      final box = live.asset.drawReading(
+        Canvas(rec),
+        size,
+        titles: live.titles,
+        onlyAssigned: true,
+        drawCurrentTree: live.drawCurrentTree,
+        chapterPort: live.chapterPort,
+        growthProgress: live.progress,
+        firstPair: live.firstPair,
+        paperPaths: paths,
+      )[id]!;
+      rec.endRecording().dispose();
+      expect(paths[id]!.contains(box.paper.center), isTrue);
+      return box.paper.center;
+    }
+
     for (var i = 1; i <= 10; i++) {
       if (i == 3 || i == 4 || i == 10) {
         await tester.tap(find.text('进入阅读'));
         await tester.pumpAndSettle();
       }
+      final previous = wide && i == 3 ? firstCenter('chapter-b') : null;
       await tester.tap(find.text(i.isOdd ? '新增章' : '新增节'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 16));
-      if (i != 10) {
+      var last = previous;
+      final firstTrack = <List<double>>[];
+      Future<void> sampleFirst(int count) async {
+        for (var k = 0; k < count; k++) {
+          final next = firstCenter('chapter-a');
+          expect((next - last!).distance, lessThan(12), reason: '首章换排第 $k 帧');
+          firstTrack.add([next.dx, next.dy, (next - last!).distance]);
+          last = next;
+          await tester.pump(const Duration(milliseconds: 28));
+        }
+      }
+
+      if (previous != null) {
+        await sampleFirst(25);
+      } else if (i != 10) {
         await tester.pump(const Duration(milliseconds: 700));
       }
       if (i == 10) {
@@ -526,6 +561,12 @@ void main() {
         final actual = moving.drawCurrentTree!.ports[slot]!;
         final expected = pages.reading((i - .5) / 10).ports[slot]!;
         expect((actual - expected).distance, lessThan(2));
+        if (previous != null) {
+          await sampleFirst(26);
+          File(
+            '$output/first-pair.json',
+          ).writeAsStringSync(jsonEncode(firstTrack));
+        }
         if (i == 4) {
           await tester.pump(const Duration(milliseconds: 550));
           final live = current();
@@ -568,14 +609,27 @@ void main() {
         final record = PictureRecorder();
         final canvas = Canvas(record)
           ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+        double? groundY;
         final paper = frame.asset.drawReading(
           canvas,
+          drawBranches: frame.drawBranches,
+          drawBehindTree: (c) {
+            final m = c.getTransform();
+            groundY = m[13] + 1347 * m[5];
+          },
           size,
           titles: frame.titles,
           onlyAssigned: true,
           drawCurrentTree: frame.drawCurrentTree,
         );
         expect(paper.keys, unorderedEquals(frame.titles.keys));
+        if (wide && i <= 2) {
+          expect(groundY, lessThanOrEqualTo(size.height - 16));
+          expect(
+            paper['chapter-b']!.frame.top,
+            inInclusiveRange(64, size.height / 3),
+          );
+        }
         final shot = record.endRecording();
         await tester.runAsync(() async {
           final img = await shot.toImage(430, 839);
@@ -622,11 +676,14 @@ void main() {
 
             final young = await render(3);
             final old = await render(3, matureSupport: true);
+            final lift = wide
+                ? (587.581524 - paper['chapter-b']!.paper.center.dy).round()
+                : 0;
             // 托枝下沿应顺木轴下行，旧粗网格在这里反向折回了 6 像素。
             var lowest = 0;
             for (var x = 465; x < 535; x++) {
-              var y = wide ? 2280 : 1610;
-              final minY = wide ? 2150 : 1490;
+              var y = wide ? 2280 - 3 * lift : 1610;
+              final minY = wide ? 2150 - 3 * lift : 1490;
               while (y > minY && young.getUint8((y * 1290 + x) * 4) > 220) {
                 y--;
               }
@@ -650,7 +707,9 @@ void main() {
             }
 
             double gap(ByteData pixels) => wide
-                ? (luma(pixels, 179, 742) - luma(pixels, 184, 772)).abs()
+                ? (luma(pixels, 179, 742 - lift) -
+                          luma(pixels, 184, 772 - lift))
+                      .abs()
                 : (luma(pixels, 203, 531) - luma(pixels, 211, 562)).abs();
             expect(gap(young), lessThan(gap(old) * .7));
             final hi = await render(4);
@@ -660,7 +719,11 @@ void main() {
             expect(full.buffer.asUint8List(), native.buffer.asUint8List());
             double error(ByteData data) {
               var total = 0.0;
-              for (var y = wide ? 530 : 345; y < (wide ? 735 : 550); y++) {
+              for (
+                var y = wide ? 530 - lift : 345;
+                y < (wide ? 735 - lift : 550);
+                y++
+              ) {
                 for (var x = 65; x < 219; x++) {
                   for (var c = 0; c < 3; c++) {
                     var sum = 0;

@@ -1020,6 +1020,7 @@ class IllustratedArtAsset {
     Map<String, String> titles = const {},
     bool showSupportGlow = true,
     Map<String, double> growthProgress = const {},
+    bool firstPair = false,
     ui.Offset? upperChapterPort,
     ui.Offset? chapterPort,
     ui.Offset? cameraPort,
@@ -1196,7 +1197,16 @@ class IllustratedArtAsset {
         top - math.max(64.0, viewport.height * .33),
       );
       final ground = _readingGroundY;
-      if (ground != null &&
+      if (usesWideChapters &&
+          ground != null &&
+          drawCurrentTree != null &&
+          !sizes.containsKey('chapter-a') &&
+          sizes.containsKey('chapter-b')) {
+        // 单章不为未出生的上排留空，树体、纸窗与点击路径一起抬升。
+        final overflow =
+            origin.dy + ground * projection - (viewport.height - 16);
+        rise = math.min(top - 64, math.max(0.0, overflow.ceilToDouble()));
+      } else if (ground != null &&
           ground > focus.dy &&
           sizes.containsKey('chapter-a') &&
           sizes.containsKey('chapter-b')) {
@@ -1204,6 +1214,37 @@ class IllustratedArtAsset {
         final overflow =
             origin.dy + ground * projection - (viewport.height - 16);
         rise = math.min(top - 64, math.max(0.0, overflow));
+        final growth = growthProgress['chapter-b'] ?? 1.0;
+        if (firstPair && growth < .65 && drawCurrentTree != null) {
+          // 第二章纸窗展开前，第一章从原单章中心移入上排。命中路径跟随同一位置。
+          const id = 'chapter-a';
+          final upper = sizes[id]!, lower = sizes['chapter-b']!;
+          final previousRise = math.min(
+            lower.frame.top - 64,
+            math.max(0.0, overflow.ceilToDouble()),
+          );
+          final offset =
+              (lower.paper.center.translate(0, rise - previousRise) -
+                  upper.paper.center) *
+              (1 - growth / .65);
+          final a = placements[id]!;
+          placements[id] = (
+            pivot: a.pivot,
+            shift: a.shift + offset / projection,
+            scale: a.scale,
+            support: a.support,
+            reveal: a.reveal,
+            joint: a.joint,
+          );
+          sizes[id] = (
+            frame: upper.frame.shift(offset),
+            paper: upper.paper.shift(offset),
+            fontSize: upper.fontSize,
+          );
+          if (paperPaths?[id] case final path?) {
+            paperPaths![id] = path.shift(offset);
+          }
+        }
         if (usesWideChapters && overflow > rise) {
           // 高清双章以原倍率抬高树体，反向补偿牌面，接枝从原木轴延伸到新接点。
           final lift = overflow - rise;

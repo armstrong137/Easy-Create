@@ -123,6 +123,7 @@ class FidelityOutlineReading extends StatefulWidget {
           cameraPort: drawCurrentTree == null ? camera : null,
           drawCurrentTree: pose,
           overview: overview,
+          firstPair: asset.usesWideChapters && outline.length == 2,
           drawBranches: index < 10 && port == null && growingRoots == null
               ? null
               : (canvas, ports, supports, pixel) {

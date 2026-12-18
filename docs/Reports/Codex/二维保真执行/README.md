@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 高清首章与换排复验 V22
+
+V22 高清幼树单章按地线抬升，第二章出生前 65% 内将首章纸窗与命中路径同步移到上排。430×839 首章地线从 1024.01 移到 822.01，换排首帧原跳动 161.29，现 51 次采样最大相邻位移 4.97 以内。独立包签名和 30 个资源校验通过。换排框形衔接和其他比例尚待复核，正式入口未切换，G1、A2 未过，双端真机待测。沿用 V21 复跑命令。wide-v22/first-pair.json 每行依次为首章纸窗中心横纵坐标与相邻位移，首次等待 16ms，后续每 28ms 取样。early-v21.png 为历史输出，旧采集漏传接枝回调，early.png 已包含接枝。包位于 build/qa/fidelity-execution-baseline/wide-review/G1-wide-v22.apk。
+
 ### 高清双章实时复验 V21
 
 独立阅读 V21 使用高清双章框与十块补绘。双章近景抬高树体以保留地线，牌面反向补偿并从原地址接枝。高清章框缩小时改用半幅预滤波层，首章采样误差 5.04 降到 3.21，幼干接头亮度差 95.07 降到 52.23。高清入口交互及原回归 26 项通过。包签名及 30 个资源哈希已校验。首章上方空白和接枝外观仍待复核，正式入口未切换，G1、A2 未过，双端真机待测。复跑 tools/tree_scene/scripts/stage-fidelity-live-outline.ps1 -WideChapters 后执行 flutter test --no-pub --dart-define=WIDE_CHAPTERS=true tools/tree_scene/fidelity_review_app_test.dart。在 build/qa/fidelity-execution-baseline/wide-review/project 执行 flutter build apk --release --no-pub。复验包与 V20 同应用标识，测试库重启重置。wide-v21 下保存五帧对照、49 次采样、亮度与哈希。
