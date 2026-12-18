@@ -56,7 +56,9 @@ void main() {
         if (RegExp(r'mature-open-(high|low|core)-v1').hasMatch(path)) {
           stemLoads++;
         }
-        if (RegExp(r'mature-open-(west|east|neck|front)-v1').hasMatch(path)) {
+        if (RegExp(
+          r'mature-open-(west|east|neck|front|lefttoe|righttoe)-v1',
+        ).hasMatch(path)) {
           rootLoads++;
         }
         return ByteData.sublistView(File('$root/$path').readAsBytesSync());
@@ -231,7 +233,7 @@ void main() {
             expect(current().overview, 0);
           }
           final roots = await loadMode('精纹', '根盘');
-          expect(rootLoads - previousRoots, 4);
+          expect(rootLoads - previousRoots, 6);
           expect(stemLoads - previousLoads, 3);
           var rootChanges = 0;
           for (var i = width * 192; i < roots.length - width * 192; i++) {

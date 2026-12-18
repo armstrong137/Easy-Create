@@ -61,6 +61,8 @@ class FidelityOpenTrunk {
       ('west', 260.0, 928.0),
       ('east', 570.0, 945.0),
       ('neck', 411.0, 926.0),
+      ('lefttoe', 200.0, 1085.0),
+      ('righttoe', 636.0, 1085.0),
       ('front', 418.0, 1100.0),
     ];
     final pages = await Future.wait(
@@ -100,6 +102,12 @@ class FidelityOpenTrunk {
     bool roots = false,
   }) {
     for (final (image, rect) in tiles) {
+      // 矩形抗锯齿可能在透明渐变以外残留半个像素，硬裁区只覆盖渐变已归零的边界。
+      c.save();
+      c.clipRect(
+        roots ? rect.intersect(const Rect.fromLTRB(0, 974, 1088, 1318)) : rect,
+        doAntiAlias: false,
+      );
       c.saveLayer(rect, Paint()..blendMode = BlendMode.srcATop);
       c.drawImageRect(
         image,
@@ -161,6 +169,7 @@ class FidelityOpenTrunk {
           ),
         );
       }
+      c.restore();
       c.restore();
     }
   }

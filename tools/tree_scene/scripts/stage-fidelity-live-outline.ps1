@@ -64,7 +64,8 @@ Copy-Item tools/tree_scene/fidelity_review_app.dart "$target/lib/main.dart"
 if($WideChapters){
  # 增量复验目录可能保留旧主干页，只让当前清单与生长入口的依赖进入安装包。
  $records=(Get-Content "$art/manifest.json" -Raw -Encoding utf8|ConvertFrom-Json).sources
- $openFiles=foreach($id in 'mature-open-west-v1','mature-open-east-v1','mature-open-neck-v1','mature-open-front-v1',
+ $openFiles=foreach($id in 'mature-open-lefttoe-v1','mature-open-righttoe-v1',
+ 'mature-open-west-v1','mature-open-east-v1','mature-open-neck-v1','mature-open-front-v1',
  'mature-open-high-v1','mature-open-low-v1','mature-open-core-v1','mature-open-trunk-v1','mature-open-upper-v1','mature-left-airy-v1','mature-right-airy-v1'){
   $entry=$records|Where-Object id -eq $id
   $file="$art/$($entry.path)"

@@ -81,7 +81,7 @@ void main() {
       }
       if (roots) {
         await trunk.loadRoots((id) => load(id, dir: raw));
-        expect(trunk.rootTiles, hasLength(4));
+        expect(trunk.rootTiles, hasLength(6));
         for (final (image, rect) in trunk.rootTiles) {
           expect(image.width / rect.width, greaterThanOrEqualTo(density));
           expect(image.height / rect.height, greaterThanOrEqualTo(density));
@@ -100,12 +100,12 @@ void main() {
       final pic = rec.endRecording();
       if (detailCore) {
         final region = roots
-            ? const Rect.fromLTWH(248, 908, 576, 456)
+            ? const Rect.fromLTWH(190, 908, 704, 456)
             : stem
             ? const Rect.fromLTWH(325, 365, 384, 640)
             : trunk.details.single.$2;
         final height = roots
-            ? 428
+            ? 350
             : stem
             ? 900
             : 540;
@@ -149,6 +149,8 @@ void main() {
                 Offset(640, 1085),
                 Offset(535, 1030),
                 Offset(530, 1260),
+                Offset(320, 1250),
+                Offset(737, 1243),
               ]) {
                 final pos = (center - region.topLeft) * density;
                 var count = 0;
@@ -184,9 +186,9 @@ void main() {
             final centers = roots
                 ? [
                     for (final p in const [
-                      Offset(157, 146),
-                      Offset(391, 170),
-                      Offset(286, 368),
+                      Offset(130, 342),
+                      Offset(547, 335),
+                      Offset(453, 336),
                     ])
                       p * density,
                   ]
@@ -233,7 +235,7 @@ void main() {
         final pages = [...trunk.details, ...trunk.rootTiles];
         addTearDown(() {
           trunk.clearDetails();
-          expect(pages, hasLength(7));
+          expect(pages, hasLength(9));
           for (final (page, _) in pages) {
             expect(page.debugDisposed, isTrue);
           }
