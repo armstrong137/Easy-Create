@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -10,6 +11,29 @@ import 'package:flutter/widgets.dart' show Matrix4, StringCharacters;
 // 录制时画布处于树体坐标系，抗锯齿和像素核对使用实际设备投影。
 typedef ReadingBranches =
     void Function(ui.Canvas, Map<String, ui.Offset>, Float64List);
+
+/// 一根托枝只录一次。树后合绘全部，框前局部遮罩只重放本席，避免邻枝穿出。
+class ReadingJoints extends MapView<String, ui.Offset> {
+  ReadingJoints._(super.map, this._centers);
+  final Map<String, ui.Offset> _centers;
+  final _pictures = <String, ui.Picture>{};
+
+  void drawSupport(
+    ui.Canvas canvas,
+    String slot,
+    void Function(ui.Canvas) draw,
+  ) {
+    if (!_centers.containsKey(slot)) {
+      draw(canvas);
+      return;
+    }
+    final recorder = ui.PictureRecorder();
+    draw(ui.Canvas(recorder));
+    final picture = recorder.endRecording();
+    _pictures[slot] = picture;
+    canvas.drawPicture(picture);
+  }
+}
 
 typedef CurrentReadingTree = ({
   void Function(ui.Canvas) draw,
@@ -1504,7 +1528,8 @@ class IllustratedArtAsset {
       0.0,
       1.0,
     );
-    final fronts = <ui.Offset>[];
+    final fronts = <String, ui.Offset>{};
+    ReadingJoints? recorded;
     final radius = 44 / (readingProjection ?? 1);
     if (drawBranches != null && reading != null) {
       ui.Offset contact(String id, _ReadingPlacement seat) {
@@ -1527,13 +1552,14 @@ class IllustratedArtAsset {
       final joints = {
         for (final e in reading.entries) e.key: contact(e.key, e.value),
       };
-      // 以节框接点为中心局部露出承托，限制在树体透明度内。
+      // 在节框接点和上章框外侧局部露出承托，限制在树体透明度内。
       if (usesWideChapters &&
           maturity > 0 &&
           _plaqueOwners.isNotEmpty &&
           reading.containsKey('chapter-a')) {
+        fronts['chapter-a'] = joints['chapter-a']!.translate(radius * .65, 0);
         for (final id in ['section-a', 'section-b']) {
-          if (joints[id] case final center?) fronts.add(center);
+          if (joints[id] case final center?) fronts[id] = center;
         }
       }
       if (fronts.isNotEmpty ||
@@ -1543,7 +1569,8 @@ class IllustratedArtAsset {
         // 回调使用设备投影计算抗锯齿宽度。记录一次，在两个互补裁区复用同帧指令。
         final matrix = target.getTransform();
         final recorder = ui.PictureRecorder();
-        drawBranches(ui.Canvas(recorder), joints, matrix);
+        if (fronts.isNotEmpty) recorded = ReadingJoints._(joints, fronts);
+        drawBranches(ui.Canvas(recorder), recorded ?? joints, matrix);
         branchPicture = recorder.endRecording();
         target.save();
         if (rear != null) {
@@ -1664,7 +1691,8 @@ class IllustratedArtAsset {
         drawingTree = false;
       }
       if (fronts.isNotEmpty && owner != null) {
-        for (final center in fronts) {
+        for (final entry in recorded!._pictures.entries) {
+          final center = fronts[entry.key]!;
           final area = ui.Rect.fromCircle(center: center, radius: radius);
           target.save();
           target.clipRect(area);
@@ -1674,7 +1702,8 @@ class IllustratedArtAsset {
               ..color = const ui.Color(0xffffffff).withValues(alpha: maturity)
               ..blendMode = ui.BlendMode.srcATop,
           );
-          target.drawPicture(branchPicture!);
+          target.drawPicture(entry.value);
+          entry.value.dispose();
           final mask = ui.Gradient.radial(
             center,
             radius,

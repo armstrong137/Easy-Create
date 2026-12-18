@@ -28,6 +28,32 @@ void main() {
     supportCodec.dispose();
     addTearDown(support.dispose);
     final joined = FidelityTwigs(tree, page, supportSheet: support);
+    // 高位章节补偿地线时，接枝有可能从上向下进入框尾。
+    for (final end in const [
+      Offset(-120, -470),
+      Offset(32, -174),
+      Offset(-153, 318),
+      Offset(90, 100),
+      Offset(-80, 0),
+      Offset(-4, -346),
+    ]) {
+      for (final growth in [.01, .25, .5, .75, 1.0]) {
+        for (final blend in [0.0, .5, 1.0]) {
+          final mesh = joined.supportMesh(
+            Offset.zero,
+            end,
+            growth,
+            left: true,
+            upper: blend,
+          );
+          expect(
+            minArea(mesh, mesh),
+            greaterThan(0),
+            reason: '$end $growth $blend',
+          );
+        }
+      }
+    }
     const neck = Offset(240, 560);
     for (final (slot, end) in [
       ('chapter-a', const Offset(214, 65)),

@@ -1,4 +1,6 @@
 import 'dart:ui';
+import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart'
+    show ReadingJoints;
 import 'fidelity_canopy.dart';
 import 'fidelity_growth.dart';
 
@@ -28,6 +30,7 @@ class FidelityTwigs {
     Offset end,
     double growth, {
     required bool left,
+    double upper = 0,
   }) {
     const neck = Offset(85, 287), tip = Offset(2080, 88);
     final delta = end - root;
@@ -53,6 +56,10 @@ class FidelityTwigs {
       final t = (x - neck.dx) / (tip.dx - neck.dx);
       final axis = neck.dy + (tip.dy - neck.dy) * t;
       final curve = bend * t * (1 - t) * (left ? .54 - .79 * t : .28 - .72 * t);
+      // 上章从框底右方接入，避免近竖直的末段完全落入框内。
+      final remaining = delta.dy.abs() * (1 - t);
+      final arch = Offset(1.5 * t * remaining / (1 + remaining.abs() / 40), 0);
+      final axisShift = Offset.lerp(normal * curve, arch, upper)!;
       final j = xy.length;
       for (final y in [0.0, 386.0]) {
         uv.add(Offset(x, y));
@@ -60,7 +67,8 @@ class FidelityTwigs {
           root +
               delta * t +
               settle * (t * (1 - t)) +
-              normal * (curve + girth * (y - axis) / (tip.dx - neck.dx)),
+              axisShift +
+              normal * (girth * (y - axis) / (tip.dx - neck.dx)),
         );
       }
       if (j > 0) indices.addAll([j - 2, j, j + 1, j - 2, j + 1, j - 1]);
@@ -110,8 +118,13 @@ class FidelityTwigs {
           end,
           growth,
           left: slot.startsWith('chapter-'),
+          upper: slot == 'chapter-a' && lowerRoot != null ? attachment : 0,
         );
-        mesh.draw(canvas, sheet);
+        if (ports is ReadingJoints) {
+          ports.drawSupport(canvas, slot, (target) => mesh.draw(target, sheet));
+        } else {
+          mesh.draw(canvas, sheet);
+        }
         continue;
       }
       final side = Offset(-delta.dy, delta.dx);

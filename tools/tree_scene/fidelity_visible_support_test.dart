@@ -75,6 +75,9 @@ void main() {
             activePlaques: {'chapter-b', 'section-b'},
             drawBranches: (canvas, ports, m) {
               final root = canopy.port(index);
+              final delta =
+                  (ports['chapter-a']! - canopy.port(index - 1)) * m[5];
+              row['upper'] = [delta.dx, delta.dy];
               row['drop'] = (ports['chapter-b']!.dy - root.dy) * m[5];
               twigs.drawSupports(
                 canvas,
@@ -122,7 +125,7 @@ void main() {
               }
             }
           }
-          if (slot.startsWith('section-')) {
+          if (slot != 'chapter-b') {
             expect(count, greaterThan(0), reason: '$key $slot 托枝全部遮挡');
           }
           row[slot] = count;
