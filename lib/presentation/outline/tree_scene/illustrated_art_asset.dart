@@ -1197,25 +1197,23 @@ class IllustratedArtAsset {
         top - math.max(64.0, viewport.height * .33),
       );
       final ground = _readingGroundY;
-      if (usesWideChapters &&
-          ground != null &&
+      final single =
+          usesWideChapters &&
           drawCurrentTree != null &&
-          !sizes.containsKey('chapter-a') &&
-          sizes.containsKey('chapter-b')) {
-        // 单章不为未出生的上排留空，树体、纸窗与点击路径一起抬升。
-        final overflow =
-            origin.dy + ground * projection - (viewport.height - 16);
-        rise = math.min(top - 64, math.max(0.0, overflow.ceilToDouble()));
-      } else if (ground != null &&
+          !sizes.containsKey('chapter-a');
+      if (ground != null &&
           ground > focus.dy &&
-          sizes.containsKey('chapter-a') &&
+          (single || sizes.containsKey('chapter-a')) &&
           sizes.containsKey('chapter-b')) {
-        // 先使用章牌上方的余量，再围绕下章挂点缩小树体。牌面及纸窗保持屏幕尺寸。
+        // 单章先用上排留白，短横屏没有余量时只抬升树体。
         final overflow =
             origin.dy + ground * projection - (viewport.height - 16);
-        rise = math.min(top - 64, math.max(0.0, overflow));
+        rise = math.min(
+          top - 64,
+          math.max(0.0, single ? overflow.ceilToDouble() : overflow),
+        );
         final growth = growthProgress['chapter-b'] ?? 1.0;
-        if (firstPair && growth < .65 && drawCurrentTree != null) {
+        if (!single && firstPair && growth < .65 && drawCurrentTree != null) {
           // 第二章纸窗展开前，第一章从原单章中心移入上排。命中路径跟随同一位置。
           const id = 'chapter-a';
           final upper = sizes[id]!, lower = sizes['chapter-b']!;
@@ -1246,7 +1244,7 @@ class IllustratedArtAsset {
           }
         }
         if (usesWideChapters && overflow > rise) {
-          // 高清双章以原倍率抬高树体，反向补偿牌面，接枝从原木轴延伸到新接点。
+          // 高清章框以原倍率抬高树体，反向补偿牌面，接枝从原木轴延伸到新接点。
           final lift = overflow - rise;
           origin = origin.translate(0, -lift);
           placements.updateAll(

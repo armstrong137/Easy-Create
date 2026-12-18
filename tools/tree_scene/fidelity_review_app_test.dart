@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'fidelity_book_growth.dart';
+import 'fidelity_live_outline.dart';
 import 'dart:ui' show PictureRecorder;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -384,6 +385,107 @@ void main() {
             .assets;
     await tester.runAsync(() async {
       final rows = <List<Object>>[];
+      if (wide) {
+        final twigs = tester
+            .widget<FidelityLiveOutline>(find.byType(FidelityLiveOutline))
+            .twigs!;
+        final report = <List<num>>[];
+        for (final view in const [
+          Size(360, 744),
+          Size(430, 839),
+          Size(900, 1280),
+          Size(756, 369),
+        ]) {
+          Offset? last;
+          for (var tick = -1; tick <= 50; tick++) {
+            final g = tick < 0 ? 0.0 : tick / 50;
+            final pose = pages.reading(.2 + .1 * g);
+            final pair = scene.asset.hasFourReadingSeats(
+              view,
+              currentTree: pose,
+            );
+            final upper = tick >= 0 && pair;
+            final id = upper ? 'chapter-a' : 'chapter-b';
+            final paths = <String, Path>{};
+            final rec = PictureRecorder();
+            double ground = 0;
+            final boxes = scene.asset.drawReading(
+              Canvas(rec)..drawColor(const Color(0xfff5ead0), BlendMode.src),
+              view,
+              drawCurrentTree: pose,
+              drawBranches: (canvas, ports, _) => twigs.drawSupports(
+                canvas,
+                ports,
+                lowerRoot: twigs.tree.port(upper ? 1 : 0),
+                upperRoot: upper ? twigs.tree.port(0) : null,
+                attachment: 0,
+                growingRoots: pose.ports,
+              ),
+              onlyAssigned: true,
+              firstPair: upper,
+              titles: {
+                if (upper) 'chapter-a': '第一章',
+                'chapter-b': upper ? '第二章' : '第一章',
+              },
+              growthProgress: {if (upper) 'chapter-b': g},
+              paperPaths: paths,
+              drawBehindTree: (c) {
+                final m = c.getTransform();
+                ground = m[13] + 1347 * m[5];
+              },
+            );
+            final picture = rec.endRecording();
+            if (tick == -1 || tick == 0 || tick == 50) {
+              final img = await picture.toImage(
+                view.width.toInt(),
+                view.height.toInt(),
+              );
+              final bytes = await img.toByteData(
+                format: ui.ImageByteFormat.png,
+              );
+              await File(
+                '$output/window-${view.width.toInt()}-$tick.png',
+              ).writeAsBytes(bytes!.buffer.asUint8List());
+              img.dispose();
+            }
+            picture.dispose();
+            final box = boxes[id]!;
+            final delta = last == null
+                ? 0.0
+                : (box.paper.center - last).distance;
+            last = box.paper.center;
+            report.add([
+              view.width,
+              tick,
+              delta,
+              ground,
+              box.frame.top,
+              box.frame.bottom,
+              box.paper.height,
+            ]);
+            expect(paths[id]!.contains(last), isTrue);
+            expect(delta, lessThan(12), reason: '$view $tick');
+            expect(
+              box.frame.top,
+              greaterThanOrEqualTo(63.99),
+              reason: '$view $tick',
+            );
+            expect(
+              box.frame.bottom,
+              lessThanOrEqualTo(view.height - 63.99),
+              reason: '$view $tick',
+            );
+            expect(
+              ground,
+              lessThanOrEqualTo(view.height - 15.99),
+              reason: '$view $tick',
+            );
+          }
+        }
+        File(
+          '$output/first-viewports.json',
+        ).writeAsStringSync(jsonEncode(report));
+      }
       for (var tick = 30; tick < 300; tick++) {
         final tree = pages.reading(tick / 300);
         if (tick >= 60) {
