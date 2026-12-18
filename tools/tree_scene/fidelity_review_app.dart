@@ -11,6 +11,7 @@ import 'package:novel_app/data/repositories/inspiration_repository.dart';
 import 'package:novel_app/presentation/outline/outline_page.dart'
     show outlineProvider;
 import 'fidelity_canopy.dart';
+import 'fidelity_book_growth.dart';
 import 'fidelity_twigs.dart';
 import 'fidelity_live_outline.dart';
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
@@ -29,7 +30,9 @@ class _ReviewState extends State<FidelityReviewApp> {
   final db = AppDatabase.forTesting(NativeDatabase.memory());
   late final repo = NovelRepository(db);
   late final ready = load();
-  late int novelId;
+  late int novelId, emptyId;
+  bool growing = false;
+  Future<BookGrowth>? growth;
   IllustratedArtAsset? asset;
   ui.Image? master, support;
 
@@ -52,6 +55,7 @@ class _ReviewState extends State<FidelityReviewApp> {
     final tree = FidelityCanopy(layout['matureChapterAddress']);
     final cards = InspirationRepository(db);
     novelId = (await repo.createNovel(title: '魔树阅读复验'))!.id;
+    emptyId = (await repo.createNovel(title: '生长书'))!.id;
     await db.transaction(() async {
       for (var i = 1; i <= 30; i++) {
         final chapter = await repo.createChapter(
@@ -83,7 +87,7 @@ class _ReviewState extends State<FidelityReviewApp> {
     final items = ProviderScope.containerOf(
       context,
       listen: false,
-    ).read(outlineProvider(novelId)).requireValue;
+    ).read(outlineProvider(growing ? emptyId : novelId)).requireValue;
     final title = items.firstWhere((c) => c.chapter.id == id).chapter.title;
     var draft = title;
     final result = await showDialog<String>(
@@ -115,6 +119,7 @@ class _ReviewState extends State<FidelityReviewApp> {
 
   @override
   void dispose() {
+    growth?.then<void>((pages) => pages.dispose(), onError: (_, _) {});
     ready.then<void>((_) {}, onError: (_, _) {}).whenComplete(() {
       asset?.dispose();
       master?.dispose();
@@ -142,11 +147,49 @@ class _ReviewState extends State<FidelityReviewApp> {
               if (!snapshot.hasData) {
                 return const Center(child: CircularProgressIndicator());
               }
-              return FidelityLiveOutline(
-                novelId: novelId,
+              Widget scene(BookGrowth? pages) => FidelityLiveOutline(
+                key: ValueKey(growing),
+                novelId: growing ? emptyId : novelId,
                 asset: asset!,
                 twigs: snapshot.requireData,
+                growth: pages,
                 onRenameChapter: (id) => rename(context, id),
+              );
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (!growing)
+                    scene(null)
+                  else
+                    FutureBuilder<BookGrowth>(
+                      future: growth,
+                      builder: (_, state) {
+                        if (state.hasError) {
+                          return Center(child: Text('生长加载失败 ${state.error}'));
+                        }
+                        if (!state.hasData) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
+                        return scene(state.requireData);
+                      },
+                    ),
+                  Positioned(
+                    top: 0,
+                    right: 8,
+                    child: TextButton(
+                      onPressed: () => setState(() {
+                        growth ??= BookGrowth.load(root, image, master!);
+                        growing = !growing;
+                      }),
+                      child: Text(
+                        growing ? '示例书' : '生长书',
+                        style: const TextStyle(color: Color(0xff50351d)),
+                      ),
+                    ),
+                  ),
+                ],
               );
             },
           ),

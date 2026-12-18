@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
+import 'fidelity_book_growth.dart';
 import 'dart:ui' show PictureRecorder;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -104,6 +106,62 @@ void main() {
     await tester.pumpAndSettle();
     expect(current().chapterPort, end);
     expect(current().progress.values, everyElement(1.0));
+    await tester.tap(find.text('生长书'));
+    for (var n = 0; n < 300 && find.text('树龄 0%').evaluate().isEmpty; n++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await tester.pumpAndSettle();
+    expect(surface, findsNothing);
+    expect(find.text('树龄 0%'), findsOneWidget);
+    final film = PictureRecorder();
+    final grid = Canvas(film)
+      ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+    void capture(int i) {
+      final paint = tester.widget<CustomPaint>(
+        find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is BookGrowthPainter,
+        ),
+      );
+      final painter = paint.painter as BookGrowthPainter;
+      expect(painter.age, closeTo(i / 10, .001));
+      grid.save();
+      grid.translate((i % 4) * 258.0, (i ~/ 4) * 348.0);
+      grid.clipRect(Offset.zero & const Size(258, 348));
+      painter.paint(grid, const Size(258, 348));
+      grid.restore();
+    }
+
+    capture(0);
+    for (var i = 1; i <= 10; i++) {
+      await tester.tap(find.text(i.isOdd ? '新增章' : '新增节'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 700));
+      expect(find.text('树龄 ${i * 10 - 5}%'), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.text('树龄 ${i * 10}%'), findsOneWidget);
+      capture(i);
+    }
+    final picture = film.endRecording();
+    await tester.runAsync(() async {
+      final image = await picture.toImage(1032, 1044);
+      final png = await image.toByteData(format: ui.ImageByteFormat.png);
+      await File(
+        'build/qa/book-growth.png',
+      ).writeAsBytes(png!.buffer.asUint8List());
+      image.dispose();
+    });
+    picture.dispose();
+    await tester.tap(find.text('进入阅读'));
+    await tester.pumpAndSettle();
+    expect(current().titles['chapter-b'], '第5章');
+    expect(current().titles['section-b'], '第一节');
+    await tester.tap(find.text('示例书'));
+    await tester.pumpAndSettle();
+    expect(current().titles['chapter-b'], '第31章');
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   });

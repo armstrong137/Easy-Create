@@ -1,4 +1,5 @@
 import 'fidelity_twigs.dart';
+import 'fidelity_book_growth.dart';
 import 'package:novel_app/data/providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart' show DragStartBehavior;
@@ -17,11 +18,13 @@ class FidelityLiveOutline extends ConsumerStatefulWidget {
     required this.novelId,
     required this.asset,
     this.twigs,
+    this.growth,
     required this.onRenameChapter,
   });
   final int novelId;
   final IllustratedArtAsset asset;
   final FidelityTwigs? twigs;
+  final BookGrowth? growth;
   final ValueChanged<int> onRenameChapter;
   @override
   ConsumerState<FidelityLiveOutline> createState() => _LiveState();
@@ -32,12 +35,14 @@ class _LiveState extends ConsumerState<FidelityLiveOutline> {
   int? chapter;
   bool overview = false;
   bool creating = false;
+  bool reading = false;
   final sections = <int, int>{};
   @override
   void didUpdateWidget(FidelityLiveOutline oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.novelId != widget.novelId) {
       gestures.cancel();
+      reading = false;
       chapter = null;
       overview = false;
       sections.clear();
@@ -141,6 +146,12 @@ class _LiveState extends ConsumerState<FidelityLiveOutline> {
               }
             }
 
+            final growth = widget.growth;
+            final nodes = outline.fold<int>(
+              outline.length,
+              (n, c) => n + c.sections.length,
+            );
+            final growing = growth != null && (!reading || nodes < 10);
             return LayoutBuilder(
               builder: (context, constraints) => GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -155,22 +166,63 @@ class _LiveState extends ConsumerState<FidelityLiveOutline> {
                   x: d.localPosition.dx,
                   width: constraints.maxWidth,
                 ),
-                onVerticalDragEnd: (_) => move(),
+                onVerticalDragEnd: (_) => growing ? gestures.cancel() : move(),
                 onVerticalDragCancel: gestures.cancel,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    FidelityOutlineReading(
-                      overview: overview,
-                      key: ValueKey(widget.novelId),
-                      asset: widget.asset,
-                      twigs: widget.twigs,
-                      outline: outline,
-                      chapterId: current?.chapter.id,
-                      sectionId: sections[current?.chapter.id],
-                      onSelect: select,
-                      onOpen: (id) => select(id, twice: true),
-                    ),
+                    if (growing)
+                      TweenAnimationBuilder<double>(
+                        tween: Tween<double>(end: (nodes / 10).clamp(0.0, 1.0)),
+                        duration: const Duration(milliseconds: 1400),
+                        builder: (_, age, _) => Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            Positioned.fill(
+                              top: 48,
+                              bottom: 76,
+                              child: CustomPaint(
+                                painter: BookGrowthPainter(growth, age),
+                              ),
+                            ),
+                            Positioned(
+                              bottom: 16,
+                              left: 0,
+                              right: 0,
+                              child: Center(
+                                child: TextButton(
+                                  onPressed: age == 1
+                                      ? () => setState(() => reading = true)
+                                      : null,
+                                  child: Text(
+                                    age == 1
+                                        ? '进入阅读'
+                                        : '树龄 ${(age * 100).round()}%',
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (age == 1)
+                              const Positioned(
+                                top: 16,
+                                left: 16,
+                                child: Text('树龄 100%'),
+                              ),
+                          ],
+                        ),
+                      )
+                    else
+                      FidelityOutlineReading(
+                        overview: overview,
+                        key: ValueKey(widget.novelId),
+                        asset: widget.asset,
+                        twigs: widget.twigs,
+                        outline: outline,
+                        chapterId: current?.chapter.id,
+                        sectionId: sections[current?.chapter.id],
+                        onSelect: select,
+                        onOpen: (id) => select(id, twice: true),
+                      ),
                     for (final section in [false, true])
                       Positioned(
                         bottom: 16,
@@ -189,25 +241,28 @@ class _LiveState extends ConsumerState<FidelityLiveOutline> {
                           ),
                         ),
                       ),
-                    Positioned(
-                      bottom: 16,
-                      left: 0,
-                      right: 0,
-                      child: Center(
-                        child: Material(
-                          color: Colors.transparent,
-                          child: TextButton(
-                            key: const Key('魔树全景切换'),
-                            onPressed: () =>
-                                setState(() => overview = !overview),
-                            child: Text(
-                              overview ? '返回章节' : '全景',
-                              style: const TextStyle(color: Color(0xff50351d)),
+                    if (!growing)
+                      Positioned(
+                        bottom: 16,
+                        left: 0,
+                        right: 0,
+                        child: Center(
+                          child: Material(
+                            color: Colors.transparent,
+                            child: TextButton(
+                              key: const Key('魔树全景切换'),
+                              onPressed: () =>
+                                  setState(() => overview = !overview),
+                              child: Text(
+                                overview ? '返回章节' : '全景',
+                                style: const TextStyle(
+                                  color: Color(0xff50351d),
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
                   ],
                 ),
               ),

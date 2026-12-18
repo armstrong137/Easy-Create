@@ -18,7 +18,7 @@ if(!$gradle.Contains('applicationId = "com.easycreate.fidelity_live"') -or !$xco
 $xml=Resolve-Path "$target/android/app/src/main/AndroidManifest.xml"
 [IO.File]::WriteAllText($xml,[IO.File]::ReadAllText($xml).Replace('android:label="novel_app"','android:label="魔树阅读复验"'))
 Copy-Item lib/* "$target/lib" -Recurse -Force
-foreach($name in 'canopy','growth','live_crown','twigs','reading_probe','outline_reading','live_outline'){
+foreach($name in 'canopy','growth','sapling','late','bough','book_growth','live_crown','twigs','reading_probe','outline_reading','live_outline'){
  Copy-Item "tools/tree_scene/fidelity_$name.dart" "$target/lib"
 }
 Copy-Item pubspec.lock,assets/fonts/LXGWWenKaiLite-Medium.ttf $target
@@ -38,6 +38,17 @@ foreach($page in $scene.pages){
  Copy-Item $file "$target/$bundle/$($page.path)"
 }
 Copy-Item "$art/art_layout.json","$art/raw/plaque-support-sheet-v1.png" "$target/$bundle"
+foreach($file in 'current_age_ports','sapling_sections','late_sections'){
+ Copy-Item "$art/$file.json" "$target/$bundle"
+}
+$ages=(Get-Content "$art/current_age_ports.json" -Raw -Encoding utf8|ConvertFrom-Json).ages
+foreach($i in 0,1){
+ $name=@('seed','middle')[$i]
+ $file="$art/"+$ages[$i].source
+ if((Get-FileHash $file).Hash -ne $ages[$i].sha256){throw "生长源稿不符 $name"}
+ Copy-Item $file "$target/$bundle/$name.png"
+}
+Copy-Item "$art/raw/young-low-right-bough-v1.png" "$target/$bundle/branch.png"
 Copy-Item tools/tree_scene/fidelity_review_app.dart "$target/lib/main.dart"
 Push-Location $target
 try{
