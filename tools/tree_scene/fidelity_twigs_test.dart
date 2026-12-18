@@ -173,9 +173,10 @@ void main() {
         left: false,
         lowerSection: true,
       );
+      final rows = mesh.positions.length ~/ 35;
       Offset axis(int i) => Offset.lerp(
-        mesh.positions[2 * i + 2],
-        mesh.positions[2 * i + 3],
+        mesh.positions[(i + 1) * rows],
+        mesh.positions[(i + 2) * rows - 1],
         (287 - 199 * i / 32) / 386,
       )!;
       expect((axis(0) - Offset.zero).distance, lessThan(.001));
@@ -193,6 +194,25 @@ void main() {
         lowerSection: true,
       );
       expect(minArea(mesh, mesh), greaterThan(0), reason: '下节托枝 $end');
+    }
+    // 对比同一水平枝轴的实体截面，两端仍按原稿接入，承重段展宽。
+    for (final upper in [false, true]) {
+      final mesh = joined.supportMesh(
+        Offset.zero,
+        const Offset(240, 0),
+        1,
+        left: false,
+        upperSection: upper,
+        lowerSection: !upper,
+      );
+      final rows = mesh.positions.length ~/ 35;
+      for (final cut in [0, 12, 32]) {
+        final start = (cut + 1) * rows;
+        final span =
+            (mesh.positions[start + rows - 1] - mesh.positions[start]).distance;
+        final ratio = span / (240 * 386 / 1995);
+        expect(ratio, cut == 12 ? greaterThanOrEqualTo(1.5) : closeTo(1, .001));
+      }
     }
     // 在每个网格单元中点，对角线插值应接近相邻截面的中点，避免木纹被扯出锯齿。
     final upper = joined.supportMesh(

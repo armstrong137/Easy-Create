@@ -279,7 +279,7 @@ class FidelityTwigs {
       2172,
     ];
     // 上节末端短距离收窄。横向分段避免跨整张纹理的三角对角线拉歪木纹。
-    final strips = upperSection ? 12 : 1;
+    final strips = upperSection || lowerSection ? 20 : 1;
     for (final cut in cuts) {
       final x = cut.clamp(0.0, limit);
       final t = (x - neck.dx) / (tip.dx - neck.dx);
@@ -297,6 +297,11 @@ class FidelityTwigs {
       final taper = ((1 - t) / .18).clamp(0.0, 1.0);
       final shoulder = upperSection
           ? ((t - .48) / .3).clamp(0.0, 1.0) * taper * taper * (3 - 2 * taper)
+          : 0.0;
+      // 双章节牌沿木心增粗，接点及余梢保持原截面，出生只揭开已伸展的部分。
+      final reach = lowerSection ? t / .72 : t;
+      final support = upperSection || lowerSection
+          ? 3.6 * (reach * (1 - reach)).clamp(0.0, .25)
           : 0.0;
       // 下章框尾接入的是粗木，在最后四分之一段沿木轴逐渐增粗，端点和原稿坐标不动。
       final collar = lowerChapter
@@ -317,7 +322,8 @@ class FidelityTwigs {
               axisShift +
               across *
                   (girth *
-                      ((y - axis) * (1 + collar) + shoulder * (y - axis - 18)) /
+                      ((y - axis) * (1 + collar + support) +
+                          shoulder * (y - axis - 18)) /
                       (tip.dx - neck.dx)),
         );
       }
