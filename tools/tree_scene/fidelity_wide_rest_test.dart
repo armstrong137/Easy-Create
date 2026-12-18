@@ -1,0 +1,182 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui';
+import 'package:flutter/services.dart' show FontLoader;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
+import 'fidelity_canopy.dart';
+import 'fidelity_twigs.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('高清复验包按四牌实际镜头核对原位树体与补绘', () async {
+    const root =
+        'build/qa/fidelity-execution-baseline/wide-review/project/tree_fidelity_candidate';
+    const out = 'build/qa/wide-rest';
+    Directory(out).createSync(recursive: true);
+    Future<ByteData> read(String key) async =>
+        ByteData.sublistView(await File(key).readAsBytes());
+    await (FontLoader(
+      'LXGWWenKai',
+    )..addFont(read('assets/fonts/LXGWWenKaiLite-Medium.ttf'))).load();
+    final layout = jsonDecode(File('$root/art_layout.json').readAsStringSync());
+    final art = await IllustratedArtAsset.load(
+      '$root/tree_soil.json',
+      read: read,
+      loadReadingDetail: true,
+      matureLayers: layout['matureReferenceVisibleLayers'],
+    );
+    addTearDown(art.dispose);
+    expect(art.usesWideChapters, isTrue);
+    await art.prepareReadingFrames();
+    Future<Image> load(String id) async {
+      final codec = await instantiateImageCodec(
+        await File('$root/$id.png').readAsBytes(),
+      );
+      final img = (await codec.getNextFrame()).image;
+      codec.dispose();
+      addTearDown(img.dispose);
+      return img;
+    }
+
+    final tree = await load('master'), shadow = await load('ground-contact');
+    final canopy = FidelityCanopy(layout['matureChapterAddress']);
+    final twigs = FidelityTwigs(
+      canopy,
+      tree,
+      supportSheet: await load('plaque-support-sheet-v1'),
+    );
+    final base = PictureRecorder();
+    Canvas(base)
+      ..drawImage(shadow, const Offset(0, 1278), Paint())
+      ..drawImage(tree, Offset.zero, Paint());
+    final ground = base.endRecording();
+    final master = await ground.toImage(tree.width, tree.height);
+    ground.dispose();
+    addTearDown(master.dispose);
+    final report = <String, Object>{};
+    Future<void> check(String key, Size size, int dpr, double? zoom) async {
+      final w = (size.width * dpr).round(), h = (size.height * dpr).round();
+      Float64List? camera;
+      Future<Uint32List> render(String mode) async {
+        final rec = PictureRecorder();
+        final c = Canvas(rec);
+        if (mode == 'scene' || mode == 'base') {
+          c
+            ..scale(dpr.toDouble())
+            ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+          final paths = <String, Path>{};
+          final seats = art.drawReading(
+            c,
+            size,
+            devicePixelRatio: dpr.toDouble(),
+            overview: zoom!,
+            chapterPort: canopy.port(9),
+            showDetail: mode == 'scene',
+            paperPaths: paths,
+            activePlaques: {'chapter-b', 'section-b'},
+            titles: {
+              'chapter-a': '第九章',
+              'chapter-b': '第十章',
+              'section-a': '第一节',
+              'section-b': '第二节',
+            },
+            drawBehindTree: (c) {
+              camera ??= c.getTransform();
+              expect(c.getTransform(), camera);
+            },
+            drawBranches: (c, ports, _) => twigs.drawSupports(
+              c,
+              ports,
+              upperRoot: canopy.port(8),
+              lowerRoot: canopy.port(9),
+            ),
+          );
+          expect(seats, hasLength(4));
+          for (final e in seats.entries) {
+            expect(paths[e.key]!.contains(e.value.paper.center), isTrue);
+            for (final other in seats.entries) {
+              if (other.key != e.key) {
+                expect(other.value.frame.overlaps(e.value.paper), isFalse);
+              }
+            }
+            if (zoom == 0) {
+              expect(e.value.frame.left, greaterThanOrEqualTo(-.01));
+              expect(e.value.frame.right, lessThanOrEqualTo(size.width + .01));
+              expect(e.value.paper.height, greaterThanOrEqualTo(120));
+              expect(e.value.fontSize, greaterThanOrEqualTo(18));
+              expect(e.value.frame.top, greaterThanOrEqualTo(63.99));
+              expect(
+                e.value.frame.bottom,
+                lessThanOrEqualTo(size.height - 63.99),
+              );
+            }
+          }
+        } else {
+          if (camera != null) c.transform(camera!);
+          if (mode == 'master') {
+            c.drawImage(
+              master,
+              Offset.zero,
+              Paint()..filterQuality = FilterQuality.high,
+            );
+          } else {
+            art.draw(c, includePlaques: false);
+          }
+        }
+        final pic = rec.endRecording();
+        final img = await pic.toImage(w, h);
+        pic.dispose();
+        final data = (await img.toByteData())!.buffer.asUint32List();
+        if (dpr == 3 || zoom == null) {
+          final png = await img.toByteData(format: ImageByteFormat.png);
+          await File(
+            '$out/$key-$mode.png',
+          ).writeAsBytes(png!.buffer.asUint8List());
+        }
+        img.dispose();
+        return data;
+      }
+
+      Future<int> differences(String a, String b) async {
+        final first = await render(a), second = await render(b);
+        var count = 0;
+        for (var i = 0; i < first.length; i++) {
+          if (first[i] != second[i]) count++;
+        }
+        return count;
+      }
+
+      final detail = zoom == null ? 0 : await differences('scene', 'base');
+      final rest = await differences('master', 'layers');
+      report[key] = {
+        'size': [w, h],
+        'matrix': camera,
+        'rest': rest,
+        'detail': detail,
+      };
+      File('$out/report.json').writeAsStringSync(jsonEncode(report));
+      expect(rest, 0, reason: key);
+      expect(detail, zoom == 0 ? greaterThan(0) : equals(0), reason: key);
+    }
+
+    await check('native', art.canvas, 1, null);
+    for (final size in [
+      const Size(360, 800),
+      const Size(430, 932),
+      const Size(900, 1280),
+    ]) {
+      for (final dpr in [1, 3]) {
+        for (final zoom in [0.0, 1.0]) {
+          await check(
+            '${size.width.toInt()}-${dpr}x-${zoom == 0 ? "near" : "overview"}',
+            size,
+            dpr,
+            zoom,
+          );
+        }
+      }
+    }
+  }, timeout: const Timeout(Duration(minutes: 3)));
+}

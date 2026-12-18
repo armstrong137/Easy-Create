@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-18 21:08:45　对应提交：f6d0975 之后的工作区状态
+> 生成时间：2026-12-18 21:13:06　对应提交：3ef8407 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     353
-  Nodes:     9,632
-  Edges:     31,897
+  Files:     354
+  Nodes:     9,648
+  Edges:     31,969
   DB Size:   41.98 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,071
+  function        2,077
   constant        2,023
   method          2,002
-  import          1,545
+  import          1,554
   variable        1,010
   class           574
-  file            344
+  file            345
   enum_member     32
   type_alias      21
   enum            8
   namespace       2
 
 Files by Language:
-  dart            173
+  dart            174
   javascript      123
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (353 files):
+Project Structure (354 files):
 
 |-- .agents
 |   `-- skills
@@ -476,6 +476,7 @@ Project Structure (353 files):
 |       |-- fidelity_twigs_test.dart (dart, 11 symbols)
 |       |-- fidelity_twigs.dart (dart, 12 symbols)
 |       |-- fidelity_wide_chapters_test.dart (dart, 27 symbols)
+|       |-- fidelity_wide_rest_test.dart (dart, 25 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
 |       |-- seeded_outline_preview.dart (dart, 13 symbols)
 |       `-- volume_mesh_preview.dart (dart, 38 symbols)

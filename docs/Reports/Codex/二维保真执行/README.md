@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### V25 四牌视口与近景补绘差异审查
+
+V25 四牌实际矩阵复验。原生 1088×1446 及三视口 DPR1/3 全景、近景共 13 组，关闭补绘的同源树体与母稿合接地影 RGBA 零差。开启补绘后 430 宽 DPR3 近景相对关补绘改变 1874879 像素，其中 197458 像素最大通道差超过 32。热图高差集中于左右冠开口和根土。原位保真不能证明补绘已获认可，G1、A2 未过，正式入口未切换，双端真机待测。用 V21 命令准备 wide-review 工程后运行 flutter test --no-pub tools/tree_scene/fidelity_wide_rest_test.dart。wide-rest-v25/report.json 的 rest 统计同矩阵透明树体，detail 统计羊皮底四牌开关补绘。运行 node tools/tree_scene/scripts/compare-fidelity-png.mjs 时以同名前缀的 master 和 layers 为输入，前者也作 --foreground-mask，阈值 2/1/1。母稿主体大量 alpha=253，内部统计默认 254，仅作辅助，全图另逐像素核验。base 和 scene 使用默认零阈值，差异为未通过对照，不能用来签收。comparison.json 的 over2 和 over32 为热图红通道超过对应值的像素数。g1-diff.png 从左至右为原位误差、补绘差异、未补绘和补绘。g1-near 与 g1-overview 依次为 360、430 和 900 宽第九、十章，采集手动指定双章双节及同源承托，不含系统栏。
+
 ### 高清幼干接合复验 V25
 
 V25 高清上章框沿幼干倾角收尾，接头高光在树龄 .42 前退去。430×839 DPR3 首章亮度差从 72.23 降至 50.57，低密度采样误差从 3.392 降至 3.375。木纹区绿通道相邻差从 11.327 降至 10.839，保留约 96%。成熟窗口与换排起点回归通过。独立入口与 26 项测试通过，包签名和 30 个资源已校验。仍需整体视觉评审，正式入口未切换，G1、A2 未过，双端真机待测。沿用 V21 复跑命令。wide-v25/join-compare.png 左 V24 右 V25，截取 young-reading-dpr3.png 的 (320,1500) 起 360×300。screens.json 对照 29 张实绘哈希。木纹抽样区 x=465..549，y=1575..1614。包位于 build/qa/fidelity-execution-baseline/wide-review/G1-wide-v25.apk。
