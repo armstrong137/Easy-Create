@@ -240,6 +240,7 @@ class FidelityTwigs {
     double growth, {
     required bool left,
     double chapterBend = 0,
+    bool lowerChapter = false,
     bool upperSection = false,
   }) {
     const neck = Offset(85, 287), tip = Offset(2080, 88);
@@ -274,6 +275,10 @@ class FidelityTwigs {
       final shoulder = upperSection
           ? ((t - .48) / .3).clamp(0.0, 1.0) * ((1 - t) / .06).clamp(0.0, 1.0)
           : 0.0;
+      // 下章框尾接入的是粗木，在最后四分之一段沿木轴逐渐增粗，端点和原稿坐标不动。
+      final collar = lowerChapter
+          ? chapterBend * ((t - .75) * 4).clamp(0.0, 1.0)
+          : 0.0;
       final j = xy.length;
       for (final y in [0.0, 386.0]) {
         uv.add(Offset(x, y));
@@ -284,7 +289,7 @@ class FidelityTwigs {
               axisShift +
               normal *
                   (girth *
-                      (y - axis + shoulder * (y - axis - 18)) /
+                      ((y - axis) * (1 + collar) + shoulder * (y - axis - 18)) /
                       (tip.dx - neck.dx)),
         );
       }
@@ -339,6 +344,7 @@ class FidelityTwigs {
           end,
           growth,
           left: slot.startsWith('chapter-'),
+          lowerChapter: slot == 'chapter-b',
           upperSection: slot == 'section-a' && upperRoot != null,
           chapterBend: slot.startsWith('chapter-') && lowerRoot != null
               ? attachment

@@ -160,6 +160,22 @@ void main() {
 
     await compareSampling(joined, support);
     await compareSampling(candidate, matched);
+    // 第十章实测地址。原稿 x=2080 的木心截面有 47 个实体像素。
+    double tipWidth(bool lower) {
+      final xy = joined
+          .supportMesh(
+            const Offset(456, 558),
+            const Offset(385, 1031.7),
+            1,
+            left: true,
+            chapterBend: 1,
+            lowerChapter: lower,
+          )
+          .positions;
+      return (xy[67] - xy[66]).distance * 47 / 386;
+    }
+
+    expect(tipWidth(true), greaterThanOrEqualTo(tipWidth(false) * 1.5));
     // 高位章节补偿地线时，接枝有可能从上向下进入框尾。
     for (final end in const [
       Offset(-120, -470),
@@ -174,27 +190,30 @@ void main() {
     ]) {
       for (final growth in [.01, .25, .5, .75, 1.0]) {
         for (final blend in [0.0, .5, 1.0]) {
-          final mesh = joined.supportMesh(
-            Offset.zero,
-            end,
-            growth,
-            left: true,
-            chapterBend: blend,
-          );
-          if (growth == 1) {
-            final xy = mesh.positions;
-            expect(
-              Offset.lerp(xy[2], xy[3], 287 / 386)!.distance,
-              lessThan(.001),
+          for (final lower in [false, true]) {
+            final mesh = joined.supportMesh(
+              Offset.zero,
+              end,
+              growth,
+              left: true,
+              lowerChapter: lower,
+              chapterBend: blend,
             );
-            final tip = Offset.lerp(xy[66], xy[67], 88 / 386)!;
-            expect((tip - end).distance, lessThan(.001));
+            if (growth == 1) {
+              final xy = mesh.positions;
+              expect(
+                Offset.lerp(xy[2], xy[3], 287 / 386)!.distance,
+                lessThan(.001),
+              );
+              final tip = Offset.lerp(xy[66], xy[67], 88 / 386)!;
+              expect((tip - end).distance, lessThan(.001));
+            }
+            expect(
+              minArea(mesh, mesh),
+              greaterThan(0),
+              reason: '$end $growth $blend $lower',
+            );
           }
-          expect(
-            minArea(mesh, mesh),
-            greaterThan(0),
-            reason: '$end $growth $blend',
-          );
         }
       }
     }
@@ -218,6 +237,7 @@ void main() {
           end,
           growth,
           left: slot.startsWith('chapter-'),
+          lowerChapter: lower,
           chapterBend: lower ? 1 : 0,
           upperSection: slot == 'section-a',
         );
