@@ -336,12 +336,15 @@ void main() {
       .70 - 1e-8,
       for (final birth in [.18, .42, .70]) ...[birth - .001, birth + .001],
       .70 + 1e-8,
-      for (var i = 0; i < 100; i++) i / 100,
+      for (var i = 0; i < 70; i++) i / 100,
+      for (var i = 210; i < 300; i++) i / 300,
       1 - 1e-8,
       1.0,
     ]..sort();
     var highest = 723;
     var slot = 0;
+    var widestLeft = 544, widestRight = 0;
+    var rootLeft = 544, rootRight = 0;
     for (final age in samples) {
       final image = await render(age);
       if ([.70, .75, .80, .85, .90, .95, 1.0].contains(age) && slot < 7) {
@@ -358,11 +361,49 @@ void main() {
         expect(top, lessThanOrEqualTo(highest + 1), reason: '树龄 $age 冠顶回落');
       }
       var union = 0, common = 0, extra = 0;
+      var left = image.width, right = 0, bottom = 0;
+      var toeLeft = image.width, toeRight = 0;
       for (var j = 3; j < bytes.lengthInBytes; j += 4) {
         final a = bytes.getUint8(j) >= 128, b = original.getUint8(j) >= 128;
+        if (a && age >= .70) {
+          final pixel = j ~/ 4;
+          bottom = pixel ~/ image.width;
+          if (bottom < 450) {
+            final x = pixel % image.width;
+            if (x < left) left = x;
+            if (x > right) right = x;
+          } else if (bottom > 610) {
+            final x = pixel % image.width;
+            if (x < toeLeft) toeLeft = x;
+            if (x > toeRight) toeRight = x;
+          }
+        }
         if (a || b) union++;
         if (a && b) common++;
         if (a && !b) extra++;
+      }
+      if (age >= .70) {
+        if (left < widestLeft) widestLeft = left;
+        if (right > widestRight) widestRight = right;
+        expect(left, lessThanOrEqualTo(widestLeft + 1), reason: '树龄 $age 左冠回缩');
+        expect(
+          right,
+          greaterThanOrEqualTo(widestRight - 1),
+          reason: '树龄 $age 右冠回缩',
+        );
+        if (toeLeft < rootLeft) rootLeft = toeLeft;
+        if (toeRight > rootRight) rootRight = toeRight;
+        expect(
+          toeLeft,
+          lessThanOrEqualTo(rootLeft + 1),
+          reason: '树龄 $age 左根回缩',
+        );
+        expect(
+          toeRight,
+          greaterThanOrEqualTo(rootRight - 1),
+          reason: '树龄 $age 右根回缩',
+        );
+        expect(bottom, inInclusiveRange(661, 662), reason: '树龄 $age 根盘偏离地线');
       }
       rows.add({'age': age, 'iou': common / union, 'extra': extra});
       image.dispose();

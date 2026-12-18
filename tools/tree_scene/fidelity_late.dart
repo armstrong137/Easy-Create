@@ -39,7 +39,13 @@ class LateGrowth {
       final tip = ((700 - y) / 460).clamp(0.0, 1.0);
       final rest = (1 - t) * (1 - t);
       final lift = (1 - rise) * (1 - rest * rest) * tip * _ease(t / .45);
-      final center = Offset.lerp(source, Offset(x, y), rise + lift)!;
+      // 根趾先落地再向两侧伸展，避免接替旧根时悬空。
+      final ground = ((y - 1150) / 175).clamp(0.0, 1.0);
+      final center = Offset.lerp(
+        source,
+        Offset(x, y),
+        rise + lift,
+      )!.translate(0, (y - source.dy) * (1 - rise) * ground * _ease(t / .55));
       final first = xy.length;
       for (final edge in [0.0, x - r, x, x + r, 1088.0]) {
         final dx = edge - x;
@@ -93,12 +99,21 @@ class LateGrowth {
       final d = p - origin;
       // 母干下移时保留旧冠的高度，直至新冠接替。
       final hold = ((700 - p.dy) / 360).clamp(0.0, 1.0);
+      // 仅枝颈随端口平移，冠梢与根盘留在原处直至新组织覆盖。
+      final side = ((d.dx.abs() - 120) / 70).clamp(0.0, 1.0);
+      final crown = ((790 + 210 * side - p.dy) / 110).clamp(0.0, 1.0);
+      final foot = ((p.dy - 990) / 78).clamp(0.0, 1.0);
+      final release = _ease((t - .6) / .35);
       return root -
-          Offset(0, (root.dy - origin.dy) * hold) +
+          Offset(
+                (root.dx - origin.dx) * (crown + foot),
+                (root.dy - origin.dy) * (hold + foot),
+              ) *
+              (1 - release) +
           Offset.lerp(
             d,
             Offset(d.dx * .075 + d.dy * .065, d.dy * .62),
-            inside * (1 - hold * (1 - _ease((t - .6) / .35))),
+            inside * (1 - (crown + foot) * (1 - release)),
           )!;
     }
 
