@@ -523,6 +523,78 @@ void main() {
       final f = await crown('mature-canopy-joint-audit', mature);
       final results = <Map<String, num>>[];
       final timings = <Map<String, num>>[];
+      final board = PictureRecorder();
+      final view = Canvas(board)
+        ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+      final stats = <List<int>>[];
+      for (final tick in [216, 222, 228, 234, 240, 252, 270, 273]) {
+        final age = tick / 300;
+        ByteData? baseline;
+        var changed = 0, holes = 0;
+        for (final wind in <double?>[null, 0, -8, 8]) {
+          final active = wind != null;
+          final rec = PictureRecorder();
+          tree.draw(
+            Canvas(rec),
+            age,
+            seed,
+            middle,
+            branch,
+            mature,
+            matureCrown: active
+                ? f.pose(wind, -wind, wind / 2, age: age)
+                : null,
+          );
+          final pic = rec.endRecording();
+          final frame = await pic.toImage(1088, 960);
+          pic.dispose();
+          final data = (await frame.toByteData())!;
+          if (!active) {
+            baseline = data;
+          } else {
+            for (var i = 0; i < data.lengthInBytes; i += 4) {
+              if (baseline!.getUint32(i) != data.getUint32(i) && wind == 0) {
+                changed++;
+              }
+              if (baseline.getUint8(i + 3) >= 248 &&
+                  data.getUint8(i + 3) < 128) {
+                holes++;
+              }
+            }
+          }
+          if (wind != null && wind != 0) {
+            frame.dispose();
+            continue;
+          }
+          view.drawImageRect(
+            frame,
+            const Rect.fromLTWH(0, 0, 1088, 960),
+            Rect.fromLTWH(
+              stats.length % 4 * 272.0,
+              (stats.length ~/ 4 * 2 + (active ? 1 : 0)) * 240.0,
+              272,
+              240,
+            ),
+            Paint()..filterQuality = FilterQuality.high,
+          );
+          frame.dispose();
+        }
+        stats.add([tick, changed, holes]);
+      }
+      final proof = board.endRecording();
+      final sheet = await proof.toImage(1088, 960);
+      proof.dispose();
+      final bytes = await sheet.toByteData(format: ImageByteFormat.png);
+      sheet.dispose();
+      File(
+        '${out.path}/fold.png',
+      ).writeAsBytesSync(bytes!.buffer.asUint8List());
+      File('${out.path}/fold.json').writeAsStringSync(jsonEncode(stats));
+      expect(stats.last[1], 0);
+      expect(stats.first[1], greaterThan(0));
+      for (final row in stats) {
+        expect(row.last, 0, reason: row.toString());
+      }
       for (final age in [.42, .55, .70, .78, .85, .9, .95, 1.0]) {
         Future<List<int>> capture(double? angle) async {
           final rec = PictureRecorder();

@@ -11,6 +11,7 @@ uniform vec2 uLeftRadii;
 uniform vec2 uRearRadii;
 uniform vec2 uRightRadii;
 uniform vec3 uAngles;
+uniform vec3 uFold;
 uniform sampler2D uSource;
 uniform sampler2D uAtlas;
 out vec4 fragColor;
@@ -38,15 +39,25 @@ void main() {
     slot=uRight; radii=uRightRadii; angle=uAngles.z; row=2.0;
   }
   vec2 local = p-slot.xy;
-  if (angle == 0.0 || !containsPoint(local)) {
+  float fold = row < 0.5 ? uFold.x : (row < 1.5 ? uFold.y : uFold.z);
+  if ((angle == 0.0 && fold == 0.0) || !containsPoint(local)) {
     fragColor=rest;
     return;
   }
   vec2 d = p-slot.zw;
   float theta = angle * smoothstep(radii.x, radii.y, length(d));
   vec2 back = cos(theta)*d + sin(theta)*vec2(d.y,-d.x);
+  // 反算展叶前的纹素，沿枝轴和横向使用不同的伸展速度。
+  vec2 axis = row < 0.5 ? vec2(-0.8,-0.6) : (row < 1.5 ? vec2(0.0,-1.0) : vec2(0.8,-0.6));
+  vec2 along = dot(back,axis)*axis;
+  back += along*(fold/(1.0-fold)) + (back-along)*(0.6*fold/(1.0-0.6*fold));
   vec2 at = back + slot.zw-slot.xy;
-  vec4 activeLeaf = sampleTile(at,0.0,row);
+  vec4 activeLeaf = containsPoint(at) ? sampleTile(at,0.0,row) : vec4(0.0);
+  // 活动叶移出和移入范围以外保留母稿采样，避免整块方形区域变软。
+  if (activeLeaf.a == 0.0 && sampleTile(local,0.0,row).a == 0.0) {
+    fragColor = rest;
+    return;
+  }
   vec4 fixedBack = sampleTile(local,1.0,row);
   vec4 front = sampleTile(local,2.0,row);
   vec4 moved = activeLeaf + fixedBack*(1.0-activeLeaf.a);

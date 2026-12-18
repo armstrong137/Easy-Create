@@ -227,7 +227,7 @@ class _PaintTree extends CustomPainter {
       images['branch']!,
       images['mature']!,
       middleCrown: crowns[0].pose(a, b, c),
-      matureCrown: crowns[1].pose(a, b, c),
+      matureCrown: crowns[1].pose(a, b, c, age: age.value),
     );
   }
 

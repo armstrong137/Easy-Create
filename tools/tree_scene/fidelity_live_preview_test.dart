@@ -50,7 +50,14 @@ void main() {
         await tester.pump();
       }
     });
-    expect(find.byType(Slider), findsOneWidget);
+    expect(
+      find.byType(Slider),
+      findsOneWidget,
+      reason: tester
+          .widgetList<Text>(find.byType(Text))
+          .map((w) => w.data)
+          .join(' '),
+    );
     await tester.pump();
     if (const bool.fromEnvironment('LIVE_VIDEO')) {
       final dir = Directory('build/qa/live-video')..createSync(recursive: true);

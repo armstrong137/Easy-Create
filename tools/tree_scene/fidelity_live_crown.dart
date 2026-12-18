@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-/// 两张纹理由场景持有。每龄复用一个着色器，每帧只更新三个角度。
+/// 两张纹理由场景持有。每龄复用一个着色器，每帧更新三个角度与各冠收束量。
 class LiveCrown {
   LiveCrown(
     FragmentProgram program,
@@ -38,13 +38,23 @@ class LiveCrown {
 
   final FragmentShader _shader;
   final _tiles = <Rect>[];
-  LiveCrown? pose(double left, double rear, double right) {
+  LiveCrown? pose(double left, double rear, double right, {double age = 1}) {
+    // 三处叶簇各自沿枝颈展开，原位和已完成阶段不改变采样。
+    double fold(double start, double end) {
+      final t = ((age - start) / (end - start)).clamp(0.0, 1.0);
+      return age <= .7 ? 0 : .72 * (1 - t * t * (3 - 2 * t));
+    }
+
+    final l = fold(.72, .84), b = fold(.70, .79), r = fold(.75, .91);
     // 原位直接复用原来的图像采样，避免归一化 UV 反算的舍入差。
-    if (left == 0 && rear == 0 && right == 0) return null;
+    if (left == 0 && rear == 0 && right == 0 && l + b + r == 0) return null;
     _shader
       ..setFloat(21, left * math.pi / 180)
       ..setFloat(22, rear * math.pi / 180)
-      ..setFloat(23, right * math.pi / 180);
+      ..setFloat(23, right * math.pi / 180)
+      ..setFloat(24, l)
+      ..setFloat(25, b)
+      ..setFloat(26, r);
     return this;
   }
 
