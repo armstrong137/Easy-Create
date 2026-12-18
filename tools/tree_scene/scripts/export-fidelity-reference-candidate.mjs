@@ -139,7 +139,7 @@ function frameGeometry(bytes, [seedX, seedY], taper) {
 const paired = process.argv.includes('--paired-support');
 const phone = process.argv.includes('--phone-support');
 const branches = process.argv.includes('--branch-view');
-const frames = [
+const framesFor = age => [
   paired || branches || process.argv.includes('--long-support')
     ? {side: 'left', bytes: input('chapter-long-support-v1'), seed: [340, 507], join: [970, 1320]}
     : {side: 'left', bytes: input('chapter-compact-support-v1'), seed: [504, 687], join: [1022, 1040]},
@@ -147,7 +147,7 @@ const frames = [
     ? {side: 'right', page: 'bud-right', bytes: input('section-bud-support-v1'), seed: [850, 600], join: [235, 1125]}
     : {side: 'right', bytes: input('section-compact-support-v1'), seed: [698, 673], join: [153, 1016]},
   ...(paired ? [{side: 'left', page: 'lower-left', bytes: input('chapter-paired-support-v1'), seed: [450, 700], join: [815, 1430]}] : []),
-  ...(phone ? [{side: 'left', page: 'oak-left', bytes: input('chapter-oak-support-v1'), seed: [500, 600], join: [1158, 1130]}] : []),
+  ...(phone ? [{side: 'left', page: 'oak-left', bytes: input(age === 'middle' ? 'chapter-middle-oak-v1' : 'chapter-oak-support-v1'), seed: [500, 600], join: [1158, 1130]}] : []),
   ...(branches ? [{side: 'left', page: 'slender-left', bytes: input('chapter-slender-support-v1'), seed: [300, 500], join: [910, 1420]}] : []),
   ...(branches ? [{side: 'right', page: 'flat-right', bytes: input('section-flat-support-v1'), seed: [900, 600], join: [320, 1100]}] : []),
 ].map((frame, i) => ({...frame, ...frameGeometry(frame.bytes, frame.seed, (paired || branches) && i === 0)}));
@@ -199,6 +199,7 @@ const ages = [0, .18, .42, .7, 1];
 }
 
 for (const {age, sourceId, ports: registeredPorts} of candidates) {
+  const frames = framesFor(age);
   const dir = resolve(output, age);
   mkdirSync(dir, {recursive: true});
   const pages = [], patches = [], ports = [], plaques = [];

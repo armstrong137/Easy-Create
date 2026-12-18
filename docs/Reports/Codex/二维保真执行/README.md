@@ -1877,3 +1877,9 @@ build/qa/fidelity-execution-baseline/paired-review 下 G1-sections.apk 为调试
 [中龄](landscape-middle.png) · [成熟](landscape-mature.png)。沿用前节命令，测试现在逐视口、逐镜头加载，标准短横屏实际绘制高清补绘与楷体，留存八张图。两龄两清单共 120 个牌面通过留边、纸窗、字号检查。844×390、932×430 标准上下章框按橡木框原生环宽 986 / 外接宽 1210 核算均达 180，纸窗高 147.69，字号 19。中龄接头偏暗，承托对照窄框未变。合跑 384 通过、11 跳过、原两项失败，见 build/qa/oak-suite.log。
 
 paired-review/G1-landscape.apk 及 G1-landscape-source.zip 通过 v2 验签、51 项资源和 100 文件核对，见 landscape-verified.json。独立调试签名，iOS 未编译，真机待测。构建时误覆盖历史 G1-oak.apk，新包已移走。保留原 oak-verified.json 和 G1-oak-source.zip，使用原源码与同工程 Android 外壳重建 G1-oak-restored.apk，43 项资源核对及 v2 通过，SHA256 3BFAC4623092CCE5E9976A05C74BDCF11386D538D901377CAA1C8A33C2F3658C，与原 APK 不同，原二进制未恢复。
+
+### 2026-12-18 中龄托枝暗带
+
+[原框](landscape-middle.png) · [分龄框](landscape-middle-oak.png)。同一 844×390 留边后画面。源图 40×40 取样，仅计 alpha≥220。首张补绘在 (1158,1130) 平均 RGB 199/148/110，过亮淘汰。第二张在此处为 115/90/69，原稿 111/79/56，末端色差仍在。托枝暗部 (1040,1090) 从 59/48/37 改为 86/73/58，中龄母干 (437,796) 为 101/83/56。色差改善限于暗部，仍须审查整体接合。
+
+重跑前节暂存及安全区测试，120 牌面通过，短横屏中龄章框 180、纸窗 147.99。Node 导出 11 项、标准 PAIRED_SUPPORT 四文件 16 项通过，64 纸窗四项异常均零，29 组原位零差。paired-review/G1-mid-oak-v1.apk 与同名 -source.zip 核对 51 项资源、100 文件，v2 通过，详见 mid-oak-v1-verified.json。独立调试签名，未编译 iOS，双端待测。

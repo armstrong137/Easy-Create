@@ -304,7 +304,10 @@ test('手机下章使用独立橡木框，窄屏纸面足高且挂点落在木�
     assert.ok((Math.max(...ys) - Math.min(...ys)) * 151.2 / chapter.readingRingWidth >= 120);
     const frame = art.patches.find(p => p.id === chapter.framePatchId);
     assert.equal(frame.pageId, 'oak-left');
-    const image = PNG.sync.read(readFileSync(join(out, age, 'oak-left.png')));
+    const bytes = readFileSync(join(out, age, 'oak-left.png'));
+    const name = age === 'middle' ? 'chapter-middle-oak-v1' : 'chapter-oak-support-v1';
+    assert.ok(bytes.equals(readFileSync(new URL('../../../assets/source/magic_tree/fidelity_v1/raw/' + name + '.png', import.meta.url))));
+    const image = PNG.sync.read(bytes);
     const [x, y] = chapter.framePort.map((v, k) => Math.round((v - frame.restXY[k]) / .2));
     assert.ok(image.data[(y * image.width + x) * 4 + 3] >= 240);
     assert.ok(chapter.readingRingWidth / .2 >= 540);

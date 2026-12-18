@@ -92,9 +92,12 @@ void main() {
                     viewport.width > viewport.height &&
                     viewport.height < 450 &&
                     entry.key.startsWith('chapter-')) {
-                  // 橡木章框原生外接宽 1210，扣除托枝后可见框宽 986。
+                  // 两龄按各自原图扣除托枝后的可见框宽换算。
+                  final ratio = bundle == 'tree_fidelity_middle'
+                      ? 984 / 1208
+                      : 986 / 1210;
                   expect(
-                    frame.width * 986 / 1210,
+                    frame.width * ratio,
                     closeTo(180, .01),
                     reason: '$bundle $viewport $view',
                   );

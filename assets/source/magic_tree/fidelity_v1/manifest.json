@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 104,
+  "sourceVersionCount": 105,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -2971,6 +2971,34 @@
       "role": "承托构图上节芽枝",
       "runtimeReady": false,
       "referencedImages": []
+    },
+    {
+      "id": "chapter-middle-oak-v1",
+      "path": "raw/chapter-middle-oak-v1.png",
+      "sha256": "21ca67399c62b9d524520f75ee8a13f0fe66d7d74eab8522524b4829d17b7be0",
+      "bytes": 1758216,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 913368,
+        "alphaOnePixels": 37462,
+        "solidAtLeast240Pixels": 586752,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          14,
+          9,
+          1223,
+          1248
+        ]
+      },
+      "prompt": "raw/chapter-middle-oak-v1.prompt.txt",
+      "promptSha256": "08bf7fe8acf487553f5dcc24c8e27f12bdbf8c108c4ed07eb44b43beb5d35fad",
+      "status": "qa_candidate",
+      "role": "中龄横屏和手机下章橡木承托，独立复验",
+      "runtimeReady": false,
+      "referencedImages": [
+        "raw/chapter-oak-support-v1.png"
+      ]
     }
   ],
   "knownRisks": [
