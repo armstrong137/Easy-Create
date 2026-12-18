@@ -82,7 +82,14 @@ class _ReviewState extends State<FidelityReviewApp> {
     await asset!.prepareReadingFrames();
     master = await image('master');
     support = await image('plaque-support-sheet-v1');
-    return FidelityTwigs(tree, master!, supportSheet: support);
+    final twigs = FidelityTwigs(tree, master!, supportSheet: support);
+    try {
+      await twigs.prepareSupports();
+      return twigs;
+    } catch (_) {
+      twigs.disposeSupports();
+      rethrow;
+    }
   }
 
   Future<void> rename(BuildContext context, int id) async {
@@ -122,12 +129,14 @@ class _ReviewState extends State<FidelityReviewApp> {
   @override
   void dispose() {
     growth?.then<void>((pages) => pages.dispose(), onError: (_, _) {});
-    ready.then<void>((_) {}, onError: (_, _) {}).whenComplete(() {
-      asset?.dispose();
-      master?.dispose();
-      support?.dispose();
-      return db.close();
-    });
+    ready
+        .then<void>((twigs) => twigs.disposeSupports(), onError: (_, _) {})
+        .whenComplete(() {
+          asset?.dispose();
+          master?.dispose();
+          support?.dispose();
+          return db.close();
+        });
     super.dispose();
   }
 

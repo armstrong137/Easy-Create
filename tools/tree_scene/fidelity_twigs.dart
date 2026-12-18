@@ -8,6 +8,36 @@ import 'fidelity_growth.dart';
 class FidelityTwigs {
   FidelityTwigs(this.tree, this.page, {this.supportSheet});
   final Image? supportSheet;
+  final _levels = <Image>[];
+
+  // 每次减半取相邻四点均值，避免直接把长枝跳采到很小的尺寸。
+  Future<void> prepareSupports() async {
+    var image = supportSheet!;
+    for (var i = 0; i < 3; i++) {
+      final w = (image.width / 2).ceil(), h = (image.height / 2).ceil();
+      final rec = PictureRecorder();
+      (Canvas(rec)..scale(.5)).drawImage(
+        image,
+        Offset.zero,
+        Paint()..filterQuality = FilterQuality.low,
+      );
+      final pic = rec.endRecording();
+      try {
+        image = await pic.toImage(w, h);
+        _levels.add(image);
+      } finally {
+        pic.dispose();
+      }
+    }
+  }
+
+  void disposeSupports() {
+    for (final level in _levels) {
+      level.dispose();
+    }
+    _levels.clear();
+  }
+
   final FidelityCanopy tree;
   final Image page;
 
@@ -83,6 +113,7 @@ class FidelityTwigs {
     Map<String, Offset> ports, {
     Map<String, double> progress = const {},
     double attachment = 1,
+    double pixel = 1,
     Map<String, Offset>? growingRoots,
     Offset? lowerRoot,
     Offset? upperRoot,
@@ -124,10 +155,29 @@ class FidelityTwigs {
               ? attachment
               : 0,
         );
+        // 按完整枝轴的设备投影选层，出生时不随揭开长度跳档。
+        final span = delta.distance.clamp(75.0, double.infinity) / pixel;
+        var texture = sheet;
+        var scale = 1.0;
+        for (final level in _levels) {
+          if (level.width < span * 1.2) break;
+          texture = level;
+          scale *= .5;
+        }
+        void drawSupport(Canvas target) {
+          if (texture == sheet) {
+            mesh.draw(target, sheet);
+            return;
+          }
+          drawGrowthMesh(target, texture, mesh.positions, [
+            for (final p in mesh.uv) p.scale(scale, scale),
+          ], mesh.indices);
+        }
+
         if (ports is ReadingJoints) {
-          ports.drawSupport(canvas, slot, (target) => mesh.draw(target, sheet));
+          ports.drawSupport(canvas, slot, drawSupport);
         } else {
-          mesh.draw(canvas, sheet);
+          drawSupport(canvas);
         }
         continue;
       }

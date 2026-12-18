@@ -48,6 +48,8 @@ void main() {
       tree,
       supportSheet: await load('plaque-support-sheet-v1'),
     );
+    addTearDown(twigs.disposeSupports);
+    await twigs.prepareSupports();
     final base = PictureRecorder();
     Canvas(base)
       ..drawImage(shadow, const Offset(0, 1278), Paint())
@@ -138,9 +140,10 @@ void main() {
               camera ??= c.getTransform();
               expect(c.getTransform(), camera);
             },
-            drawBranches: (c, ports, _) => twigs.drawSupports(
+            drawBranches: (c, ports, matrix) => twigs.drawSupports(
               c,
               joints = ports,
+              pixel: 1 / matrix[0],
               upperRoot: canopy.port(8),
               lowerRoot: canopy.port(9),
             ),
@@ -215,6 +218,7 @@ void main() {
           twigs.drawSupports(
             Canvas(branch)..transform(camera!),
             joints,
+            pixel: 1 / camera![0],
             upperRoot: canopy.port(8),
             lowerRoot: canopy.port(9),
           );

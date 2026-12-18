@@ -139,6 +139,7 @@ class FidelityOutlineReading extends StatefulWidget {
                       branches!.drawSupports(
                         canvas,
                         ports,
+                        pixel: pixel,
                         progress: supports,
                         attachment: blend,
                         growingRoots: growingRoots,

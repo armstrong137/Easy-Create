@@ -28,6 +28,58 @@ void main() {
     supportCodec.dispose();
     addTearDown(support.dispose);
     final joined = FidelityTwigs(tree, page, supportSheet: support);
+    addTearDown(joined.disposeSupports);
+    await joined.prepareSupports();
+    // 同一托枝八倍实绘后对每格取面积均值，排除透明边，只量木纹缩小误差。
+    const start = Offset(25, 70), endPoint = Offset(244, 171);
+    Future<List<int>> pixelsAt(int scale) async {
+      final recorder = PictureRecorder();
+      final canvas = Canvas(recorder)..scale(scale.toDouble());
+      if (scale == 1) {
+        joined.drawSupports(canvas, {
+          'chapter-b': start,
+          'section-b': endPoint,
+        });
+      } else {
+        joined
+            .supportMesh(start, endPoint, 1, left: false)
+            .draw(canvas, support);
+      }
+      final pic = recorder.endRecording();
+      final img = await pic.toImage(280 * scale, 210 * scale);
+      pic.dispose();
+      final bytes = (await img.toByteData())!.buffer.asUint8List();
+      img.dispose();
+      return bytes;
+    }
+
+    final direct = await pixelsAt(1), reference = await pixelsAt(8);
+    var samples = 0, error = 0.0;
+    for (var i = 0; i < 280 * 210; i++) {
+      if (direct[i * 4 + 3] < 248) continue;
+      final sum = [0, 0, 0];
+      var opaque = true;
+      for (var y = 0; y < 8; y++) {
+        for (var x = 0; x < 8; x++) {
+          final k = 4 * ((i ~/ 280 * 8 + y) * 280 * 8 + i % 280 * 8 + x);
+          if (reference[k + 3] < 248) opaque = false;
+          for (var c = 0; c < 3; c++) {
+            sum[c] += reference[k + c];
+          }
+        }
+      }
+      if (!opaque) continue;
+      for (var c = 0; c < 3; c++) {
+        error += (direct[4 * i + c] - sum[c] / 64).abs();
+      }
+      samples++;
+    }
+    expect(samples, greaterThan(500));
+    expect(
+      error / (3 * samples),
+      lessThan(6),
+      reason: '托枝缩小后木纹偏离面积均值，共 $samples 点',
+    );
     // 高位章节补偿地线时，接枝有可能从上向下进入框尾。
     for (final end in const [
       Offset(-120, -470),

@@ -49,6 +49,8 @@ void main() {
       tree,
       supportSheet: await load('plaque-support-sheet-v1'),
     );
+    addTearDown(twigs.disposeSupports);
+    await twigs.prepareSupports();
     // 保留四席、镜头和框体，逐条撤去托枝，只计最终画面可见的贡献。
     final pan = <String, Object>{};
     var failed = 0;
@@ -129,12 +131,13 @@ void main() {
                     lessThan(.001),
                   );
                   twigs.draw(c, [to], extent: 30, pixel: 1 / matrix[0]);
-                  twigs.drawSupports(c, ports);
+                  twigs.drawSupports(c, ports, pixel: 1 / matrix[0]);
                   return;
                 }
                 twigs.drawSupports(
                   c,
                   ports,
+                  pixel: 1 / matrix[0],
                   upperRoot: canopy.port(to - 1),
                   lowerRoot: canopy.port(to),
                 );
@@ -200,7 +203,12 @@ void main() {
             drawBranches: (canvas, ports, m) {
               if (deep) {
                 twigs.draw(canvas, [index], extent: 30, pixel: 1 / m[0]);
-                twigs.drawSupports(canvas, ports, progress: {?omit: 0});
+                twigs.drawSupports(
+                  canvas,
+                  ports,
+                  pixel: 1 / m[0],
+                  progress: {?omit: 0},
+                );
                 return;
               }
               final root = canopy.port(index);
@@ -214,6 +222,7 @@ void main() {
               twigs.drawSupports(
                 canvas,
                 ports,
+                pixel: 1 / m[0],
                 upperRoot: canopy.port(index - 1),
                 lowerRoot: root,
                 progress: {?omit: 0},

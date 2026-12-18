@@ -1,0 +1,601 @@
+[
+  {
+    "expected": "build/qa/wide-rest/360-3x-near-transparent-base.png",
+    "actual": "build/qa/wide-rest/360-3x-near-transparent-scene.png",
+    "expectedSize": [
+      1080,
+      2400
+    ],
+    "actualSize": [
+      1080,
+      2400
+    ],
+    "thresholds": {
+      "maxError": 2,
+      "p99Error": 1,
+      "contourError": 1
+    },
+    "meanError": 0.7858000578703703,
+    "maxError": 18,
+    "p99Error": 9,
+    "changedPixelRatio": 0.24318711419753086,
+    "internalPixelCount": 2024145,
+    "internalMaxError": 18,
+    "internalP99Error": 11,
+    "foregroundMask": "build/qa/wide-rest/360-3x-near-transparent-base.png",
+    "interiorAlpha": 248,
+    "quantizationTolerance": 1,
+    "rawContourError": 0,
+    "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+    "contourError": 0,
+    "contourScope": "input_alpha_boundary",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": false
+  },
+  {
+    "expected": "build/qa/wide-rest/360-3x-near-base.png",
+    "actual": "build/qa/wide-rest/360-3x-near-scene.png",
+    "expectedSize": [
+      1080,
+      2400
+    ],
+    "actualSize": [
+      1080,
+      2400
+    ],
+    "thresholds": {
+      "maxError": 2,
+      "p99Error": 1,
+      "contourError": 1
+    },
+    "meanError": 0.7797516396604939,
+    "maxError": 17,
+    "p99Error": 9,
+    "changedPixelRatio": 0.24320100308641976,
+    "internalPixelCount": 2024145,
+    "internalMaxError": 17,
+    "internalP99Error": 11,
+    "foregroundMask": "build/qa/wide-rest/360-3x-near-transparent-base.png",
+    "interiorAlpha": 248,
+    "quantizationTolerance": 1,
+    "rawContourError": null,
+    "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+    "contourError": null,
+    "contourScope": "unavailable_opaque_inputs",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": false
+  },
+  {
+    "expected": "build/qa/wide-rest/360-3x-near-master.png",
+    "actual": "build/qa/wide-rest/360-3x-near-layers.png",
+    "expectedSize": [
+      1080,
+      2400
+    ],
+    "actualSize": [
+      1080,
+      2400
+    ],
+    "thresholds": {
+      "maxError": 0,
+      "p99Error": 0,
+      "contourError": 0
+    },
+    "meanError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0,
+    "interiorAlpha": 254,
+    "quantizationTolerance": 1,
+    "rawContourError": 0,
+    "colorThresholdScope": "whole_image",
+    "contourError": 0,
+    "contourScope": "input_alpha_boundary",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": true
+  },
+  {
+    "expected": "build/qa/wide-rest/360-3x-overview-transparent-base.png",
+    "actual": "build/qa/wide-rest/360-3x-overview-transparent-scene.png",
+    "expectedSize": [
+      1080,
+      2400
+    ],
+    "actualSize": [
+      1080,
+      2400
+    ],
+    "thresholds": {
+      "maxError": 2,
+      "p99Error": 1,
+      "contourError": 1
+    },
+    "meanError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0,
+    "internalPixelCount": 519491,
+    "internalMaxError": 0,
+    "internalP99Error": 0,
+    "foregroundMask": "build/qa/wide-rest/360-3x-overview-transparent-base.png",
+    "interiorAlpha": 248,
+    "quantizationTolerance": 1,
+    "rawContourError": 0,
+    "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+    "contourError": 0,
+    "contourScope": "input_alpha_boundary",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": true
+  },
+  {
+    "expected": "build/qa/wide-rest/360-3x-overview-base.png",
+    "actual": "build/qa/wide-rest/360-3x-overview-scene.png",
+    "expectedSize": [
+      1080,
+      2400
+    ],
+    "actualSize": [
+      1080,
+      2400
+    ],
+    "thresholds": {
+      "maxError": 2,
+      "p99Error": 1,
+      "contourError": 1
+    },
+    "meanError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0,
+    "internalPixelCount": 519491,
+    "internalMaxError": 0,
+    "internalP99Error": 0,
+    "foregroundMask": "build/qa/wide-rest/360-3x-overview-transparent-base.png",
+    "interiorAlpha": 248,
+    "quantizationTolerance": 1,
+    "rawContourError": null,
+    "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+    "contourError": null,
+    "contourScope": "unavailable_opaque_inputs",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": true
+  },
+  {
+    "expected": "build/qa/wide-rest/360-3x-overview-master.png",
+    "actual": "build/qa/wide-rest/360-3x-overview-layers.png",
+    "expectedSize": [
+      1080,
+      2400
+    ],
+    "actualSize": [
+      1080,
+      2400
+    ],
+    "thresholds": {
+      "maxError": 0,
+      "p99Error": 0,
+      "contourError": 0
+    },
+    "meanError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0,
+    "interiorAlpha": 254,
+    "quantizationTolerance": 1,
+    "rawContourError": 0,
+    "colorThresholdScope": "whole_image",
+    "contourError": 0,
+    "contourScope": "input_alpha_boundary",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": true
+  },
+  {
+    "expected": "build/qa/wide-rest/430-3x-near-transparent-base.png",
+    "actual": "build/qa/wide-rest/430-3x-near-transparent-scene.png",
+    "expectedSize": [
+      1290,
+      2796
+    ],
+    "actualSize": [
+      1290,
+      2796
+    ],
+    "thresholds": {
+      "maxError": 2,
+      "p99Error": 1,
+      "contourError": 1
+    },
+    "meanError": 0.8584577497199765,
+    "maxError": 18,
+    "p99Error": 10,
+    "changedPixelRatio": 0.26369509043927647,
+    "internalPixelCount": 2858657,
+    "internalMaxError": 18,
+    "internalP99Error": 11,
+    "foregroundMask": "build/qa/wide-rest/430-3x-near-transparent-base.png",
+    "interiorAlpha": 248,
+    "quantizationTolerance": 1,
+    "rawContourError": 0,
+    "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+    "contourError": 0,
+    "contourScope": "input_alpha_boundary",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": false
+  },
+  {
+    "expected": "build/qa/wide-rest/430-3x-near-base.png",
+    "actual": "build/qa/wide-rest/430-3x-near-scene.png",
+    "expectedSize": [
+      1290,
+      2796
+    ],
+    "actualSize": [
+      1290,
+      2796
+    ],
+    "thresholds": {
+      "maxError": 2,
+      "p99Error": 1,
+      "contourError": 1
+    },
+    "meanError": 0.8519339643566113,
+    "maxError": 17,
+    "p99Error": 10,
+    "changedPixelRatio": 0.26373806434441227,
+    "internalPixelCount": 2858657,
+    "internalMaxError": 17,
+    "internalP99Error": 11,
+    "foregroundMask": "build/qa/wide-rest/430-3x-near-transparent-base.png",
+    "interiorAlpha": 248,
+    "quantizationTolerance": 1,
+    "rawContourError": null,
+    "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+    "contourError": null,
+    "contourScope": "unavailable_opaque_inputs",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": false
+  },
+  {
+    "expected": "build/qa/wide-rest/430-3x-near-master.png",
+    "actual": "build/qa/wide-rest/430-3x-near-layers.png",
+    "expectedSize": [
+      1290,
+      2796
+    ],
+    "actualSize": [
+      1290,
+      2796
+    ],
+    "thresholds": {
+      "maxError": 0,
+      "p99Error": 0,
+      "contourError": 0
+    },
+    "meanError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0,
+    "interiorAlpha": 254,
+    "quantizationTolerance": 1,
+    "rawContourError": 0,
+    "colorThresholdScope": "whole_image",
+    "contourError": 0,
+    "contourScope": "input_alpha_boundary",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": true
+  },
+  {
+    "expected": "build/qa/wide-rest/430-3x-overview-transparent-base.png",
+    "actual": "build/qa/wide-rest/430-3x-overview-transparent-scene.png",
+    "expectedSize": [
+      1290,
+      2796
+    ],
+    "actualSize": [
+      1290,
+      2796
+    ],
+    "thresholds": {
+      "maxError": 2,
+      "p99Error": 1,
+      "contourError": 1
+    },
+    "meanError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0,
+    "internalPixelCount": 747093,
+    "internalMaxError": 0,
+    "internalP99Error": 0,
+    "foregroundMask": "build/qa/wide-rest/430-3x-overview-transparent-base.png",
+    "interiorAlpha": 248,
+    "quantizationTolerance": 1,
+    "rawContourError": 0,
+    "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+    "contourError": 0,
+    "contourScope": "input_alpha_boundary",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": true
+  },
+  {
+    "expected": "build/qa/wide-rest/430-3x-overview-base.png",
+    "actual": "build/qa/wide-rest/430-3x-overview-scene.png",
+    "expectedSize": [
+      1290,
+      2796
+    ],
+    "actualSize": [
+      1290,
+      2796
+    ],
+    "thresholds": {
+      "maxError": 2,
+      "p99Error": 1,
+      "contourError": 1
+    },
+    "meanError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0,
+    "internalPixelCount": 747093,
+    "internalMaxError": 0,
+    "internalP99Error": 0,
+    "foregroundMask": "build/qa/wide-rest/430-3x-overview-transparent-base.png",
+    "interiorAlpha": 248,
+    "quantizationTolerance": 1,
+    "rawContourError": null,
+    "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+    "contourError": null,
+    "contourScope": "unavailable_opaque_inputs",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": true
+  },
+  {
+    "expected": "build/qa/wide-rest/430-3x-overview-master.png",
+    "actual": "build/qa/wide-rest/430-3x-overview-layers.png",
+    "expectedSize": [
+      1290,
+      2796
+    ],
+    "actualSize": [
+      1290,
+      2796
+    ],
+    "thresholds": {
+      "maxError": 0,
+      "p99Error": 0,
+      "contourError": 0
+    },
+    "meanError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0,
+    "interiorAlpha": 254,
+    "quantizationTolerance": 1,
+    "rawContourError": 0,
+    "colorThresholdScope": "whole_image",
+    "contourError": 0,
+    "contourScope": "input_alpha_boundary",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": true
+  },
+  {
+    "expected": "build/qa/wide-rest/900-3x-near-transparent-base.png",
+    "actual": "build/qa/wide-rest/900-3x-near-transparent-scene.png",
+    "expectedSize": [
+      2700,
+      3840
+    ],
+    "actualSize": [
+      2700,
+      3840
+    ],
+    "thresholds": {
+      "maxError": 2,
+      "p99Error": 1,
+      "contourError": 1
+    },
+    "meanError": 1.4055378327546297,
+    "maxError": 18,
+    "p99Error": 12,
+    "changedPixelRatio": 0.41374971064814814,
+    "internalPixelCount": 7515508,
+    "internalMaxError": 18,
+    "internalP99Error": 14,
+    "foregroundMask": "build/qa/wide-rest/900-3x-near-transparent-base.png",
+    "interiorAlpha": 248,
+    "quantizationTolerance": 1,
+    "rawContourError": 0,
+    "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+    "contourError": 0,
+    "contourScope": "input_alpha_boundary",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": false
+  },
+  {
+    "expected": "build/qa/wide-rest/900-3x-near-base.png",
+    "actual": "build/qa/wide-rest/900-3x-near-scene.png",
+    "expectedSize": [
+      2700,
+      3840
+    ],
+    "actualSize": [
+      2700,
+      3840
+    ],
+    "thresholds": {
+      "maxError": 2,
+      "p99Error": 1,
+      "contourError": 1
+    },
+    "meanError": 1.3942550154320987,
+    "maxError": 17,
+    "p99Error": 12,
+    "changedPixelRatio": 0.4137476851851852,
+    "internalPixelCount": 7515508,
+    "internalMaxError": 17,
+    "internalP99Error": 14,
+    "foregroundMask": "build/qa/wide-rest/900-3x-near-transparent-base.png",
+    "interiorAlpha": 248,
+    "quantizationTolerance": 1,
+    "rawContourError": null,
+    "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+    "contourError": null,
+    "contourScope": "unavailable_opaque_inputs",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": false
+  },
+  {
+    "expected": "build/qa/wide-rest/900-3x-near-master.png",
+    "actual": "build/qa/wide-rest/900-3x-near-layers.png",
+    "expectedSize": [
+      2700,
+      3840
+    ],
+    "actualSize": [
+      2700,
+      3840
+    ],
+    "thresholds": {
+      "maxError": 0,
+      "p99Error": 0,
+      "contourError": 0
+    },
+    "meanError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0,
+    "interiorAlpha": 254,
+    "quantizationTolerance": 1,
+    "rawContourError": 0,
+    "colorThresholdScope": "whole_image",
+    "contourError": 0,
+    "contourScope": "input_alpha_boundary",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": true
+  },
+  {
+    "expected": "build/qa/wide-rest/900-3x-overview-transparent-base.png",
+    "actual": "build/qa/wide-rest/900-3x-overview-transparent-scene.png",
+    "expectedSize": [
+      2700,
+      3840
+    ],
+    "actualSize": [
+      2700,
+      3840
+    ],
+    "thresholds": {
+      "maxError": 2,
+      "p99Error": 1,
+      "contourError": 1
+    },
+    "meanError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0,
+    "internalPixelCount": 2996178,
+    "internalMaxError": 0,
+    "internalP99Error": 0,
+    "foregroundMask": "build/qa/wide-rest/900-3x-overview-transparent-base.png",
+    "interiorAlpha": 248,
+    "quantizationTolerance": 1,
+    "rawContourError": 0,
+    "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+    "contourError": 0,
+    "contourScope": "input_alpha_boundary",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": true
+  },
+  {
+    "expected": "build/qa/wide-rest/900-3x-overview-base.png",
+    "actual": "build/qa/wide-rest/900-3x-overview-scene.png",
+    "expectedSize": [
+      2700,
+      3840
+    ],
+    "actualSize": [
+      2700,
+      3840
+    ],
+    "thresholds": {
+      "maxError": 2,
+      "p99Error": 1,
+      "contourError": 1
+    },
+    "meanError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0,
+    "internalPixelCount": 2996178,
+    "internalMaxError": 0,
+    "internalP99Error": 0,
+    "foregroundMask": "build/qa/wide-rest/900-3x-overview-transparent-base.png",
+    "interiorAlpha": 248,
+    "quantizationTolerance": 1,
+    "rawContourError": null,
+    "colorThresholdScope": "mask_opaque_four_neighbor_interior",
+    "contourError": null,
+    "contourScope": "unavailable_opaque_inputs",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": true
+  },
+  {
+    "expected": "build/qa/wide-rest/900-3x-overview-master.png",
+    "actual": "build/qa/wide-rest/900-3x-overview-layers.png",
+    "expectedSize": [
+      2700,
+      3840
+    ],
+    "actualSize": [
+      2700,
+      3840
+    ],
+    "thresholds": {
+      "maxError": 0,
+      "p99Error": 0,
+      "contourError": 0
+    },
+    "meanError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0,
+    "interiorAlpha": 254,
+    "quantizationTolerance": 1,
+    "rawContourError": 0,
+    "colorThresholdScope": "whole_image",
+    "contourError": 0,
+    "contourScope": "input_alpha_boundary",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": true
+  },
+  {
+    "expected": "build/qa/wide-rest/native-master.png",
+    "actual": "build/qa/wide-rest/native-layers.png",
+    "expectedSize": [
+      1088,
+      1446
+    ],
+    "actualSize": [
+      1088,
+      1446
+    ],
+    "thresholds": {
+      "maxError": 0,
+      "p99Error": 0,
+      "contourError": 0
+    },
+    "meanError": 0,
+    "maxError": 0,
+    "p99Error": 0,
+    "changedPixelRatio": 0,
+    "interiorAlpha": 254,
+    "quantizationTolerance": 1,
+    "rawContourError": 0,
+    "colorThresholdScope": "whole_image",
+    "contourError": 0,
+    "contourScope": "input_alpha_boundary",
+    "contourMetric": "alpha>=128 四邻域边界的双向最大最近切比雪夫像素距离；同位置127/128一档跨越视为量化等价目标，rawContourError保留原始距离；空对非空为无限距离，JSON记null；有底图不提供树轮廓测量",
+    "passed": true
+  }
+]
