@@ -60,7 +60,10 @@ class LateGrowth {
         final spread =
             base + (reach - base) * ((1080 - y) / 169).clamp(0.0, 1.0);
 
-        final girth = _ease(t);
+        // 冠内木轴随侧枝一起展宽，避免叶簇展开后中央木纹仍压成竖线。
+        final trunkWidth = _ease(t);
+        final girth = trunkWidth +
+            (rise - trunkWidth) * ((500 - y) / 200).clamp(0.0, 1.0);
         uv.add(Offset(edge, y));
         xy.add(
           center +

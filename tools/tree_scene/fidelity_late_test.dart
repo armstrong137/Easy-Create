@@ -256,8 +256,21 @@ void main() {
             File(
               '${folder.path}/$id-wood.json',
             ).writeAsStringSync(jsonEncode(gaps));
-            final best = gaps.reduce((a, b) => a[1] < b[1] ? a : b);
+            // 固定 V37 的取样时刻与木轴坐标，避免改动展宽后对比窗口漂移。
+            final best = const {
+              'left-middle-crown': [240, 0, 336, 747.25, 227.0625, 689.9375],
+              'rear-crown': [229, 0, 526.125, 394.3125, 506, 212.90625],
+              'right-front-crown': [
+                281,
+                0,
+                805.25,
+                599.4375,
+                726.75,
+                621.28125,
+              ],
+            }[id]!;
             final fixed = <List<num>>[];
+            final visible = <List<num>>[];
             final strip = PictureRecorder();
             final detail = Canvas(strip)
               ..drawColor(const Color(0xfff5ead0), BlendMode.src);
@@ -295,6 +308,54 @@ void main() {
                   }
                 }
                 row.addAll([point.dx, point.dy, alpha(48, 48), hits]);
+                if (side == 0) {
+                  final pair = PictureRecorder();
+                  final scene = Canvas(pair);
+                  for (final x in [0, 96]) {
+                    scene.save();
+                    scene.clipRect(Rect.fromLTWH(x.toDouble(), 0, 96, 96));
+                    scene.translate(origin.dx + x, origin.dy);
+                    pose.twig.draw(scene, branch);
+                    pose.inner.draw(scene, seed);
+                    if (x == 0) pose.wood.draw(scene, middle);
+                    pose.outer.draw(scene, mature);
+                    scene.restore();
+                  }
+                  final recorded = pair.endRecording();
+                  final views = await recorded.toImage(192, 96);
+                  recorded.dispose();
+                  final pixels = (await views.toByteData())!;
+                  var core = 0, area = 0, peak = 0;
+                  for (var y = 0; y < 96; y++) {
+                    for (var x = 0; x < 96; x++) {
+                      var delta = 0;
+                      for (var c = 0; c < 4; c++) {
+                        final i = (y * 192 + x) * 4 + c;
+                        final diff =
+                            (pixels.getUint8(i) - pixels.getUint8(i + 384))
+                                .abs();
+                        if (diff > delta) delta = diff;
+                      }
+                      if (delta > peak) peak = delta;
+                      if (delta >= 8) {
+                        area++;
+                        if ((x - 48).abs() <= 4 && (y - 48).abs() <= 4) core++;
+                      }
+                    }
+                  }
+                  visible.add([time, core, area, peak]);
+                  if (half % 12 == 0) {
+                    for (final x in [0, 96]) {
+                      detail.drawImageRect(
+                        views,
+                        Rect.fromLTWH(x.toDouble(), 0, 96, 96),
+                        Rect.fromLTWH((half + 24) * 8.0, 192.0 + x, 96, 96),
+                        Paint(),
+                      );
+                    }
+                  }
+                  views.dispose();
+                }
                 if (half % 12 == 0) {
                   final corner = Offset((half + 24) * 8.0, side * 96.0);
                   detail.drawImage(image, corner, Paint());
@@ -311,7 +372,10 @@ void main() {
               fixed.add(row);
             }
             final sequence = strip.endRecording();
-            final film = await sequence.toImage(480, 192);
+            File(
+              '${folder.path}/$id-visible.json',
+            ).writeAsStringSync(jsonEncode(visible));
+            final film = await sequence.toImage(480, 384);
             sequence.dispose();
             final bytes = await film.toByteData(format: ImageByteFormat.png);
             film.dispose();
