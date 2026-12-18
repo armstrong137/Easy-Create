@@ -1,6 +1,9 @@
+param([switch]$WideChapters)
 $ErrorActionPreference='Stop'
 $base='build/qa/fidelity-execution-baseline'
-$target="$base/live-review/project"
+$review=if($WideChapters){"$base/wide-review"}else{"$base/live-review"}
+$target="$review/project"
+$mode=if($WideChapters){'--wide-chapters'}else{'--paired-support'}
 $bundle='tree_fidelity_candidate'
 $art='assets/source/magic_tree/fidelity_v1'
 if(!(Test-Path "$target/android")){
@@ -25,9 +28,9 @@ Copy-Item pubspec.lock,assets/fonts/LXGWWenKaiLite-Medium.ttf $target
 $spec=(Get-Content pubspec.yaml -Raw -Encoding utf8).Split("  assets:")[0]
 $spec+="  assets:`n    - tree_fidelity_candidate/`n  fonts:`n    - family: LXGWWenKai`n      fonts:`n        - asset: LXGWWenKaiLite-Medium.ttf"
 Set-Content "$target/pubspec.yaml" $spec -Encoding utf8
-node tools/tree_scene/scripts/export-fidelity-full-uv.mjs "$base/live-review/export" --paired-support
+node tools/tree_scene/scripts/export-fidelity-full-uv.mjs "$review/export" $mode
 if($LASTEXITCODE){throw '导出失败'}
-$source="$base/live-review/export/$bundle"
+$source="$review/export/$bundle"
 New-Item -ItemType Directory -Force "$target/$bundle"|Out-Null
 Copy-Item "$source/tree_soil.json" "$target/$bundle"
 $scene=Get-Content "$source/tree_soil.json" -Raw -Encoding utf8|ConvertFrom-Json

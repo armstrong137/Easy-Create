@@ -13,7 +13,12 @@ import 'fidelity_reading_probe.dart';
 
 void main() {
   testWidgets('独立包入口实载、改章名、进入小节及全景返回', (tester) async {
-    const root = 'build/qa/fidelity-execution-baseline/live-review/project';
+    const wide = bool.fromEnvironment('WIDE_CHAPTERS');
+    const root = wide
+        ? 'build/qa/fidelity-execution-baseline/wide-review/project'
+        : 'build/qa/fidelity-execution-baseline/live-review/project';
+    const output = wide ? 'build/qa/wide-app' : 'build/qa';
+    Directory(output).createSync(recursive: true);
     const size = Size(430, 839);
     await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -51,6 +56,7 @@ void main() {
       await tester.pumpAndSettle();
       if (![10, 5, 2].contains(n)) continue;
       final live = current();
+      expect(live.asset.usesWideChapters, wide);
       expect(live.titles.length, 4);
       for (final zoom in [0.0, 1.0]) {
         final paths = <String, Path>{};
@@ -74,7 +80,7 @@ void main() {
         final pic = rec.endRecording();
         await tester.runAsync(() async {
           final image = await pic.toImage(1290, 2517);
-          await File('build/qa/four-$n-${zoom.toInt()}.png').writeAsBytes(
+          await File('$output/four-$n-${zoom.toInt()}.png').writeAsBytes(
             (await image.toByteData(
               format: ui.ImageByteFormat.png,
             ))!.buffer.asUint8List(),
@@ -191,7 +197,7 @@ void main() {
       pic.dispose();
       final png = (await img.toByteData(format: ui.ImageByteFormat.png))!;
       await File(
-        'build/qa/live-plaque-birth.png',
+        '$output/live-plaque-birth.png',
       ).writeAsBytes(png.buffer.asUint8List());
       img.dispose();
     });
@@ -302,7 +308,7 @@ void main() {
       final film = await sequencePic.toImage(2150, 839);
       final png = (await film.toByteData(format: ui.ImageByteFormat.png))!;
       await File(
-        'build/qa/chapter30-section-birth.png',
+        '$output/chapter30-section-birth.png',
       ).writeAsBytes(png.buffer.asUint8List());
       film.dispose();
     });
@@ -413,7 +419,7 @@ void main() {
           rows.add([tick, entry.key, x, y, alpha(x, y), hits]);
         }
       }
-      await File('build/qa/port-track.json').writeAsString(jsonEncode(rows));
+      await File('$output/port-track.json').writeAsString(jsonEncode(rows));
     });
     for (var i = 1; i <= 10; i++) {
       if (i == 3 || i == 4 || i == 10) {
@@ -471,9 +477,9 @@ void main() {
         }
         final result = record.endRecording();
         await tester.runAsync(() async {
-          await File('build/qa/maturity.json').writeAsString(jsonEncode(track));
+          await File('$output/maturity.json').writeAsString(jsonEncode(track));
           final image = await result.toImage(2150, 839);
-          await File('build/qa/maturity.png').writeAsBytes(
+          await File('$output/maturity.png').writeAsBytes(
             (await image.toByteData(
               format: ui.ImageByteFormat.png,
             ))!.buffer.asUint8List(),
@@ -511,7 +517,9 @@ void main() {
       } else if (i == 3 || i == 4) {
         final moving = current();
         final slot = i == 3 ? 'chapter-b' : 'section-b';
-        expect(moving.progress[slot], closeTo(.5, .03));
+        // 高清节牌先用前 30% 伸出独立接枝，框体在 65% 时追上出生时间轴。
+        final expectedFrame = wide && i == 4 ? (.5 - .3) * .65 / .35 : .5;
+        expect(moving.progress[slot], closeTo(expectedFrame, .03));
         if (i == 3) {
           expect(moving.titles['chapter-a'], '第1章');
         }
@@ -603,8 +611,8 @@ void main() {
                 );
                 await File(
                   matureSupport
-                      ? 'build/qa/old-reading-dpr3.png'
-                      : 'build/qa/young-reading-dpr3.png',
+                      ? '$output/old-reading-dpr3.png'
+                      : '$output/young-reading-dpr3.png',
                 ).writeAsBytes(png!.buffer.asUint8List());
               }
               final data = (await large.toByteData())!;
@@ -617,11 +625,12 @@ void main() {
             // 托枝下沿应顺木轴下行，旧粗网格在这里反向折回了 6 像素。
             var lowest = 0;
             for (var x = 465; x < 535; x++) {
-              var y = 1610;
-              while (y > 1490 && young.getUint8((y * 1290 + x) * 4) > 220) {
+              var y = wide ? 2280 : 1610;
+              final minY = wide ? 2150 : 1490;
+              while (y > minY && young.getUint8((y * 1290 + x) * 4) > 220) {
                 y--;
               }
-              expect(y, greaterThan(1490));
+              expect(y, greaterThan(minY));
               if (y > lowest) lowest = y;
               expect(lowest - y, lessThanOrEqualTo(2));
             }
@@ -640,8 +649,9 @@ void main() {
               return value / 225;
             }
 
-            double gap(ByteData pixels) =>
-                (luma(pixels, 203, 531) - luma(pixels, 211, 562)).abs();
+            double gap(ByteData pixels) => wide
+                ? (luma(pixels, 179, 742) - luma(pixels, 184, 772)).abs()
+                : (luma(pixels, 203, 531) - luma(pixels, 211, 562)).abs();
             expect(gap(young), lessThan(gap(old) * .7));
             final hi = await render(4);
             final lo = (await img.toByteData())!;
@@ -650,7 +660,7 @@ void main() {
             expect(full.buffer.asUint8List(), native.buffer.asUint8List());
             double error(ByteData data) {
               var total = 0.0;
-              for (var y = 345; y < 550; y++) {
+              for (var y = wide ? 530 : 345; y < (wide ? 735 : 550); y++) {
                 for (var x = 65; x < 219; x++) {
                   for (var c = 0; c < 3; c++) {
                     var sum = 0;
@@ -671,7 +681,7 @@ void main() {
 
             final filtered = error(lo), raw = error(full);
             expect(filtered, lessThan(raw * .65));
-            await File('build/qa/reading-sampling.json').writeAsString(
+            await File('$output/reading-sampling.json').writeAsString(
               jsonEncode({
                 'raw': raw,
                 'filtered': filtered,
@@ -683,7 +693,7 @@ void main() {
 
           final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
           await File(
-            'build/qa/early-read-$i.png',
+            '$output/early-read-$i.png',
           ).writeAsBytes(bytes!.buffer.asUint8List());
           img.dispose();
         });
@@ -719,7 +729,7 @@ void main() {
       final image = await picture.toImage(1032, 1044);
       final png = await image.toByteData(format: ui.ImageByteFormat.png);
       await File(
-        'build/qa/book-growth.png',
+        '$output/book-growth.png',
       ).writeAsBytes(png!.buffer.asUint8List());
       image.dispose();
     });

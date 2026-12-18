@@ -458,7 +458,12 @@ class IllustratedArtAsset {
       final id = patch['pageId'] as String;
       if (_frameMips.containsKey(id)) continue;
       final page = _pages[id]!;
-      final w = (page.width / 4).ceil(), h = (page.height / 4).ceil();
+      final divisor =
+          usesWideChapters && patch['id'].toString().startsWith('chapter-')
+          ? 2
+          : 4;
+      final w = (page.width / divisor).ceil(),
+          h = (page.height / divisor).ceil();
       final rec = ui.PictureRecorder();
       ui.Canvas(rec).drawImageRect(
         page,
@@ -1181,7 +1186,10 @@ class IllustratedArtAsset {
         fontSize: _readingFontSize(plaque),
       );
     }
-    if (chapterPort != null && sizes.isNotEmpty) {
+    final focus =
+        chapterPort ??
+        (usesWideChapters && seat != null ? seat.pivot + seat.shift : null);
+    if (focus != null && sizes.isNotEmpty) {
       final top = sizes.values.map((item) => item.frame.top).reduce(math.min);
       var rise = math.min(
         origin.dy,
@@ -1189,30 +1197,44 @@ class IllustratedArtAsset {
       );
       final ground = _readingGroundY;
       if (ground != null &&
-          ground > chapterPort.dy &&
+          ground > focus.dy &&
           sizes.containsKey('chapter-a') &&
           sizes.containsKey('chapter-b')) {
         // 先使用章牌上方的余量，再围绕下章挂点缩小树体。牌面及纸窗保持屏幕尺寸。
         final overflow =
             origin.dy + ground * projection - (viewport.height - 16);
         rise = math.min(top - 64, math.max(0.0, overflow));
-        if (overflow > rise) {
+        if (usesWideChapters && overflow > rise) {
+          // 高清双章以原倍率抬高树体，反向补偿牌面，接枝从原木轴延伸到新接点。
+          final lift = overflow - rise;
+          origin = origin.translate(0, -lift);
+          placements.updateAll(
+            (_, seat) => (
+              pivot: seat.pivot,
+              shift: seat.shift.translate(0, lift / projection),
+              scale: seat.scale,
+              support: seat.support,
+              reveal: seat.reveal,
+              joint: seat.joint,
+            ),
+          );
+        } else if (overflow > rise) {
           // 高位近景最多缩小两成，超出预算后平滑恢复原镜头。
           final reduction =
-              (overflow - rise) / ((ground - chapterPort.dy) * projection);
+              (overflow - rise) / ((ground - focus.dy) * projection);
           final weight = ((.4 - reduction) / .2).clamp(0.0, 1.0);
           rise *= weight;
           final fit = projection * (1 - reduction * weight);
           if (fit > 0 && fit < projection) {
             final ratio = projection / fit;
-            origin += chapterPort * (projection - fit);
+            origin += focus * (projection - fit);
             placements.updateAll(
               (_, seat) => (
                 pivot: seat.pivot,
                 shift:
-                    chapterPort -
+                    focus -
                     seat.pivot +
-                    (seat.pivot + seat.shift - chapterPort) * ratio,
+                    (seat.pivot + seat.shift - focus) * ratio,
                 scale: seat.scale * ratio,
                 support: seat.support,
                 reveal: seat.reveal,
@@ -1691,7 +1713,9 @@ class IllustratedArtAsset {
           0,
           1,
         ]),
-        filterQuality: ui.FilterQuality.high,
+        filterQuality: texture != page && plaque?['wideChapter'] == true
+            ? ui.FilterQuality.medium
+            : ui.FilterQuality.high,
       );
       target.save();
       if (placement != null && patch['outsidePaperPatchId'] == null) {

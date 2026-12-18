@@ -259,7 +259,9 @@ for (const {age, sourceId, ports: registeredPorts} of candidates) {
       patches.at(-1).supportVein = veins[i].map(transform);
     }
     if (wide && i < 2) {
-      patches.at(-1).supportFade = [[jx - 40, jy], [jx + 85, jy]].map(transform);
+      // 上章木轴在挂点处仍有 130 像素实木，越过挂点再收掉上翘的尾端。
+      patches.at(-1).supportFade = (i === 0 ? [[jx + 3, jy], [jx + 46, jy]]
+        : [[jx - 40, jy], [jx + 85, jy]]).map(transform);
     } else if (branches && i >= 2) {
       patches.at(-1).supportFade = [[jx + 70, jy], [endX, jy]].map(transform);
     } else if ((paired || branches) && i < 2) {

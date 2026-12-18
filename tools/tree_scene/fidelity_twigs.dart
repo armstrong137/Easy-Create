@@ -68,6 +68,7 @@ class FidelityTwigs {
     Map<String, double> progress = const {},
     double attachment = 1,
     Map<String, Offset>? growingRoots,
+    Offset? lowerRoot,
     Offset? upperRoot,
     Offset? sectionRoot,
   }) {
@@ -75,11 +76,16 @@ class FidelityTwigs {
     if (lower == null) return;
 
     for (final slot in [
+      if (lowerRoot != null) 'chapter-b',
       if (upperRoot != null) 'chapter-a',
       'section-a',
       'section-b',
     ]) {
-      final anchor = slot == 'chapter-a' ? upperRoot! : sectionRoot ?? lower;
+      final anchor = switch (slot) {
+        'chapter-a' => upperRoot!,
+        'chapter-b' => lowerRoot!,
+        _ => sectionRoot ?? lowerRoot ?? lower,
+      };
       final end = ports[slot];
       if (end == null) continue;
       final growth = progress[slot] ?? 1;
@@ -91,7 +97,12 @@ class FidelityTwigs {
       final delta = end - root;
       if (delta.distance < .001) continue;
       if (supportSheet case final sheet?) {
-        final mesh = supportMesh(root, end, growth, left: slot == 'chapter-a');
+        final mesh = supportMesh(
+          root,
+          end,
+          growth,
+          left: slot.startsWith('chapter-'),
+        );
         mesh.draw(canvas, sheet);
         continue;
       }

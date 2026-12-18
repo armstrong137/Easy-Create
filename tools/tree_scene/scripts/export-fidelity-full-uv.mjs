@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 import { PNG } from 'pngjs';
 
-const paired = process.argv[3] === '--paired-support';
+const wide = process.argv[3] === '--wide-chapters';
+const paired = wide || process.argv[3] === '--paired-support';
 if (process.argv.length !== (paired ? 4 : 3)) throw Error('请指定三龄复验工程目录');
 const output = resolve(process.argv[2]);
 const work = mkdtempSync(join(tmpdir(), 'tree-rebuild-'));
@@ -40,7 +41,7 @@ try {
     // 只继承同母稿的高清树体细节，旧中龄框专用的接头补绘不随新框加载。
     const pair = join(work, 'pair');
     run('reference-candidate', join(work, 'phone'), '--phone-support');
-    run('reference-candidate', join(work, 'branches'), '--branch-view');
+    run('reference-candidate', join(work, 'branches'), '--branch-view', ...(wide ? ['--wide-chapters'] : []));
     run('reference-candidate', pair, '--layered', '--ground-contact', '--middle-layers',
       '--reading-root-framing', '--paired-support');
     for (const [age, source] of [['middle', middle], ['mature', mature]]) {
@@ -93,6 +94,12 @@ try {
       const study = join(work, 'branches', age);
       const variant = JSON.parse(readFileSync(join(study, 'tree_art.json')));
       const {compactReading, ...scene} = art;
+      if (wide) {
+        // 标准清单保留原左框，独立阅读清单另存高清下章，避免同名页覆盖。
+        const left = variant.pages.find(p => p.id === 'left');
+        cpSync(join(study, left.path), join(dir, 'wide-left.png'));
+        scene.pages = scene.pages.map(p => p.id === 'left' ? {...left, path: 'wide-left.png'} : p);
+      }
       scene.pages = scene.pages.filter(p => !['compact-left', 'oak-left', 'lower-left', 'right'].includes(p.id));
       for (const id of ['slender-left', 'bud-right', 'flat-right']) {
         const extra = variant.pages.find(p => p.id === id);

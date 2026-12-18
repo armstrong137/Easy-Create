@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 高清双章实时复验 V21
+
+独立阅读 V21 使用高清双章框与十块补绘。双章近景抬高树体以保留地线，牌面反向补偿并从原地址接枝。高清章框缩小时改用半幅预滤波层，首章采样误差 5.04 降到 3.21，幼干接头亮度差 95.07 降到 52.23。高清入口交互及原回归 26 项通过。包签名及 30 个资源哈希已校验。首章上方空白和接枝外观仍待复核，正式入口未切换，G1、A2 未过，双端真机待测。复跑 tools/tree_scene/scripts/stage-fidelity-live-outline.ps1 -WideChapters 后执行 flutter test --no-pub --dart-define=WIDE_CHAPTERS=true tools/tree_scene/fidelity_review_app_test.dart。在 build/qa/fidelity-execution-baseline/wide-review/project 执行 flutter build apk --release --no-pub。复验包与 V20 同应用标识，测试库重启重置。wide-v21 下保存五帧对照、49 次采样、亮度与哈希。
+
 ### 2026-12-18 高清四牌跨龄复验
 
 高清候选在 360×800、树龄 0.18 时原先只返回下章和下节。现沿用成熟四牌的尺寸和间隔，独立阅读组件按当帧主干、节挂点伸出承托枝，末段过渡到成熟地址。三个视口各抽测八个树龄，四个纸窗中心与成熟布局偏差均小于 0.001 逻辑像素。幼树上章框末端仍偏淡，接合外观待复核。未更新 V20 包和正式页，G1、A2 未过，双端真机待测。运行 flutter test --no-pub tools/tree_scene/fidelity_wide_chapters_test.dart。wide-chapters/wide-ages.png 从左到右为树龄 0.18、0.55、0.95、1.0 的 430 宽四牌压力场景。固定显示四牌用于检测布局，未模拟实际新增时间。

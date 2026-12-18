@@ -140,6 +140,13 @@ class FidelityOutlineReading extends StatefulWidget {
                     progress: supports,
                     attachment: blend,
                     growingRoots: growingRoots,
+                    lowerRoot:
+                        asset.usesWideChapters &&
+                            paired &&
+                            index > 0 &&
+                            index < 10
+                        ? destination
+                        : null,
                     upperRoot: index > 0 && index < 10
                         ? branches.tree.port(index - 1)
                         : null,
