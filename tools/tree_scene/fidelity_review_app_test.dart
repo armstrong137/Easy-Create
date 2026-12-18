@@ -337,6 +337,13 @@ void main() {
       }
       if (i == 10) {
         final track = <List<double>>[];
+        final ground = <double>[];
+        final manifest = jsonDecode(
+          File(
+            '$root/tree_fidelity_candidate/tree_soil.json',
+          ).readAsStringSync(),
+        );
+        final groundY = (manifest['readingGroundY'] as num).toDouble();
         final record = PictureRecorder();
         final strip = Canvas(record)
           ..drawColor(const Color(0xfff5ead0), BlendMode.src);
@@ -348,6 +355,10 @@ void main() {
           final boxes = live.asset.drawReading(
             strip,
             size,
+            drawBehindTree: (canvas) {
+              final matrix = canvas.getTransform();
+              ground.add(matrix[13] + groundY * matrix[5]);
+            },
             titles: live.titles,
             onlyAssigned: true,
             drawCurrentTree: live.drawCurrentTree,
@@ -379,6 +390,11 @@ void main() {
           image.dispose();
         });
         result.dispose();
+        expect(ground, hasLength(track.length));
+        expect(
+          ground.reduce((a, b) => a > b ? a : b),
+          lessThanOrEqualTo(size.height - 15.99),
+        );
         expect(track.first.first, closeTo(.9, .003));
         expect(track.last.first, 1);
         final assigned = tester

@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 双章近景地线与全景边界
+
+独立复验 V15 双章优先使用顶部安全区外的余量，再围绕下章挂点调整树体投影，保持纸窗和字号。近景缩小上限暂取 20%。四视口 36 组全景母稿均在画内，22 组近景满足地线下 16 像素，14 组高位窗口未满足。第五章成熟过渡 49 次采样地线合格，21 项测试通过。正式入口未切换，G1、A2 未过，双端真机待测。复跑 flutter test --no-pub tools/tree_scene/fidelity_live_outline_test.dart tools/tree_scene/fidelity_review_app_test.dart。trunk-ground.json 每行依次为宽、高、下章编号、近景地线、全景地线。ground-trunk.png 为第 1、5、10 章，ground-after.png 和 ground-track.json 为第五章成熟过程，32ms 相邻纸窗中心最大单轴变化 1.91 逻辑像素。build/qa/fidelity-execution-baseline/live-review/G1-live-ground-v15.apk 的摘要见 live-ground-v15-verified.json。
+
 ### 2026-12-18 成熟阅读过渡
 
 独立复验 V14 阅读页最后一段生长连续交接成熟挂点、托枝与镜头。430×839 第五章新增第一节，32ms 采样，三块纸窗中心相邻采样最大单轴位移由末段 107.06 降至全段 1.43 以内，成熟后实点 ID 正确。13 项回归通过。近景根盘部分出画，其他比例和年龄组合仍待复查，正式入口未切换，G1、A2 未过，双端真机待测。复跑 flutter test --no-pub tools/tree_scene/fidelity_review_app_test.dart，maturity-before.json 记录修前后半段，maturity.json 记录修后 49 次采样，每行依次为树龄、上章、下章和下节纸窗中心 x/y，展开前为布局中心。maturity-after.png 每 12 次采样取一帧。build/qa/fidelity-execution-baseline/live-review/G1-live-maturity-v14.apk 的摘要见 live-maturity-v14-verified.json。

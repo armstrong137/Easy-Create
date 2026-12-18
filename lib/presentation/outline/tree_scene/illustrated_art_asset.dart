@@ -972,7 +972,7 @@ class IllustratedArtAsset {
       upperChapterPort: upperChapterPort,
       currentPorts: drawCurrentTree?.ports,
     );
-    final (scale: projection, origin: cameraOrigin) = manifest != null
+    var (scale: projection, origin: cameraOrigin) = manifest != null
         ? (scale: manifest.scale, origin: manifest.origin)
         : _readingCamera(
             viewport,
@@ -1114,13 +1114,48 @@ class IllustratedArtAsset {
         fontSize: 19,
       );
     }
-    // 高处枝梢沿用主干镜头时画布上方会露空。只平移镜头，并为最高的牌保留安全区。
-    if (chapterPort != null && origin.dy > 0 && sizes.isNotEmpty) {
+    if (chapterPort != null && sizes.isNotEmpty) {
       final top = sizes.values.map((item) => item.frame.top).reduce(math.min);
-      final rise = math.min(
+      var rise = math.min(
         origin.dy,
         top - math.max(64.0, viewport.height * .33),
       );
+      final ground = _readingGroundY;
+      if (ground != null &&
+          ground > chapterPort.dy &&
+          sizes.containsKey('chapter-a') &&
+          sizes.containsKey('chapter-b')) {
+        // 先使用章牌上方的余量，再围绕下章挂点缩小树体。牌面及纸窗保持屏幕尺寸。
+        final overflow =
+            origin.dy + ground * projection - (viewport.height - 16);
+        rise = math.min(top - 64, math.max(0.0, overflow));
+        if (overflow > rise) {
+          // 高位近景最多缩小两成，超出预算后平滑恢复原镜头。
+          final reduction =
+              (overflow - rise) / ((ground - chapterPort.dy) * projection);
+          final weight = ((.4 - reduction) / .2).clamp(0.0, 1.0);
+          rise *= weight;
+          final fit = projection * (1 - reduction * weight);
+          if (fit > 0 && fit < projection) {
+            final ratio = projection / fit;
+            origin += chapterPort * (projection - fit);
+            placements.updateAll(
+              (_, seat) => (
+                pivot: seat.pivot,
+                shift:
+                    chapterPort -
+                    seat.pivot +
+                    (seat.pivot + seat.shift - chapterPort) * ratio,
+                scale: seat.scale * ratio,
+                support: seat.support,
+                reveal: seat.reveal,
+                joint: seat.joint,
+              ),
+            );
+            projection = fit;
+          }
+        }
+      }
       if (rise > 0) {
         final shift = ui.Offset(0, -rise);
         origin += shift;

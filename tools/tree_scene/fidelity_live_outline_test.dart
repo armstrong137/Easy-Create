@@ -89,6 +89,97 @@ void main() {
               ))
               .load(),
     );
+    final groundY =
+        jsonDecode(
+              File('$root/tree_soil.json').readAsStringSync(),
+            )['readingGroundY']
+            as num;
+    final measurements = <List<num>>[];
+    for (final viewport in [
+      const Size(360, 800),
+      size,
+      const Size(430, 932),
+      const Size(900, 1280),
+    ]) {
+      for (var index = 1; index < 10; index++) {
+        final recording = PictureRecorder();
+        final paths = <String, Path>{};
+        final port = tree.port(index);
+        late double ground;
+        final window = art.drawReading(
+          Canvas(recording),
+          viewport,
+          chapterPort: port,
+          paperPaths: paths,
+          drawBehindTree: (canvas) {
+            final m = canvas.getTransform();
+            ground = m[13] + m[5] * groundY;
+          },
+          drawBranches: (_, ports) =>
+              expect((ports['chapter-b']! - port).distance, lessThan(.001)),
+        );
+        recording.endRecording().dispose();
+        expect(window, hasLength(4));
+        for (final e in window.entries) {
+          expect(e.value.frame.top, greaterThanOrEqualTo(63.99));
+          expect(
+            e.value.frame.bottom,
+            lessThanOrEqualTo(viewport.height - 63.99),
+          );
+          expect(e.value.paper.height, greaterThanOrEqualTo(120));
+          expect(e.value.fontSize, greaterThanOrEqualTo(18));
+          expect(paths[e.key]!.contains(e.value.paper.center), isTrue);
+        }
+        final overview = PictureRecorder();
+        late double overviewGround;
+        final full = art.drawReading(
+          Canvas(overview),
+          viewport,
+          chapterPort: port,
+          overview: 1,
+          drawBehindTree: (canvas) {
+            final m = canvas.getTransform();
+            overviewGround = m[13] + m[5] * groundY;
+            expect(m[13], greaterThanOrEqualTo(7.99));
+            expect(m[12], greaterThanOrEqualTo(7.99));
+            expect(
+              m[12] + m[0] * art.canvas.width,
+              lessThanOrEqualTo(viewport.width - 7.99),
+            );
+            expect(
+              m[13] + m[5] * art.canvas.height,
+              lessThanOrEqualTo(viewport.height - 79.99),
+            );
+          },
+        );
+        overview.endRecording().dispose();
+        for (final seat in full.values) {
+          expect(seat.frame.top, greaterThanOrEqualTo(7.99));
+          expect(seat.frame.bottom, lessThanOrEqualTo(viewport.height - 79.99));
+        }
+        measurements.add([
+          viewport.width,
+          viewport.height,
+          index + 1,
+          ground,
+          overviewGround,
+        ]);
+      }
+    }
+    await tester.runAsync(
+      () => File(
+        'build/qa/trunk-ground.json',
+      ).writeAsString(jsonEncode(measurements)),
+    );
+    for (final row in measurements) {
+      if (row[2] <= 5) {
+        expect(
+          row[3],
+          lessThanOrEqualTo(row[1] - 15.99),
+          reason: row.toString(),
+        );
+      }
+    }
     final rec = PictureRecorder();
     final seats = art.drawReading(Canvas(rec), size);
     rec.endRecording().dispose();
