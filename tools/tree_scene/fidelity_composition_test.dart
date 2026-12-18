@@ -14,9 +14,12 @@ void main() {
     const root =
         'build/qa/fidelity-execution-baseline/wide-rest-review/project/tree_fidelity_candidate';
     const fringe = bool.fromEnvironment('FRINGE_STUDY');
-    const detailCore = bool.fromEnvironment('OPEN_CORE_STUDY');
+    const stem = bool.fromEnvironment('OPEN_STEM_STUDY');
+    const detailCore = stem || bool.fromEnvironment('OPEN_CORE_STUDY');
     const open = detailCore || bool.fromEnvironment('OPEN_TRUNK_STUDY');
-    const out = detailCore
+    const out = stem
+        ? 'build/qa/stem105'
+        : detailCore
         ? 'build/qa/core104'
         : open
         ? 'build/qa/open98'
@@ -64,58 +67,102 @@ void main() {
         (id) => load(id, dir: raw),
       );
       addTearDown(trunk.dispose);
-      final core = detailCore
-          ? await load('mature-open-core-v1', dir: raw)
-          : null;
-      final region = Rect.fromLTWH(
-        325 + 208 * 384 / trunk.donor.width,
-        365 + 524 * 640 / trunk.donor.height,
-        560 * 384 / trunk.donor.width,
-        560 * 640 / trunk.donor.height,
-      );
-      if (core != null) {
-        addTearDown(core.dispose);
-        expect(core.width / region.width, greaterThanOrEqualTo(900 * 6 / 1088));
-        expect(
-          core.height / region.height,
-          greaterThanOrEqualTo(900 * 6 / 1088),
-        );
+      final tiles = <(Image, Rect)>[];
+      const density = 900 * 6 / 1088;
+      if (detailCore) {
+        for (final (id, x, y, size) in [
+          if (stem) ('high', 135, 0, 620),
+          if (stem) ('low', 96, 980, 620),
+          ('core', 208, 524, 560),
+        ]) {
+          final image = await load('mature-open-$id-v1', dir: raw);
+          addTearDown(image.dispose);
+          final rect = Rect.fromLTWH(
+            325 + x * 384 / trunk.donor.width,
+            365 + y * 640 / trunk.donor.height,
+            size * 384 / trunk.donor.width,
+            size * 640 / trunk.donor.height,
+          );
+          expect(image.width / rect.width, greaterThanOrEqualTo(density));
+          expect(image.height / rect.height, greaterThanOrEqualTo(density));
+          tiles.add((image, rect));
+        }
       }
       drawOpen = (c) {
         calls++;
         trunk.draw(c);
-        if (core == null) return;
-        // 木干内部直接采样补绘，外缘透明度沿用原木干。
-        final mask = Gradient.radial(
-          region.center,
-          region.width / 2,
-          const [Color(0xffffffff), Color(0x00ffffff)],
-          const [.73, 1],
-        );
-        c.saveLayer(region, Paint()..blendMode = BlendMode.srcATop);
-        c.drawImageRect(
-          core,
-          Offset.zero & Size(core.width.toDouble(), core.height.toDouble()),
-          region,
-          Paint()..filterQuality = FilterQuality.high,
-        );
-        c.drawRect(
-          region,
-          Paint()
-            ..shader = mask
-            ..blendMode = BlendMode.dstIn,
-        );
-        c.restore();
-        mask.dispose();
+        // 补绘只影响木干内部，三段在原稿重叠区内交接。
+        for (final (image, rect) in tiles) {
+          c.saveLayer(rect, Paint()..blendMode = BlendMode.srcATop);
+          c.drawImageRect(
+            image,
+            Offset.zero & Size(image.width.toDouble(), image.height.toDouble()),
+            rect,
+            Paint()..filterQuality = FilterQuality.high,
+          );
+          void maskWith(Gradient mask) {
+            c.drawRect(
+              rect,
+              Paint()
+                ..shader = mask
+                ..blendMode = BlendMode.dstIn,
+            );
+            mask.dispose();
+          }
+
+          if (stem) {
+            const colors = [
+              Color(0x00ffffff),
+              Color(0xffffffff),
+              Color(0xffffffff),
+              Color(0x00ffffff),
+            ];
+            maskWith(
+              Gradient.linear(rect.centerLeft, rect.centerRight, colors, const [
+                0,
+                .12,
+                .88,
+                1,
+              ]),
+            );
+            maskWith(
+              Gradient.linear(
+                // 留出原始木干上下接片的交接带。
+                Offset(rect.center.dx, rect.top.clamp(384.0, 962.0)),
+                Offset(rect.center.dx, rect.bottom.clamp(384.0, 962.0)),
+                colors,
+                const [0, .1, .9, 1],
+              ),
+            );
+          } else {
+            maskWith(
+              Gradient.radial(
+                rect.center,
+                rect.width / 2,
+                const [Color(0xffffffff), Color(0x00ffffff)],
+                const [.73, 1],
+              ),
+            );
+          }
+          c.restore();
+        }
       };
       final rec = PictureRecorder();
       drawOpen(Canvas(rec));
       final pic = rec.endRecording();
-      if (core != null) {
-        const density = 900 * 6 / 1088;
+      if (detailCore) {
+        final region = stem
+            ? const Rect.fromLTWH(325, 365, 384, 640)
+            : tiles.single.$2;
+        final height = stem ? 900 : 540;
+        final rows = stem
+            ? (region.height * density).ceil()
+            : (region.width * density).ceil();
         final side = (region.width * density).ceil();
         final pair = PictureRecorder();
         final board = Canvas(pair);
+        final joins = PictureRecorder();
+        final closeup = Canvas(joins);
         late Uint8List baseline;
         var changes = 0;
         for (var i = 0; i < 2; i++) {
@@ -129,7 +176,7 @@ void main() {
             c.drawPicture(pic);
           }
           final shot = sample.endRecording();
-          final image = await shot.toImage(side, side);
+          final image = await shot.toImage(side, rows);
           final bytes = (await image.toByteData())!.buffer.asUint8List();
           if (i == 0) {
             baseline = bytes;
@@ -141,16 +188,40 @@ void main() {
           }
           board.drawImageRect(
             image,
-            Rect.fromLTWH(0, 0, side.toDouble(), side.toDouble()),
-            Rect.fromLTWH(i * 540, 0, 540, 540),
+            Rect.fromLTWH(0, 0, side.toDouble(), rows.toDouble()),
+            Rect.fromLTWH(i * 540, 0, 540, height.toDouble()),
             Paint()..filterQuality = FilterQuality.medium,
           );
+          if (stem) {
+            for (final (index, y) in [568, 1030, 1470].indexed) {
+              final center =
+                  Offset(390, y.toDouble()) *
+                  (density * 384 / trunk.donor.width);
+              closeup.drawImageRect(
+                image,
+                Rect.fromCenter(center: center, width: 480, height: 220),
+                Rect.fromLTWH(i * 480, index * 220, 480, 220),
+                Paint()..filterQuality = FilterQuality.none,
+              );
+            }
+          }
           shot.dispose();
           image.dispose();
         }
+        final cuts = joins.endRecording();
+        if (stem) {
+          final seams = await cuts.toImage(960, 660);
+          await File('$out/joins.png').writeAsBytes(
+            (await seams.toByteData(
+              format: ImageByteFormat.png,
+            ))!.buffer.asUint8List(),
+          );
+          seams.dispose();
+        }
+        cuts.dispose();
         expect(changes, greaterThan(0));
         final both = pair.endRecording();
-        final sample = await both.toImage(1080, 540);
+        final sample = await both.toImage(1080, height);
         await File('$out/core.png').writeAsBytes(
           (await sample.toByteData(
             format: ImageByteFormat.png,
