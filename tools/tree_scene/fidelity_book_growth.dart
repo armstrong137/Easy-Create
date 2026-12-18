@@ -95,6 +95,7 @@ class BookGrowth {
     final width =
         ((age - .2) / .2).clamp(0.0, 1.0) * ((1 - age) / .2).clamp(0.0, 1.0);
     return (
+      age: age,
       draw: (canvas) {
         if (sapling != null) {
           sapling.draw(canvas, seed, middle);

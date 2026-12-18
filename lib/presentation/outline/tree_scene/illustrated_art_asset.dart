@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart' show StringCharacters;
 
 typedef CurrentReadingTree = ({
   void Function(ui.Canvas) draw,
+  double age,
   Map<String, ui.Offset> ports,
 });
 
@@ -393,6 +394,36 @@ class IllustratedArtAsset {
   final List<num>? _overviewGround;
   final double? _readingGroundY;
   ui.Image? _restComposite;
+  final _frameMips = <String, ui.Image>{};
+
+  // 仅缩小显示时使用预滤波层，原生纹理始终保留供高清屏和近景使用。
+  Future<void> prepareReadingFrames() async {
+    for (final patch in _patches) {
+      if (patch['supportFade'] == null) continue;
+      final id = patch['pageId'] as String;
+      if (_frameMips.containsKey(id)) continue;
+      final page = _pages[id]!;
+      final w = (page.width / 4).ceil(), h = (page.height / 4).ceil();
+      final rec = ui.PictureRecorder();
+      ui.Canvas(rec).drawImageRect(
+        page,
+        ui.Rect.fromLTWH(0, 0, page.width.toDouble(), page.height.toDouble()),
+        ui.Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
+        ui.Paint()..filterQuality = ui.FilterQuality.medium,
+      );
+      final picture = rec.endRecording();
+      try {
+        final mip = await picture.toImage(w, h);
+        if (_disposed) {
+          mip.dispose();
+          return;
+        }
+        _frameMips[id] = mip;
+      } finally {
+        picture.dispose();
+      }
+    }
+  }
 
   /// 将源稿地线对齐到成熟参考在当前画布中的等比投影。
   double overviewTop(ui.Size viewport, double scale) {
@@ -771,7 +802,8 @@ class IllustratedArtAsset {
     }
   }
 
-  int get pageCount => _pages.length + (_restComposite == null ? 0 : 1);
+  int get pageCount =>
+      _pages.length + _frameMips.length + (_restComposite == null ? 0 : 1);
   int get patchCount => _patches.length;
   int get plaqueCount => _plaques.length;
 
@@ -904,6 +936,7 @@ class IllustratedArtAsset {
     ui.Offset? cameraPort,
     double overview = 0,
     CurrentReadingTree? drawCurrentTree,
+    double devicePixelRatio = 1,
     void Function(ui.Canvas, Map<String, ui.Offset>)? drawBranches,
     void Function(ui.Canvas)? drawBehindTree,
     bool showDetail = true,
@@ -1100,6 +1133,7 @@ class IllustratedArtAsset {
       showSupportGlow: showSupportGlow,
       reading: placements,
       drawCurrentTree: drawCurrentTree,
+      devicePixelRatio: devicePixelRatio,
       drawBranches: drawBranches,
       readingFont: 19 / projection,
       showDetail: showDetail,
@@ -1134,6 +1168,7 @@ class IllustratedArtAsset {
     bool showSupportGlow = false,
     Map<String, _ReadingPlacement>? reading,
     CurrentReadingTree? drawCurrentTree,
+    double devicePixelRatio = 1,
     void Function(ui.Canvas, Map<String, ui.Offset>)? drawBranches,
     double? readingFont,
     bool showDetail = false,
@@ -1328,18 +1363,114 @@ class IllustratedArtAsset {
           ui.Paint()..color = const ui.Color(0xFFF3DEAD),
         );
       }
+      final youngWood =
+          drawCurrentTree == null || plaque?['branchStudy'] != true
+          ? 0.0
+          : ((.42 - drawCurrentTree.age) / .24).clamp(0.0, 1.0);
+      if (youngWood > 0 && patch['id'] == 'chapter-b') {
+        // 同一截面的上、下缘向木心收束，保留接头、木轴与开孔。
+        for (
+          var i = uv.length - 2;
+          i >= 2 &&
+              uv[i].dx >= 620 &&
+              uv[i - 2].dx == uv[i].dx &&
+              uv[i - 1].dx == uv[i].dx;
+          i -= 3
+        ) {
+          final center = xy[i - 1];
+          final taper =
+              .28 * youngWood * ((uv[i].dx - 620) / 120).clamp(0.0, 1.0);
+          xy[i] = ui.Offset.lerp(xy[i], center, taper)!;
+          xy[i - 2] = ui.Offset.lerp(xy[i - 2], center, taper)!;
+        }
+      }
+      var meshIndices = indices;
+      if (placement != null &&
+          plaque?['branchStudy'] == true &&
+          patch['id'] == 'chapter-b' &&
+          uv[indices.first] == const ui.Offset(620, 0)) {
+        // 托枝每段由上缘、木轴、下缘三对点构成。横向细分，避免大三角对角线压出尖角。
+        meshIndices = <int>[];
+        var k = 0;
+        while (k + 12 <= indices.length &&
+            uv[indices[k]].dy == 0 &&
+            uv[indices[k]].dx >= 620) {
+          final a = indices[k], b = indices[k + 5], c = indices[k + 8];
+          final d = indices[k + 1], e = indices[k + 2], f = indices[k + 11];
+          var top = a, mid = b, bottom = c;
+          for (var j = 1; j <= 12; j++) {
+            int between(int left, int right) {
+              if (j == 12) return right;
+              uv.add(ui.Offset.lerp(uv[left], uv[right], j / 12)!);
+              xy.add(ui.Offset.lerp(xy[left], xy[right], j / 12)!);
+              return xy.length - 1;
+            }
+
+            final x = between(a, d), y = between(b, e), z = between(c, f);
+            meshIndices.addAll([
+              top,
+              x,
+              y,
+              top,
+              y,
+              mid,
+              mid,
+              y,
+              bottom,
+              bottom,
+              y,
+              z,
+            ]);
+            top = x;
+            mid = y;
+            bottom = z;
+          }
+          k += 12;
+        }
+        meshIndices.addAll(indices.skip(k));
+      }
+      var texture = page;
+      if (_frameMips[patch['pageId']] case final ui.Image mip
+          when placement != null) {
+        final matrix = target.getTransform();
+        final density =
+            ui.Offset(matrix[0], matrix[1]).distance *
+            placement.scale *
+            devicePixelRatio;
+        if (density * (xy[1].dx - xy.first.dx) <= mip.width &&
+            density * (xy[2].dy - xy.first.dy) <= mip.height) {
+          texture = mip;
+        }
+      }
       final mesh = ui.Vertices(
         ui.VertexMode.triangles,
         xy,
         textureCoordinates: uv,
-        indices: indices,
+        indices: meshIndices,
       );
       final shader = ui.ImageShader(
         // 当前 CanvasKit 会在释放着色器时释放传入的图像句柄。
-        kIsWeb && !kIsWasm ? page.clone() : page,
+        kIsWeb && !kIsWasm ? texture.clone() : texture,
         ui.TileMode.clamp,
         ui.TileMode.clamp,
-        Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
+        Float64List.fromList([
+          page.width / texture.width,
+          0,
+          0,
+          0,
+          0,
+          page.height / texture.height,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+        ]),
         filterQuality: ui.FilterQuality.high,
       );
       target.save();
@@ -1408,6 +1539,21 @@ class IllustratedArtAsset {
         ui.Paint()..shader = shader,
       );
       if (fade != null) {
+        if (patch['supportVein'] case final List vein when youngWood > 0) {
+          final left = plaque!['side'] == 'left';
+          final start = _points((left ? vein.first : vein.last) as List).single;
+          final end = _points((left ? vein.last : vein.first) as List).single;
+          final tint = ui.Gradient.linear(start, ui.Offset(end.dx, start.dy), [
+            const ui.Color(0x00DAB58A),
+            const ui.Color(0xFFDAB58A).withValues(alpha: .43 * youngWood),
+          ]);
+          target.drawPaint(
+            ui.Paint()
+              ..shader = tint
+              ..blendMode = ui.BlendMode.srcATop,
+          );
+          tint.dispose();
+        }
         if (showSupportGlow &&
             plaque?['branchStudy'] == true &&
             activePlaques.contains(plaque?['id']) &&
@@ -1673,6 +1819,10 @@ class IllustratedArtAsset {
       image.dispose();
     }
     _pages.clear();
+    for (final mip in _frameMips.values) {
+      mip.dispose();
+    }
+    _frameMips.clear();
   }
 }
 

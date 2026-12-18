@@ -330,7 +330,7 @@ class _ReadingSurfaceState extends State<IllustratedReadingSurface> {
   String? pressed, second;
   @override
   Widget build(BuildContext context) {
-    final painter = _ReadingPainter(widget);
+    final painter = _ReadingPainter(widget, View.of(context).devicePixelRatio);
     // 单击要等双击判定结束，必须保留落指那一帧的纸窗归属。
     return Listener(
       onPointerDown: (event) => pressed = painter.paperAt(event.localPosition),
@@ -353,7 +353,8 @@ class _ReadingSurfaceState extends State<IllustratedReadingSurface> {
 }
 
 class _ReadingPainter extends CustomPainter {
-  _ReadingPainter(this.surface);
+  _ReadingPainter(this.surface, this.devicePixelRatio);
+  final double devicePixelRatio;
   final IllustratedReadingSurface surface;
   final paths = <String, Path>{};
   String? paperAt(Offset point) {
@@ -381,6 +382,7 @@ class _ReadingPainter extends CustomPainter {
       overview: surface.overview,
       drawBranches: surface.drawBranches,
       drawCurrentTree: surface.drawCurrentTree,
+      devicePixelRatio: devicePixelRatio,
       growthProgress: surface.progress,
       titles: surface.titles,
     );

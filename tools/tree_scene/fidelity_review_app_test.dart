@@ -266,6 +266,116 @@ void main() {
         final shot = record.endRecording();
         await tester.runAsync(() async {
           final img = await shot.toImage(430, 839);
+          if (i == 1) {
+            // 同一镜头重绘四倍图作面积采样基准，不能放大已选过纹理的录制结果。
+            Future<ByteData> render(
+              int scale, {
+              double density = 1,
+              bool matureSupport = false,
+            }) async {
+              final tree = frame.drawCurrentTree!;
+              final rec = PictureRecorder();
+              final ref = Canvas(rec)
+                ..scale(scale.toDouble())
+                ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+              final seats = frame.asset.drawReading(
+                ref,
+                size,
+                titles: frame.titles,
+                onlyAssigned: true,
+                drawCurrentTree: matureSupport
+                    ? (age: .42, draw: tree.draw, ports: tree.ports)
+                    : tree,
+                devicePixelRatio: density,
+              );
+              expect(seats, paper);
+              final pic = rec.endRecording();
+              final large = await pic.toImage(430 * scale, 839 * scale);
+              pic.dispose();
+              if (scale == 3) {
+                final png = await large.toByteData(
+                  format: ui.ImageByteFormat.png,
+                );
+                await File(
+                  matureSupport
+                      ? 'build/qa/old-reading-dpr3.png'
+                      : 'build/qa/young-reading-dpr3.png',
+                ).writeAsBytes(png!.buffer.asUint8List());
+              }
+              final data = (await large.toByteData())!;
+              large.dispose();
+              return data;
+            }
+
+            final young = await render(3);
+            final old = await render(3, matureSupport: true);
+            // 托枝下沿应顺木轴下行，旧粗网格在这里反向折回了 6 像素。
+            var lowest = 0;
+            for (var x = 465; x < 535; x++) {
+              var y = 1610;
+              while (y > 1490 && young.getUint8((y * 1290 + x) * 4) > 220) {
+                y--;
+              }
+              expect(y, greaterThan(1490));
+              if (y > lowest) lowest = y;
+              expect(lowest - y, lessThanOrEqualTo(2));
+            }
+            // 同一幼苗和镜头，仅切换托枝。比较接头两侧各 15×15 像素的平均亮度。
+            double luma(ByteData pixels, int x, int y) {
+              var value = 0.0;
+              for (var j = y * 3 - 6; j < y * 3 + 9; j++) {
+                for (var k = x * 3 - 6; k < x * 3 + 9; k++) {
+                  final at = (j * 1290 + k) * 4;
+                  value +=
+                      .2126 * pixels.getUint8(at) +
+                      .7152 * pixels.getUint8(at + 1) +
+                      .0722 * pixels.getUint8(at + 2);
+                }
+              }
+              return value / 225;
+            }
+
+            double gap(ByteData pixels) =>
+                (luma(pixels, 203, 531) - luma(pixels, 211, 562)).abs();
+            expect(gap(young), lessThan(gap(old) * .7));
+            final hi = await render(4);
+            final lo = (await img.toByteData())!;
+            final full = await render(1, density: 3);
+            final native = await render(1, density: 8);
+            expect(full.buffer.asUint8List(), native.buffer.asUint8List());
+            double error(ByteData data) {
+              var total = 0.0;
+              for (var y = 345; y < 550; y++) {
+                for (var x = 65; x < 219; x++) {
+                  for (var c = 0; c < 3; c++) {
+                    var sum = 0;
+                    for (var j = 0; j < 4; j++) {
+                      for (var k = 0; k < 4; k++) {
+                        sum += hi.getUint8(
+                          ((y * 4 + j) * 1720 + x * 4 + k) * 4 + c,
+                        );
+                      }
+                    }
+                    total += (data.getUint8((y * 430 + x) * 4 + c) - sum / 16)
+                        .abs();
+                  }
+                }
+              }
+              return total / (205 * 154 * 3);
+            }
+
+            final filtered = error(lo), raw = error(full);
+            expect(filtered, lessThan(raw * .65));
+            await File('build/qa/reading-sampling.json').writeAsString(
+              jsonEncode({
+                'raw': raw,
+                'filtered': filtered,
+                'oldGap': gap(old),
+                'youngGap': gap(young),
+              }),
+            );
+          }
+
           final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
           await File(
             'build/qa/early-read-$i.png',

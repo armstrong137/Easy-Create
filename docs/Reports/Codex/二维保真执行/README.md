@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 2026-12-18 幼龄托枝和纹理采样
+
+独立复验 V10b 让下章牌托枝随幼干粗度收束，接头局部暖色随树龄减退至 .42。沿轴细分修正尖角。阅读组件按设备像素比与绘制倍率选原图或预滤波层，只有独立复验入口准备该层。正式入口未切换，A2 未过，双端真机待测。运行 flutter test --no-pub tools/tree_scene/fidelity_review_app_test.dart 复测。wood-3-v10.png 为同一首章 DPR3 局部，左旧网格与成年材质，右细分与幼龄材质。young-joint.png 为低密度前后对照。reading-sampling.json 记录细分后两处 15×15 均值亮度差从 78.11 到 32.38，以及首章区域对四倍重绘面积均值的平均通道误差从 5.12 降到 2.63。预滤波仅在投影不超过纹理尺寸时使用，四张额外 RGBA 页约 1.5 MiB，释放随图集。9 项回归与静态分析通过，未测设备开销。live-review/G1-live-wood-v10b.apk 与同名 -source.zip 为本轮复验版，签名和归档核验见 live-wood-v10b-verified.json。旧 V10 包缺少尖角修复，不用于复验。局部亮度改善仍有木纹风格差异。
+
 ### 2026-12-18 连续挂点和生长中阅读
 
 独立复验 V9 上排挂点先跟随幼苗 UV，再交接到中龄分叉。左右托枝可在幼干交接，框体仍与对侧整枝检查间距。270 帧 1047 个挂点中心 alpha 不足 200 的样本由 44 降到 0。正式入口未切换，A2 未过，双端真机待测。运行 flutter test --no-pub tools/tree_scene/fidelity_review_app_test.dart 复测，port-track-v9.json 为 [帧号,席位,x,y,中心 alpha,9×9 内 alpha≥200 数量]。第 30 至 299 帧按帧号/300 取树龄，最低 247 与 73/81，见 port-track-summary.json。430×839 从第 60 帧起逐帧核对四牌布局可用性，阅读内新增第二章与首节，点击展开中的纸窗核对实际 SectionPage ID。early-ports-v9.png 为前四节点。9 项相关回归与静态分析通过。live-review/G1-live-ports-v9.apk 及同名 -source.zip 核验见 live-ports-v9-verified.json。透明度不区分叶片和木体，托枝与幼干粗细色差、其他视口的全程接合仍需复核。

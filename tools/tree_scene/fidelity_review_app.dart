@@ -78,6 +78,7 @@ class _ReviewState extends State<FidelityReviewApp> {
       '$root/tree_soil.json',
       loadReadingDetail: true,
     );
+    await asset!.prepareReadingFrames();
     master = await image('master');
     support = await image('plaque-support-sheet-v1');
     return FidelityTwigs(tree, master!, supportSheet: support);
