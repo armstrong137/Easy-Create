@@ -174,21 +174,47 @@ function cubicRGB(base, cols, rows) {
   return [r / alpha, g / alpha, b / alpha];
 }
 
-// 冻结根木页已包含配准、明暗残差和保护光纹的遮罩，仅在其原覆盖区替换量化底色。
+function ridge(values, index, offset) {
+  const a = values[index] - values[index - offset], b = values[index] - values[index + offset];
+  return a * b > 0 ? Math.sign(a) * Math.min(Math.abs(a), Math.abs(b)) : 0;
+}
+
 export function rebaseRootDetail(base, tile, [x0, y0, w, h]) {
   const {width, height, data} = tile;
   const xs = cubicAxis(width, x0, w, base.width);
   const ys = cubicAxis(height, y0, h, base.height);
+  // 在母稿约 1.5 像素的跨度上找双侧明暗脊，只衰减反向补纹。
+  const dx = Math.max(1, Math.round(1.5 * width / w));
+  const dy = Math.max(1, Math.round(1.5 * height / h));
+  const steps = [dx, dy * width, dy * width - dx, dy * width + dx];
+  const luma = new Float32Array(width * height);
+  const colors = new Uint8ClampedArray(data.length);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const p = y * width + x;
+    if (!data[4 * p + 3]) continue;
+    const rgb = cubicRGB(base, xs[x], ys[y]);
+    for (let c = 0; c < 3; c++) colors[4 * p + c] = Math.round(rgb[c]);
+    luma[p] = rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722;
+  }
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     const i = (y * width + x) * 4;
     if (!data[i + 3]) continue;
     const sx = x0 + (x + .5) * w / width - .5;
     const sy = y0 + (y + .5) * h / height - .5;
-    const rgb = cubicRGB(base, xs[x], ys[y]);
+
+    let peak = 0;
+    if (x >= dx && x < width - dx && y >= dy && y < height - dy) {
+      for (const step of steps) {
+        if (!data[i - step * 4 + 3] || !data[i + step * 4 + 3]) continue;
+        const value = ridge(luma, i / 4, step);
+        if (Math.abs(value) > Math.abs(peak)) peak = value;
+      }
+    }
+    const residual = [0, 1, 2].map(c => data[i + c] - Math.round(sample(base, sx, sy, c)));
+    const delta = residual[0] * .2126 + residual[1] * .7152 + residual[2] * .0722;
+    const gain = peak * delta < 0 ? Math.max(0, Math.min(1, (25 - Math.abs(peak)) / 17)) : 1;
     for (let c = 0; c < 3; c++) {
-      const residual = data[i + c] - Math.round(sample(base, sx, sy, c));
-      const color = Math.min(255, Math.max(0, Math.round(rgb[c])));
-      data[i + c] = Math.min(255, Math.max(0, color + residual));
+      data[i + c] = Math.min(255, Math.max(0, colors[i + c] + Math.round(gain * residual[c])));
     }
   }
 }
@@ -257,10 +283,6 @@ export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'r
       const [r, g, b] = cubicRGB(base, xs[x], ys[y]);
       baseLuma[y * width + x] = r * .2126 + g * .7152 + b * .0722;
     }
-  }
-  function ridge(values, index, offset) {
-    const a = values[index] - values[index - offset], b = values[index] - values[index + offset];
-    return a * b > 0 ? Math.sign(a) * Math.min(Math.abs(a), Math.abs(b)) : 0;
   }
   let covered = 0, left = width, top = height, right = 0, bottom = 0;
   for (let y = 10; y < height - 10; y++) {

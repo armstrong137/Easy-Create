@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-19 02:01:10　对应提交：6a2a4e50 之后的工作区状态
+> 生成时间：2026-12-19 02:07:36　对应提交：974470bb 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     357
-  Nodes:     9,798
-  Edges:     32,704
-  DB Size:   43.22 MB
+  Files:     358
+  Nodes:     9,808
+  Edges:     32,729
+  DB Size:   43.27 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,125
-  constant        2,062
+  function        2,127
+  constant        2,069
   method          2,016
   import          1,588
   variable        1,020
   class           576
-  file            348
+  file            349
   enum_member     32
   type_alias      21
   enum            8
@@ -34,7 +34,7 @@ Nodes by Kind:
 
 Files by Language:
   dart            176
-  javascript      124
+  javascript      125
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (357 files):
+Project Structure (358 files):
 
 |-- .agents
 |   `-- skills
@@ -100,6 +100,12 @@ Project Structure (357 files):
 |-- assets
 |   `-- planet_scene
 |       `-- three.min.js (javascript, 1680 symbols)
+|-- docs
+|   `-- Reports
+|       `-- Codex
+|           `-- 二维保真执行
+|               `-- wide-v77
+|                   `-- measure.cjs (javascript, 10 symbols)
 |-- experiments
 |   `-- planet_3d_demo
 |       |-- android

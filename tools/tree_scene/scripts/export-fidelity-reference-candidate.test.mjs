@@ -586,3 +586,21 @@ test('真实主干供体配准提高与母稿横纵沟槽的一致性', () => {
     assert.ok(ac / Math.sqrt(aa * cc) > ab / Math.sqrt(aa * bb));
   }
 });
+
+test('根木补纹保护明脊与暗槽，保留同向和平地纹理', () => {
+  const base = new PNG({width: 64, height: 64});
+  const tile = new PNG({width: 64, height: 64});
+  for (let i = 0; i < 4096; i++) {
+    const x = i % 64;
+    const v = Math.abs(x - 16) <= 1 ? 200 : Math.abs(x - 32) <= 1 ? 40 : 120;
+    base.data.set([v, v, v, 255], 4 * i);
+    const value = v + (i < 2048 ? -8 : 8);
+    tile.data.set([value, value, value, 128], 4 * i);
+  }
+  rebaseRootDetail(base, tile, [0, 0, 64, 64]);
+  for (const [x, y, v] of [[16, 16, 200], [32, 48, 40], [16, 48, 208],
+    [32, 16, 32], [48, 16, 112], [48, 48, 128]]) {
+    const i = (y * 64 + x) * 4;
+    assert.deepEqual([...tile.data.subarray(i, i + 4)], [v, v, v, 128]);
+  }
+});
