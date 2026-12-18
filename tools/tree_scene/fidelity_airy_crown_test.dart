@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  test('成熟左冠原位疏枝搭接', () async {
+  test('成熟双冠原位疏枝搭接', () async {
     const root =
         'build/qa/fidelity-execution-baseline/paired-review/project/tree_fidelity_candidate';
     Future<Image> load(String path) async {
@@ -41,6 +41,17 @@ void main() {
     )..addFont(read('$root/../LXGWWenKaiLite-Medium.ttf'))).load();
     const file = '$root/tree_airy.json';
     final scene = jsonDecode(await File(file).readAsString());
+    final rightPage = (scene['pages'] as List).singleWhere(
+      (p) => p['id'] == 'mature-right-airy-v1',
+    );
+    final rightTile = (scene['readingDetail'] as List).singleWhere(
+      (t) => t['id'] == rightPage['id'],
+    );
+    final rightWidth = (rightTile['rect'][2] as num).toDouble();
+    expect(
+      rightTile['rect'][3],
+      rightWidth * rightPage['height'] / rightPage['width'],
+    );
     final page = (scene['pages'] as List).singleWhere(
       (p) => p['id'] == 'mature-left-airy-v1',
     );
@@ -51,7 +62,7 @@ void main() {
       const Size(430, 839),
       const Size(900, 1280),
     ]) {
-      late Rect region;
+      late Rect region, rightRegion;
       final windows = <String, Path>{};
       Future<ByteData> render(bool replace, {bool reduced = false}) async {
         final art = await IllustratedArtAsset.load(
@@ -76,9 +87,19 @@ void main() {
           paperPaths: windows,
           drawBehindTree: (c) {
             expect(c.getTransform()[0] * 425, lessThanOrEqualTo(airy.width));
+            expect(
+              c.getTransform()[0] * rightWidth,
+              lessThanOrEqualTo(rightPage['width']),
+            );
             final patch = Path()
               ..addRect(const Rect.fromLTRB(3, 497, 437, 766));
             region = patch.transform(c.getTransform()).getBounds().inflate(6);
+            final right = Path()
+              ..addRect(const Rect.fromLTRB(575, 250, 910, 606));
+            rightRegion = right
+                .transform(c.getTransform())
+                .getBounds()
+                .inflate(6);
           },
           activePlaques: const {'chapter-b', 'section-b'},
         );
@@ -131,20 +152,27 @@ void main() {
       stdout.writeln('$size 实体样本 $samples 原图 $directEnergy 预缩 $reducedEnergy');
       expect(samples, greaterThan(0));
       expect(directEnergy, greaterThan(reducedEnergy));
-      var clear = 0, added = 0;
+      var clear = 0, added = 0, rightClear = 0, rightAdded = 0;
       for (var i = 3; i < before.lengthInBytes; i += 4) {
         if (before.getUint32(i - 3) == after.getUint32(i - 3)) continue;
         final stride = (size.width * 3).round();
         final p = Offset((i ~/ 4) % stride + .5, (i ~/ 4) ~/ stride + .5);
-        if (!region.contains(p) ||
+        if ((!region.contains(p) && !rightRegion.contains(p)) ||
             windows.values.any((w) => w.contains(p / 3))) {
           fail('疏枝越过局部区域或改动纸窗 $p $region');
+        }
+        if (rightRegion.contains(p)) {
+          if (before.getUint8(i) > 230 && after.getUint8(i) < 10) rightClear++;
+          if (after.getUint8(i) > 230 && before.getUint8(i) < 10) rightAdded++;
+          continue;
         }
         if (before.getUint8(i) > 230 && after.getUint8(i) < 10) clear++;
         if (after.getUint8(i) > 230 && before.getUint8(i) < 10) added++;
       }
       stdout.writeln('$size 露出 $clear 新增 $added');
+      stdout.writeln('$size 右冠露出 $rightClear 新增 $rightAdded');
       expect(clear, greaterThan(added));
+      expect(rightClear, greaterThan(rightAdded));
     }
   });
 }

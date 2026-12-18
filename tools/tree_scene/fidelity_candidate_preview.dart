@@ -124,7 +124,7 @@ class _FidelityCandidatePreviewState extends State<FidelityCandidatePreview> {
                       _comparison = null;
                     });
                   },
-                  child: Text(_airy ? '恢复原冠' : '左冠疏枝对照'),
+                  child: Text(_airy ? '恢复原冠' : '双冠疏枝对照'),
                 ),
               if (widget.bundledMasters)
                 for (final (mode, label) in [

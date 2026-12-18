@@ -3,7 +3,7 @@
   "date": "2026-11-05",
   "generator": "内置image_gen；未调用CLI/API后端；未本地重绘源PNG",
   "sourceCategories": 7,
-  "sourceVersionCount": 106,
+  "sourceVersionCount": 107,
   "productionReady": false,
   "A2": "未通过",
   "plan": "../../../../docs/superpowers/plans/2026-11-05-魔树二维保真重建执行计划.md",
@@ -3026,6 +3026,34 @@
       "runtimeReady": false,
       "referencedImages": [
         "review-inputs/mature-left-airy-reference.png"
+      ]
+    },
+    {
+      "id": "mature-right-airy-v1",
+      "path": "raw/mature-right-airy-v1.png",
+      "sha256": "9fff77f2918eb33422039f9b302e9242997f3a404e85d2f7364641421847baae",
+      "bytes": 612200,
+      "width": 1254,
+      "height": 1254,
+      "alpha": {
+        "zeroPixels": 1366075,
+        "alphaOnePixels": 51080,
+        "solidAtLeast240Pixels": 85879,
+        "total": 1572516,
+        "boundsAtAlpha8": [
+          32,
+          6,
+          1252,
+          1231
+        ]
+      },
+      "prompt": "raw/mature-right-airy-v1.prompt.txt",
+      "promptSha256": "e9e810b28a400132c6b4898cbcea40bdc1f7e49c3e1b3bbc3633a4460a3c6be4",
+      "status": "qa_candidate",
+      "role": "成熟右冠上扬疏枝，独立阅读对照",
+      "runtimeReady": false,
+      "referencedImages": [
+        "review-inputs/mature-right-airy-reference.png"
       ]
     }
   ],

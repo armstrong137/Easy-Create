@@ -105,7 +105,7 @@ void main() {
     final scene = find.byType(IllustratedArtTree);
     for (final (label, file) in [
       ('承托构图对照', 'tree_branches.json'),
-      ('左冠疏枝对照', 'tree_airy.json'),
+      ('双冠疏枝对照', 'tree_airy.json'),
       ('恢复原冠', 'tree_branches.json'),
       ('恢复标准阅读', 'tree_art.json'),
     ]) {
