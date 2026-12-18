@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 
-import { readingTrunkDetail } from './export-fidelity-reference-layers.mjs';
+import { alignReadingTrunk, readingTrunkDetail, sample } from './export-fidelity-reference-layers.mjs';
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 
 test('从仓库源稿重建三龄静态候选', (t) => {
@@ -418,4 +418,47 @@ test('高清主干排除交替颗粒并保留连续木纹与原遮罩', () => {
   assert.equal(dark[index(32) + 3], 255);
   assert.deepEqual(dark, light);
   for (let i = 3; i < original.length; i += 4) assert.equal(filtered[i], original[i]);
+});
+
+test('双线性取样在非方形页边缘不串行', () => {
+  const image = {width: 3, height: 2, data: [1, 2, 3, 4, 5, 6].flatMap(v => [v, 0, 0, 255])};
+  assert.equal(sample(image, .5, .5, 0), 3);
+  assert.equal(sample(image, 2.9, .5, 0), 4.5);
+  assert.equal(sample(image, -.5, -.5, 0), 1);
+  assert.equal(sample(image, 1.5, 1.5, 0), 5.5);
+});
+
+test('主干沟槽配准保留透明孔并按母稿坐标反查供体', () => {
+  const donor = new PNG({width: 400, height: 440});
+  donor.data.fill(255);
+  for (let k = 3; k < donor.data.length; k += 4) donor.data[k] = 251;
+  const i = (330 * 400 + 300) * 4;
+  donor.data[i] = 0;
+  donor.data[i + 400 * 4 * 2 + 4] = 0;
+  const aligned = alignReadingTrunk(donor);
+  assert.equal(aligned.data[i], 145);
+  donor.data[i + 400 * 4 * 2 + 7] = 0;
+  const hole = alignReadingTrunk(donor);
+  assert.equal(hole.data[i], 0);
+  assert.equal(hole.data[i + 400 * 4 * 2 + 7], 0);
+});
+
+test('真实主干供体配准提高与母稿横纵沟槽的一致性', () => {
+  const read = name => PNG.sync.read(readFileSync(new URL(
+    '../../../assets/source/magic_tree/fidelity_v1/raw/' + name + '.png', import.meta.url)));
+  const base = read('mature-reference-cutout-v1'), donor = read('mature-reading-trunk-donor-v1');
+  const aligned = alignReadingTrunk(donor);
+  for (let k = 3; k < donor.data.length; k += 4) assert.equal(aligned.data[k], donor.data[k]);
+  const green = (img, x, y) => img === base ? sample(base, x + 450, y + 570, 1)
+    : sample(img, (x + .5) * img.width / 200 - .5, (y + .5) * img.height / 220 - .5, 1);
+  for (const [dx, dy] of [[2, 0], [0, 2]]) {
+    let aa = 0, ab = 0, ac = 0, bb = 0, cc = 0;
+    for (let y = 6; y < 215; y += 3) for (let x = 5; x < 195; x += 3) {
+      if (sample(base, x + 450, y + 570, 3) < 248) continue;
+      const grad = img => green(img, x + dx, y + dy) - green(img, x - dx, y - dy);
+      const a = grad(base), b = grad(donor), c = grad(aligned);
+      aa += a * a; ab += a * b; ac += a * c; bb += b * b; cc += c * c;
+    }
+    assert.ok(ac / Math.sqrt(aa * cc) > ab / Math.sqrt(aa * bb));
+  }
 });

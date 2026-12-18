@@ -50,7 +50,7 @@ export function splitReferenceLayers(image, anchors, layout, page) {
   return {pageId: 'master', layers: layout.layerOrder, offsets};
 }
 
-function sample(image, x, y, channel) {
+export function sample(image, x, y, channel) {
   const l = Math.floor(x), t = Math.floor(y), fx = x - l, fy = y - t;
   const at = (i,j) => image.data[(Math.min(image.height - 1, Math.max(0, j)) * image.width +
     Math.min(image.width - 1, Math.max(0, i))) * 4 + channel];
@@ -128,6 +128,23 @@ export function matureGroundContact({width, data}) {
     }
   }
   return {top, bottom, bytes: PNG.sync.write(shadow)};
+}
+
+// 成熟主干供体与 200×220 母稿窗口按沟槽配准。保留原遮罩，透明邻域回退原纹理。
+export function alignReadingTrunk(donor) {
+  const {width, height} = donor;
+  const data = Buffer.from(donor.data);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const u = x + (.625 * (x + .5) - .125 * width) / 200;
+    const v = y + (.75 * (y + .5) + .25 * height) / 220;
+    const i = (y * width + x) * 4;
+    const l = Math.floor(u), t = Math.floor(v);
+    if (data[i + 3] < 248 || l < 0 || t < 0 || l + 1 >= width || t + 1 >= height) continue;
+    const a = (t * width + l) * 4 + 3, b = a + width * 4;
+    if (Math.min(data[a], data[a + 4], data[b], data[b + 4]) < 248) continue;
+    for (let c = 0; c < 3; c++) data[i + c] = Math.round(sample(donor, u, v, c));
+  }
+  return {width, height, data};
 }
 
 // 只把两份源图共有实体上的原生细纹加入阅读页。

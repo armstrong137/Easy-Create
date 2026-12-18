@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 import { PNG } from 'pngjs';
-import { readingTrunkDetail } from './export-fidelity-reference-layers.mjs';
+import { alignReadingTrunk, readingTrunkDetail } from './export-fidelity-reference-layers.mjs';
 
 const wide = process.argv[3] === '--wide-chapters';
 const paired = wide || process.argv[3] === '--paired-support';
@@ -144,7 +144,7 @@ try {
         const record = records.find(p => p.id === 'mature-reading-trunk-donor-v1');
         const bytes = readFileSync(new URL(record.path, source));
         if (createHash('sha256').update(bytes).digest('hex') !== record.sha256) throw Error('主干供体哈希不符');
-        readingTrunkDetail(body, PNG.sync.read(bytes), trunk.rect, [page.width, page.height], (_, data) => {
+        readingTrunkDetail(body, alignReadingTrunk(PNG.sync.read(bytes)), trunk.rect, [page.width, page.height], (_, data) => {
           page.path = 'wide-trunk.png';
           page.sha256 = createHash('sha256').update(data).digest('hex');
           writeFileSync(join(dir, page.path), data);
