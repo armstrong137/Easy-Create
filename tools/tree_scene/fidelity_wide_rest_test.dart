@@ -143,6 +143,22 @@ void main() {
       var alphaChanges = 0, maxAlpha = 0, crossings = 0, maxColor = 0;
       Future<int> differences(String a, String b) async {
         final first = await render(a), second = await render(b);
+        // 对照同一帧关闭补绘后的主干，逐行排查高清页之间的空带。
+        if (a == 'scene' && zoom == 0 && dpr == 3) {
+          final m = camera!;
+          final left = (m[0] * 470 + m[12]).ceil();
+          final right = (m[0] * 545 + m[12]).floor();
+          final bottom = (m[5] * 818 + m[13]).floor();
+          for (var y = (m[5] * 790 + m[13]).ceil(); y < bottom; y++) {
+            var textured = 0;
+            for (var x = left; x < right; x++) {
+              final i = y * w + x;
+              final green = (first[i] >> 8) & 255;
+              if ((green - ((second[i] >> 8) & 255)).abs() > 2) textured++;
+            }
+            expect(textured, greaterThan(0), reason: '$key 主干缺纹行 $y');
+          }
+        }
         var count = 0;
         for (var i = 0; i < first.length; i++) {
           if (first[i] == second[i]) continue;

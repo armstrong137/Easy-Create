@@ -138,19 +138,24 @@ try {
       if (wide && age === 'mature') {
         const source = new URL('../../../assets/source/magic_tree/fidelity_v1/', import.meta.url);
         const records = JSON.parse(readFileSync(new URL('manifest.json', source))).sources;
-        const record = records.find(p => p.id === 'mature-low-right-grain-v1');
-        const bytes = readFileSync(new URL(record.path, source));
-        if (createHash('sha256').update(bytes).digest('hex') !== record.sha256) throw Error('低右枝木纹哈希不符');
-        const donor = PNG.sync.read(bytes);
+        function addGrain(id, rect, minimum, band) {
+          const record = records.find(p => p.id === 'mature-' + id + '-v1');
+          const bytes = readFileSync(new URL(record.path, source));
+          if (createHash('sha256').update(bytes).digest('hex') !== record.sha256) throw Error(id + ' 木纹哈希不符');
+          const donor = PNG.sync.read(bytes);
+          scene.readingDetail.push(readingTrunkDetail(body, donor, rect, minimum, (id, data) => {
+            const path = id + '.png';
+            writeFileSync(join(dir, path), data);
+            scene.pages.push({id, path, width: donor.width, height: donor.height,
+              sha256: createHash('sha256').update(data).digest('hex')});
+          }, id, band));
+        }
+        // 跨过母稿 y=790 至 818 的缺口，右侧交给原低右枝覆盖。
+        addGrain('trunk-bridge', [420,750,160,110], [796,547]);
         // 母稿局部截面依次为横坐标、木体上缘、木体下缘。按最高 4.97 倍投影留足采样。
-        const band = [[0,107,180],[38,78,180],[76,64,158],[109,50,131],[150,29,105],
-          [174,20,74],[203,13,56],[231,20,40],[270,0,24]];
-        scene.readingDetail.push(readingTrunkDetail(body, donor, [545,720,270,180], [1342,895], (id, data) => {
-          const path = id + '.png';
-          writeFileSync(join(dir, path), data);
-          scene.pages.push({id, path, width: donor.width, height: donor.height,
-            sha256: createHash('sha256').update(data).digest('hex')});
-        }, 'low-right-grain', band));
+        addGrain('low-right-grain', [545,720,270,180], [1342,895],
+          [[0,107,180],[38,78,180],[76,64,158],[109,50,131],[150,29,105],
+          [174,20,74],[203,13,56],[231,20,40],[270,0,24]]);
       }
       const studyFile = join(dir, 'tree_branches.json');
       writeFileSync(studyFile, JSON.stringify(scene));

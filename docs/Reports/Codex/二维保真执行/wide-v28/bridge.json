@@ -1,0 +1,20 @@
+{
+  "430": {
+    "rows": 67,
+    "oldEmpty": 67,
+    "newEmpty": 0,
+    "minFraction": 0.797752808988764,
+    "changed": 73040,
+    "outside": 0,
+    "alpha": 0
+  },
+  "900": {
+    "rows": 139,
+    "oldEmpty": 139,
+    "newEmpty": 0,
+    "minFraction": 0.803763440860215,
+    "changed": 321050,
+    "outside": 0,
+    "alpha": 0
+  }
+}
