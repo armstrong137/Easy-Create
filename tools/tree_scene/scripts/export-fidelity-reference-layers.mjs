@@ -208,7 +208,19 @@ export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'r
         }
       }
       if (!valid) continue;
-      const residual = Math.max(-16, Math.min(16, luma(i) - low / 9));
+      let detail = luma(i) - low / 9;
+      if (coherent) {
+        // 只转移两侧都能确认的沟槽或脊线，单向台阶的明暗分界由母稿保留。
+        const center = luma(i);
+        let relief = 0;
+        for (const step of [1, width, width - 1, width + 1]) {
+          const offset = 9 * step * 4;
+          const a = center - luma(i - offset), b = center - luma(i + offset);
+          if (a * b > 0) relief += Math.sign(a) * Math.min(Math.abs(a), Math.abs(b));
+        }
+        detail = 2 * relief / 9;
+      }
+      const residual = Math.max(-16, Math.min(16, detail));
       for (let ch = 0; ch < 3; ch++) {
         tile.data[i + ch] = Math.round(Math.min(255, Math.max(0, baseSample(x, y, ch) + residual)));
       }
