@@ -44,11 +44,12 @@ void main() {
 
     final tree = await load('master');
     final canopy = FidelityCanopy(layout['matureChapterAddress']);
-    final twigs = FidelityTwigs(
-      canopy,
+    final matched = await FidelityTwigs.branchBark(
       tree,
-      supportSheet: await load('plaque-support-sheet-v1'),
+      await load('plaque-support-sheet-v1'),
     );
+    addTearDown(matched.dispose);
+    final twigs = FidelityTwigs(canopy, tree, supportSheet: matched);
     addTearDown(twigs.disposeSupports);
     await twigs.prepareSupports();
     // 保留四席、镜头和框体，逐条撤去托枝，只计最终画面可见的贡献。

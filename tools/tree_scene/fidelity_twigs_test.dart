@@ -27,68 +27,98 @@ void main() {
     final support = (await supportCodec.getNextFrame()).image;
     supportCodec.dispose();
     addTearDown(support.dispose);
+    final matched = await FidelityTwigs.branchBark(page, support);
+    addTearDown(matched.dispose);
+    final original = (await support.toByteData())!.buffer.asUint8List();
+    final current = (await matched.toByteData())!.buffer.asUint8List();
+    expect((matched.width, matched.height), (support.width, support.height));
+    var changes = 0;
+    for (var k = 0; k < original.length; k += 4) {
+      if (original[k + 3] != current[k + 3]) fail('托枝透明度变化 ${k ~/ 4}');
+      final r = original[k], g = original[k + 1], b = original[k + 2];
+      if (r == current[k] && g == current[k + 1] && b == current[k + 2]) {
+        continue;
+      }
+      final x = k ~/ 4 % support.width, y = k ~/ 4 ~/ support.width;
+      if (x < 1450 || x >= 2070 || y >= 386 || original[k + 3] < 248) {
+        fail('木纹越界 $x,$y');
+      }
+      if (r >= 180 && g >= 105 && r - b >= 85 && g - b >= 40) {
+        fail('金纹变化 $x,$y');
+      }
+      changes++;
+    }
+    expect(changes, greaterThan(5000));
     final joined = FidelityTwigs(tree, page, supportSheet: support);
     addTearDown(joined.disposeSupports);
     await joined.prepareSupports();
-    // 同一托枝八倍实绘后对每格取面积均值，排除透明边，只量木纹缩小误差。
-    // 第十章下节按 430 宽三倍密度的实测投影，分别截取梢端、根部和中段。
-    for (final (start, endPoint, zoom, origin) in const [
-      (Offset(25, 70), Offset(244, 171), 1.0, Offset.zero),
-      (Offset.zero, Offset(146.7, 577.3), 2.371323585510254, Offset(48, 505)),
-      (Offset.zero, Offset(146.7, 577.3), 2.371323585510254, Offset(-40, 5)),
-      (Offset.zero, Offset(146.7, 577.3), 2.371323585510254, Offset(0, 310)),
-    ]) {
-      final long = zoom > 1;
-      Future<List<int>> pixelsAt(int scale) async {
-        final recorder = PictureRecorder();
-        final canvas = Canvas(recorder)..scale(scale * zoom);
-        canvas.translate(-origin.dx, -origin.dy);
-        if (scale == 1) {
-          joined.drawSupports(canvas, {
-            'chapter-b': start,
-            'section-b': endPoint,
-          }, pixel: 1 / zoom);
-        } else {
-          joined
-              .supportMesh(start, endPoint, 1, left: false)
-              .draw(canvas, support);
+    final candidate = FidelityTwigs(tree, page, supportSheet: matched);
+    addTearDown(candidate.disposeSupports);
+    await candidate.prepareSupports();
+    Future<void> compareSampling(FidelityTwigs branch, Image texture) async {
+      // 同一托枝八倍实绘后对每格取面积均值，排除透明边，只量木纹缩小误差。
+      // 第十章下节按 430 宽三倍密度的实测投影，分别截取梢端、根部和中段。
+      for (final (start, endPoint, zoom, origin) in const [
+        (Offset(25, 70), Offset(244, 171), 1.0, Offset.zero),
+        (Offset.zero, Offset(146.7, 577.3), 2.371323585510254, Offset(48, 505)),
+        (Offset.zero, Offset(146.7, 577.3), 2.371323585510254, Offset(-40, 5)),
+        (Offset.zero, Offset(146.7, 577.3), 2.371323585510254, Offset(0, 310)),
+      ]) {
+        final long = zoom > 1;
+        Future<List<int>> pixelsAt(int scale) async {
+          final recorder = PictureRecorder();
+          final canvas = Canvas(recorder)..scale(scale * zoom);
+          canvas.translate(-origin.dx, -origin.dy);
+          if (scale == 1) {
+            branch.drawSupports(canvas, {
+              'chapter-b': start,
+              'section-b': endPoint,
+            }, pixel: 1 / zoom);
+          } else {
+            branch
+                .supportMesh(start, endPoint, 1, left: false)
+                .draw(canvas, texture);
+          }
+          final pic = recorder.endRecording();
+          final img = await pic.toImage(280 * scale, 210 * scale);
+          pic.dispose();
+          final bytes = (await img.toByteData())!.buffer.asUint8List();
+          img.dispose();
+          return bytes;
         }
-        final pic = recorder.endRecording();
-        final img = await pic.toImage(280 * scale, 210 * scale);
-        pic.dispose();
-        final bytes = (await img.toByteData())!.buffer.asUint8List();
-        img.dispose();
-        return bytes;
-      }
 
-      final direct = await pixelsAt(1), reference = await pixelsAt(8);
-      var samples = 0, error = 0.0;
-      for (var i = 0; i < 280 * 210; i++) {
-        if (direct[i * 4 + 3] < 248) continue;
-        final sum = [0, 0, 0];
-        var opaque = true;
-        for (var y = 0; y < 8; y++) {
-          for (var x = 0; x < 8; x++) {
-            final k = 4 * ((i ~/ 280 * 8 + y) * 280 * 8 + i % 280 * 8 + x);
-            if (reference[k + 3] < 248) opaque = false;
-            for (var c = 0; c < 3; c++) {
-              sum[c] += reference[k + c];
+        final direct = await pixelsAt(1), reference = await pixelsAt(8);
+        var samples = 0, error = 0.0;
+        for (var i = 0; i < 280 * 210; i++) {
+          if (direct[i * 4 + 3] < 248) continue;
+          final sum = [0, 0, 0];
+          var opaque = true;
+          for (var y = 0; y < 8; y++) {
+            for (var x = 0; x < 8; x++) {
+              final k = 4 * ((i ~/ 280 * 8 + y) * 280 * 8 + i % 280 * 8 + x);
+              if (reference[k + 3] < 248) opaque = false;
+              for (var c = 0; c < 3; c++) {
+                sum[c] += reference[k + c];
+              }
             }
           }
+          if (!opaque) continue;
+          for (var c = 0; c < 3; c++) {
+            error += (direct[4 * i + c] - sum[c] / 64).abs();
+          }
+          samples++;
         }
-        if (!opaque) continue;
-        for (var c = 0; c < 3; c++) {
-          error += (direct[4 * i + c] - sum[c] / 64).abs();
-        }
-        samples++;
+        expect(samples, greaterThan(500));
+        expect(
+          error / (3 * samples),
+          lessThan(long ? 2 : 6),
+          reason: '托枝 $origin 缩小后木纹偏离面积均值，共 $samples 点',
+        );
       }
-      expect(samples, greaterThan(500));
-      expect(
-        error / (3 * samples),
-        lessThan(long ? 2 : 6),
-        reason: '托枝 $origin 缩小后木纹偏离面积均值，共 $samples 点',
-      );
     }
+
+    await compareSampling(joined, support);
+    await compareSampling(candidate, matched);
     // 高位章节补偿地线时，接枝有可能从上向下进入框尾。
     for (final end in const [
       Offset(-120, -470),

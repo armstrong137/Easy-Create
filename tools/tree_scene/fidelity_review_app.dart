@@ -81,7 +81,12 @@ class _ReviewState extends State<FidelityReviewApp> {
     );
     await asset!.prepareReadingFrames();
     master = await image('master');
-    support = await image('plaque-support-sheet-v1');
+    final sheet = await image('plaque-support-sheet-v1');
+    try {
+      support = await FidelityTwigs.branchBark(master!, sheet);
+    } finally {
+      sheet.dispose();
+    }
     final twigs = FidelityTwigs(tree, master!, supportSheet: support);
     try {
       await twigs.prepareSupports();

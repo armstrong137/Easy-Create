@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui';
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart'
     show ReadingJoints;
@@ -7,6 +8,84 @@ import 'fidelity_growth.dart';
 /// 仅提交可见席位的延展细枝，第一层使用成熟原稿内已有木轴。
 class FidelityTwigs {
   FidelityTwigs(this.tree, this.page, {this.supportSheet});
+
+  // 托枝上半幅木心与母稿右下枝肩的成对截面，避开金纹、苔边和梢端。
+  static Future<Image> branchBark(Image master, Image sheet) async {
+    const cuts = <(double, double, double, double, double, double)>[
+      (1450, 158, 208, 550, 826, 871),
+      (1490, 157, 198, 564, 815, 856),
+      (1530, 149, 192, 579, 805, 845),
+      (1570, 147, 189, 595, 799, 836),
+      (1594, 169, 183, 604, 803, 828),
+      (1610, 166, 180, 610, 797, 825),
+      (1650, 154, 178, 627, 792, 818),
+      (1690, 151, 177, 644, 784, 811),
+      (1730, 151, 178, 658, 778, 803),
+      (1770, 151, 178, 673, 768, 794),
+      (1810, 154, 175, 685, 764, 786),
+      (1837, 164, 171, 692, 765, 778),
+      (1850, 157, 162, 695, 768, 775),
+      (1890, 134, 149, 707, 753, 772),
+      (1930, 116, 135, 718, 752, 770),
+      (1970, 103, 126, 727, 753, 768),
+      (2010, 102, 113, 736, 754, 766),
+      (2070, 95, 103, 750, 751, 760),
+    ];
+    final xy = <Offset>[],
+        uv = <Offset>[],
+        colors = <Color>[],
+        indices = <int>[];
+    for (final (x, top, bottom, u, v, w) in cuts) {
+      final j = xy.length;
+      for (final f in [0.0, .22, .78, 1.0]) {
+        xy.add(Offset(x, top + (bottom - top) * f));
+        uv.add(Offset(u, v + (w - v) * f));
+        colors.add(
+          f == 0 || f == 1 || x == 1450 || x == 2070
+              ? const Color(0x00ffffff)
+              : const Color(0xd0ffffff),
+        );
+      }
+      if (j > 0) {
+        for (var i = j; i < j + 3; i++) {
+          indices.addAll([i - 4, i, i + 1, i - 4, i + 1, i - 3]);
+        }
+      }
+    }
+    final mesh = Vertices(
+      VertexMode.triangles,
+      xy,
+      textureCoordinates: uv,
+      colors: colors,
+      indices: indices,
+    );
+    final shader = ImageShader(
+      master,
+      TileMode.clamp,
+      TileMode.clamp,
+      Float64List.fromList([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
+      filterQuality: FilterQuality.high,
+    );
+    final recorder = PictureRecorder();
+    Canvas(recorder)
+      ..drawImage(sheet, Offset.zero, Paint())
+      ..drawVertices(
+        mesh,
+        BlendMode.modulate,
+        Paint()
+          ..shader = shader
+          ..blendMode = BlendMode.srcATop,
+      );
+    final picture = recorder.endRecording();
+    try {
+      return await picture.toImage(sheet.width, sheet.height);
+    } finally {
+      picture.dispose();
+      mesh.dispose();
+      shader.dispose();
+    }
+  }
+
   final Image? supportSheet;
   Image? _filtered;
   final _levels = <Image>[];
