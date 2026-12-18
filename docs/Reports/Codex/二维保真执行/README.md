@@ -1871,3 +1871,9 @@ build/qa/fidelity-execution-baseline/paired-review 下 G1-sections.apk 为调试
 运行 stage-fidelity-full-uv.ps1 -PairedSupport 后运行 flutter test --no-pub tools/tree_scene/fidelity_current_review_safe_area_test.dart。两龄、两清单、六视口、三阅读镜头共 112 个牌面通过，纸窗最低 122，字号最低 19。见 build/qa/fidelity-execution-baseline/paired-safe-area.json。test 目录加上述测试和前节四个专项文件合跑 384 通过、11 跳过、2 项旧失败（实时 3D 单路径和成熟树安全边），见 build/qa/paired-safe-suite.log。
 
 同目录 paired-review/G1-safe.apk 为独立 release 调试签名包，v2 验签通过，SHA256 AA155A07BFF42F64D4964DE3BDE16D9EA0C137FF760FDDF6E26E2D4B30445AAD。旧 G1-sections 源码包未含此修正。iOS 未编译，真机待测。
+
+### 2026-12-18 短横屏标准章框
+
+[中龄](landscape-middle.png) · [成熟](landscape-mature.png)。沿用前节命令，测试现在逐视口、逐镜头加载，标准短横屏实际绘制高清补绘与楷体，留存八张图。两龄两清单共 120 个牌面通过留边、纸窗、字号检查。844×390、932×430 标准上下章框按橡木框原生环宽 986 / 外接宽 1210 核算均达 180，纸窗高 147.69，字号 19。中龄接头偏暗，承托对照窄框未变。合跑 384 通过、11 跳过、原两项失败，见 build/qa/oak-suite.log。
+
+paired-review/G1-landscape.apk 及 G1-landscape-source.zip 通过 v2 验签、51 项资源和 100 文件核对，见 landscape-verified.json。独立调试签名，iOS 未编译，真机待测。构建时误覆盖历史 G1-oak.apk，新包已移走。保留原 oak-verified.json 和 G1-oak-source.zip，使用原源码与同工程 Android 外壳重建 G1-oak-restored.apk，43 项资源核对及 v2 通过，SHA256 3BFAC4623092CCE5E9976A05C74BDCF11386D538D901377CAA1C8A33C2F3658C，与原 APK 不同，原二进制未恢复。

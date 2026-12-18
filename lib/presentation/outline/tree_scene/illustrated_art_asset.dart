@@ -423,6 +423,44 @@ class IllustratedArtAsset {
     final compact = data['compactReading'] as Map?;
     if (compact != null) {
       optionalPages.addAll(['left', 'lower-left', 'compact-left', 'oak-left']);
+      // 横屏长章框放不下时，沿用原挂点，换用同套橡木框的完整开孔与纸窗。
+      if (readingViewport != null &&
+          readingViewport.width > readingViewport.height &&
+          readingView != FidelityReadingView.upperSection) {
+        final id = readingView == FidelityReadingView.upperChapter
+            ? 'chapter-a'
+            : 'chapter-b';
+        final seat = plaques.singleWhere((p) => p['id'] == id);
+        final height =
+            (seat['readingBounds'][3] as num) *
+            _readingFrameWidth(readingViewport) /
+            (seat['readingRingWidth'] as num);
+        if (height > readingViewport.height - 128) {
+          final oak = (compact['plaques'] as List).singleWhere(
+            (p) => p['id'] == 'chapter-b',
+          );
+          for (final suffix in ['', '-paper']) {
+            final target = patches.singleWhere((p) => p['id'] == '$id$suffix');
+            final source = (compact['patches'] as List).singleWhere(
+              (p) => p['id'] == 'chapter-b$suffix',
+            );
+            target.addAll({
+              ...source as Map<String, dynamic>,
+              'id': target['id'],
+              'order': target['order'],
+            });
+          }
+          for (final key in [
+            'framePort',
+            'readingBounds',
+            'readingRingWidth',
+            'textBindings',
+            'paperBindings',
+          ]) {
+            seat[key] = oak[key];
+          }
+        }
+      }
       if (readingView == FidelityReadingView.lowerPair &&
           readingViewport != null &&
           readingViewport.height > readingViewport.width &&

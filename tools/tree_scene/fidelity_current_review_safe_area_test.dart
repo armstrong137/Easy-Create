@@ -11,36 +11,65 @@ void main() {
   test('以两龄资产核对系统安全区内阅读镜头', () async {
     const q = 'build/qa/fidelity-execution-baseline';
     const project = '$q/paired-review/project';
+    await (FontLoader('LXGWWenKai')..addFont(
+          File(
+            '$project/LXGWWenKaiLite-Medium.ttf',
+          ).readAsBytes().then(ByteData.sublistView),
+        ))
+        .load();
     final rows = <Map<String, Object>>[];
     for (final bundle in ['tree_fidelity_middle', 'tree_fidelity_candidate']) {
       for (final manifest in ['tree_art.json', 'tree_branches.json']) {
-        final asset = await IllustratedArtAsset.load(
-          '$project/$bundle/$manifest',
-          read: (path) async =>
-              ByteData.sublistView(await File(path).readAsBytes()),
-        );
-        try {
-          for (final (width, height, x, t, b) in [
-            (360, 800, 0, 32, 24),
-            (430, 932, 0, 59, 34),
-            (844, 390, 44, 0, 21),
-            (1024, 600, 34, 20, 24),
-            (900, 1280, 24, 42, 34),
-            (932, 430, 44, 0, 21),
-          ]) {
-            final viewport = ui.Size(
-              (width - 2 * x).toDouble(),
-              (height - t - b).toDouble(),
+        for (final (width, height, x, t, b) in [
+          (360, 800, 0, 32, 24),
+          (430, 932, 0, 59, 34),
+          (844, 390, 44, 0, 21),
+          (1024, 600, 34, 20, 24),
+          (900, 1280, 24, 42, 34),
+          (932, 430, 44, 0, 21),
+        ]) {
+          final viewport = ui.Size(
+            (width - 2 * x).toDouble(),
+            (height - t - b).toDouble(),
+          );
+          for (final view in FidelityReadingView.values) {
+            final capture =
+                manifest == 'tree_art.json' &&
+                viewport.width > viewport.height &&
+                viewport.height < 450 &&
+                view != FidelityReadingView.upperSection;
+            final asset = await IllustratedArtAsset.load(
+              '$project/$bundle/$manifest',
+              loadReadingDetail: capture,
+              readingViewport: viewport,
+              readingView: view,
+              read: (path) async =>
+                  ByteData.sublistView(await File(path).readAsBytes()),
             );
-            for (final view in FidelityReadingView.values) {
+            try {
               final recorder = ui.PictureRecorder();
               final seats = asset.drawReading(
-                ui.Canvas(recorder),
+                ui.Canvas(recorder)
+                  ..drawColor(const ui.Color(0xfff6edda), ui.BlendMode.src),
                 viewport,
                 view: view,
-                showDetail: false,
+                showDetail: capture,
               );
-              recorder.endRecording().dispose();
+              final picture = recorder.endRecording();
+              if (capture) {
+                final image = await picture.toImage(
+                  viewport.width.toInt(),
+                  viewport.height.toInt(),
+                );
+                final png = await image.toByteData(
+                  format: ui.ImageByteFormat.png,
+                );
+                await File(
+                  '$q/$bundle-$width-${view.name}.png',
+                ).writeAsBytes(png!.buffer.asUint8List());
+                image.dispose();
+              }
+              picture.dispose();
               expect(seats, isNotEmpty);
               for (final entry in seats.entries) {
                 final frame = entry.value.frame.shift(
@@ -59,6 +88,17 @@ void main() {
                 );
                 expect(entry.value.paper.height, greaterThanOrEqualTo(120));
                 expect(entry.value.fontSize, greaterThanOrEqualTo(18));
+                if (manifest == 'tree_art.json' &&
+                    viewport.width > viewport.height &&
+                    viewport.height < 450 &&
+                    entry.key.startsWith('chapter-')) {
+                  // 橡木章框原生外接宽 1210，扣除托枝后可见框宽 986。
+                  expect(
+                    frame.width * 986 / 1210,
+                    closeTo(180, .01),
+                    reason: '$bundle $viewport $view',
+                  );
+                }
                 rows.add({
                   'bundle': bundle,
                   'manifest': manifest,
@@ -73,10 +113,10 @@ void main() {
                   'safe': inside,
                 });
               }
+            } finally {
+              asset.dispose();
             }
           }
-        } finally {
-          asset.dispose();
         }
       }
     }
