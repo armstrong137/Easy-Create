@@ -510,11 +510,11 @@ void main() {
       final program = await FragmentProgram.fromAsset(
         'shaders/fidelity_canopy.frag',
       );
-      Future<LiveCrown> crown(String name, Image source) async {
+      Future<LiveCrown> crown(String name, Image source, {Image? bare}) async {
         final root = 'build/qa/fidelity-execution-baseline/$name';
         final atlas = await load('canopy.png', root: root);
         final meta = jsonDecode(await File('$root/canopy.json').readAsString());
-        final result = LiveCrown(program, source, atlas, meta);
+        final result = LiveCrown(program, source, atlas, meta, bare: bare);
         addTearDown(result.dispose);
         return result;
       }
@@ -527,6 +527,116 @@ void main() {
       final view = Canvas(board)
         ..drawColor(const Color(0xfff5ead0), BlendMode.src);
       final stats = <List<int>>[];
+      final bare = await load('raw/mature-bare-candidate-v1.png');
+      final skeleton = await crown(
+        'mature-canopy-joint-audit',
+        mature,
+        bare: bare,
+      );
+      final stages = PictureRecorder();
+      final stage = Canvas(stages)
+        ..drawColor(const Color(0xfff5ead0), BlendMode.src);
+      final changes = <List<int>>[];
+      for (final tick in [
+        213,
+        216,
+        222,
+        228,
+        234,
+        240,
+        246,
+        252,
+        258,
+        264,
+        270,
+        273,
+      ]) {
+        final age = tick / 300;
+        ByteData? original;
+        for (final layer in [f, skeleton]) {
+          final rec = PictureRecorder();
+          tree.draw(
+            Canvas(rec),
+            age,
+            seed,
+            middle,
+            branch,
+            mature,
+            matureCrown: layer.pose(0, 0, 0, age: age),
+          );
+          final picture = rec.endRecording();
+          final frame = await picture.toImage(1088, 1446);
+          picture.dispose();
+          final data = (await frame.toByteData())!;
+          final k = changes.length;
+          stage.drawImageRect(
+            frame,
+            const Rect.fromLTWH(0, 0, 1088, 960),
+            Rect.fromLTWH(
+              k % 4 * 272.0,
+              (k ~/ 4 * 2 + (original == null ? 0 : 1)) * 240.0,
+              272,
+              240,
+            ),
+            Paint()..filterQuality = FilterQuality.high,
+          );
+          frame.dispose();
+          if (original == null) {
+            original = data;
+            continue;
+          }
+          var diff = 0, roots = 0;
+          for (var i = 0; i < data.lengthInBytes; i += 4) {
+            if (data.getUint32(i) != original.getUint32(i)) {
+              diff++;
+              if (i >= 1088 * 1000 * 4) roots++;
+            }
+          }
+          changes.add([tick, diff, roots]);
+        }
+      }
+      final pic = stages.endRecording();
+      final sheet42 = await pic.toImage(1088, 1440);
+      pic.dispose();
+      final data42 = await sheet42.toByteData(format: ImageByteFormat.png);
+      sheet42.dispose();
+      File(
+        '${out.path}/wood.png',
+      ).writeAsBytesSync(data42!.buffer.asUint8List());
+      File('${out.path}/wood.json').writeAsStringSync(jsonEncode(changes));
+      expect(changes.first[1], greaterThan(0));
+      expect(changes.last[1], 0);
+      for (final row in changes) {
+        expect(row.last, 0, reason: row.toString());
+      }
+      if (const bool.fromEnvironment('WOOD_FILM')) {
+        final film = Directory('${out.path}/wood-film')
+          ..createSync(recursive: true);
+        for (var tick = 210; tick <= 300; tick++) {
+          final age = tick / 300;
+          final rec = PictureRecorder();
+          final canvas = Canvas(rec)
+            ..drawColor(const Color(0xfff5ead0), BlendMode.src)
+            ..scale(.5);
+          tree.draw(
+            canvas,
+            age,
+            seed,
+            middle,
+            branch,
+            mature,
+            matureCrown: skeleton.pose(0, 0, 0, age: age),
+          );
+          final picture = rec.endRecording();
+          final frame = await picture.toImage(544, 724);
+          picture.dispose();
+          final bytes = await frame.toByteData(format: ImageByteFormat.png);
+          frame.dispose();
+          File(
+            '${film.path}/$tick.png',
+          ).writeAsBytesSync(bytes!.buffer.asUint8List());
+        }
+      }
       final tipsStats = <List<int>>[];
       for (final tips in [false, true]) {
         stats.clear();

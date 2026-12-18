@@ -13,8 +13,11 @@ uniform vec2 uRightRadii;
 uniform vec3 uAngles;
 uniform vec3 uFold;
 uniform float uTips;
+uniform float uAge;
+uniform float uWoodHeight;
 uniform sampler2D uSource;
 uniform sampler2D uAtlas;
+uniform sampler2D uWood;
 out vec4 fragColor;
 
 // 网格局部坐标等于母稿 UV。图集三行，逐行保存活动叶、后景、前景和补绘。
@@ -27,8 +30,7 @@ bool containsPoint(vec2 p) {
   return min(p.x,p.y) >= 0.0 && max(p.x,p.y) < uTile;
 }
 
-void main() {
-  vec2 p = FlutterFragCoord().xy;
+vec4 canopy(vec2 p) {
   vec4 rest = texture(uSource, p / uSize);
   vec4 slot = uLeft;
   vec2 radii = uLeftRadii;
@@ -42,8 +44,7 @@ void main() {
   vec2 local = p-slot.xy;
   float fold = row < 0.5 ? uFold.x : (row < 1.5 ? uFold.y : uFold.z);
   if ((angle == 0.0 && fold == 0.0) || !containsPoint(local)) {
-    fragColor=rest;
-    return;
+    return rest;
   }
   vec2 d = p-slot.zw;
   float theta = angle * smoothstep(radii.x, radii.y, length(d));
@@ -56,8 +57,7 @@ void main() {
   vec4 activeLeaf = containsPoint(at) ? sampleTile(at,0.0,row) : vec4(0.0);
   // 活动叶移出和移入范围以外保留母稿采样，避免整块方形区域变软。
   if (activeLeaf.a == 0.0 && sampleTile(local,0.0,row).a == 0.0) {
-    fragColor = rest;
-    return;
+    return rest;
   }
   vec4 fixedBack = sampleTile(local,1.0,row);
   vec4 front = sampleTile(local,2.0,row);
@@ -79,6 +79,30 @@ void main() {
     deficit *= mix(1.0,cover,smoothstep(0.0,2.0,shift));
   }
   // 运动不足半个纹素时逐步引入分层采样，避免静止边界突然改换插值核。
-  fragColor = mix(rest, moved + deficit*sampleTile(local,3.0,row),
+  return mix(rest, moved + deficit*sampleTile(local,3.0,row),
                   smoothstep(0.0,0.5,length(back-d)));
+}
+
+void main() {
+  vec2 p=FlutterFragCoord().xy;
+  vec4 leaf=canopy(p);
+  if (uAge>=0.91 || p.y>=900.0) {
+    fragColor=leaf;
+    return;
+  }
+  // 木枝与叶簇共用同一网格。按各枝梢距分叉的距离错开展叶。
+  float start=min(0.728+distance(p,vec2(514,236))*0.00030,
+                  0.750+distance(p,vec2(226,683))*0.00029);
+  start=min(start,0.765+distance(p,vec2(851,685))*0.00029);
+  start=min(start,0.778+distance(p,vec2(470,465))*0.00034);
+  start=min(start,0.788+distance(p,vec2(713,430))*0.00030);
+  // 侧梢先发叶，避免分叉之间长时间只露出密集细枝。
+  start=min(start,0.737+distance(p,vec2(176,492))*0.00038);
+  start=min(start,0.744+distance(p,vec2(754,331))*0.00037);
+  start=min(start,0.756+distance(p,vec2(955,772))*0.00041);
+  start=min(start,0.752+distance(p,vec2(126,769))*0.00036);
+  start=min(start,0.884);
+  vec4 wood=texture(uWood,p/vec2(uSize.x,uWoodHeight));
+  float opened=smoothstep(start,start+0.012,uAge);
+  fragColor=mix(wood,leaf,max(opened,smoothstep(830.0,900.0,p.y)));
 }

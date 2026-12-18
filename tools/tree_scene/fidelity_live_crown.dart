@@ -1,14 +1,16 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-/// 两张纹理由场景持有。每龄复用一个着色器，每帧更新三个角度与各冠收束量。
+/// 纹理由场景持有。每龄复用一个着色器，成熟层可附加无叶木枝。
 class LiveCrown {
   LiveCrown(
     FragmentProgram program,
     Image source,
     Image atlas,
-    Map<String, dynamic> meta,
-  ) : _shader = program.fragmentShader() {
+    Map<String, dynamic> meta, {
+    Image? bare,
+  }) : _shader = program.fragmentShader(),
+       _hasWood = bare != null {
     final tile = meta['tile'] as int;
     final slots = meta['slots'] as List;
     for (final slot in slots) {
@@ -34,9 +36,17 @@ class LiveCrown {
     }
     _shader.setImageSampler(0, source, filterQuality: FilterQuality.high);
     _shader.setImageSampler(1, atlas, filterQuality: FilterQuality.low);
+    _shader.setImageSampler(
+      2,
+      bare ?? source,
+      filterQuality: FilterQuality.high,
+    );
+    _shader.setFloat(29, (bare ?? source).height.toDouble());
   }
 
   final FragmentShader _shader;
+  final bool _hasWood;
+  bool _opening = false;
   final _tiles = <Rect>[];
   LiveCrown? pose(
     double left,
@@ -54,6 +64,7 @@ class LiveCrown {
     final l = fold(.72, .84), b = fold(.70, .79), r = fold(.75, .91);
     // 原位直接复用原来的图像采样，避免归一化 UV 反算的舍入差。
     if (left == 0 && rear == 0 && right == 0 && l + b + r == 0) return null;
+    _opening = _hasWood && age > .7 && age < .91;
     _shader
       ..setFloat(21, left * math.pi / 180)
       ..setFloat(22, rear * math.pi / 180)
@@ -61,12 +72,14 @@ class LiveCrown {
       ..setFloat(24, l)
       ..setFloat(25, b)
       ..setFloat(26, r)
-      ..setFloat(27, growTips ? 1 : 0);
+      ..setFloat(27, growTips ? 1 : 0)
+      ..setFloat(28, _opening ? age : 1);
     return this;
   }
 
   // 在每个三角形的仿射映射内，交集外接矩形的四角足以给出保守投影范围。
   List<Rect> project(List<Offset> uv, List<Offset> xy, List<int> indices) {
+    if (_opening) return projectUpper(uv, xy, indices);
     final bounds = List<Rect?>.filled(_tiles.length, null);
     for (var i = 0; i < indices.length; i += 3) {
       final a = indices[i], b = indices[i + 1], c = indices[i + 2];
@@ -95,6 +108,14 @@ class LiveCrown {
       }
     }
     return bounds.whereType<Rect>().toList();
+  }
+
+  List<Rect> projectUpper(List<Offset> uv, List<Offset> xy, List<int> indices) {
+    var bottom = 0.0;
+    for (var i = 0; i < uv.length; i++) {
+      if (uv[i].dy <= 911) bottom = math.max(bottom, xy[i].dy);
+    }
+    return [Rect.fromLTRB(0, 0, 1088, bottom)];
   }
 
   // 已绘区域从余下的画布扣除，避免重叠矩形把透明叶缘重复绘制。

@@ -33,6 +33,7 @@ foreach($i in 0..2){
  Copy-Item $image "$out/tree/$age.png"
 }
 Copy-Item "$source/raw/young-low-right-bough-v1.png" "$out/tree/branch.png"
+Copy-Item "$source/raw/mature-bare-candidate-v1.png" "$out/tree/bare.png"
 foreach($i in 1,2){
  $atlas=@('','midAtlas','endAtlas')[$i]
  $dir=@('','middle-canopy-joint-audit-aligned','mature-canopy-joint-audit')[$i]

@@ -62,6 +62,7 @@ class _PreviewState extends State<LiveTreePreview>
         'seed',
         'middle',
         'mature',
+        'bare',
         'branch',
         'midAtlas',
         'endAtlas',
@@ -87,7 +88,15 @@ class _PreviewState extends State<LiveTreePreview>
       ]) {
         final meta = await data(atlas);
         if (!mounted) return;
-        crowns.add(LiveCrown(program, images[name]!, images[atlas]!, meta));
+        crowns.add(
+          LiveCrown(
+            program,
+            images[name]!,
+            images[atlas]!,
+            meta,
+            bare: name == 'mature' ? images['bare'] : null,
+          ),
+        );
       }
       setState(() => growth = scene);
       age.forward();
