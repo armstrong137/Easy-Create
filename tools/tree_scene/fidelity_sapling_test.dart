@@ -140,12 +140,13 @@ void main() {
       }
       final bytes = (await image.toByteData())!;
 
-      var left = 544, right = 0;
+      var left = 544, right = 0, bottom = 0;
       var union = 0, common = 0, extra = 0, delta = 0;
       for (var j = 3; j < bytes.lengthInBytes; j += 4) {
         final a = bytes.getUint8(j) >= 128, b = rgba.getUint8(j) >= 128;
         if (a) {
           final x = (j ~/ 4) % 544;
+          bottom = j ~/ (544 * 4);
           if (x < left) left = x;
           if (x > right) right = x;
         }
@@ -158,6 +159,7 @@ void main() {
       }
       rows.add({
         'age': age,
+        'bottom': bottom,
         'width': right - left + 1,
         'iou': common / union,
         'extra': extra,
@@ -177,6 +179,9 @@ void main() {
       '${out.path}/strip.png',
     ).writeAsBytes(data!.buffer.asUint8List());
     await File('${out.path}/rows.json').writeAsString(jsonEncode(rows));
+    for (final row in rows) {
+      expect(row['bottom'], inInclusiveRange(660, 662), reason: row.toString());
+    }
     // 半尺寸轮廓允许两像素采样波动，禁止多帧连续缩冠。
     var widest = 0;
     for (var i = 1; i < rows.length; i++) {

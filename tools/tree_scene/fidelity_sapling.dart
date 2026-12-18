@@ -6,12 +6,13 @@ import 'fidelity_bough.dart';
 class SaplingGrowth {
   SaplingGrowth(this.bridge, Map<String, dynamic> data)
     : ages = (data['ages'] as List).cast<double>(),
+      rootDrop = (data['rootDrop'] as List).cast<int>(),
       coverY = [for (final row in data['cover']) row[0] as int],
       cover = [for (final row in data['cover']) (row as List).cast<num>()],
       rows = [for (final row in data['rows']) (row as List).cast<num>()];
   final SeedlingBridge bridge;
   final List<double> ages;
-  final List<int> coverY;
+  final List<int> coverY, rootDrop;
   final List<List<num>> rows, cover;
 
   // 木体接合后保留内层并跟随母体，避免半透明树皮下的色差在交接瞬间消失。
@@ -230,6 +231,14 @@ class SaplingGrowth {
         if (coverY[r] > upper) triangles.addAll([i, i + 1, i + 4]);
         triangles.addAll([i, i + 4, i + 3, i + 1, i + 2, i + 5]);
         if (coverY[r + 1] < lower) triangles.addAll([i + 1, i + 5, i + 4]);
+      }
+    }
+    // 按各姿态实测的根趾离地量同步下移新旧根层，过渡止于最低阅读挂点下方。
+    final drop = rootDrop[ages.indexOf(age)];
+    for (final layer in [positions, xy]) {
+      for (var i = 0; i < layer.length; i++) {
+        final p = layer[i];
+        layer[i] = p.translate(0, drop * ((p.dy - 1100) / 180).clamp(0.0, 1.0));
       }
     }
     return SaplingFrame(

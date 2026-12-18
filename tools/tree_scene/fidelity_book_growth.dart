@@ -8,11 +8,18 @@ import 'fidelity_growth.dart';
 import 'fidelity_late.dart';
 import 'fidelity_sapling.dart';
 
-/// 成熟母稿由阅读场景持有，额外三页只在使用生长书时解码。
+/// 成熟母稿由阅读场景持有，生长书另载幼树、枝条与接地阴影。
 class BookGrowth {
-  BookGrowth(this.tree, this.seed, this.middle, this.branch, this.master);
+  BookGrowth(
+    this.tree,
+    this.seed,
+    this.middle,
+    this.branch,
+    this.master,
+    this.shadow,
+  );
   final LateGrowth tree;
-  final ui.Image seed, middle, branch, master;
+  final ui.Image seed, middle, branch, master, shadow;
   static Future<BookGrowth> load(
     String root,
     Future<ui.Image> Function(String) image,
@@ -31,10 +38,26 @@ class BookGrowth {
     );
     final tree = LateGrowth(early, await data('late_sections'));
     final pages = await Future.wait(
-      ['seed', 'middle', 'branch'].map(image),
+      ['seed', 'middle', 'branch', 'ground-contact'].map(image),
       cleanUp: (page) => page.dispose(),
     );
-    return BookGrowth(tree, pages[0], pages[1], pages[2], master);
+    return BookGrowth(tree, pages[0], pages[1], pages[2], master, pages[3]);
+  }
+
+  void drawGround(Canvas canvas, double age) {
+    // 根幅从幼苗约 206 展至中龄 397，再随成熟根盘展开至母稿原位。
+    final early = ((age - .32) / .1).clamp(0.0, 1.0);
+    final late = ((age - .8) / .2).clamp(0.0, 1.0);
+    final width = .25 + .22 * early + .53 * late;
+    canvas.save();
+    canvas.translate(544 - 20 * early * (1 - late), 1325);
+    canvas.scale(width, math.sqrt(width));
+    canvas.drawImage(
+      shadow,
+      const Offset(-544, -47),
+      Paint()..filterQuality = FilterQuality.high,
+    );
+    canvas.restore();
   }
 
   // 按全龄实绘的木轴截面定位承托枝，坐标与树体共用 1088 宽母稿。
@@ -97,6 +120,7 @@ class BookGrowth {
     return (
       age: age,
       draw: (canvas) {
+        drawGround(canvas, age);
         if (sapling != null) {
           sapling.draw(canvas, seed, middle);
         } else {
@@ -125,6 +149,7 @@ class BookGrowth {
     seed.dispose();
     middle.dispose();
     branch.dispose();
+    shadow.dispose();
   }
 }
 
@@ -142,6 +167,7 @@ class BookGrowthPainter extends CustomPainter {
       (size.height - 1446 * scale) / 2,
     );
     canvas.scale(scale);
+    assets.drawGround(canvas, age);
     assets.tree.draw(
       canvas,
       age,

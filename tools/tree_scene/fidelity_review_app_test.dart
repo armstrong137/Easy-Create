@@ -386,6 +386,34 @@ void main() {
     await tester.runAsync(() async {
       final rows = <List<Object>>[];
       if (wide) {
+        final roots = <List<int>>[];
+        for (var i = 0; i <= 20; i++) {
+          final rec = PictureRecorder();
+          pages.reading(i / 20).draw(Canvas(rec)..translate(0, -1250));
+          final picture = rec.endRecording();
+          final image = await picture.toImage(1088, 140);
+          picture.dispose();
+          final pixels = (await image.toByteData())!;
+          image.dispose();
+          var left = 1088, right = 0, bottom = 0, contact = 0;
+          for (var y = 1250; y < 1390; y++) {
+            for (var x = 0; x < 1088; x++) {
+              final alpha = pixels.getUint8(((y - 1250) * 1088 + x) * 4 + 3);
+              if (alpha >= 128) {
+                if (x < left) left = x;
+                if (x > right) right = x;
+                bottom = y;
+              }
+              if (y == 1330 && alpha >= 5 && alpha < 128) contact++;
+            }
+          }
+          roots.add([i, left, right, bottom, contact]);
+        }
+        File('$output/roots.json').writeAsStringSync(jsonEncode(roots));
+        expect(roots.every((r) => r.last > 0), isTrue, reason: '根下缺少接地阴影');
+        for (final row in roots) {
+          expect(row[3], inInclusiveRange(1322, 1325), reason: row.toString());
+        }
         final twigs = tester
             .widget<FidelityLiveOutline>(find.byType(FidelityLiveOutline))
             .twigs!;

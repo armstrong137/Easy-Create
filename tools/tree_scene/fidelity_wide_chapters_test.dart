@@ -22,6 +22,8 @@ void main() {
       'build/qa/wide-chapters',
       '--branch-view',
       '--wide-chapters',
+      '--layered',
+      '--ground-contact',
     ]);
     expect(export.exitCode, 0, reason: export.stderr.toString());
     const dir = 'build/qa/wide-chapters/mature';
@@ -92,6 +94,7 @@ void main() {
       await image('$raw/${ages[1]['source']}'),
       await image('$raw/raw/young-low-right-bough-v1.png'),
       await image('$dir/master.png'),
+      await image('$dir/ground-contact.png'),
     );
     final rows = <List<Object>>[];
     for (final size in [

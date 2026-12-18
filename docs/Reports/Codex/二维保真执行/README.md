@@ -1,5 +1,9 @@
 # 魔树二维保真执行：输入冻结与桌面同源探针
 
+### 生长根底与接地阴影 V32
+
+V32 独立生长书及生长中阅读按根幅复用 ground-contact，幼苗交接按 sapling_sections.json 的 rootDrop 同步移动新旧根层。21 个全龄样本的根底从 1297–1324 收至 1323–1324，均在 y=1330 检出阴影。半尺寸幼树交接 61 帧根底在 660–662。六项桌面测试通过。阴影沿用成熟根形，幼树逐根接触及整体视觉待核。正式入口未切换，G1、A2 未过，双端真机待测。按 V26 重新暂存工程后运行 flutter test --no-pub --dart-define=WIDE_CHAPTERS=true tools/tree_scene/fidelity_{review_app,wide_chapters,sapling,late,sapling_crown,wide_rest}_test.dart（花括号展开为六个文件）。G1-wide-v32.apk 签名和 29 个资源已核验。wide-v32/roots32.png 每两行上 V31 下 V32。roots31.json 和 roots.json 每行依次是树龄乘 20、左右界、根底和 y=1330 的 alpha 5 至 127 像素数。根底取 alpha 至少 128。rows.json 为无阴影幼苗交接。
+
 ### 高清节牌框尾 V31
 
 V31 高清节牌接枝伸入第三个木纹点，沿框底斜向渐隐。900 宽 DPR3 第十章两接头下方各 12×5 像素的最大 alpha 从 73、186 降为 1、1，逐点与单独实绘托枝一致。上方木体仍连通。入口、三视口八龄、枝条和原位实绘四项通过。接缝附近仍见轻微过渡，整体视觉未通过。正式入口未切换，G1、A2 未过，双端真机待测。沿用 V30 复跑命令。G1-wide-v31.apk 签名及 29 个资源已核验。wide-v31/pair31.png 左 V30 右 V31。alpha31.json 的 tailPixels 统计非零透明度，reach 为从接点上方沿 alpha 至少 200 的像素四邻域搜索至 x=2170 的最远横坐标。
