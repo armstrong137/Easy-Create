@@ -747,3 +747,16 @@ test('冠层深色叶隙之间的细亮脉不被粗尺度限幅抹平', () => {
   const k = 4*(20*40+20)+1;
   assert.ok(leaf.data[k]>leaf.data[k-4] && leaf.data[k]>leaf.data[k+4]);
 });
+test('冠层局部底色校正保留成对亮暗叶脉', () => {
+  const base = new PNG({width:8,height:8});
+  const leaf = new PNG({width:40,height:40});
+  for (let i=0; i<64; i++) base.data.set([100,100,100,255],4*i);
+  for (let i=0; i<1600; i++) {
+    const g = i%40===19 ? 184 : i%40===20 ? 136 : 160;
+    leaf.data.set([g,g,g,255],4*i);
+  }
+  transferCanopy(base,leaf,[0,0,8,8]);
+  const k = 4*(20*40+19)+1;
+  assert.ok(leaf.data[k]-leaf.data[k+4]>=38);
+  assert.equal(leaf.data[k]+leaf.data[k+4],200);
+});

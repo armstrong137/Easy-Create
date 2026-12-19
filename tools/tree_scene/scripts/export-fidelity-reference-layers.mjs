@@ -208,7 +208,12 @@ export function transferCanopy(base, leaf, [left, top, w, h]) {
     // 叶面单独限幅，避免跨叶隙的强反差抹平细脉。
     const surface = mean(1);
     const broad = Math.max(-15, Math.min(15, surface - mean(6)));
-    const vein = Math.max(-16, Math.min(16, green[i] - surface + broad));
+    // 近邻和远邻底色不同且与细纹反向时，避免远处的明暗抵消成对叶脉。
+    const fine = green[i] - surface;
+    const supported = Math.min(1, Math.abs(broad) / 8);
+    const conflict = fine * broad < 0 ? Math.max(0, Math.min(1, (Math.abs(fine)-16)/8)) : 0;
+    const limit = 16 + 5 * supported;
+    const vein = Math.max(-limit, Math.min(limit, fine + broad * (1 - conflict)));
     const light = Math.max(-21, Math.min(21, edge + vein));
     for (let c = 0; c < 3; c++) {
       data[k+c] = Math.round(Math.max(0, Math.min(255, rgb[c] + light)));
