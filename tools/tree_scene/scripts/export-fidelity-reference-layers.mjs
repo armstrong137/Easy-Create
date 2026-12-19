@@ -180,6 +180,7 @@ export function transferCanopy(base, leaf, [left, top, w, h]) {
   const xs = cubicAxis(width, left, w, base.width);
   const ys = cubicAxis(height, top, h, base.height);
   const green = Uint8Array.from({length: width * height}, (_, i) => data[4*i+1]);
+  const corrected = new Uint8Array(data.length);
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
     const i = y * width + x, k = 4 * i;
     if (!data[k+3]) continue;
@@ -210,15 +211,33 @@ export function transferCanopy(base, leaf, [left, top, w, h]) {
     // 近邻仍在平坦叶面时，不把远处叶隙的反差带入底色。
     const fine = green[i] - surface;
     const relief = Math.min(1, (Math.abs(surface - mean(3)) + Math.abs(fine)) / 8);
-    const broad = Math.max(-15, Math.min(15, surface - mean(6))) * relief;
+    const broad = Math.max(-15, Math.min(15, surface - mean(6)));
     // 近邻和远邻底色不同且与细纹反向时，避免远处的明暗抵消成对叶脉。
-    const supported = Math.min(1, Math.abs(broad) / 8);
     const conflict = fine * broad < 0 ? Math.max(0, Math.min(1, (Math.abs(fine)-16)/8)) : 0;
-    const limit = 16 + 5 * supported;
-    const vein = Math.max(-limit, Math.min(limit, fine + broad * (1 - conflict)));
-    const light = Math.max(-21, Math.min(21, edge + vein));
+    function light(value) {
+      const limit = 16 + 5 * Math.min(1, Math.abs(value) / 8);
+      const vein = Math.max(-limit, Math.min(limit, fine + value * (1 - conflict)));
+      return Math.max(-21, Math.min(21, edge + vein));
+    }
+    const original = light(broad), flat = light(broad * relief);
     for (let c = 0; c < 3; c++) {
-      data[k+c] = Math.round(Math.max(0, Math.min(255, rgb[c] + light)));
+      data[k+c] = Math.round(Math.max(0, Math.min(255, rgb[c] + original)));
+      corrected[k+c] = Math.round(Math.max(0, Math.min(255, rgb[c] + flat)));
+    }
+    corrected[k+3] = data[k+3];
+  }
+  // 用校正前的四邻差保护强纹两端，避免扫描顺序影响下一点。
+  for (let i=0; i<green.length; i++) green[i] = data[4*i+1];
+  for (let i=0; i<green.length; i++) {
+    const k = 4*i, x = i%width;
+    if (!corrected[k+3]) continue;
+    let contrast = 0;
+    for (const j of [x ? i-1 : i, x+1<width ? i+1 : i, i-width, i+width]) {
+      if (data[4*j+3]) contrast = Math.max(contrast, Math.abs(green[i]-green[j]));
+    }
+    const weight = Math.max(0, 1 - contrast / 20);
+    for (let c=0; c<3; c++) {
+      data[k+c] += Math.round(weight * (corrected[k+c] - data[k+c]));
     }
   }
 }

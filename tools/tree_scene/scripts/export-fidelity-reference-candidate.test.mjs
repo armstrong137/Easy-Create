@@ -772,3 +772,18 @@ test('冠层宽叶内部不借用叶隙明暗改变底色', () => {
   const center = 4*(20*leaf.width+20);
   assert.deepEqual([...leaf.data.subarray(center,center+4)], [100,100,100,255]);
 });
+test('宽叶底色修正保留母稿强边缘两端的原有亮度', () => {
+  const base = new PNG({width:8,height:8});
+  const leaf = new PNG({width:40,height:40});
+  for (let i=0; i<64; i++) {
+    const g = i%8<4 ? 60 : 200;
+    base.data.set([g,g,g,255],4*i);
+  }
+  for (let i=0; i<1600; i++) {
+    const g = Math.abs(i%40-20)<=5 ? 160 : 20;
+    leaf.data.set([g,g,g,255],4*i);
+  }
+  transferCanopy(base,leaf,[0,0,8,8]);
+  const k = 4*(20*leaf.width+20)+1;
+  assert.deepEqual([leaf.data[k],leaf.data[k+4]], [166,194]);
+});
