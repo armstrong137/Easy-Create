@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 
-import { maskGrainOverlaps, encodeGrain, rebaseRootDetail, alignReadingTrunk, readingTrunkDetail, sample } from './export-fidelity-reference-layers.mjs';
+import { transferCanopy, maskGrainOverlaps, encodeGrain, rebaseRootDetail, alignReadingTrunk, readingTrunkDetail, sample } from './export-fidelity-reference-layers.mjs';
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 
 test('从仓库源稿重建三龄静态候选', (t) => {
@@ -672,4 +672,17 @@ test('三页木纹按原图透过率遮挡，非重叠像素不动', () => {
   maskGrainOverlaps(layers);
   assert.deepEqual([3,7,11,15].map(i => layers[0].grain.data[i]), [100,50,22,0]);
   assert.deepEqual([3,7,11].map(i => layers[1].grain.data[i]), [55,28,0]);
+});
+test('冠层保留半透明母稿底色与供体覆盖，只引入局部明暗', () => {
+  const base = new PNG({width: 8, height: 8});
+  const leaf = new PNG({width: 40, height: 40});
+  for (let i = 0; i < base.data.length; i += 4) base.data.set([70,90,40,128], i);
+  for (let i = 0; i < leaf.data.length; i += 4) leaf.data.set([190,160,10,250], i);
+  const k = (20 * 40 + 20) * 4;
+  leaf.data[k+1] = 240;
+  transferCanopy(base, leaf, [0,0,8,8]);
+  assert.deepEqual([...leaf.data.subarray(0,4)], [70,90,40,250]);
+  assert.equal(leaf.data[k+3], 250);
+  assert.ok(leaf.data[k+1] > 90 && leaf.data[k+1] <= 106);
+  assert.equal(leaf.data[k]-70, leaf.data[k+1]-90);
 });

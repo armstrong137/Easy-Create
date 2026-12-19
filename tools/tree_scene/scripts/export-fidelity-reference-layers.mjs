@@ -174,6 +174,32 @@ function cubicRGB(base, cols, rows) {
   return [r / alpha, g / alpha, b / alpha];
 }
 
+// 按母稿预乘颜色重建底色。局部叶脉只贡献明暗，不从透明邻点引入底色。
+export function transferCanopy(base, leaf, [left, top, w, h]) {
+  const {width, height, data} = leaf;
+  const xs = cubicAxis(width, left, w, base.width);
+  const ys = cubicAxis(height, top, h, base.height);
+  const green = Uint8Array.from({length: width * height}, (_, i) => data[4*i+1]);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const i = y * width + x, k = 4 * i;
+    if (!data[k+3]) continue;
+    const rgb = cubicRGB(base, xs[x], ys[y]);
+    if (!rgb.every(Number.isFinite)) continue;
+    let sum = 0, weight = 0;
+    for (const dy of [-6, 0, 6]) for (const dx of [-6, 0, 6]) {
+      if (x+dx < 0 || x+dx >= width || y+dy < 0 || y+dy >= height) continue;
+      const j = i + dy * width + dx;
+      const a = data[4*j+3];
+      sum += green[j] * a;
+      weight += a;
+    }
+    const light = Math.max(-16, Math.min(16, green[i] - sum / weight));
+    for (let c = 0; c < 3; c++) {
+      data[k+c] = Math.round(Math.max(0, Math.min(255, rgb[c] + light)));
+    }
+  }
+}
+
 function ridge(values, index, offset) {
   const a = values[index] - values[index - offset], b = values[index] - values[index + offset];
   return a * b > 0 ? Math.sign(a) * Math.min(Math.abs(a), Math.abs(b)) : 0;

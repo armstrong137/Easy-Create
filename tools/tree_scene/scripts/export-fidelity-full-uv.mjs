@@ -6,10 +6,11 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 import { PNG } from 'pngjs';
-import { maskGrainOverlaps, rebaseRootDetail, alignReadingTrunk, readingTrunkDetail } from './export-fidelity-reference-layers.mjs';
+import { transferCanopy, maskGrainOverlaps, rebaseRootDetail, alignReadingTrunk, readingTrunkDetail } from './export-fidelity-reference-layers.mjs';
 
 const probeGrain = process.argv[3] === '--direct-grain';
-const wide = probeGrain || process.argv[3] === '--wide-chapters';
+const canopyStudy = process.argv[3] === '--canopy-study';
+const wide = probeGrain || canopyStudy || process.argv[3] === '--wide-chapters';
 const paired = wide || process.argv[3] === '--paired-support';
 if (process.argv.length !== (paired ? 4 : 3)) throw Error('请指定三龄复验工程目录');
 const output = resolve(process.argv[2]);
@@ -214,6 +215,7 @@ try {
           const {width, height} = leaf;
           const span = 246;
           if (width !== height || width < span * 4.97) throw Error('冠层原生尺寸不足 ' + id);
+          if (canopyStudy) transferCanopy(body, leaf, [left, top, span, span]);
           let covered = 0;
           for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
             const edge = Math.min(x, y, width - 1 - x, height - 1 - y) * span / width;
