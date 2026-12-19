@@ -226,16 +226,24 @@ export function transferCanopy(base, leaf, [left, top, w, h]) {
     }
     corrected[k+3] = data[k+3];
   }
-  // 用校正前的四邻差保护强纹两端，避免扫描顺序影响下一点。
-  for (let i=0; i<green.length; i++) green[i] = data[4*i+1];
+  // 半幅预滤会合并相邻两行两列，按同一采样块的最大原始反差保护叶脉。
+  const stride = Math.ceil(width / 2);
+  const peaks = new Uint8Array(stride * Math.ceil(height / 2));
+  const block = i => Math.floor(i / (2*width))*stride + Math.floor(i%width / 2);
   for (let i=0; i<green.length; i++) {
     const k = 4*i, x = i%width;
     if (!corrected[k+3]) continue;
     let contrast = 0;
     for (const j of [x ? i-1 : i, x+1<width ? i+1 : i, i-width, i+width]) {
-      if (data[4*j+3]) contrast = Math.max(contrast, Math.abs(green[i]-green[j]));
+      if (data[4*j+3]) contrast = Math.max(contrast, Math.abs(data[k+1]-data[4*j+1]));
     }
-    const weight = Math.max(0, 1 - contrast / 20);
+    const cell = block(i);
+    peaks[cell] = Math.max(peaks[cell], contrast);
+  }
+  for (let i=0; i<green.length; i++) {
+    const k = 4*i;
+    if (!corrected[k+3]) continue;
+    const weight = Math.max(0, 1 - peaks[block(i)] / 20);
     for (let c=0; c<3; c++) {
       data[k+c] += Math.round(weight * (corrected[k+c] - data[k+c]));
     }
