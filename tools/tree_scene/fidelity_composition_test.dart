@@ -577,6 +577,14 @@ void main() {
         final paths = <String, Path>{};
         final boxes = draw(Canvas(rec)..scale(3), size, study, paths);
         expect(boxes.length, 4);
+        if (study) {
+          final upper = boxes['chapter-a']!.frame;
+          final lower = boxes['chapter-b']!.frame;
+          expect(
+            lower.center.dy - upper.center.dy,
+            closeTo(size.height * .30, .01),
+          );
+        }
         for (final e in boxes.entries) {
           final b = e.value;
           if (e.key.startsWith('chapter')) {

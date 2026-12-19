@@ -232,7 +232,14 @@ _manifestReading(
           ui.Offset(center - r.center.dx, bottom - r.bottom) / projection;
     }
 
-    move('chapter-a', lower.center.dx, lower.top - 16);
+    // 独立窄框对照按参考图拉开两章，短屏保留原有最小间隔。
+    final chapterGap = supportStudy
+        ? math.max(
+            16.0,
+            viewport.height * .30 - (lower.height + upper.height) / 2,
+          )
+        : 16.0;
+    move('chapter-a', lower.center.dx, lower.top - chapterGap);
     final offsetY = supportStudy ? viewport.height * .12 : 0.0;
     move('section-b', edge, lower.bottom + offsetY);
     move('section-a', edge, lower.bottom + offsetY - right.height - 16);
@@ -1245,7 +1252,7 @@ class IllustratedArtAsset {
         final blend = drawCurrentTree == null
             ? 1.0
             : ((drawCurrentTree.age - .9) * 10).clamp(0.0, 1.0);
-        if (gap > 16) {
+        if (gap > 16 && !(supportStudy && widePair && id == 'chapter-a')) {
           screenShift = screenShift.translate(0, (gap - 16) * blend);
         }
       }
@@ -1259,7 +1266,10 @@ class IllustratedArtAsset {
             projection;
         final chapters = (height('chapter-a') + height('chapter-b')) / 2 + 16;
         final sections = (height('section-a') + height('section-b')) / 2 + 16;
-        final lift = math.max(0.0, chapters * .7 - sections);
+        final spacing = supportStudy
+            ? math.max(chapters, viewport.height * .30)
+            : chapters;
+        final lift = math.max(0.0, spacing * .7 - sections);
         final enter = firstPair
             ? ((growthProgress['chapter-b'] ?? 1) / .65).clamp(0.0, 1.0)
             : 1.0;
