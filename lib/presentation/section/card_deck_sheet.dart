@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/content_font.dart';
 import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
+import '../shared/soft_toast.dart';
 import 'card_editor_page.dart';
 import 'inspiration_card.dart';
 import 'section_page.dart' show sectionCardsProvider;
@@ -115,9 +116,13 @@ class _CardDeckSheetState extends ConsumerState<_CardDeckSheet> {
                 index: i,
                 onReturnToCarpet: () async {
                   HapticFeedback.mediumImpact();
-                  await ref
-                      .read(inspirationRepositoryProvider)
-                      .removeFromSection(cards[i].id);
+                  try {
+                    await ref
+                        .read(inspirationRepositoryProvider)
+                        .removeFromSection(cards[i].id, from: cards[i]);
+                  } catch (_) {
+                    if (context.mounted) showSoftToast(context, '放回失败，请核对卡片归属后重试');
+                  }
                 },
               ),
             ),

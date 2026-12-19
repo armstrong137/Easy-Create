@@ -377,9 +377,7 @@ class FidelityTwigs {
       if (end == null) continue;
       final growth = progress[slot] ?? 1;
       if (growth <= 0) continue;
-      // 幼树顶部仍是细叶，宽章框从下方已成形的主干向上分枝。
-      final growingRoot =
-          growingRoots?[slot == 'chapter-a' ? 'chapter-b' : slot];
+      final growingRoot = growingRoots?[slot];
       final root = Offset.lerp(growingRoot ?? end, anchor, attachment)!;
       final delta = end - root;
       if (delta.distance < .001) continue;

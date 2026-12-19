@@ -17,6 +17,7 @@ import '../settings/settings_page.dart';
 import '../shared/quick_capture/quick_capture_layer.dart'
     show captureSheetOpenProvider;
 import '../shared/soft_toast.dart';
+import '../shared/title_save_dialog.dart';
 import 'orbiting_inspirations.dart';
 import 'planet_scene/planet_scene.dart';
 import 'planet_view.dart';
@@ -368,7 +369,15 @@ class _HomePageState extends ConsumerState<HomePage> {
       showSoftToast(context, '宇宙已满，最多只能点亮 $kMaxNovels 颗星球');
       return;
     }
-    final title = await _promptText(
+    Novel? created;
+    final repo = ref.read(novelRepositoryProvider);
+    await _promptText(
+      write: (name) async {
+        created = await repo.createNovel(title: name);
+        if (created == null && mounted) {
+          showSoftToast(context, '宇宙已满，最多只能点亮 $kMaxNovels 颗星球');
+        }
+      },
       context: context,
       heading: '创造一颗新星球',
       hint: '这部小说叫什么？',
@@ -377,17 +386,8 @@ class _HomePageState extends ConsumerState<HomePage> {
       confirmKey: const Key('新星球确认按钮'),
     );
 
-    final name = title?.trim() ?? '';
-    if (name.isEmpty) return;
-    final novel = await ref
-        .read(novelRepositoryProvider)
-        .createNovel(title: name);
-    if (!mounted) return;
-    if (novel == null) {
-      // 输入书名期间被别处建满（并发兜底）
-      showSoftToast(context, '宇宙已满，最多只能点亮 $kMaxNovels 颗星球');
-      return;
-    }
+    final novel = created;
+    if (!mounted || novel == null) return;
     setState(() {
       _pendingNovelId = novel.id;
     });
@@ -1228,7 +1228,10 @@ class _PlanetPageState extends ConsumerState<_PlanetPage>
 
   /// 单击书名 → 重命名对话框 → 落库
   Future<void> _renameNovel(BuildContext context, WidgetRef ref) async {
-    final newTitle = await _promptText(
+    final repo = ref.read(novelRepositoryProvider);
+    final id = widget.novel.id;
+    await _promptText(
+      write: (title) => repo.renameNovel(id, title),
       context: context,
       heading: '重命名这颗星球',
       hint: '新名字',
@@ -1237,9 +1240,6 @@ class _PlanetPageState extends ConsumerState<_PlanetPage>
       fieldKey: const Key('书名重命名输入框'),
       confirmKey: const Key('书名重命名确认按钮'),
     );
-    final title = newTitle?.trim() ?? '';
-    if (title.isEmpty || title == widget.novel.title) return;
-    await ref.read(novelRepositoryProvider).renameNovel(widget.novel.id, title);
   }
 }
 
@@ -1324,7 +1324,8 @@ TextStyle _dlgStyle({double size = 17, FontWeight? weight, Color? color}) =>
     );
 
 /// iOS 质感文字输入弹窗（建星球/重命名共用，替代 Material AlertDialog）
-Future<String?> _promptText({
+Future<void> _promptText({
+  required Future<void> Function(String) write,
   required BuildContext context,
   required String heading,
   required String hint,
@@ -1333,145 +1334,147 @@ Future<String?> _promptText({
   required Key confirmKey,
   String? initial,
 }) {
-  final controller = TextEditingController(text: initial);
-  final result = showGeneralDialog<String>(
+  return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
     barrierLabel: '关闭',
     barrierColor: Colors.black.withValues(alpha: 0.28),
     transitionDuration: const Duration(milliseconds: 160),
-    pageBuilder: (dialogContext, animation, secondaryAnimation) {
-      final media = MediaQuery.of(dialogContext);
-      final width = math.min(media.size.width - 48, 310.0);
-      final keyboardOpen = media.viewInsets.bottom > 0;
-      final topGap = math.max(media.padding.top + 24, 72.0);
-      final bottomGap = keyboardOpen
-          ? media.viewInsets.bottom + 16
-          : math.max(media.padding.bottom + 24, 24.0);
-      return Material(
-        type: MaterialType.transparency,
-        child: AnimatedPadding(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
-          padding: EdgeInsets.fromLTRB(24, topGap, 24, bottomGap),
-          child: Align(
-            // iPhone Safari 聚焦输入框时会自行滚动画布；键盘态下固定上边距，
-            // 防止弹窗被顶到状态栏下面。无键盘时仍保持近似居中。
-            alignment: keyboardOpen ? Alignment.topCenter : Alignment.center,
-            child: Container(
-              key: const Key('星球名称弹窗卡片'),
-              width: width,
-              decoration: BoxDecoration(
-                color: const Color(0xF8FFFDF8),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.78)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.18),
-                    blurRadius: 24,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 20, 22, 12),
-                    child: Text(
-                      heading,
-                      textAlign: TextAlign.center,
-                      style: _dlgStyle(
-                        size: 20,
-                        weight: FontWeight.w600,
-                        color: const Color(0xFF3D332A),
+    pageBuilder: (dialogContext, animation, secondaryAnimation) => TitleSaveDialog(
+      initial: initial,
+      write: write,
+      builder: (controller, submit, failed) {
+        final media = MediaQuery.of(dialogContext);
+        final width = math.min(media.size.width - 48, 310.0);
+        final keyboardOpen = media.viewInsets.bottom > 0;
+        final topGap = math.max(media.padding.top + 24, 72.0);
+        final bottomGap = keyboardOpen
+            ? media.viewInsets.bottom + 16
+            : math.max(media.padding.bottom + 24, 24.0);
+        return Material(
+          type: MaterialType.transparency,
+          child: AnimatedPadding(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
+            padding: EdgeInsets.fromLTRB(24, topGap, 24, bottomGap),
+            child: Align(
+              // iPhone Safari 聚焦输入框时会自行滚动画布；键盘态下固定上边距，
+              // 防止弹窗被顶到状态栏下面。无键盘时仍保持近似居中。
+              alignment: keyboardOpen ? Alignment.topCenter : Alignment.center,
+              child: Container(
+                key: const Key('星球名称弹窗卡片'),
+                width: width,
+                decoration: BoxDecoration(
+                  color: const Color(0xF8FFFDF8),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.78)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.18),
+                      blurRadius: 24,
+                      offset: const Offset(0, 12),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(22, 20, 22, 12),
+                      child: Text(
+                        heading,
+                        textAlign: TextAlign.center,
+                        style: _dlgStyle(
+                          size: 20,
+                          weight: FontWeight.w600,
+                          color: const Color(0xFF3D332A),
+                        ),
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
-                    child: CupertinoTextField(
-                      key: fieldKey,
-                      controller: controller,
-                      autofocus: true,
-                      placeholder: hint,
-                      // 提示语与输入内容都居中（左对齐时未输入的框显得空落）
-                      textAlign: TextAlign.center,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 13,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+                      child: CupertinoTextField(
+                        key: fieldKey,
+                        controller: controller,
+                        readOnly: submit == null,
+                        autofocus: true,
+                        placeholder: hint,
+                        // 提示语与输入内容都居中（左对齐时未输入的框显得空落）
+                        textAlign: TextAlign.center,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 13,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.92),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFE3D8C7)),
+                        ),
+                        style: _dlgStyle(
+                          size: 16,
+                          color: const Color(0xFF1A1A1A),
+                        ),
+                        placeholderStyle: _dlgStyle(
+                          size: 16,
+                          color: const Color(0x993D332A),
+                        ),
+                        onSubmitted: (_) => submit?.call(),
                       ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.92),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFFE3D8C7)),
-                      ),
-                      style: _dlgStyle(
-                        size: 16,
-                        color: const Color(0xFF1A1A1A),
-                      ),
-                      placeholderStyle: _dlgStyle(
-                        size: 16,
-                        color: const Color(0x993D332A),
-                      ),
-                      onSubmitted: (v) => Navigator.of(dialogContext).pop(v),
                     ),
-                  ),
-                  DecoratedBox(
-                    decoration: const BoxDecoration(
-                      border: Border(top: BorderSide(color: Color(0x1F3D332A))),
-                    ),
-                    child: SizedBox(
-                      height: 54,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: CupertinoButton(
-                              padding: EdgeInsets.zero,
-                              onPressed: () =>
-                                  Navigator.of(dialogContext).pop(),
-                              child: Text(
-                                '取消',
-                                style: _dlgStyle(
-                                  size: 18,
-                                  color: const Color(0xFF8C4A63),
+                    if (failed)
+                      Text('保存失败，内容已保留，请重试', style: _dlgStyle(size: 14)),
+                    DecoratedBox(
+                      decoration: const BoxDecoration(
+                        border: Border(top: BorderSide(color: Color(0x1F3D332A))),
+                      ),
+                      child: SizedBox(
+                        height: 54,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: CupertinoButton(
+                                padding: EdgeInsets.zero,
+                                onPressed: submit == null ? null : () => Navigator.of(dialogContext).maybePop(),
+                                child: Text(
+                                  '取消',
+                                  style: _dlgStyle(
+                                    size: 18,
+                                    color: const Color(0xFF8C4A63),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          const VerticalDivider(
-                            width: 1,
-                            thickness: 1,
-                            color: Color(0x1F3D332A),
-                          ),
-                          Expanded(
-                            child: CupertinoButton(
-                              key: confirmKey,
-                              padding: EdgeInsets.zero,
-                              onPressed: () => Navigator.of(
-                                dialogContext,
-                              ).pop(controller.text),
-                              child: Text(
-                                confirm,
-                                style: _dlgStyle(
-                                  size: 18,
-                                  weight: FontWeight.w600,
-                                  color: const Color(0xFF8C4A63),
+                            const VerticalDivider(
+                              width: 1,
+                              thickness: 1,
+                              color: Color(0x1F3D332A),
+                            ),
+                            Expanded(
+                              child: CupertinoButton(
+                                key: confirmKey,
+                                padding: EdgeInsets.zero,
+                                onPressed: submit,
+                                child: Text(
+                                  confirm,
+                                  style: _dlgStyle(
+                                    size: 18,
+                                    weight: FontWeight.w600,
+                                    color: const Color(0xFF8C4A63),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      );
-    },
+        );
+      },
+    ),
   );
-  return result.whenComplete(controller.dispose);
 }

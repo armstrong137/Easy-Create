@@ -498,6 +498,7 @@ class IllustratedArtAsset {
     this._rootGlow,
     this._overviewGround,
     this._readingGroundY,
+    this._readingBottomInset,
     this._rearCrown,
   );
   final ui.Size canvas;
@@ -516,6 +517,7 @@ class IllustratedArtAsset {
   final ({ui.Offset center, ui.Offset radii, ui.Color color})? _rootGlow;
   final List<num>? _overviewGround;
   final double? _readingGroundY;
+  final double _readingBottomInset;
   final ui.Path? _rearCrown;
   ui.Image? _restComposite;
   final _frameMips = <String, ui.Image>{};
@@ -575,6 +577,7 @@ class IllustratedArtAsset {
     Future<ByteData> Function(String key)? read,
     bool loadReadingDetail = false,
     bool wideReadingDetail = false,
+    double readingBottomInset = 16,
     Map<String, dynamic>? matureLayers,
     ui.Size? readingViewport,
     ui.Rect? cameraBounds,
@@ -923,6 +926,7 @@ class IllustratedArtAsset {
               ),
         overviewGround,
         readingGroundY,
+        readingBottomInset,
         rearCrown,
       );
       if (composite == null) {
@@ -1364,8 +1368,12 @@ class IllustratedArtAsset {
           (single || sizes.containsKey('chapter-a')) &&
           sizes.containsKey('chapter-b')) {
         // 单章先用上排留白，短横屏没有余量时只抬升树体。
+        // 正式竖屏阅读的底部纸带在画布内部，抬高地线但不裁切高位镜头。
+        final groundInset = viewport.width > viewport.height
+            ? 16
+            : _readingBottomInset;
         final overflow =
-            origin.dy + ground * projection - (viewport.height - 16);
+            origin.dy + ground * projection - (viewport.height - groundInset);
         rise = math.min(
           top - (supportStudy && widePair ? studyTop : 64),
           math.max(0.0, single ? overflow.ceilToDouble() : overflow),
@@ -2342,13 +2350,18 @@ class IllustratedArtAsset {
           target.translate(-pivot.dx, -pivot.dy);
           final left = plaque['side'] == 'left';
           final bounds = ui.Rect.fromPoints(xy[0], xy[2]);
+          final radius = (tip - pivot).distance * (left ? .22 : .14);
+          // 出生时仅露出木脉所在的枝段，避免把同列的整条框边提前画出来。
+          final framePatch = byId[plaque['framePatchId']]!;
+          final vein = (framePatch['supportVein'] as List).map(
+            (point) => _points(point as List).single.dy,
+          );
           final branch = ui.Rect.fromLTRB(
             left ? tip.dx : bounds.left,
-            bounds.top,
+            vein.reduce(math.min) - radius,
             left ? bounds.right : tip.dx,
-            bounds.bottom,
+            vein.reduce(math.max) + radius,
           );
-          final radius = (tip - pivot).distance * (left ? .22 : .14);
           target.clipPath(
             ui.Path()
               ..addRect(branch)

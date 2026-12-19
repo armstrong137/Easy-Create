@@ -99,6 +99,7 @@ abstract class DraftEditorState<T extends ConsumerStatefulWidget>
 
   Future<bool> saveDraft() {
     _timer?.cancel();
+    if (_removing) return Future.value(false);
     return _writing ??= _flush().whenComplete(() => _writing = null);
   }
 
@@ -176,7 +177,32 @@ class _CardEditorPageState extends DraftEditorState<CardEditorPage> {
   @override
   Future<void> writeDraft(String text) => ref
       .read(inspirationRepositoryProvider)
-      .updateContent(widget.inspiration.id, text);
+      .updateContent(widget.inspiration.id, text, expectedContent: _saved);
+
+  // 原卡被删除、被其他窗口改写或持续写入失败时，允许保留独立副本。
+  Future<void> _saveCopy() async {
+    if (_leaving || draft.trim().isEmpty) return;
+    _leaving = true;
+    _timer?.cancel();
+    setState(() => _removing = true);
+    try {
+      await _writing;
+      if (!mounted) return;
+      await ref.read(inspirationRepositoryProvider).addInspiration(draft);
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+        Navigator.of(context).pop();
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('另存失败，正文仍保留在这里')));
+      }
+    } finally {
+      _leaving = false;
+      if (mounted) setState(() => _removing = false);
+    }
+  }
 
   Future<void> _removeFromSection() async {
     final source = widget.inspiration.chapterId == null ? '这一节' : '这一章';
@@ -210,7 +236,7 @@ class _CardEditorPageState extends DraftEditorState<CardEditorPage> {
     await leave(
       afterSave: () => ref
           .read(inspirationRepositoryProvider)
-          .removeFromSection(widget.inspiration.id),
+          .removeFromSection(widget.inspiration.id, from: widget.inspiration),
     );
   }
 
@@ -277,7 +303,17 @@ class _CardEditorPageState extends DraftEditorState<CardEditorPage> {
                 ),
               ),
             ),
-            saveWarning,
+            if (_failed)
+              Wrap(
+                alignment: WrapAlignment.center,
+                children: [
+                  saveWarning,
+                  TextButton(
+                    onPressed: _leaving ? null : _saveCopy,
+                    child: const Text('另存到卷轴并返回'),
+                  ),
+                ],
+              ),
             Expanded(
               child: TextField(
                 key: const Key('全文编辑框'),

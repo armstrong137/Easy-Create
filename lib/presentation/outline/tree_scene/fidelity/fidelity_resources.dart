@@ -59,6 +59,7 @@ class FidelityResources {
     final asset = await IllustratedArtAsset.load(
       '$_root/tree_soil.json',
       keepLoading: keepLoading,
+      readingBottomInset: 68,
       loadReadingDetail: true,
       matureLayers: layout['matureReferenceVisibleLayers'],
     );

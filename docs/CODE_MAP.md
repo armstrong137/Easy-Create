@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-19 16:47:14　对应提交：82b8cf4c 之后的工作区状态
+> 生成时间：2026-12-19 17:00:28　对应提交：00bd0885 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     381
-  Nodes:     10,136
-  Edges:     34,085
-  DB Size:   46.40 MB
+  Files:     382
+  Nodes:     10,147
+  Edges:     34,139
+  DB Size:   46.53 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,199
+  function        2,200
   constant        2,105
-  method          2,074
-  import          1,702
+  method          2,076
+  import          1,709
   variable        1,023
   class           590
-  file            372
+  file            373
   enum_member     39
   type_alias      21
   enum            9
   namespace       2
 
 Files by Language:
-  dart            196
+  dart            197
   javascript      128
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (381 files):
+Project Structure (382 files):
 
 |-- .agents
 |   `-- skills
@@ -219,15 +219,15 @@ Project Structure (381 files):
 |   |   |   |   |-- tree_scene.dart (dart, 2 symbols)
 |   |   |   |   `-- tree_standin.dart (dart, 7 symbols)
 |   |   |   |-- label_layout.dart (dart, 2 symbols)
-|   |   |   |-- magic_carpet.dart (dart, 68 symbols)
+|   |   |   |-- magic_carpet.dart (dart, 69 symbols)
 |   |   |   |-- outline_controller.dart (dart, 34 symbols)
 |   |   |   |-- outline_page.dart (dart, 102 symbols)
 |   |   |   `-- scroll_carpet.dart (dart, 38 symbols)
 |   |   |-- section
-|   |   |   |-- card_deck_sheet.dart (dart, 19 symbols)
-|   |   |   |-- card_editor_page.dart (dart, 31 symbols)
+|   |   |   |-- card_deck_sheet.dart (dart, 20 symbols)
+|   |   |   |-- card_editor_page.dart (dart, 32 symbols)
 |   |   |   |-- inspiration_card.dart (dart, 11 symbols)
-|   |   |   `-- section_page.dart (dart, 29 symbols)
+|   |   |   `-- section_page.dart (dart, 30 symbols)
 |   |   |-- settings
 |   |   |   `-- settings_page.dart (dart, 14 symbols)
 |   |   `-- shared
@@ -272,7 +272,7 @@ Project Structure (381 files):
 |   |   |-- repositories_test.dart (dart, 9 symbols)
 |   |   `-- repository_reopen_test.dart (dart, 8 symbols)
 |   |-- presentation
-|   |   |-- editor_save_test.dart (dart, 19 symbols)
+|   |   |-- editor_save_test.dart (dart, 20 symbols)
 |   |   |-- fidelity_delivery_test.dart (dart, 30 symbols)
 |   |   |-- fidelity_loading_test.dart (dart, 4 symbols)
 |   |   |-- home_loading_regression_test.dart (dart, 10 symbols)
@@ -303,6 +303,7 @@ Project Structure (381 files):
 |   |   |-- section_page_test.dart (dart, 24 symbols)
 |   |   |-- starfield_motion_test.dart (dart, 6 symbols)
 |   |   |-- starfield_test.dart (dart, 7 symbols)
+|   |   |-- title_save_dialog_test.dart (dart, 6 symbols)
 |   |   |-- tree_scene_asset_test.dart (dart, 8 symbols)
 |   |   |-- tree_scene_browser_test.dart (dart, 5 symbols)
 |   |   |-- tree_scene_controller_test.dart (dart, 6 symbols)

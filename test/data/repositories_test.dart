@@ -40,6 +40,17 @@ void main() {
     await expectLater(novelRepo.renameSection(id, '新标题'), throwsStateError);
   });
 
+  test('已删除的书与章无法保存标题', () async {
+    final novel = (await novelRepo.createNovel(title: '旧书名'))!;
+    final chapter = await novelRepo.createChapter(novelId: novel.id);
+    await novelRepo.deleteNovel(novel.id);
+    await expectLater(novelRepo.renameNovel(novel.id, '新书名'), throwsStateError);
+    await expectLater(
+      novelRepo.renameChapter(chapter.id, '新章名'),
+      throwsStateError,
+    );
+  });
+
   test('已删除的卡片无法保存正文', () async {
     final card = await inspirationRepo.addInspiration('旧正文');
     await inspirationRepo.deleteForever(card.id);
@@ -47,6 +58,47 @@ void main() {
       inspirationRepo.updateContent(card.id, '新正文'),
       throwsStateError,
     );
+  });
+
+  test('过期拖放不能把已归属章节的灵感重挂到别处', () async {
+    final section = await createSectionChain();
+    final chapter = (await db.select(db.chapters).getSingle()).id;
+    final card = await inspirationRepo.addInspiration('甲稿');
+    await inspirationRepo.assignToChapter(card.id, chapter);
+    await expectLater(
+      inspirationRepo.assignToSection(card.id, section),
+      throwsStateError,
+    );
+    final saved = await db.select(db.inspirations).getSingle();
+    expect(saved.chapterId, chapter);
+    expect(saved.sectionId, isNull);
+  });
+
+  test('旧编辑器不能撤销新归属，也不能覆盖另一份新稿', () async {
+    final section = await createSectionChain();
+    final chapter = (await db.select(db.chapters).getSingle()).id;
+    final card = await inspirationRepo.addInspiration('初稿');
+    await inspirationRepo.assignToSection(card.id, section);
+    final old = await db.select(db.inspirations).getSingle();
+    await inspirationRepo.removeFromSection(card.id, from: old);
+    await inspirationRepo.assignToChapter(card.id, chapter);
+    await inspirationRepo.updateContent(
+      card.id,
+      '另一页新稿',
+      expectedContent: '初稿',
+    );
+    await expectLater(
+      inspirationRepo.removeFromSection(card.id, from: old),
+      throwsStateError,
+    );
+    await expectLater(
+      inspirationRepo.updateContent(card.id, '旧页改稿', expectedContent: '初稿'),
+      throwsStateError,
+    );
+    final saved = await db.select(db.inspirations).getSingle();
+    expect(saved.chapterId, chapter);
+    expect(saved.content, '另一页新稿');
+    expect(await inspirationRepo.watchPool().first, isEmpty);
   });
 
   group('星球纹理循环与数量上限', () {

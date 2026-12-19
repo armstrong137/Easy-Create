@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
 import '../outline/magic_carpet.dart' show magicCarpetKey;
+import '../shared/soft_toast.dart';
 import 'card_deck_sheet.dart';
 import 'card_editor_page.dart';
 import 'inspiration_card.dart';
@@ -91,17 +92,25 @@ class _SectionPageState extends DraftEditorState<SectionPage> {
 
   /// 把一条魔毯灵感挂进本节：排在卡堆最前（成为当前展示卡），并收起魔毯
   Future<void> _acceptFromCarpet(Inspiration inspiration) async {
-    await ref
-        .read(inspirationRepositoryProvider)
-        .assignToSection(inspiration.id, widget.sectionId);
-    magicCarpetKey.currentState?.collapse();
+    try {
+      await ref
+          .read(inspirationRepositoryProvider)
+          .assignToSection(inspiration.id, widget.sectionId);
+      magicCarpetKey.currentState?.collapse();
+    } catch (_) {
+      if (mounted) showSoftToast(context, '挂靠失败，请核对卡片归属后重试');
+    }
   }
 
   Future<void> _returnToCarpet(Inspiration inspiration) async {
     HapticFeedback.mediumImpact();
-    await ref
-        .read(inspirationRepositoryProvider)
-        .removeFromSection(inspiration.id);
+    try {
+      await ref
+          .read(inspirationRepositoryProvider)
+          .removeFromSection(inspiration.id, from: inspiration);
+    } catch (_) {
+      if (mounted) showSoftToast(context, '放回失败，请核对卡片归属后重试');
+    }
   }
 
   @override

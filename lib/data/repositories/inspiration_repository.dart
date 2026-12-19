@@ -95,15 +95,21 @@ class InspirationRepository {
     // 空节首卡取 0；否则比现有最小再小 1（升序时排最前 = 当前展示）
     final newOrder = minOrder == null ? 0 : minOrder - 1;
 
-    await (_db.update(
-      _db.inspirations,
-    )..where((t) => t.id.equals(inspirationId))).write(
-      InspirationsCompanion(
-        sectionId: Value(sectionId),
-        chapterId: const Value(null), // 挂到小节即脱离"直接挂章"
-        cardOrder: Value(newOrder),
-      ),
-    );
+    final moved =
+        await (_db.update(_db.inspirations)..where(
+              (t) =>
+                  t.id.equals(inspirationId) &
+                  t.sectionId.isNull() &
+                  t.chapterId.isNull(),
+            ))
+            .write(
+              InspirationsCompanion(
+                sectionId: Value(sectionId),
+                chapterId: const Value(null), // 挂到小节即脱离"直接挂章"
+                cardOrder: Value(newOrder),
+              ),
+            );
+    if (moved == 0) throw StateError('灵感归属已变化');
   }
 
   /// 拖到某章下：灵感直接挂在章（不属于任何小节），从魔毯消失
@@ -114,31 +120,44 @@ class InspirationRepository {
     final row = await maxOrderQuery.getSingle();
     final maxOrder = row.read(_db.inspirations.cardOrder.max()) ?? -1;
 
-    await (_db.update(
-      _db.inspirations,
-    )..where((t) => t.id.equals(inspirationId))).write(
-      InspirationsCompanion(
-        chapterId: Value(chapterId),
-        sectionId: const Value(null),
-        cardOrder: Value(maxOrder + 1),
-      ),
-    );
+    final moved =
+        await (_db.update(_db.inspirations)..where(
+              (t) =>
+                  t.id.equals(inspirationId) &
+                  t.sectionId.isNull() &
+                  t.chapterId.isNull(),
+            ))
+            .write(
+              InspirationsCompanion(
+                chapterId: Value(chapterId),
+                sectionId: const Value(null),
+                cardOrder: Value(maxOrder + 1),
+              ),
+            );
+    if (moved == 0) throw StateError('灵感归属已变化');
   }
 
   /// 从小节/章删卡：放回魔毯，排到**顶部**
   /// （用户定稿：刚发生改动的放第一，方便马上处理）
-  Future<void> removeFromSection(int inspirationId) {
+  Future<void> removeFromSection(int inspirationId, {Inspiration? from}) {
     return _db.transaction(() async {
       final order = await _poolTopOrder();
-      await (_db.update(
-        _db.inspirations,
-      )..where((t) => t.id.equals(inspirationId))).write(
-        InspirationsCompanion(
-          sectionId: const Value(null),
-          chapterId: const Value(null),
-          cardOrder: Value(order),
-        ),
-      );
+      final moved =
+          await (_db.update(_db.inspirations)..where((t) {
+                final id = t.id.equals(inspirationId);
+                if (from == null) return id;
+                return id &
+                    t.sectionId.equalsNullable(from.sectionId) &
+                    t.chapterId.equalsNullable(from.chapterId);
+              }))
+              .write(
+                InspirationsCompanion(
+                  sectionId: const Value(null),
+                  chapterId: const Value(null),
+                  cardOrder: Value(order),
+                ),
+              );
+      if (moved == 0) throw StateError('灵感归属已变化');
     });
   }
 
@@ -166,11 +185,19 @@ class InspirationRepository {
 
   /// 编辑灵感正文（卡片全文编辑器保存时调用），刷新修改时间；
   /// 若该灵感在魔毯池中，同时跳到池顶部（用户定稿：刚改动的放第一）
-  Future<void> updateContent(int inspirationId, String content) {
+  Future<void> updateContent(
+    int inspirationId,
+    String content, {
+    String? expectedContent,
+  }) {
     return _db.transaction(() async {
       final row = await (_db.select(
         _db.inspirations,
       )..where((t) => t.id.equals(inspirationId))).getSingle();
+      if (row.content == content) return;
+      if (expectedContent != null && row.content != expectedContent) {
+        throw StateError('另一页面已更新正文');
+      }
       final inPool = row.sectionId == null && row.chapterId == null;
       await (_db.update(
         _db.inspirations,

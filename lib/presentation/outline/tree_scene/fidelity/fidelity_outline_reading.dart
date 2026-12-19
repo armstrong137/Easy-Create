@@ -116,8 +116,21 @@ class FidelityOutlineReading extends StatefulWidget {
             : blend == 0 || destination == null
             ? null
             : Offset.lerp(pose.ports['chapter-b'], destination, blend);
-        final growingRoots = asset.usesWideChapters && index >= 0 && index < 10
-            ? young?.ports
+        final growingRoots =
+            asset.usesWideChapters && index >= 0 && index < 10 && young != null
+            ? {
+                ...young.ports,
+                // 幼苗顶部尚无木轴，中龄从下干过渡到两层节枝之间的主干。
+                'chapter-a': Offset.lerp(
+                  young.ports['chapter-b'],
+                  Offset.lerp(
+                    young.ports['section-b'],
+                    young.ports['section-a'],
+                    .42,
+                  ),
+                  ((young.age - .2) / .1).clamp(0.0, 1.0),
+                )!,
+              }
             : null;
         final upper = index > 0 && index < 10
             ? branches!.tree.port(index - 1)

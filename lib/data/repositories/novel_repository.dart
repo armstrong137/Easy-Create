@@ -53,9 +53,13 @@ class NovelRepository {
   }
 
   /// 重命名小说
-  Future<void> renameNovel(int id, String title) => (_db.update(
-    _db.novels,
-  )..where((t) => t.id.equals(id))).write(NovelsCompanion(title: Value(title)));
+  Future<void> renameNovel(int id, String title) async {
+    final updated =
+        await (_db.update(_db.novels)..where((t) => t.id.equals(id))).write(
+          NovelsCompanion(title: Value(title)),
+        );
+    if (updated == 0) throw StateError('作品已删除，无法保存书名');
+  }
 
   /// 删除小说（级联删除其下章与节；节下灵感放回魔毯）
   Future<void> deleteNovel(int id) =>
@@ -76,10 +80,7 @@ class NovelRepository {
   /// **整个"读序号 + 命名 + 插入"在事务内完成**：drift 会串行化并发事务，
   /// 故快速连点建章也各得唯一 sort_order 与标题，不再出现"两个第一章"
   /// （用户反馈的重复章 = 非原子读改插 + 调用方按滞后 outline.length 命名的竞态）。
-  Future<Chapter> createChapter({
-    required int novelId,
-    String? title,
-  }) {
+  Future<Chapter> createChapter({required int novelId, String? title}) {
     return _db.transaction(() async {
       final maxOrder = await _maxSortOrder(
         _db.chapters,
@@ -101,10 +102,13 @@ class NovelRepository {
   }
 
   /// 重命名章
-  Future<void> renameChapter(int id, String title) =>
-      (_db.update(_db.chapters)..where((t) => t.id.equals(id))).write(
-        ChaptersCompanion(title: Value(title)),
-      );
+  Future<void> renameChapter(int id, String title) async {
+    final updated =
+        await (_db.update(_db.chapters)..where((t) => t.id.equals(id))).write(
+          ChaptersCompanion(title: Value(title)),
+        );
+    if (updated == 0) throw StateError('章节已删除，无法保存章名');
+  }
 
   /// 删除章（级联删除其下节；节下灵感放回魔毯）
   Future<void> deleteChapter(int id) =>
@@ -123,10 +127,7 @@ class NovelRepository {
   ///
   /// [title] 省略时按新序号自动命名（第一节 → 第二节 → …）。
   /// 同建章：读序号 + 命名 + 插入在事务内完成，连点也不重复。
-  Future<Section> createSection({
-    required int chapterId,
-    String? title,
-  }) {
+  Future<Section> createSection({required int chapterId, String? title}) {
     return _db.transaction(() async {
       final maxOrder = await _maxSortOrder(
         _db.sections,
@@ -148,8 +149,10 @@ class NovelRepository {
 
   /// 重命名节（小节页顶部可编辑标题）
   Future<void> renameSection(int id, String title) async {
-    final updated = await (_db.update(_db.sections)..where((t) => t.id.equals(id)))
-        .write(SectionsCompanion(title: Value(title)));
+    final updated =
+        await (_db.update(_db.sections)..where((t) => t.id.equals(id))).write(
+          SectionsCompanion(title: Value(title)),
+        );
     if (updated == 0) throw StateError('小节已删除，无法保存标题');
   }
 

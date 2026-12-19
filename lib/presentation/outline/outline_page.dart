@@ -15,6 +15,7 @@ import '../section/section_page.dart';
 import '../section/card_editor_page.dart';
 import '../home/planet_scene/planet_scene.dart' show advanced3DProvider;
 import '../shared/soft_toast.dart';
+import '../shared/title_save_dialog.dart';
 import 'label_layout.dart';
 import 'magic_carpet.dart';
 import 'outline_controller.dart';
@@ -341,14 +342,18 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
       PlacedLabel label,
     ) async {
       final repository = ref.read(inspirationRepositoryProvider);
-      if (label.chapterId != null) {
-        await repository.assignToChapter(inspiration.id, label.chapterId!);
-      } else if (label.sectionId != null) {
-        await repository.assignToSection(inspiration.id, label.sectionId!);
-      } else {
-        return;
+      try {
+        if (label.chapterId != null) {
+          await repository.assignToChapter(inspiration.id, label.chapterId!);
+        } else if (label.sectionId != null) {
+          await repository.assignToSection(inspiration.id, label.sectionId!);
+        } else {
+          return;
+        }
+        magicCarpetKey.currentState?.collapse();
+      } catch (_) {
+        if (mounted) showSoftToast(context, '挂靠失败，请核对卡片归属后重试');
       }
-      magicCarpetKey.currentState?.collapse();
     }
 
     Future<void> acceptInspiration(Inspiration inspiration) async {
@@ -396,10 +401,12 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
         }
       }
 
+      final size = MediaQuery.sizeOf(context);
+      final sideActions = size.width >= 620 && size.aspectRatio > 1.4;
       return CustomPaint(
         painter: FidelityParchment(art.asset, View.of(context).devicePixelRatio),
         child: SafeArea(
-          // 阅读镜头已为页头和下方操作各留 64，不能再缩减两次可用高度。
+          // 保留整张画布，树冠镜头的木干可以一直画到屏幕底端。
           child: Stack(
             children: [
               Positioned.fill(
@@ -458,11 +465,7 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
                                 onAcceptWithDetails: (details) async {
                                   final label = labelOf(key);
                                   if (label == null) return;
-                                  try {
-                                    await assignInspiration(details.data, label);
-                                  } catch (_) {
-                                    if (mounted) showSoftToast(this.context, '挂靠失败，请重试');
-                                  }
+                                  await assignInspiration(details.data, label);
                                 },
                                 builder: (_, _, _) => hit,
                               ),
@@ -474,12 +477,20 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
                   );
                 }),
               ),
-              Positioned(
-                bottom: 12,
-                left: 0,
-                right: 0,
-                child: Center(child: _readingActions(outline)),
-              ),
+              if (sideActions)
+                Positioned(
+                  left: 14,
+                  top: 56,
+                  bottom: 12,
+                  child: Center(child: _readingActions(outline, vertical: true)),
+                )
+              else
+                Positioned(
+                  bottom: 12,
+                  left: 0,
+                  right: 0,
+                  child: Center(child: _readingActions(outline)),
+                ),
             ],
           ),
         ),
@@ -983,7 +994,7 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
   }
 
   // 章、节和镜头切换共用一条浅色纸带，冠层的深色树干不会遮没按钮。
-  Widget _readingActions(List<OutlineChapter> outline) {
+  Widget _readingActions(List<OutlineChapter> outline, {bool vertical = false}) {
     Widget action(String key, String label, VoidCallback? onPressed) =>
         Expanded(
           child: TextButton(
@@ -997,7 +1008,9 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
             child: FittedBox(child: Text(label)),
           ),
         );
-    const rule = VerticalDivider(width: 1, indent: 14, endIndent: 14, color: Color(0x665B3917));
+    final rule = vertical
+        ? const Divider(height: 1, indent: 12, endIndent: 12, color: Color(0x665B3917))
+        : const VerticalDivider(width: 1, indent: 14, endIndent: 14, color: Color(0x665B3917));
     final width = (MediaQuery.sizeOf(context).width - 170).clamp(144.0, 240.0);
     return Material(
       color: const Color(0xFFF9EDD6),
@@ -1005,9 +1018,9 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
       shadowColor: const Color(0x66402009),
       shape: const StadiumBorder(side: BorderSide(color: Color(0x998D693B))),
       child: SizedBox(
-        width: width,
-        height: 48,
-        child: Row(children: [
+        width: vertical ? 52 : width,
+        height: vertical ? 154 : 48,
+        child: Flex(direction: vertical ? Axis.vertical : Axis.horizontal, children: [
           action('新增章节入口', '＋章', _creatingChapter ? null : () => _createChapter(outline)),
           rule,
           action('魔树全景切换', _treeOverview ? '近景' : '全景',
@@ -1046,47 +1059,51 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
 
   /// 重命名弹窗（章/节共用，iOS 质感）
   Future<void> _rename(PlacedLabel label) async {
-    final controller = TextEditingController(text: label.text);
-    final newTitle = await showCupertinoDialog<String>(
+    final repo = ref.read(novelRepositoryProvider);
+    await showCupertinoDialog<void>(
       context: context,
-      builder: (context) => CupertinoAlertDialog(
-        title: Text(
-          label.chapterId != null ? '重命名这一章' : '重命名这一节',
-          style: _dlgStyle(weight: FontWeight.w600),
+      builder: (context) => TitleSaveDialog(
+        initial: label.text,
+        write: (title) => label.chapterId != null
+            ? repo.renameChapter(label.chapterId!, title)
+            : repo.renameSection(label.sectionId!, title),
+        builder: (controller, submit, failed) => CupertinoAlertDialog(
+          title: Text(
+            label.chapterId != null ? '重命名这一章' : '重命名这一节',
+            style: _dlgStyle(weight: FontWeight.w600),
+          ),
+          content: Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CupertinoTextField(
+                  key: const Key('重命名输入框'),
+                  controller: controller,
+                  autofocus: true,
+                  readOnly: submit == null,
+                  style: _dlgStyle(size: 15, color: _ink),
+                  onSubmitted: (_) => submit?.call(),
+                ),
+                if (failed) Text('保存失败，内容已保留，请重试', style: _dlgStyle(size: 14)),
+              ],
+            ),
+          ),
+          actions: [
+            CupertinoDialogAction(
+              onPressed: submit == null ? null : () => Navigator.of(context).maybePop(),
+              child: Text('取消', style: _dlgStyle()),
+            ),
+            CupertinoDialogAction(
+              key: const Key('重命名确认按钮'),
+              isDefaultAction: true,
+              onPressed: submit,
+              child: Text('保存', style: _dlgStyle(weight: FontWeight.w600)),
+            ),
+          ],
         ),
-        content: Padding(
-          padding: const EdgeInsets.only(top: 14),
-          child: CupertinoTextField(
-            key: const Key('重命名输入框'),
-            controller: controller,
-            autofocus: true,
-            style: _dlgStyle(size: 15, color: _ink),
-            onSubmitted: (v) => Navigator.of(context).pop(v),
-          ),
-        ),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text('取消', style: _dlgStyle()),
-          ),
-          CupertinoDialogAction(
-            key: const Key('重命名确认按钮'),
-            isDefaultAction: true,
-            onPressed: () => Navigator.of(context).pop(controller.text),
-            child: Text('保存', style: _dlgStyle(weight: FontWeight.w600)),
-          ),
-        ],
       ),
     );
-
-    final title = newTitle?.trim() ?? '';
-    if (title.isEmpty || title == label.text) return;
-    final repo = ref.read(novelRepositoryProvider);
-    if (label.chapterId != null) {
-      await repo.renameChapter(label.chapterId!, title);
-    } else {
-      await repo.renameSection(label.sectionId!, title);
-    }
   }
 
   /// 删除（带确认；删章级联删节、灵感放回魔毯）
@@ -1257,24 +1274,32 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
           child: Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 104),
-              child: Text(
-                widget.title,
-                key: const Key('大纲页书名'),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontFamily: 'LXGWWenKai',
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: _ink,
-                  // 深色树皮经过标题下方时，细浅轮廓保留字形，不遮住树体。
-                  shadows: [
-                    Shadow(color: _parchment, offset: Offset(-1, -1), blurRadius: 1),
-                    Shadow(color: _parchment, offset: Offset(1, -1), blurRadius: 1),
-                    Shadow(color: _parchment, offset: Offset(-1, 1), blurRadius: 1),
-                    Shadow(color: _parchment, offset: Offset(1, 1), blurRadius: 1),
-                  ],
+              child: DecoratedBox(
+                decoration: const ShapeDecoration(
+                  color: Color(0xEFF9EDD6),
+                  shape: StadiumBorder(),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  child: Text(
+                    widget.title,
+                    key: const Key('大纲页书名'),
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: 'LXGWWenKai',
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: _ink,
+                      shadows: [
+                        Shadow(color: _parchment, offset: Offset(-1, -1), blurRadius: 1),
+                        Shadow(color: _parchment, offset: Offset(1, -1), blurRadius: 1),
+                        Shadow(color: _parchment, offset: Offset(-1, 1), blurRadius: 1),
+                        Shadow(color: _parchment, offset: Offset(1, 1), blurRadius: 1),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),

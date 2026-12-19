@@ -12,22 +12,45 @@ import 'package:novel_app/presentation/section/section_page.dart';
 
 class _Cards extends Fake implements InspirationRepository {
   final writes = <String>[];
+  final bases = <String?>[];
+  final copies = <String>[];
   Completer<void>? delay;
   Completer<void>? removeDelay;
   bool fail = false;
   int? removed;
 
   @override
-  Future<void> updateContent(int inspirationId, String content) async {
+  Future<void> updateContent(
+    int inspirationId,
+    String content, {
+    String? expectedContent,
+  }) async {
+    bases.add(expectedContent);
     writes.add(content);
     await delay?.future;
     if (fail) throw StateError('磁盘已满');
   }
 
   @override
-  Future<void> removeFromSection(int inspirationId) async {
+  Future<void> removeFromSection(int inspirationId, {Inspiration? from}) async {
+    expect(from?.chapterId, 5);
     await removeDelay?.future;
     removed = inspirationId;
+  }
+
+  @override
+  Future<Inspiration> addInspiration(
+    String content, {
+    DateTime? createdAt,
+  }) async {
+    copies.add(content);
+    return Inspiration(
+      id: 20,
+      content: content,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+      cardOrder: 0,
+    );
   }
 }
 
@@ -102,6 +125,7 @@ void main() {
     cards.delay!.complete();
     await tester.pumpAndSettle();
     expect(cards.writes, ['中稿', '终稿']);
+    expect(cards.bases, ['原稿', '中稿']);
     expect(find.text('入口'), findsOneWidget);
   });
 
@@ -136,6 +160,19 @@ void main() {
     await tester.tap(back);
     await tester.pumpAndSettle();
     expect(cards.writes, ['保留我', '继续修改']);
+    expect(find.text('入口'), findsOneWidget);
+  });
+
+  testWidgets('原记录不可写时另存最新稿到卷轴并返回', (tester) async {
+    await open(tester);
+    cards.fail = true;
+    await tester.enterText(editor, '原稿以外的内容');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.enterText(editor, '最终保留的独立版本');
+    await tester.tap(find.text('另存到卷轴并返回'));
+    await tester.pumpAndSettle();
+    expect(cards.copies, ['最终保留的独立版本']);
     expect(find.text('入口'), findsOneWidget);
   });
 

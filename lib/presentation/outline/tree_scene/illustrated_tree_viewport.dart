@@ -63,9 +63,6 @@ class _IllustratedTreeViewportState extends State<IllustratedTreeViewport> {
       final overview = widget.overview;
       final height = math.max(sceneHeight, constraints.maxHeight);
       final width = sceneWidth ?? constraints.maxWidth;
-      final verticalFade = widget.sceneTopInset == 0
-          ? .08
-          : .08 * (height - widget.sceneTopInset) / height;
       final overviewScale = math.min(
         constraints.maxWidth / width,
         constraints.maxHeight / height,
@@ -116,36 +113,7 @@ class _IllustratedTreeViewportState extends State<IllustratedTreeViewport> {
                           constraints.maxWidth / currentScale,
                           constraints.maxHeight / currentScale,
                         ),
-                        child: overview && widget.constrainToFrame
-                            ? ShaderMask(
-                                blendMode: BlendMode.dstIn,
-                                shaderCallback: (bounds) => LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: const [
-                                    Colors.transparent,
-                                    Colors.white,
-                                    Colors.white,
-                                    Colors.transparent,
-                                  ],
-                                  stops: [0, verticalFade, 1 - verticalFade, 1],
-                                ).createShader(bounds),
-                                child: ShaderMask(
-                                  blendMode: BlendMode.dstIn,
-                                  shaderCallback: (bounds) =>
-                                      const LinearGradient(
-                                        colors: [
-                                          Colors.transparent,
-                                          Colors.white,
-                                          Colors.white,
-                                          Colors.transparent,
-                                        ],
-                                        stops: [0, 0.06, 0.94, 1],
-                                      ).createShader(bounds),
-                                  child: scene!,
-                                ),
-                              )
-                            : scene!,
+                        child: scene!,
                       ),
                     ),
                   ),

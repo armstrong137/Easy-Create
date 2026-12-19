@@ -13,6 +13,7 @@ import '../../data/database/app_database.dart';
 import '../../data/providers.dart' show inspirationRepositoryProvider;
 import '../home/home_page.dart' show inspirationPoolProvider;
 import '../section/card_editor_page.dart';
+import '../shared/soft_toast.dart';
 import '../home/planet_scene/planet_scene.dart' show advanced3DProvider;
 import '../shared/quick_capture/quick_capture_layer.dart'
     show captureSheetOpenProvider;
@@ -386,9 +387,13 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
 
   Future<void> _returnToCarpet(Inspiration inspiration) async {
     HapticFeedback.mediumImpact();
-    await ref
-        .read(inspirationRepositoryProvider)
-        .removeFromSection(inspiration.id);
+    try {
+      await ref
+          .read(inspirationRepositoryProvider)
+          .removeFromSection(inspiration.id, from: inspiration);
+    } catch (_) {
+      if (mounted) showSoftToast(context, '放回失败，请核对卡片归属后重试');
+    }
   }
 
   Widget _returnDropTarget(Widget child) {
@@ -562,7 +567,8 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
               width: kCollapsedScrollWidth,
               height: kCollapsedScrollHeight,
               fit: BoxFit.contain,
-              filterQuality: FilterQuality.high,
+              // 折叠态把大幅金饰缩到页眉，用多级过滤避免细纹闪烁。
+              filterQuality: FilterQuality.medium,
             ),
           ),
         );
