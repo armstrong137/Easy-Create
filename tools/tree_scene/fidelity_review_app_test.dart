@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'dart:io';
 import 'dart:typed_data' show Uint32List;
 import 'dart:ui' as ui;
@@ -314,7 +315,40 @@ void main() {
             expect(find.textContaining('第10章 · 第2节'), findsWidgets);
             Navigator.of(tester.element(find.byType(SectionPage))).pop();
             await tester.pumpAndSettle();
+            // 固定框侧接点，只比较木轴一端的实绘覆盖，排除选中光色变化。
+            Future<List<int>> branchMask() async {
+              final probe = tester.widget<FidelityReadingProbe>(
+                find.byType(FidelityReadingProbe),
+              );
+              final rec = PictureRecorder();
+              probe.drawBranches!(
+                Canvas(rec),
+                const {
+                  'chapter-a': Offset(960, 780),
+                  'chapter-b': Offset(800, 900),
+                },
+                const {'chapter-b': 0},
+                1,
+              );
+              final pic = rec.endRecording();
+              final mask = await tester.runAsync(() async {
+                final image = await pic.toImage(1088, 1446);
+                final bytes = (await image.toByteData())!.buffer.asUint8List();
+                image.dispose();
+                return [
+                  for (int i = 3; i < bytes.length; i += 4)
+                    if (bytes[i] > 127) i,
+                ];
+              });
+              pic.dispose();
+              expect(mask, isNotEmpty);
+              return mask!;
+            }
+
+            final beforeTurn = await branchMask();
             await tester.dragFrom(const Offset(80, 420), const Offset(0, 110));
+            await tester.pump();
+            expect(listEquals(await branchMask(), beforeTurn), isTrue);
             await tester.pumpAndSettle();
             expect(current().titles['chapter-b'], '第9章');
             await tester.dragFrom(const Offset(80, 420), const Offset(0, -110));
