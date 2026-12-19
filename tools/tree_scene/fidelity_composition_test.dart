@@ -647,13 +647,41 @@ void main() {
             final top = (frame.top * 3).round();
             final bottom = (frame.bottom * 3).round();
             final split = top + ((bottom - top) * .7).round();
-            bool solid(int y) =>
-                rgba.getUint8((y * im.width + x) * 4 + 3) > 128;
-            var run = 0, thickness = 0;
-            for (var y = split; y < bottom; y++) {
-              run = solid(y) ? run + 1 : 0;
-              if (run > thickness) thickness = run;
+            bool solid(int y, [int? column]) =>
+                rgba.getUint8((y * im.width + (column ?? x)) * 4 + 3) > 128;
+            // 宽屏托枝斜向上接入主干，只跟随和前一列相连的实体。
+            var previous = List<bool>.generate(bottom, (y) => y >= split);
+            int thicknessAt(int column) {
+              final next = List<bool>.filled(bottom, false);
+              var run = 0, longest = 0;
+              var connected = false;
+              for (var y = top; y <= bottom; y++) {
+                if (y < bottom && solid(y, column)) {
+                  run++;
+                  connected |= previous[y];
+                  continue;
+                }
+                // 分叉时保留所有达标的路径，不能只追踪最宽的旁枝。
+                if (connected && run >= 24) {
+                  next.fillRange(y - run, y, true);
+                  if (run > longest) longest = run;
+                }
+                run = 0;
+                connected = false;
+              }
+              previous = next;
+              return longest;
             }
+
+            // 从框内 20 逻辑像素扫至画面中轴，防止单条测线漏掉细颈。
+            var minimum = bottom - top, thickness = 0;
+            for (var column = x - 72; column < im.width ~/ 2; column++) {
+              final width = thicknessAt(column);
+              if (column == x) thickness = width;
+              if (width < minimum) minimum = width;
+            }
+            rows['$size-upper-min-px'] = minimum;
+            expect(minimum, greaterThanOrEqualTo(24), reason: '$size 上章接枝细颈');
             expect(thickness, greaterThanOrEqualTo(21), reason: '$size 上章托枝过细');
             rows['$size-upper-support-px'] = thickness;
             expect(

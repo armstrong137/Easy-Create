@@ -1719,7 +1719,12 @@ class IllustratedArtAsset {
           'section-b' when usesWideChapters && vein.length > 3 => 3,
           _ => usesWideChapters ? 2 : 1,
         };
-        final inner = _points(vein[index] as List).single;
+        var inner = _points(vein[index] as List).single;
+        // 手机双章向右让出托枝空间时，沿框底深入木纹；宽屏保留原接点。
+        if (id == 'chapter-a' && usesWideChapters && slide > 0) {
+          final inset = inner.dx - _points(vein[1] as List).single.dx;
+          inner = inner.translate(-inset * (slide / 28).clamp(0.0, 1.0), 0);
+        }
         final joint = port + (inner - seat.pivot) * seat.scale;
         return id == 'section-b' && slide > 0
             ? joint.translate(slide / readingProjection!, 0)
