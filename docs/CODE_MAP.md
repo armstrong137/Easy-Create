@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-19 17:58:10　对应提交：1be2f4e2 之后的工作区状态
+> 生成时间：2026-12-19 18:04:02　对应提交：91a25ad6 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     384
-  Nodes:     10,172
-  Edges:     34,583
-  DB Size:   46.89 MB
+  Files:     385
+  Nodes:     10,180
+  Edges:     34,613
+  DB Size:   46.93 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,203
+  function        2,207
   constant        2,108
   method          2,082
-  import          1,719
+  import          1,722
   variable        1,023
   class           591
-  file            375
+  file            376
   enum_member     39
   type_alias      21
   enum            9
   namespace       2
 
 Files by Language:
-  dart            198
+  dart            199
   javascript      129
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (384 files):
+Project Structure (385 files):
 
 |-- .agents
 |   `-- skills
@@ -195,7 +195,7 @@ Project Structure (384 files):
 |   |   |   |   |   |-- fidelity_resources.dart (dart, 21 symbols)
 |   |   |   |   |   |-- fidelity_sapling.dart (dart, 22 symbols)
 |   |   |   |   |   `-- fidelity_twigs.dart (dart, 21 symbols)
-|   |   |   |   |-- illustrated_art_asset.dart (dart, 85 symbols)
+|   |   |   |   |-- illustrated_art_asset.dart (dart, 86 symbols)
 |   |   |   |   |-- illustrated_art_tree.dart (dart, 37 symbols)
 |   |   |   |   |-- illustrated_tree_camera_layout.dart (dart, 15 symbols)
 |   |   |   |   |-- illustrated_tree_growth.dart (dart, 7 symbols)
@@ -275,6 +275,7 @@ Project Structure (384 files):
 |   |-- presentation
 |   |   |-- editor_save_test.dart (dart, 20 symbols)
 |   |   |-- fidelity_delivery_test.dart (dart, 32 symbols)
+|   |   |-- fidelity_frame_birth_test.dart (dart, 9 symbols)
 |   |   |-- fidelity_loading_test.dart (dart, 4 symbols)
 |   |   |-- home_loading_regression_test.dart (dart, 10 symbols)
 |   |   |-- home_page_test.dart (dart, 21 symbols)

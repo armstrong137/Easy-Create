@@ -76,6 +76,28 @@ typedef _ReadingPlacement = ({
   ui.Offset? joint,
 });
 
+// 纸面与木框从接枝侧沿同一条斜线展开。临近框顶时收窄过渡，完成帧直接用原图。
+({ui.Offset start, double slope, double depth})? _openingEdge(
+  ui.Rect? reveal,
+  Map? plaque,
+) {
+  if (reveal == null || reveal.isEmpty || plaque?['readingBounds'] == null) {
+    return null;
+  }
+  final top = (plaque!['readingBounds'][1] as num).toDouble();
+  final depth = math.min(
+    math.min(reveal.height * .3, reveal.width * .12),
+    reveal.top - top,
+  );
+  if (depth <= 0) return null;
+  final left = plaque['side'] == 'left';
+  return (
+    start: left ? reveal.topRight : reveal.topLeft,
+    slope: (left ? depth : -depth) / reveal.width,
+    depth: depth,
+  );
+}
+
 enum FidelityReadingView { lowerPair, upperChapter, upperSection }
 
 const _allTitles = {
@@ -1323,13 +1345,23 @@ class IllustratedArtAsset {
           (item) => item['id'] == plaque['paperPatchId'],
         );
         final points = _points(patch['restXY'] as List);
-        // 纸窗是逐行取样的直角轮廓。水平裁线只截断竖边，避免数千段路径求交失败。
+        // 纸窗按行取样，命中上界与当帧展开方向一致。
+        final edge = usesWideChapters ? _openingEdge(reveal, plaque) : null;
         if (reveal == null || reveal.top < paper.bottom) {
           final visible = <ui.Offset>[];
           for (final point in points) {
             final local = reveal == null
                 ? point
-                : ui.Offset(point.dx, math.max(point.dy, reveal.top));
+                : ui.Offset(
+                    point.dx,
+                    math.max(
+                      point.dy,
+                      edge == null
+                          ? reveal.top
+                          : reveal.top +
+                                (edge.start.dx - point.dx) * edge.slope,
+                    ),
+                  );
             visible.add(
               origin +
                   (pivot + (local - pivot) * scale) * projection +
@@ -2347,6 +2379,7 @@ class IllustratedArtAsset {
             : ui.FilterQuality.high,
       );
       target.save();
+      ui.Path? exposedBranch;
       if (placement != null && patch['outsidePaperPatchId'] == null) {
         final pivot = placement.pivot;
         final moved = pivot + placement.shift;
@@ -2369,11 +2402,11 @@ class IllustratedArtAsset {
             left ? bounds.right : tip.dx,
             vein.reduce(math.max) + radius,
           );
+          exposedBranch = ui.Path()
+            ..addRect(branch)
+            ..addOval(ui.Rect.fromCircle(center: tip, radius: radius));
           target.clipPath(
-            ui.Path()
-              ..addRect(branch)
-              ..addOval(ui.Rect.fromCircle(center: tip, radius: radius))
-              ..addRect(placement.reveal!),
+            ui.Path.from(exposedBranch)..addRect(placement.reveal!),
           );
         } else {
           target.scale(placement.scale);
@@ -2428,9 +2461,15 @@ class IllustratedArtAsset {
         target.clipPath(outside);
       }
       final fade = patch['supportFade'] as List?;
+      final edge =
+          usesWideChapters && (fade != null || patch['pageId'] == 'paper')
+          ? _openingEdge(placement?.reveal, plaques[owner])
+          : null;
       if (fade != null) {
         // 单独合成章框，避免末端遮罩擦除下方的树皮和纸面。
         target.saveLayer(ui.Rect.fromPoints(xy[0], xy[2]), ui.Paint());
+      } else if (edge != null) {
+        target.saveLayer(placement!.reveal!, ui.Paint());
       }
       final paperSurface =
           placement != null && patch['pageId'] == 'paper' && usesWideChapters;
@@ -2603,8 +2642,35 @@ class IllustratedArtAsset {
           );
           seam.dispose();
         }
+      }
+      if (edge != null) {
+        // 已经伸到位的原生木枝保持实体，渐变只作用在新长出的框和纸上。
+        target.save();
+        if (exposedBranch != null &&
+            edge.start.dy + 2 * edge.depth >= exposedBranch.getBounds().top) {
+          // 外框用整页边界，避免在同一条展开线上重复抗锯齿，残留孤立横线。
+          target.clipPath(
+            ui.Path.combine(
+              ui.PathOperation.difference,
+              ui.Path()..addRect(ui.Rect.fromPoints(xy[0], xy[2])),
+              exposedBranch,
+            ),
+          );
+        }
+        final mask = ui.Gradient.linear(
+          edge.start,
+          edge.start + ui.Offset(edge.slope, 1) * edge.depth,
+          const [ui.Color(0x00ffffff), ui.Color(0xffffffff)],
+        );
+        target.drawPaint(
+          ui.Paint()
+            ..shader = mask
+            ..blendMode = ui.BlendMode.dstIn,
+        );
+        mask.dispose();
         target.restore();
       }
+      if (fade != null || edge != null) target.restore();
       mesh.dispose();
       shader.dispose();
       if (plaque != null) {
