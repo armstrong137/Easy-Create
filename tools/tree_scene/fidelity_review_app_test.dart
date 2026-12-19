@@ -533,9 +533,25 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('全景'));
     if (filmExport) {
+      var previous = 0.0;
       for (var i = 0; i <= 10; i++) {
         await tester.pump(Duration(milliseconds: i == 0 ? 0 : 32));
         final live = current();
+        expect(live.overview, inInclusiveRange(previous, 1.0));
+        previous = live.overview;
+        // 同帧保留完整界面，检查实际镜头、纸窗与操作区，另存纯树层对照。
+        await tester.runAsync(() async {
+          final boundary =
+              screen.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
+          final image = await boundary.toImage(pixelRatio: 2);
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          image.dispose();
+          final name = i.toString().padLeft(3, '0');
+          await File(
+            '$output/film/screen-$name.png',
+          ).writeAsBytes(bytes!.buffer.asUint8List());
+        });
         final rec = PictureRecorder();
         live.asset.drawReading(
           Canvas(rec)
