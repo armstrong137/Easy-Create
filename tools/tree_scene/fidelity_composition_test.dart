@@ -444,6 +444,61 @@ void main() {
       }
     }
     if (drawOpen != null) {
+      // 同一株树的疏枝不能在双章移镜时沿木干滑动或改变大小。
+      for (final size in const [
+        Size(360, 800),
+        Size(430, 839),
+        Size(430, 932),
+        Size(900, 1280),
+      ]) {
+        const titles = {
+          'chapter-a': '上章',
+          'chapter-b': '下章',
+          'section-a': '上节',
+          'section-b': '下节',
+        };
+        Offset pose(int i) => art.readingOrigin(
+          size,
+          canopy.port(i),
+          titles.keys,
+          supportStudy: true,
+        );
+        Rect? reference;
+        var start = pose(9);
+        for (final (to, fraction) in [
+          (9, 1.0),
+          (8, .45),
+          (9, 1.0),
+          for (var i = 8; i >= 1; i--) (i, 1.0),
+          for (var i = 2; i <= 9; i++) (i, 1.0),
+        ]) {
+          final end = Offset.lerp(start, pose(to), fraction)!;
+          for (final t in [0.0, .5, 1.0]) {
+            final rec = PictureRecorder();
+            Rect? space;
+            art.drawReading(
+              Canvas(rec),
+              size,
+              supportStudy: true,
+              titles: titles,
+              chapterPort: canopy.port(to),
+              treeOrigin: Offset.lerp(start, end, t),
+              drawBranches: (_, _, _) {},
+              matureCloseup: (_, area) => space = area,
+            );
+            rec.endRecording().dispose();
+            expect(space, isNotNull);
+            reference ??= space!;
+            expect(
+              space!.top,
+              closeTo(reference.top, .001),
+              reason: '$size $to $t',
+            );
+            expect(space!.height, closeTo(reference.height, .001));
+          }
+          start = end;
+        }
+      }
       final film = PictureRecorder();
       final panels = Canvas(film)
         ..drawColor(const Color(0xfff5ead0), BlendMode.src);

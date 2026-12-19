@@ -1340,6 +1340,7 @@ class IllustratedArtAsset {
     final focus =
         chapterPort ??
         (usesWideChapters && seat != null ? seat.pivot + seat.shift : null);
+    final studyTop = math.max(64.0, viewport.height * .16);
     var trunkShift = 0.0;
     if (focus != null && sizes.isNotEmpty) {
       final top = solo
@@ -1362,10 +1363,7 @@ class IllustratedArtAsset {
         final overflow =
             origin.dy + ground * projection - (viewport.height - 16);
         rise = math.min(
-          top -
-              (supportStudy && widePair
-                  ? math.max(64.0, viewport.height * .16)
-                  : 64),
+          top - (supportStudy && widePair ? studyTop : 64),
           math.max(0.0, single ? overflow.ceilToDouble() : overflow),
         );
         final growth = solo ? 0.0 : growthProgress['chapter-b'] ?? 1.0;
@@ -1533,12 +1531,14 @@ class IllustratedArtAsset {
       );
       if (!placements.containsKey('chapter-a')) fixedRoot = chapterPort;
     }
-    // 缩放前反投影上章框的留白，疏枝与树体共用后续的全景变换。
-    final upper = sizes['chapter-a']?.frame;
-    final space = supportStudy && upper != null && upper.top > 64
-        ? ui.Rect.fromPoints(
-            (ui.Offset(upper.left, 64) - origin) / projection,
-            (upper.topRight - origin) / projection,
+    // 以地线对齐的双章取景为基准，翻章只移动镜头，不让疏枝跟随纸窗滑动。
+    final ground = _readingGroundY;
+    final space = supportStudy && widePair && ground != null && studyTop > 64
+        ? ui.Rect.fromLTWH(
+            0,
+            ground - (viewport.height - 16 - 64) / projection,
+            canvas.width,
+            (studyTop - 64) / projection,
           )
         : null;
     target.save();
