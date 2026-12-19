@@ -1116,6 +1116,8 @@ class IllustratedArtAsset {
     ui.Offset? cameraPort,
     ui.Offset? treeOrigin,
     Map<String, ui.Offset> previousCenters = const {},
+    ({ui.Rect frame, String title})? previousUpper,
+    void Function(ui.Rect, String)? onUpper,
     double turn = 1,
     void Function(ui.Offset)? onLayout,
     double overview = 0,
@@ -1510,6 +1512,7 @@ class IllustratedArtAsset {
     // 共用纸窗按屏幕坐标移动。接枝、绘制和落指轮廓共享同一偏移。
     for (final entry in previousCenters.entries) {
       final id = entry.key;
+      if (id == 'chapter-a') continue;
       final box = sizes[id];
       final seat = placements[id];
       if (box == null || seat == null) continue;
@@ -1556,6 +1559,66 @@ class IllustratedArtAsset {
         ),
       );
       if (!placements.containsKey('chapter-a')) fixedRoot = chapterPort;
+    }
+    // 跨冠时上章朝右侧冠叶收拢。退场只保留绘制数据，不恢复旧章节的命中和接枝。
+    const upperId = 'chapter-a';
+    final upper = sizes[upperId];
+    _ReadingPlacement? leaving;
+    if (turn < 1 &&
+        manifest != null &&
+        (upper != null || previousUpper != null)) {
+      final end = upper?.frame;
+      final start = previousUpper?.frame;
+      final frame = ui.Rect.lerp(
+        start ?? (end!.centerRight & ui.Size.zero),
+        end ?? (start!.centerRight & ui.Size.zero),
+        turn,
+      )!;
+      final native = manifest.frameBounds[upperId]!;
+      final pivot = manifest.placements[upperId]!.pivot;
+      final scale = frame.width / (native.width * projection);
+      final seat = (
+        pivot: pivot,
+        shift:
+            (frame.topLeft - origin) / projection -
+            pivot -
+            (native.topLeft - pivot) * scale,
+        scale: scale,
+        support: 1.0,
+        reveal: null,
+        joint: null,
+      );
+      if (upper == null) {
+        if (!frame.isEmpty) leaving = seat;
+        visibleTitles[upperId] = previousUpper!.title;
+      } else if (frame.isEmpty) {
+        sizes.remove(upperId);
+        placements.remove(upperId);
+        paperPaths?.remove(upperId);
+      } else {
+        placements[upperId] = seat;
+        final ratio = frame.width / upper.frame.width;
+        final offset = frame.topLeft - upper.frame.topLeft * ratio;
+        sizes[upperId] = (
+          frame: frame,
+          paper:
+              (upper.paper.topLeft * ratio + offset) &
+              (upper.paper.size * ratio),
+          fontSize: upper.fontSize * ratio,
+        );
+        if (paperPaths?[upperId] case final path?) {
+          paperPaths![upperId] = path.transform(
+            (Matrix4.identity()
+                  ..setEntry(0, 0, ratio)
+                  ..setEntry(1, 1, ratio)
+                  ..setTranslationRaw(offset.dx, offset.dy, 0))
+                .storage,
+          );
+        }
+      }
+      onUpper?.call(frame, visibleTitles[upperId]!);
+    } else if (upper != null) {
+      onUpper?.call(upper.frame, visibleTitles[upperId]!);
     }
     // 以地线对齐的双章取景为基准，翻章只移动镜头，不让疏枝跟随纸窗滑动。
     final ground = _readingGroundY;
@@ -1621,6 +1684,8 @@ class IllustratedArtAsset {
       activePlaques: activePlaques,
       showSupportGlow: showSupportGlow,
       reading: placements,
+      leaving: leaving,
+      upperTextScale: turn < 1 ? manifest?.placements[upperId]?.scale : null,
       drawCurrentTree: drawCurrentTree,
       devicePixelRatio: devicePixelRatio,
       drawBranches: solo && drawBranches != null
@@ -1702,6 +1767,8 @@ class IllustratedArtAsset {
     required Map<String, String> titles,
     Set<String> activePlaques = const {},
     bool showSupportGlow = false,
+    _ReadingPlacement? leaving,
+    double? upperTextScale,
     Map<String, _ReadingPlacement>? reading,
     CurrentReadingTree? drawCurrentTree,
     double devicePixelRatio = 1,
@@ -2071,7 +2138,8 @@ class IllustratedArtAsset {
         branchPicture.dispose();
         branchPicture = null;
       }
-      final placement = reading?[owner];
+      final placement =
+          reading?[owner] ?? (owner == 'chapter-a' ? leaving : null);
       if (reading != null && owner != null && placement == null) continue;
       if (!includePlaques && owner != null) continue;
       if (placement?.support == 0) continue;
@@ -2584,7 +2652,9 @@ class IllustratedArtAsset {
                 ? null
                 : _readingFontSize(plaque) /
                       readingProjection /
-                      placement.scale,
+                      (owner == 'chapter-a'
+                          ? upperTextScale ?? placement.scale
+                          : placement.scale),
           );
         }
       }

@@ -362,6 +362,7 @@ class _ReadingSurfaceState extends State<IllustratedReadingSurface>
   )..addListener(() => setState(() {}));
   late _ReadingPainter painter;
   Map<String, Offset> from = const {};
+  ({Rect frame, String title})? previousUpper;
 
   @override
   void didUpdateWidget(IllustratedReadingSurface oldWidget) {
@@ -377,6 +378,7 @@ class _ReadingSurfaceState extends State<IllustratedReadingSurface>
         widget.titles.containsKey('chapter-a')) {
       // 折返取最近实绘位置，不能取尚未到达的目标章框。
       from = painter.centers;
+      previousUpper = painter.upper;
       turn.forward(from: 0);
     }
   }
@@ -395,6 +397,7 @@ class _ReadingSurfaceState extends State<IllustratedReadingSurface>
       View.of(context).devicePixelRatio,
       context.dependOnInheritedWidgetOfExactType<ReadingArtComparison>(),
       turn.isCompleted ? const {} : from,
+      turn.isCompleted ? null : previousUpper,
       Curves.easeInOut.transform(turn.value),
     );
     // 单击要等双击判定结束，必须保留落指那一帧的纸窗归属。
@@ -428,9 +431,12 @@ class _ReadingPainter extends CustomPainter {
     this.devicePixelRatio,
     this.comparison,
     this.from,
+    this.previousUpper,
     this.turn,
   );
   final Map<String, Offset> from;
+  final ({Rect frame, String title})? previousUpper;
+  ({Rect frame, String title})? upper;
   final double turn;
   Map<String, Offset> centers = const {};
   final ReadingArtComparison? comparison;
@@ -469,6 +475,8 @@ class _ReadingPainter extends CustomPainter {
       cameraPort: surface.cameraPort,
       treeOrigin: surface.treeOrigin,
       previousCenters: from,
+      previousUpper: previousUpper,
+      onUpper: (frame, title) => upper = (frame: frame, title: title),
       turn: turn,
       overview: surface.overview,
       drawBranches: surface.drawBranches,

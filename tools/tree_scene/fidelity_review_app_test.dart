@@ -199,12 +199,29 @@ void main() {
             }
 
             final initial = centers();
+            final upper = current().asset.drawReading(
+              null,
+              size,
+              chapterPort: current().chapterPort,
+              titles: current().titles,
+              onlyAssigned: true,
+              drawBranches: current().drawBranches,
+            )['chapter-a']!;
             late Map<String, Offset> crown;
             final start = current().treeOrigin!;
             var n = 0;
             Future<void> frame(int ms) async {
               await tester.pump(Duration(milliseconds: ms));
-              if (mode == 'crown' && n > 0) {
+              if (dy < 0 && n == 0) {
+                final paint = tester.widget<CustomPaint>(
+                  find.descendant(
+                    of: surface,
+                    matching: find.byType(CustomPaint),
+                  ),
+                );
+                expect(paint.painter!.hitTest(upper.paper.center), isTrue);
+              }
+              if (dy < 0 && n > 0) {
                 if (n == 1) crown = centers();
                 final paint = tester.widget<CustomPaint>(
                   find.descendant(
@@ -212,10 +229,48 @@ void main() {
                     matching: find.byType(CustomPaint),
                   ),
                 );
-                final t = n <= 4
-                    ? Curves.easeInOut.transform((n - 1) * 48 / 320)
-                    : Curves.easeInOut.transform(144 / 320) *
-                          (1 - Curves.easeInOut.transform((n - 5) / 5));
+                final full = mode == 'full';
+                final steps = full ? 5 : 3;
+                final duration = full ? 64 : 48;
+                final t = n <= steps + 1
+                    ? Curves.easeInOut.transform((n - 1) * duration / 320)
+                    : Curves.easeInOut.transform(steps * duration / 320) *
+                          (1 - Curves.easeInOut.transform((n - steps - 2) / 5));
+                if (n <= steps + 1 || (full && n == steps + 2)) {
+                  expect(
+                    paint.painter!.hitTest(upper.paper.center),
+                    isFalse,
+                    reason: '退场上章不可再点击',
+                  );
+                }
+                if (n > steps + 1 && t < 1) {
+                  final paper = Offset.lerp(
+                    upper.paper.center,
+                    upper.frame.centerRight,
+                    t,
+                  )!;
+                  expect(
+                    paint.painter!.hitTest(paper),
+                    isTrue,
+                    reason: '返程上章第$n帧',
+                  );
+                  final bottom = Offset.lerp(
+                    upper.frame.bottomRight,
+                    upper.frame.centerRight,
+                    t,
+                  )!;
+                  expect(
+                    bottom.dy,
+                    lessThan(
+                      Offset.lerp(
+                            initial['chapter-b'],
+                            crown['chapter-b'],
+                            t,
+                          )!.dy -
+                          upper.frame.height / 2,
+                    ),
+                  );
+                }
                 for (final id in initial.keys) {
                   final point = Offset.lerp(initial[id], crown[id], t)!;
                   expect(
@@ -246,8 +301,8 @@ void main() {
             await frame(0);
             expect(current().titles['chapter-b'], dy > 0 ? '第9章' : '第11章');
             expect((current().treeOrigin! - start).distance, lessThan(.01));
-            for (var i = 0; i < 3; i++) {
-              await frame(48);
+            for (var i = 0; i < (mode == 'full' ? 5 : 3); i++) {
+              await frame(mode == 'full' ? 64 : 48);
             }
             final mid = current().treeOrigin!;
             expect((mid - start).distance, greaterThan(1));
@@ -286,6 +341,7 @@ void main() {
           }
           await reverseTurn('wide', 110);
           await reverseTurn('crown', -110);
+          await reverseTurn('full', -110);
           final woodBefore = woodLoads, shadowBefore = shadowLoads;
           final master = await switchTo('高清', '母稿');
           expect(shadowLoads, shadowBefore + 1);
