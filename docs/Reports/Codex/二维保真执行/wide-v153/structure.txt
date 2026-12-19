@@ -1,0 +1,6 @@
+360-3x-near-shared 25 19  False
+360-3x-near-transparent-shared 25 19 0 False
+430-3x-near-shared 29 19  False
+430-3x-near-transparent-shared 29 19 0 False
+900-3x-near-shared 37 13  False
+900-3x-near-transparent-shared 38 14 0 False

@@ -664,3 +664,14 @@ export function guideBridge(base, donor, tile, [left,top,w,h]) {
     for (let c=0;c<3;c++) tile.data[p+c]=Math.max(0,Math.min(255,Math.round(tile.data[p+c]+delta)));
   }
 }
+
+// 三者逐通道取中值。两张供图不一致时不引入单稿独有的亮斑或深沟。
+export function sharedBridge(tile, first, second) {
+  for (let i=0; i<tile.data.length; i+=4) {
+    if (!tile.data[i+3]) continue;
+    for (let j=i; j<i+3; j++) {
+      const a=first.data[j], b=second.data[j];
+      tile.data[j]=Math.max(Math.min(a,b),Math.min(Math.max(a,b),tile.data[j]));
+    }
+  }
+}

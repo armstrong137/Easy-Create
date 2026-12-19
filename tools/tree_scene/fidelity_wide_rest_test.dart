@@ -225,8 +225,12 @@ void main() {
     }
     final variants = <String, IllustratedArtAsset>{};
     const bridgeStudy = bool.fromEnvironment('TREE_BRIDGE_STUDY');
-    if (bridgeStudy) {
-      for (final mode in ['registered', 'redrawn', 'guided']) {
+    const boundary = bool.fromEnvironment('TREE_BRIDGE_BOUNDARY');
+    if (bridgeStudy || boundary) {
+      for (final mode
+          in bridgeStudy
+              ? ['registered', 'redrawn', 'guided', 'shared']
+              : ['guided']) {
         final asset = await IllustratedArtAsset.load(
           '$root/tree_soil.json',
           loadReadingDetail: true,
@@ -302,7 +306,8 @@ void main() {
       Canvas c, [
       FilterQuality? quality,
       bool control = false,
-      bool omitBridge = false,
+      Image? omit,
+      Image? replacement,
     ]) {
       // 静态直绘只对照两个稳定区间。过渡区另以同投影原始采样核对透明轮廓。
       final density = c.getTransform()[0];
@@ -315,8 +320,9 @@ void main() {
         Offset.zero,
         Paint()..filterQuality = FilterQuality.high,
       );
-      for (final (image, rect) in control ? controls : tiles) {
-        if (omitBridge && identical(image, bridge)) continue;
+      for (final (page, rect) in control ? controls : tiles) {
+        if (identical(page, omit)) continue;
+        final image = identical(page, bridge) ? replacement ?? page : page;
         c.drawImageRect(
           image,
           Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
@@ -444,7 +450,12 @@ void main() {
       Float64List? camera;
       final windows = <String, Rect>{};
       late Map<String, Offset> joints;
-      Future<Uint32List> render(String mode, {bool save = true}) async {
+      Future<Uint32List> render(
+        String mode, {
+        bool save = true,
+        Image? omit,
+        Image? replacement,
+      }) async {
         final rec = PictureRecorder();
         final c = Canvas(rec);
         if (mode == 'runtime-detail') {
@@ -478,10 +489,16 @@ void main() {
                 ports: const <String, Offset>{},
                 draw: (Canvas c) => drawSource(c, null, true),
               ),
+              'boundary' => (
+                age: 1.0,
+                ports: const <String, Offset>{},
+                draw: (Canvas c) =>
+                    drawSource(c, null, false, omit, replacement),
+              ),
               'without-bridge' => (
                 age: 1.0,
                 ports: const <String, Offset>{},
-                draw: (Canvas c) => drawSource(c, null, false, true),
+                draw: (Canvas c) => drawSource(c, null, false, bridge),
               ),
               'direct' || 'transparent-direct' => (
                 age: 1.0,
@@ -736,10 +753,94 @@ void main() {
       }
       // 第十章四牌使用相同挂点、托枝和纸窗，只有树体改由原页直绘。
       if (zoom == 0 && dpr == 3) {
+        if (boundary) {
+          final codec = await instantiateImageCodec(
+            await File('build/qa/bridge-study/guided.png').readAsBytes(),
+          );
+          final guided = (await codec.getNextFrame()).image;
+          codec.dispose();
+          addTearDown(guided.dispose);
+          final full = await render(
+            'boundary',
+            save: false,
+            replacement: guided,
+          );
+          final live = await render('guided', save: false);
+          expect(listEquals(full, live), isTrue, reason: '$key 独立拼绘与高清实绘不一致');
+          final off = await render('base', save: false);
+          final m = camera!;
+          final summary = <String, Object>{};
+          int error(int a, int b) {
+            var peak = 0;
+            for (final shift in [0, 8, 16]) {
+              final d = (((a >> shift) & 255) - ((b >> shift) & 255)).abs();
+              if (d > peak) peak = d;
+            }
+            return peak;
+          }
+
+          // 逐页撤除，区分矩形重叠和真正改变屏幕的覆盖。
+          for (final id in [
+            'reading-trunk-detail',
+            'mature-lower-trunk-detail',
+            'low-right-grain',
+            'trunk-bridge',
+          ]) {
+            final page =
+                tiles[(manifest['readingDetail'] as List).indexWhere(
+                      (t) => t['id'] == id,
+                    )]
+                    .$1;
+            final without = await render(
+              'boundary',
+              save: false,
+              omit: page,
+              replacement: guided,
+            );
+            int changed = 0,
+                affected = 0,
+                better = 0,
+                worse = 0,
+                peak = 0,
+                remaining = 0;
+            for (
+              var y = (750 * m[5] + m[13]).ceil();
+              y < (860 * m[5] + m[13]).floor();
+              y++
+            ) {
+              for (
+                var x = (420 * m[0] + m[12]).ceil();
+                x < (580 * m[0] + m[12]).floor();
+                x++
+              ) {
+                final i = y * w + x;
+                final before = error(full[i], off[i]),
+                    after = error(without[i], off[i]);
+                if (full[i] != without[i]) changed++;
+                if (before > 32 && full[i] != without[i]) affected++;
+                if (before > 32 && after <= 32) better++;
+                if (before <= 32 && after > 32) worse++;
+                if (after > 32) remaining++;
+                if (after > peak) peak = after;
+              }
+            }
+            summary[id] = {
+              'changed': changed,
+              'affected': affected,
+              'resolved': better,
+              'introduced': worse,
+              'remaining': remaining,
+              'peak': peak,
+            };
+          }
+          File(
+            '$out/$key-boundary.json',
+          ).writeAsStringSync(jsonEncode(summary));
+        }
         if (bridgeStudy) {
           final baseline = await render('scene', save: false);
           final ref = await render('transparent-scene', save: false);
-          for (final mode in ['registered', 'redrawn', 'guided']) {
+          for (final mode in ['registered', 'redrawn', 'guided', 'shared']) {
             final full = await render(mode);
             expect(
               listEquals(full, baseline),

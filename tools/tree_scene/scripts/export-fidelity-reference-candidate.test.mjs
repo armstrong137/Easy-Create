@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 
-import { guideBridge, transferBridgeEdges, transferCanopy, maskGrainOverlaps, encodeGrain, rebaseRootDetail, alignReadingTrunk, readingTrunkDetail, sample } from './export-fidelity-reference-layers.mjs';
+import { sharedBridge, guideBridge, transferBridgeEdges, transferCanopy, maskGrainOverlaps, encodeGrain, rebaseRootDetail, alignReadingTrunk, readingTrunkDetail, sample } from './export-fidelity-reference-layers.mjs';
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 
 test('从仓库源稿重建三龄静态候选', (t) => {
@@ -887,4 +887,11 @@ test('跨页回归不能把供图已有的苔藓亮点外推成更亮的白斑',
   fill(donor,p,170);
   guideBridge(base,donor,tile,[0,0,16,16]);
   assert.ok(tile.data[4*p+1]<=170, '发生亮度外推 '+tile.data[4*p+1]);
+});
+
+test('跨页双稿只采用共同明暗，单稿木节和反向光晕保留现用页', () => {
+  const make = values => ({data:Buffer.from(values.flatMap(g=>[g+10,g,g-10,192]))});
+  const tile=make([100,100,100,100]);
+  sharedBridge(tile,make([130,40,150,90]),make([110,80,70,100]));
+  assert.deepEqual(tile.data,make([110,80,100,100]).data);
 });

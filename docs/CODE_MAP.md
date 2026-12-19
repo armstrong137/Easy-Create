@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-19 16:03:40　对应提交：8248266f 之后的工作区状态
+> 生成时间：2026-12-19 16:09:28　对应提交：22a3229d 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,15 +13,15 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     363
-  Nodes:     9,959
-  Edges:     33,694
-  DB Size:   45.59 MB
+  Nodes:     9,963
+  Edges:     33,724
+  DB Size:   45.66 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,178
-  constant        2,100
+  function        2,180
+  constant        2,102
   method          2,034
   import          1,621
   variable        1,023
@@ -365,7 +365,7 @@ Project Structure (363 files):
 |       |   |-- compare-fidelity-png.mjs (javascript, 52 symbols)
 |       |   |-- compare-fidelity-png.test.mjs (javascript, 15 symbols)
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
-|       |   |-- export-fidelity-bridge-study.mjs (javascript, 13 symbols)
+|       |   |-- export-fidelity-bridge-study.mjs (javascript, 15 symbols)
 |       |   |-- export-fidelity-bright-root-candidate.mjs (javascript, 43 symbols)
 |       |   |-- export-fidelity-full-uv.mjs (javascript, 81 symbols)
 |       |   |-- export-fidelity-lower-wood-detail.mjs (javascript, 14 symbols)
@@ -374,7 +374,7 @@ Project Structure (363 files):
 |       |   |-- export-fidelity-middle-v3.mjs (javascript, 76 symbols)
 |       |   |-- export-fidelity-reference-candidate.mjs (javascript, 83 symbols)
 |       |   |-- export-fidelity-reference-candidate.test.mjs (javascript, 19 symbols)
-|       |   |-- export-fidelity-reference-layers.mjs (javascript, 26 symbols)
+|       |   |-- export-fidelity-reference-layers.mjs (javascript, 27 symbols)
 |       |   |-- export-fidelity-root-material-candidate.mjs (javascript, 66 symbols)
 |       |   |-- export-fidelity-root-neck-residual.mjs (javascript, 21 symbols)
 |       |   |-- export-fidelity-static-candidate.mjs (javascript, 89 symbols)
@@ -491,7 +491,7 @@ Project Structure (363 files):
 |       |-- fidelity_visible_support_test.dart (dart, 20 symbols)
 |       |-- fidelity_wide_chapters_test.dart (dart, 27 symbols)
 |       |-- fidelity_wide_crown_test.dart (dart, 23 symbols)
-|       |-- fidelity_wide_rest_test.dart (dart, 44 symbols)
+|       |-- fidelity_wide_rest_test.dart (dart, 48 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
 |       |-- seeded_outline_preview.dart (dart, 13 symbols)
 |       `-- volume_mesh_preview.dart (dart, 38 symbols)
