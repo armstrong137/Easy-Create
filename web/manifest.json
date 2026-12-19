@@ -1,11 +1,11 @@
 {
-    "name": "novel_app",
-    "short_name": "novel_app",
+    "name": "Easy Create",
+    "short_name": "Easy Create",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "用星球管理作品，在魔树上编排章节，随时记录灵感、写下正文。",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

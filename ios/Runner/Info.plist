@@ -6,7 +6,7 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>语音速记灵感需要使用麦克风</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>把您说的话转成文字灵感，识别在本机完成</string>
+	<string>使用系统语音识别把您说的话转成文字灵感</string>
 	<!-- ATS：仅放行本机回环明文（3D 星球场景资产由 127.0.0.1 本地服务供给，离线） -->
 	<key>NSAppTransportSecurity</key>
 	<dict>
@@ -18,7 +18,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Novel App</string>
+	<string>Easy Create</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -26,7 +26,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>novel_app</string>
+	<string>Easy Create</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

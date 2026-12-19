@@ -296,6 +296,55 @@ void main() {
       expect(all, isEmpty, reason: '真删后表中无残留行');
     });
 
+    test('魔毯旧删除请求不能真删已挂章或挂节的灵感', () async {
+      final sectionId = await createSectionChain();
+      final chapter = await db.select(db.chapters).getSingle();
+      final direct = await inspirationRepo.addInspiration('章稿');
+      final nested = await inspirationRepo.addInspiration('节稿');
+      await inspirationRepo.assignToChapter(direct.id, chapter.id);
+      await inspirationRepo.assignToSection(nested.id, sectionId);
+
+      await inspirationRepo.deleteForever(direct.id);
+      await inspirationRepo.deleteForever(nested.id);
+
+      final byChapter = await novelRepo
+          .watchChapterInspirations(chapter.novelId)
+          .first;
+      final cards = await inspirationRepo.watchSectionCards(sectionId).first;
+      expect(byChapter[chapter.id]?.single.content, '章稿');
+      expect(cards.single.content, '节稿');
+      expect(await inspirationRepo.watchPool().first, isEmpty);
+    });
+
+    test('删章归还章稿和节稿，其他书的同名章不受影响', () async {
+      final sectionId = await createSectionChain();
+      final chapter = await db.select(db.chapters).getSingle();
+      final other = (await novelRepo.createNovel(title: '另一本'))!;
+      final kept = await novelRepo.createChapter(
+        novelId: other.id,
+        title: chapter.title,
+      );
+      final direct = await inspirationRepo.addInspiration('章稿');
+      final nested = await inspirationRepo.addInspiration('节稿');
+      final separate = await inspirationRepo.addInspiration('另一本的章稿');
+      await inspirationRepo.assignToChapter(direct.id, chapter.id);
+      await inspirationRepo.assignToSection(nested.id, sectionId);
+      await inspirationRepo.assignToChapter(separate.id, kept.id);
+
+      await novelRepo.deleteChapter(chapter.id);
+
+      final pool = await inspirationRepo.watchPool().first;
+      expect(pool.map((e) => e.id), unorderedEquals([direct.id, nested.id]));
+      expect(
+        await novelRepo.watchChapterInspirations(chapter.novelId).first,
+        isEmpty,
+      );
+      final remaining = await novelRepo
+          .watchChapterInspirations(other.id)
+          .first;
+      expect(remaining[kept.id]?.single.id, separate.id);
+    });
+
     test('删除小节时其下灵感放回魔毯（不陪葬）', () async {
       final sectionId = await createSectionChain();
       final insp = await inspirationRepo.addInspiration('挂在节上');

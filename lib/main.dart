@@ -41,7 +41,7 @@ class _NovelAppState extends ConsumerState<NovelApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Create Something',
+      title: 'Easy Create',
       navigatorKey: rootNavigatorKey,
       navigatorObservers: [_modalObserver],
       scaffoldMessengerKey: rootScaffoldMessengerKey,

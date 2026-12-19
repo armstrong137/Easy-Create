@@ -142,10 +142,15 @@ class InspirationRepository {
     });
   }
 
-  /// 在魔毯删除：真正删除，不可恢复（仅允许对魔毯中的灵感调用）
-  Future<void> deleteForever(int inspirationId) => (_db.delete(
-    _db.inspirations,
-  )..where((t) => t.id.equals(inspirationId))).go();
+  /// 删除时仍在魔毯才真删，避免旧请求误删已挂章或挂节的稿件。
+  Future<void> deleteForever(int inspirationId) =>
+      (_db.delete(_db.inspirations)..where(
+            (t) =>
+                t.id.equals(inspirationId) &
+                t.sectionId.isNull() &
+                t.chapterId.isNull(),
+          ))
+          .go();
 
   /// 卡堆重排序：按 [orderedIds] 的新顺序重写 card_order（0..n-1），
   /// 事务保证原子性（长按拖动重排的持久化）

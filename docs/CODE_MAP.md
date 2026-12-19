@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-19 16:09:28　对应提交：22a3229d 之后的工作区状态
+> 生成时间：2026-12-19 16:23:18　对应提交：0da9f49d 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,29 +12,29 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     363
-  Nodes:     9,963
-  Edges:     33,724
-  DB Size:   45.66 MB
+  Files:     378
+  Nodes:     10,065
+  Edges:     33,610
+  DB Size:   45.98 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,180
-  constant        2,102
-  method          2,034
-  import          1,621
+  function        2,187
+  constant        2,105
+  method          2,059
+  import          1,665
   variable        1,023
-  class           578
-  file            354
+  class           586
+  file            369
   enum_member     39
   type_alias      21
   enum            9
   namespace       2
 
 Files by Language:
-  dart            179
-  javascript      127
+  dart            193
+  javascript      128
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (363 files):
+Project Structure (378 files):
 
 |-- .agents
 |   `-- skills
@@ -183,6 +183,18 @@ Project Structure (363 files):
 |   |   |   `-- starfield.dart (dart, 31 symbols)
 |   |   |-- outline
 |   |   |   |-- tree_scene
+|   |   |   |   |-- fidelity
+|   |   |   |   |   |-- fidelity_book_growth.dart (dart, 30 symbols)
+|   |   |   |   |   |-- fidelity_bough.dart (dart, 27 symbols)
+|   |   |   |   |   |-- fidelity_canopy.dart (dart, 12 symbols)
+|   |   |   |   |   |-- fidelity_growth.dart (dart, 36 symbols)
+|   |   |   |   |   |-- fidelity_late.dart (dart, 27 symbols)
+|   |   |   |   |   |-- fidelity_live_crown.dart (dart, 13 symbols)
+|   |   |   |   |   |-- fidelity_outline_reading.dart (dart, 22 symbols)
+|   |   |   |   |   |-- fidelity_reading_probe.dart (dart, 11 symbols)
+|   |   |   |   |   |-- fidelity_resources.dart (dart, 19 symbols)
+|   |   |   |   |   |-- fidelity_sapling.dart (dart, 22 symbols)
+|   |   |   |   |   `-- fidelity_twigs.dart (dart, 20 symbols)
 |   |   |   |   |-- illustrated_art_asset.dart (dart, 85 symbols)
 |   |   |   |   |-- illustrated_art_tree.dart (dart, 31 symbols)
 |   |   |   |   |-- illustrated_tree_camera_layout.dart (dart, 15 symbols)
@@ -213,14 +225,15 @@ Project Structure (363 files):
 |   |   |   `-- scroll_carpet.dart (dart, 38 symbols)
 |   |   |-- section
 |   |   |   |-- card_deck_sheet.dart (dart, 19 symbols)
-|   |   |   |-- card_editor_page.dart (dart, 19 symbols)
+|   |   |   |-- card_editor_page.dart (dart, 31 symbols)
 |   |   |   |-- inspiration_card.dart (dart, 11 symbols)
-|   |   |   `-- section_page.dart (dart, 28 symbols)
+|   |   |   `-- section_page.dart (dart, 29 symbols)
 |   |   |-- settings
 |   |   |   `-- settings_page.dart (dart, 14 symbols)
 |   |   `-- shared
 |   |       |-- quick_capture
 |   |       |   |-- capture_button_prefs.dart (dart, 9 symbols)
+|   |       |   |-- capture_save.dart (dart, 6 symbols)
 |   |       |   |-- capture_sheet_style.dart (dart, 12 symbols)
 |   |       |   |-- quick_capture_layer.dart (dart, 27 symbols)
 |   |       |   |-- speech_service.dart (dart, 9 symbols)
@@ -255,8 +268,10 @@ Project Structure (363 files):
 |   |   `-- startup_focus_binding_test.dart (dart, 9 symbols)
 |   |-- data
 |   |   |-- app_database_config_test.dart (dart, 4 symbols)
-|   |   `-- repositories_test.dart (dart, 9 symbols)
+|   |   |-- repositories_test.dart (dart, 9 symbols)
+|   |   `-- repository_reopen_test.dart (dart, 8 symbols)
 |   |-- presentation
+|   |   |-- editor_save_test.dart (dart, 19 symbols)
 |   |   |-- home_loading_regression_test.dart (dart, 4 symbols)
 |   |   |-- home_page_test.dart (dart, 21 symbols)
 |   |   |-- illustrated_art_asset_test.dart (dart, 25 symbols)
@@ -279,7 +294,7 @@ Project Structure (363 files):
 |   |   |-- outline_controller_test.dart (dart, 10 symbols)
 |   |   |-- outline_page_test.dart (dart, 40 symbols)
 |   |   |-- planet_scene_touch_config_test.dart (dart, 8 symbols)
-|   |   |-- quick_capture_test.dart (dart, 16 symbols)
+|   |   |-- quick_capture_test.dart (dart, 24 symbols)
 |   |   |-- realtime_tree_single_path_test.dart (dart, 4 symbols)
 |   |   |-- sapling_plaque_test.dart (dart, 5 symbols)
 |   |   |-- section_page_test.dart (dart, 24 symbols)
@@ -431,6 +446,7 @@ Project Structure (363 files):
 |       |   |-- branch-study-surface.test.js (javascript, 5 symbols)
 |       |   |-- branch-system.test.js (javascript, 9 symbols)
 |       |   |-- camera-label.test.js (javascript, 8 symbols)
+|       |   |-- fidelity-production-assets.test.js (javascript, 10 symbols)
 |       |   |-- ground-integration.test.js (javascript, 4 symbols)
 |       |   |-- leaf-system.test.js (javascript, 6 symbols)
 |       |   |-- mutation-player.test.js (javascript, 5 symbols)
@@ -439,27 +455,27 @@ Project Structure (363 files):
 |       |   |-- startup-diagnostics.test.js (javascript, 4 symbols)
 |       |   `-- tree-growth.test.js (javascript, 5 symbols)
 |       |-- fidelity_airy_crown_test.dart (dart, 22 symbols)
-|       |-- fidelity_book_growth.dart (dart, 30 symbols)
+|       |-- fidelity_book_growth.dart (dart, 2 symbols)
 |       |-- fidelity_bough_test.dart (dart, 13 symbols)
-|       |-- fidelity_bough.dart (dart, 27 symbols)
+|       |-- fidelity_bough.dart (dart, 2 symbols)
 |       |-- fidelity_bridge_test.dart (dart, 11 symbols)
 |       |-- fidelity_candidate_preview_test.dart (dart, 15 symbols)
 |       |-- fidelity_candidate_preview.dart (dart, 11 symbols)
 |       |-- fidelity_candidate_query_native.dart (dart, 2 symbols)
 |       |-- fidelity_candidate_query_web.dart (dart, 2 symbols)
 |       |-- fidelity_canopy_visibility_test.dart (dart, 9 symbols)
-|       |-- fidelity_canopy.dart (dart, 12 symbols)
+|       |-- fidelity_canopy.dart (dart, 2 symbols)
 |       |-- fidelity_composition_test.dart (dart, 30 symbols)
 |       |-- fidelity_current_review_safe_area_test.dart (dart, 9 symbols)
 |       |-- fidelity_deep_reading_test.dart (dart, 21 symbols)
 |       |-- fidelity_deep_reading.dart (dart, 9 symbols)
 |       |-- fidelity_full_uv_test.dart (dart, 14 symbols)
 |       |-- fidelity_growth_test.dart (dart, 8 symbols)
-|       |-- fidelity_growth.dart (dart, 36 symbols)
+|       |-- fidelity_growth.dart (dart, 2 symbols)
 |       |-- fidelity_isolated_windows_test.dart (dart, 9 symbols)
 |       |-- fidelity_late_test.dart (dart, 57 symbols)
-|       |-- fidelity_late.dart (dart, 27 symbols)
-|       |-- fidelity_live_crown.dart (dart, 13 symbols)
+|       |-- fidelity_late.dart (dart, 2 symbols)
+|       |-- fidelity_live_crown.dart (dart, 2 symbols)
 |       |-- fidelity_live_outline_test.dart (dart, 47 symbols)
 |       |-- fidelity_live_outline.dart (dart, 23 symbols)
 |       |-- fidelity_live_preview_test.dart (dart, 10 symbols)
@@ -469,12 +485,12 @@ Project Structure (363 files):
 |       |-- fidelity_native_reading_detail_test.dart (dart, 23 symbols)
 |       |-- fidelity_open_trunk.dart (dart, 17 symbols)
 |       |-- fidelity_outline_reading_test.dart (dart, 20 symbols)
-|       |-- fidelity_outline_reading.dart (dart, 22 symbols)
+|       |-- fidelity_outline_reading.dart (dart, 2 symbols)
 |       |-- fidelity_paper_pixels_test.dart (dart, 21 symbols)
 |       |-- fidelity_preview.dart (dart, 29 symbols)
 |       |-- fidelity_reading_density_test.dart (dart, 17 symbols)
 |       |-- fidelity_reading_probe_test.dart (dart, 18 symbols)
-|       |-- fidelity_reading_probe.dart (dart, 11 symbols)
+|       |-- fidelity_reading_probe.dart (dart, 2 symbols)
 |       |-- fidelity_reference_detail_test.dart (dart, 11 symbols)
 |       |-- fidelity_reference_rest_test.dart (dart, 10 symbols)
 |       |-- fidelity_review_app_test.dart (dart, 78 symbols)
@@ -482,12 +498,12 @@ Project Structure (363 files):
 |       |-- fidelity_review_gestures_test.dart (dart, 11 symbols)
 |       |-- fidelity_sapling_crown_test.dart (dart, 14 symbols)
 |       |-- fidelity_sapling_test.dart (dart, 17 symbols)
-|       |-- fidelity_sapling.dart (dart, 22 symbols)
+|       |-- fidelity_sapling.dart (dart, 2 symbols)
 |       |-- fidelity_seed_rest_test.dart (dart, 10 symbols)
 |       |-- fidelity_titles_test.dart (dart, 17 symbols)
 |       |-- fidelity_transparent_candidate_test.dart (dart, 7 symbols)
 |       |-- fidelity_twigs_test.dart (dart, 23 symbols)
-|       |-- fidelity_twigs.dart (dart, 20 symbols)
+|       |-- fidelity_twigs.dart (dart, 2 symbols)
 |       |-- fidelity_visible_support_test.dart (dart, 20 symbols)
 |       |-- fidelity_wide_chapters_test.dart (dart, 27 symbols)
 |       |-- fidelity_wide_crown_test.dart (dart, 23 symbols)
