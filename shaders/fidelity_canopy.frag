@@ -109,5 +109,10 @@ void main() {
   float span=mix(0.006,0.003,side);
   float opened=smoothstep(center-span,center+span,uAge);
   float seam=smoothstep(830.0+45.0*side,900.0,p.y);
-  fragColor=mix(wood,leaf,max(opened,seam));
+  // 从下方枝颈向两侧和冠顶展开，叶片随所在枝段显露。
+  float reach=smoothstep(78.0,510.0,abs(p.x-520.0));
+  float front=smoothstep(290.0,690.0,p.y);
+  float tip=0.704+reach*(0.064-0.048*front);
+  float grown=smoothstep(tip-0.006,tip+0.006,uAge);
+  fragColor=mix(wood,leaf,max(opened,seam))*max(grown,seam);
 }
