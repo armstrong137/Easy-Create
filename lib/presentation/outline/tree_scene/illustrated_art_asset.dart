@@ -1340,6 +1340,7 @@ class IllustratedArtAsset {
     final focus =
         chapterPort ??
         (usesWideChapters && seat != null ? seat.pivot + seat.shift : null);
+    var trunkShift = 0.0;
     if (focus != null && sizes.isNotEmpty) {
       final top = solo
           ? sizes['chapter-b']!.frame.top
@@ -1484,6 +1485,15 @@ class IllustratedArtAsset {
               ? viewport.height / 2 - bounds.center.dy
               : shift.dy,
         );
+        // 从中央分叉页中线向下保护主干。纸窗留在原位，由翻页托枝接回母枝。
+        final frame = sizes['chapter-b']!.frame;
+        final forkY = origin.dy + 488 * projection;
+        if (forkY <= frame.bottom) {
+          trunkShift = math.max(
+            0.0,
+            frame.right - (origin.dx + 520 * projection),
+          );
+        }
       }
       if (shift != ui.Offset.zero) {
         origin += shift;
@@ -1497,8 +1507,10 @@ class IllustratedArtAsset {
         );
       }
     }
-    onLayout?.call(origin);
+    final restingOrigin = origin.translate(trunkShift, 0);
+    onLayout?.call(restingOrigin);
     if (target == null) return sizes;
+    if (trunkShift > 0) treeOrigin ??= restingOrigin;
     // 先按目标章节排版，再补偿镜头位移。纸窗、标题和热区沿用同一屏幕坐标。
     ui.Offset? fixedRoot;
     if (treeOrigin != null &&

@@ -199,6 +199,7 @@ void main() {
         Future<Uint32List> capture(String? omit) async {
           final rec = PictureRecorder();
           final c = Canvas(rec);
+          double? trunk, forkY;
           art.drawParchment(c, size, 1);
           final seats = art.drawReading(
             c,
@@ -214,6 +215,8 @@ void main() {
             activePlaques: {'chapter-b', 'section-b'},
             drawBranches: (canvas, ports, m) {
               if (deep) {
+                forkY = m[13] + m[5] * 488;
+                trunk = m[12] + m[0] * 520;
                 twigs.draw(canvas, [index], extent: 30, pixel: 1 / m[0]);
                 twigs.drawSupports(
                   canvas,
@@ -264,6 +267,13 @@ void main() {
           );
           picture.dispose();
           if (omit == null) {
+            if (deep && forkY! <= seats['chapter-b']!.frame.bottom) {
+              expect(
+                trunk,
+                greaterThanOrEqualTo(seats['chapter-b']!.frame.right - .01),
+                reason: key,
+              );
+            }
             final png = await image.toByteData(format: ImageByteFormat.png);
             File(
               '$out/support-$key.png',
