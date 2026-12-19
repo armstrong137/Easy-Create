@@ -118,6 +118,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   bool _sharedSceneReady = false;
   Timer? _sceneRevealTimer;
   Timer? _sceneFallbackTimer;
+  int _sceneGeneration = 0;
 
   /// 场景最近一次上报"已接管"的星球名（与当前页星球比对，判断要不要盖替身）
   String? _sceneShownPlanet;
@@ -161,8 +162,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     planetSceneReadyTick.removeListener(_onSceneReadyTick);
     _coverMinTimer?.cancel();
     _coverMaxTimer?.cancel();
-    _sceneRevealTimer?.cancel();
     _sceneFallbackTimer?.cancel();
+    _sceneRevealTimer?.cancel();
     _deferredSceneTimer?.cancel();
     _standInCoverTimer?.cancel();
     _pageController.dispose();
@@ -251,7 +252,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   /// 换星球**不复位就绪**：共享场景原地换贴图（不重建 iframe），旧星球持续
   /// 显示到新贴图就绪再一次性接管——全程活画面，无需静态替身介入。就绪标记
-  /// 只在真正冷启动（首个 config）/上下文异常时才为假，交给兜底定时器揭幕。
+  /// 只在真正冷启动（首个 config）/上下文异常时才为假，等对应星球就绪后揭幕。
   void _applySharedSceneConfig(_SharedPlanetSceneConfig config) {
     final firstConfig = _sharedSceneConfig == null;
     setState(() => _sharedSceneConfig = config);
@@ -285,7 +286,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     _sceneFallbackTimer = null;
     _sceneRevealTimer?.cancel();
     _sceneRevealTimer = Timer(const Duration(milliseconds: 220), () {
-      if (!mounted) return;
+      if (!mounted || _sceneShownPlanet != _sharedSceneConfig?.planet) return;
       if (!_sharedSceneReady) {
         setState(() => _sharedSceneReady = true);
       }
@@ -315,12 +316,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   void _armSceneRevealFallback() {
-    // 兜底揭幕：**绝不能**在场景还没换到当前页星球时就揭幕——否则慢设备上
-    // 新星球贴图还在加载（尤其新建第 4/5 颗要整包前台上传），一个固定 3s 定时器
-    // 会强行淡出替身、露出滞后的旧星球（用户实测"先闪错星球 + 大小/位置跳一下"）。
-    // 正常揭幕永远由 planetReady 匹配当前页星球触发（_onPlanetSceneReady →
-    // _scheduleSceneReveal 会取消本兜底）；这里只是场景**彻底坏掉、长时间零就绪
-    // 信号**时的最后安全阀，硬上限内替身（当前页正确星球）一直盖着、耐心等待。
+    // 未收到匹配的首帧时保留当前作品替身。超时只重建一次场景，不揭开空白或旧贴图。
     _sceneFallbackTimer?.cancel();
     final deadline = DateTime.now().add(const Duration(seconds: 10));
     _sceneFallbackTimer = Timer.periodic(const Duration(milliseconds: 700), (
@@ -331,12 +327,12 @@ class _HomePageState extends ConsumerState<HomePage> {
         _sceneFallbackTimer = null;
         return;
       }
-      // 到硬上限仍未就绪（iframe 疑似坏了）→ 最后强揭幕，避免永久盖替身
+
       if (DateTime.now().isAfter(deadline)) {
         t.cancel();
         _sceneFallbackTimer = null;
-        setState(() => _sharedSceneReady = true);
-        planetSceneReadyTick.value++;
+        _sceneShownPlanet = null;
+        setState(() => _sceneGeneration++);
       }
       // 未到上限、也还没匹配揭幕：继续等，替身盖着正确星球（不露滞后错星球）
     });
@@ -346,8 +342,9 @@ class _HomePageState extends ConsumerState<HomePage> {
   /// 重建完成后由 planetReady 按星球名匹配重新揭幕。
   void _handleSceneLost() {
     if (!mounted) return;
+    _sceneRevealTimer?.cancel();
+    _sceneShownPlanet = null;
     if (_sharedSceneReady) setState(() => _sharedSceneReady = false);
-    _armSceneRevealFallback();
   }
 
   List<String> _neighborPlanetsFor(List<Novel> novels, int safePage) {
@@ -400,7 +397,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   Widget build(BuildContext context) {
     final novelsAsync = ref.watch(novelsProvider);
-    final novels = novelsAsync.value ?? const <Novel>[];
+    final novels = novelsAsync.asData?.value ?? const <Novel>[];
     final pool = ref.watch(inspirationPoolProvider).value ?? const [];
     final popupOpen = ref.watch(captureSheetOpenProvider);
     final routeCurrent = ModalRoute.of(context)?.isCurrent ?? true;
@@ -464,13 +461,23 @@ class _HomePageState extends ConsumerState<HomePage> {
           ),
           if (novels.isNotEmpty && use3D)
             _SharedPlanetSceneLayer(
+              key: ValueKey(_sceneGeneration),
               config: _sharedSceneConfig,
               prewarmPlanets: _neighborPlanetsFor(novels, safePage),
               visible: routeCurrent || popupOpen,
               onReady: _onPlanetSceneReady,
               onLost: _handleSceneLost,
             ),
-          if (novels.isEmpty)
+          if (novelsAsync.hasError)
+            Center(
+              child: TextButton(
+                onPressed: () => ref.invalidate(novelsProvider),
+                child: const Text('书库读取失败，点击重试'),
+              ),
+            )
+          else if (!novelsAsync.hasValue)
+            const Center(child: Text('正在打开书库…'))
+          else if (novels.isEmpty)
             // 空宇宙：邀请创建第一颗星球。字体与全 App 统一——
             // 中文用霞鹜文楷（正文体），"Create Something" 用品牌衬线斜体
             Center(
@@ -642,7 +649,6 @@ class _HomePageState extends ConsumerState<HomePage> {
         // 由 _scheduleSceneReveal 重新置真、替身淡出交叉到活场景。
         _sharedSceneReady = false;
       });
-      // 兜底：新星球场景万一不发 planetReady，也 3s 后强制揭幕，替身不永久停留
       _armSceneRevealFallback();
       if (!_pageController.hasClients) return;
       _pageController.jumpToPage(target);
@@ -765,6 +771,7 @@ class _SharedPlanetSceneConfig {
 
 class _SharedPlanetSceneLayer extends StatelessWidget {
   const _SharedPlanetSceneLayer({
+    super.key,
     required this.config,
     required this.prewarmPlanets,
     required this.visible,

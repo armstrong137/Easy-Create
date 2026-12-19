@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-19 16:40:13　对应提交：244dece1 之后的工作区状态
+> 生成时间：2026-12-19 16:45:56　对应提交：24f97218 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,19 +13,19 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     379
-  Nodes:     10,113
-  Edges:     33,898
-  DB Size:   46.25 MB
+  Nodes:     10,121
+  Edges:     34,039
+  DB Size:   46.27 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,196
+  function        2,197
   constant        2,105
-  method          2,068
-  import          1,693
+  method          2,070
+  import          1,697
   variable        1,023
-  class           587
+  class           588
   file            370
   enum_member     39
   type_alias      21
@@ -171,7 +171,7 @@ Project Structure (379 files):
 |   |-- presentation
 |   |   |-- home
 |   |   |   |-- planet_scene
-|   |   |   |   |-- planet_scene_io.dart (dart, 17 symbols)
+|   |   |   |   |-- planet_scene_io.dart (dart, 18 symbols)
 |   |   |   |   |-- planet_scene_web.dart (dart, 19 symbols)
 |   |   |   |   |-- planet_scene.dart (dart, 6 symbols)
 |   |   |   |   `-- scene_server.dart (dart, 11 symbols)
@@ -272,8 +272,8 @@ Project Structure (379 files):
 |   |   `-- repository_reopen_test.dart (dart, 8 symbols)
 |   |-- presentation
 |   |   |-- editor_save_test.dart (dart, 19 symbols)
-|   |   |-- fidelity_delivery_test.dart (dart, 28 symbols)
-|   |   |-- home_loading_regression_test.dart (dart, 4 symbols)
+|   |   |-- fidelity_delivery_test.dart (dart, 30 symbols)
+|   |   |-- home_loading_regression_test.dart (dart, 10 symbols)
 |   |   |-- home_page_test.dart (dart, 21 symbols)
 |   |   |-- illustrated_art_asset_test.dart (dart, 25 symbols)
 |   |   |-- illustrated_art_fidelity_test.dart (dart, 19 symbols)

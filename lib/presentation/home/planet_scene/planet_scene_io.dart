@@ -80,6 +80,7 @@ class _PlanetSceneState extends ConsumerState<PlanetScene> {
   /// 断流即画面冻结（与 web 端同策略）。
   DateTime _lastAlive = DateTime.now();
   Timer? _watchdog;
+  bool _loading = false;
   int _recoverCount = 0;
   static const _maxRecover = 3;
 
@@ -92,13 +93,14 @@ class _PlanetSceneState extends ConsumerState<PlanetScene> {
         _lastAlive = DateTime.now(); // 暂停期不算冻结
         return;
       }
-      if (DateTime.now().difference(_lastAlive) > const Duration(seconds: 6) &&
+      if (!_loading &&
+          DateTime.now().difference(_lastAlive) > const Duration(seconds: 6) &&
           _recoverCount < _maxRecover) {
         _recoverCount++;
         _lastAlive = DateTime.now();
         debugPrint('星球场景自愈重载（连续 6 秒无渲染心跳，第 $_recoverCount 次）');
         widget.onLost?.call();
-        _web?.reload();
+        _load(reload: true);
       }
     });
   }
@@ -109,51 +111,72 @@ class _PlanetSceneState extends ConsumerState<PlanetScene> {
     super.dispose();
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool reload = false}) async {
+    if (_loading) return;
+    _loading = true;
+    try {
+      final web = _web;
+      if (reload && web != null) {
+        await web.reload();
+      } else {
+        await _startScene();
+      }
+    } catch (error) {
+      debugPrint('星球场景启动失败：$error');
+      if (mounted) widget.onLost?.call();
+    } finally {
+      _loading = false;
+    }
+  }
+
+  Future<void> _startScene() async {
     debugPrint('星球场景: 开始加载 planet=${widget.planet}');
     final port = await ref.read(sceneServerProvider).ensureStarted();
+    if (!mounted) return;
     debugPrint('星球场景: 回环服务端口 $port');
-    final controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(Colors.transparent)
-      ..setNavigationDelegate(
-        NavigationDelegate(
-          onPageStarted: (u) => debugPrint('星球场景: 页面开始 $u'),
-          onPageFinished: (u) => debugPrint('星球场景: 页面完成 $u'),
-          onWebResourceError: (e) =>
-              debugPrint('星球场景资源错误: ${e.errorCode} ${e.description}'),
-        ),
-      )
-      ..addJavaScriptChannel(
-        'SceneBridge',
-        onMessageReceived: (msg) {
-          // 任何一条场景消息（含每秒 fps 心跳）都算存活证据，喂看门狗
-          _lastAlive = DateTime.now();
-          _recoverCount = 0;
-          // 首帧就绪信号（其余为 FPS 遥测，真机验收时读取）：带回已接管星球名，
-          // 宿主据此只在场景换到当前页星球时才揭幕替身。
-          if (msg.message.contains('"ready":true')) {
-            String? planet;
-            try {
-              final decoded = jsonDecode(msg.message);
-              if (decoded is Map && decoded['planet'] is String) {
-                planet = decoded['planet'] as String;
-              }
-            } catch (_) {}
-            widget.onReady?.call(planet ?? widget.planet);
-          }
-        },
-      )
-      ..loadRequest(
-        Uri.parse(
-          'http://127.0.0.1:$port/planet/index.html'
-          '?planet=${widget.planet}&spin=${widget.spin}'
-          // lod=mid：移动端放大档封顶 4096。8192 单张纹理占显存约 134MB，
-          // iPhone Safari/WKWebView 会直接卡死
-          '&stage=${widget.stageScale}&lod=mid'
-          '&prewarm=${Uri.encodeComponent(widget.prewarmPlanets.join(','))}',
-        ),
-      );
+    final controller = WebViewController();
+    await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
+    await controller.setBackgroundColor(Colors.transparent);
+    await controller.setNavigationDelegate(
+      NavigationDelegate(
+        onPageStarted: (u) => debugPrint('星球场景: 页面开始 $u'),
+        onPageFinished: (u) => debugPrint('星球场景: 页面完成 $u'),
+        onWebResourceError: (e) =>
+            debugPrint('星球场景资源错误: ${e.errorCode} ${e.description}'),
+      ),
+    );
+    await controller.addJavaScriptChannel(
+      'SceneBridge',
+      onMessageReceived: (msg) {
+        if (!mounted) return;
+        // 任何一条场景消息（含每秒 fps 心跳）都算存活证据，喂看门狗
+        _lastAlive = DateTime.now();
+        _recoverCount = 0;
+        // 首帧就绪信号（其余为 FPS 遥测，真机验收时读取）：带回已接管星球名，
+        // 宿主据此只在场景换到当前页星球时才揭幕替身。
+        if (msg.message.contains('"ready":true')) {
+          String? planet;
+          try {
+            final decoded = jsonDecode(msg.message);
+            if (decoded is Map && decoded['planet'] is String) {
+              planet = decoded['planet'] as String;
+            }
+          } catch (_) {}
+          widget.onReady?.call(planet ?? widget.planet);
+        }
+      },
+    );
+    if (!mounted) return;
+    await controller.loadRequest(
+      Uri.parse(
+        'http://127.0.0.1:$port/planet/index.html'
+        '?planet=${widget.planet}&spin=${widget.spin}'
+        // lod=mid：移动端放大档封顶 4096。8192 单张纹理占显存约 134MB，
+        // iPhone Safari/WKWebView 会直接卡死
+        '&stage=${widget.stageScale}&lod=mid'
+        '&prewarm=${Uri.encodeComponent(widget.prewarmPlanets.join(','))}',
+      ),
+    );
     if (!mounted) return;
     setState(() => _web = controller);
   }

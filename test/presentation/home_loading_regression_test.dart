@@ -1,8 +1,41 @@
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:novel_app/presentation/home/planet_scene/planet_scene_io.dart';
+import 'package:novel_app/presentation/home/planet_scene/scene_server.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+class _UnavailableServer extends SceneServer {
+  @override
+  Future<int> ensureStarted() => Future.error(const SocketException('测试断开'));
+}
+
 void main() {
+  testWidgets('回环启动失败通知首页保留替身且不抛异步异常', (tester) async {
+    var lost = 0;
+    var ready = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sceneServerProvider.overrideWithValue(_UnavailableServer()),
+        ],
+        child: PlanetScene(
+          planet: 'earth',
+          spin: 0,
+          diameter: 120,
+          onLost: () => lost++,
+          onReady: (_) => ready++,
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(lost, 1);
+    expect(ready, 0);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   final homePage = File(
     'lib/presentation/home/home_page.dart',
   ).readAsStringSync();
@@ -264,30 +297,39 @@ void main() {
     );
   });
 
-  test(
-    'C: scene reveal has a fallback timer so it never sticks on stand-in',
-    () {
-      expect(homePage, contains('Timer? _sceneFallbackTimer'));
-      expect(homePage, contains('_armSceneRevealFallback'));
-      // 冷启动首个 config 未就绪时启动兜底揭幕定时器
-      expect(
-        homePage,
-        contains(
-          'if (firstConfig && !_sharedSceneReady) _armSceneRevealFallback()',
-        ),
-      );
-      // 兜底是**周期检查 + 硬上限**：只有场景长时间零就绪信号才最后强揭幕，
-      // 绝不在场景还没换到当前页星球时（慢设备加载中）就淡出替身露出错星球。
-      expect(
-        homePage,
-        contains('Timer.periodic(const Duration(milliseconds: 700)'),
-      );
-      expect(
-        homePage,
-        contains('DateTime.now().add(const Duration(seconds: 10))'),
-      );
-    },
-  );
+  test('超时后重建场景，防止永久卡在同一次加载', () {
+    expect(homePage, contains('Timer? _sceneFallbackTimer'));
+    expect(homePage, contains('_armSceneRevealFallback'));
+    // 冷启动首个 config 未就绪时启动兜底揭幕定时器
+    expect(
+      homePage,
+      contains(
+        'if (firstConfig && !_sharedSceneReady) _armSceneRevealFallback()',
+      ),
+    );
+    // 兜底是**周期检查 + 硬上限**：长期没有就绪信号才重建场景，
+    // 绝不在场景还没换到当前页星球时（慢设备加载中）就淡出替身露出错星球。
+    expect(
+      homePage,
+      contains('Timer.periodic(const Duration(milliseconds: 700)'),
+    );
+    expect(
+      homePage,
+      contains('DateTime.now().add(const Duration(seconds: 10))'),
+    );
+  });
+
+  test('未就绪时保持替身', () {
+    expect(
+      homePage,
+      contains('_sceneShownPlanet != _sharedSceneConfig?.planet'),
+    );
+    expect(homePage, contains('setState(() => _sceneGeneration++)'));
+    expect(
+      RegExp('_sharedSceneReady = true').allMatches(homePage),
+      hasLength(1),
+    );
+  });
 
   test('quick capture sheets keep the planet readable behind input', () {
     final textSheet = File(
