@@ -112,7 +112,7 @@ class _ProbeState extends State<FidelityReadingProbe>
       tween: Tween<double>(end: widget.overview ? 1 : 0),
       builder: (_, zoom, _) => IllustratedReadingSurface(
         // 席位换人时丢弃仍在等待双击的手势，出生控制器保留在外层。
-        key: ValueKey((
+        gestureKey: ValueKey((
           widget.labelIds['chapter-a'],
           widget.labelIds['chapter-b'],
           widget.labelIds['section-a'],

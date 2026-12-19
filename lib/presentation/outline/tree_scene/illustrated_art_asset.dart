@@ -1115,6 +1115,8 @@ class IllustratedArtAsset {
     ui.Offset? chapterPort,
     ui.Offset? cameraPort,
     ui.Offset? treeOrigin,
+    Map<String, ui.Offset> previousCenters = const {},
+    double turn = 1,
     void Function(ui.Offset)? onLayout,
     double overview = 0,
     CurrentReadingTree? drawCurrentTree,
@@ -1503,6 +1505,30 @@ class IllustratedArtAsset {
             fontSize: item.fontSize,
           ),
         );
+      }
+    }
+    // 共用纸窗按屏幕坐标移动。接枝、绘制和落指轮廓共享同一偏移。
+    for (final entry in previousCenters.entries) {
+      final id = entry.key;
+      final box = sizes[id];
+      final seat = placements[id];
+      if (box == null || seat == null) continue;
+      final offset = (entry.value - box.paper.center) * (1 - turn);
+      placements[id] = (
+        pivot: seat.pivot,
+        shift: seat.shift + offset / projection,
+        scale: seat.scale,
+        support: seat.support,
+        reveal: seat.reveal,
+        joint: seat.joint,
+      );
+      sizes[id] = (
+        frame: box.frame.shift(offset),
+        paper: box.paper.shift(offset),
+        fontSize: box.fontSize,
+      );
+      if (paperPaths?[id] case final path?) {
+        paperPaths![id] = path.shift(offset);
       }
     }
     final restingOrigin = origin.translate(trunkShift, 0);

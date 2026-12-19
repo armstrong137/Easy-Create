@@ -181,10 +181,50 @@ void main() {
                 !const bool.fromEnvironment('EXPORT_TURNS')) {
               return;
             }
+            // 从静止排版独立推算跨冠时三个共用纸窗的位置，核对真实画布的点击路径。
+            Map<String, Offset> centers() {
+              final scene = current();
+              final boxes = scene.asset.drawReading(
+                null,
+                size,
+                chapterPort: scene.chapterPort,
+                titles: scene.titles,
+                onlyAssigned: true,
+                drawBranches: scene.drawBranches,
+              );
+              return {
+                for (final id in ['chapter-b', 'section-a', 'section-b'])
+                  id: boxes[id]!.paper.center,
+              };
+            }
+
+            final initial = centers();
+            late Map<String, Offset> crown;
             final start = current().treeOrigin!;
             var n = 0;
             Future<void> frame(int ms) async {
               await tester.pump(Duration(milliseconds: ms));
+              if (mode == 'crown' && n > 0) {
+                if (n == 1) crown = centers();
+                final paint = tester.widget<CustomPaint>(
+                  find.descendant(
+                    of: surface,
+                    matching: find.byType(CustomPaint),
+                  ),
+                );
+                final t = n <= 4
+                    ? Curves.easeInOut.transform((n - 1) * 48 / 320)
+                    : Curves.easeInOut.transform(144 / 320) *
+                          (1 - Curves.easeInOut.transform((n - 5) / 5));
+                for (final id in initial.keys) {
+                  final point = Offset.lerp(initial[id], crown[id], t)!;
+                  expect(
+                    paint.painter!.hitTest(point),
+                    isTrue,
+                    reason: '跨冠第$n帧 $id $point',
+                  );
+                }
+              }
               await tester.runAsync(() async {
                 final boundary =
                     screen.currentContext!.findRenderObject()!

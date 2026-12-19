@@ -324,6 +324,7 @@ class IllustratedReadingSurface extends StatefulWidget {
     this.onlyAssigned = false,
     this.chapterPort,
     this.cameraPort,
+    this.gestureKey,
     this.treeOrigin,
     this.drawCurrentTree,
     this.overview = 0,
@@ -340,6 +341,7 @@ class IllustratedReadingSurface extends StatefulWidget {
   final Map<String, double> progress;
   final bool firstPair;
   final bool onlyAssigned;
+  final Key? gestureKey;
   final Offset? chapterPort, cameraPort, treeOrigin;
   final CurrentReadingTree? drawCurrentTree;
   final double overview;
@@ -351,17 +353,53 @@ class IllustratedReadingSurface extends StatefulWidget {
   State<IllustratedReadingSurface> createState() => _ReadingSurfaceState();
 }
 
-class _ReadingSurfaceState extends State<IllustratedReadingSurface> {
+class _ReadingSurfaceState extends State<IllustratedReadingSurface>
+    with SingleTickerProviderStateMixin {
+  late final turn = AnimationController(
+    vsync: this,
+    value: 1,
+    duration: const Duration(milliseconds: 320),
+  )..addListener(() => setState(() {}));
+  late _ReadingPainter painter;
+  Map<String, Offset> from = const {};
+
+  @override
+  void didUpdateWidget(IllustratedReadingSurface oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.gestureKey != widget.gestureKey) pressed = second = null;
+    if (widget.treeOrigin == null ||
+        oldWidget.treeOrigin == null ||
+        widget.overview != 0 ||
+        oldWidget.overview != 0 ||
+        widget.asset != oldWidget.asset) {
+      if (turn.isAnimating) turn.value = 1;
+    } else if (oldWidget.titles.containsKey('chapter-a') !=
+        widget.titles.containsKey('chapter-a')) {
+      // 折返取最近实绘位置，不能取尚未到达的目标章框。
+      from = painter.centers;
+      turn.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    turn.dispose();
+    super.dispose();
+  }
+
   String? pressed, second;
   @override
   Widget build(BuildContext context) {
-    final painter = _ReadingPainter(
+    painter = _ReadingPainter(
       widget,
       View.of(context).devicePixelRatio,
       context.dependOnInheritedWidgetOfExactType<ReadingArtComparison>(),
+      turn.isCompleted ? const {} : from,
+      Curves.easeInOut.transform(turn.value),
     );
     // 单击要等双击判定结束，必须保留落指那一帧的纸窗归属。
     return Listener(
+      key: widget.gestureKey,
       onPointerDown: (event) => pressed = painter.paperAt(event.localPosition),
       onPointerCancel: (_) => pressed = null,
       child: GestureDetector(
@@ -385,7 +423,16 @@ class _ReadingSurfaceState extends State<IllustratedReadingSurface> {
 }
 
 class _ReadingPainter extends CustomPainter {
-  _ReadingPainter(this.surface, this.devicePixelRatio, this.comparison);
+  _ReadingPainter(
+    this.surface,
+    this.devicePixelRatio,
+    this.comparison,
+    this.from,
+    this.turn,
+  );
+  final Map<String, Offset> from;
+  final double turn;
+  Map<String, Offset> centers = const {};
   final ReadingArtComparison? comparison;
   final double devicePixelRatio;
   final IllustratedReadingSurface surface;
@@ -401,7 +448,7 @@ class _ReadingPainter extends CustomPainter {
   bool hitTest(Offset position) => paperAt(position) != null;
   @override
   void paint(Canvas canvas, Size size) {
-    surface.asset.drawReading(
+    final boxes = surface.asset.drawReading(
       canvas,
       size,
       view: surface.view,
@@ -421,6 +468,8 @@ class _ReadingPainter extends CustomPainter {
       chapterPort: surface.chapterPort,
       cameraPort: surface.cameraPort,
       treeOrigin: surface.treeOrigin,
+      previousCenters: from,
+      turn: turn,
       overview: surface.overview,
       drawBranches: surface.drawBranches,
       drawCurrentTree: surface.drawCurrentTree,
@@ -429,6 +478,7 @@ class _ReadingPainter extends CustomPainter {
       firstPair: surface.firstPair,
       titles: surface.titles,
     );
+    centers = {for (final e in boxes.entries) e.key: e.value.paper.center};
   }
 
   @override
