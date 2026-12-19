@@ -13,12 +13,57 @@ import 'package:novel_app/data/repositories/novel_repository.dart';
 import 'package:novel_app/presentation/home/planet_scene/planet_scene.dart'
     show advanced3DProvider;
 import 'package:novel_app/presentation/outline/outline_page.dart';
+import 'package:novel_app/presentation/outline/tree_scene/fidelity/fidelity_book_growth.dart';
 import 'package:novel_app/presentation/outline/tree_scene/fidelity/fidelity_resources.dart';
 import 'package:novel_app/presentation/outline/tree_scene/fidelity/fidelity_reading_probe.dart';
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_tree.dart';
 import 'package:novel_app/presentation/section/section_page.dart';
 
 void main() {
+  if (const bool.fromEnvironment('CAPTURE_FIXED_GROWTH')) {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    test('按固定机位输出正式生长画面、时间和树龄', () async {
+      await (FontLoader(
+            'LXGWWenKai',
+          )..addFont(rootBundle.load('assets/fonts/LXGWWenKaiLite-Medium.ttf')))
+          .load();
+      final resources = await FidelityResources.load();
+      addTearDown(resources.dispose);
+      final folder = Directory('build/qa/delivery/fixed-film')
+        ..createSync(recursive: true);
+      const size = Size(1088, 1446);
+      for (var i = 0; i <= 150; i++) {
+        final age = i / 150;
+        final picture = ui.PictureRecorder();
+        final canvas = Canvas(picture);
+        resources.asset.drawParchment(canvas, size, 1);
+        BookGrowthPainter(resources.growth, age).paint(canvas, size);
+        final stamp = TextPainter(
+          text: TextSpan(
+            text:
+                '${(i / 30).toStringAsFixed(2)} s     树龄 ${age.toStringAsFixed(3)}',
+            style: const TextStyle(
+              fontFamily: 'LXGWWenKai',
+              fontSize: 28,
+              color: Color(0xff443322),
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        stamp.paint(canvas, Offset((size.width - stamp.width) / 2, 1372));
+        stamp.dispose();
+        final frame = picture.endRecording();
+        final image = await frame.toImage(1088, 1446);
+        frame.dispose();
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        image.dispose();
+        File(
+          '${folder.path}/${i.toString().padLeft(4, '0')}.png',
+        ).writeAsBytesSync(bytes!.buffer.asUint8List());
+      }
+    }, timeout: const Timeout(Duration(minutes: 4)));
+  }
+
   testWidgets('默认大纲用真实纸窗完成创建、挂章、写作和小节回程', (tester) async {
     tester.view.physicalSize = const Size(430, 932);
     tester.view.devicePixelRatio = 1;
@@ -311,7 +356,44 @@ void main() {
       );
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
+      final chapterPoint = point('chapter-b');
+      await tester.tapAt(chapterPoint);
+      await tester.pump(const Duration(milliseconds: 90));
+      await tester.tapAt(chapterPoint);
+      await tester.pumpAndSettle();
+      final name = '星野第$count章';
+      await tester.enterText(find.byKey(const Key('重命名输入框')), name);
+      await tester.tap(find.byKey(const Key('重命名确认按钮')));
+      await tester.pumpAndSettle();
+      expect(
+        container
+            .read(outlineProvider(novel.id))
+            .requireValue
+            .last
+            .chapter
+            .title,
+        name,
+      );
+      await tester.dragFrom(const Offset(88, 400), const Offset(0, 160));
+      await tester.pumpAndSettle();
+      expect(labels()['chapter-b'], 'chapter:${outline[count - 2].chapter.id}');
+      expect(
+        tester.widget<FidelityReadingProbe>(probe).drawCurrentTree,
+        isNull,
+      );
+      await tester.dragFrom(const Offset(88, 400), const Offset(0, -160));
+      await tester.pumpAndSettle();
+      expect(labels()['chapter-b'], 'chapter:${outline.last.chapter.id}');
     }
+    await tester.longPressAt(point('chapter-b'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('菜单删除')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('删除确认按钮')));
+    await tester.pumpAndSettle();
+    final remaining = container.read(outlineProvider(novel.id)).requireValue;
+    expect(remaining, hasLength(999));
+    expect(labels()['chapter-b'], 'chapter:${remaining.last.chapter.id}');
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 1));
