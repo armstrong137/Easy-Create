@@ -274,7 +274,17 @@ void main() {
       }
     }
     // 直接读取原图与十张高清页，裸树和四牌共用该对照。调用方已隔离树层。
-    void drawSource(Canvas c, [FilterQuality? quality, bool control = false]) {
+    final bridge =
+        tiles[(manifest['readingDetail'] as List).indexWhere(
+              (p) => p['id'] == 'trunk-bridge',
+            )]
+            .$1;
+    void drawSource(
+      Canvas c, [
+      FilterQuality? quality,
+      bool control = false,
+      bool omitBridge = false,
+    ]) {
       // 静态直绘只对照两个稳定区间。过渡区另以同投影原始采样核对透明轮廓。
       final density = c.getTransform()[0];
       if (quality == null) expect(density <= 1.7 || density >= 1.95, isTrue);
@@ -287,6 +297,7 @@ void main() {
         Paint()..filterQuality = FilterQuality.high,
       );
       for (final (image, rect) in control ? controls : tiles) {
+        if (omitBridge && identical(image, bridge)) continue;
         c.drawImageRect(
           image,
           Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
@@ -447,6 +458,11 @@ void main() {
                 age: 1.0,
                 ports: const <String, Offset>{},
                 draw: (Canvas c) => drawSource(c, null, true),
+              ),
+              'without-bridge' => (
+                age: 1.0,
+                ports: const <String, Offset>{},
+                draw: (Canvas c) => drawSource(c, null, false, true),
               ),
               'direct' || 'transparent-direct' => (
                 age: 1.0,
@@ -704,7 +720,59 @@ void main() {
         await render('direct');
         await render('transparent-direct');
         if (isolateSampling) {
-          await render('control');
+          // 单独撤掉跨页木纹。保持其他十三页、遮挡、纸窗和镜头不变。
+          final without = await render('without-bridge');
+          final actual = await render('scene', save: false);
+          final control = await render('control');
+          final off = await render('base', save: false);
+          final mask = await render('transparent-base', save: false);
+          final m = camera!;
+          final rows = <List<int>>[];
+          int green(int p) => (p >> 8) & 255;
+          for (
+            var y = (m[5] * 790 + m[13]).ceil();
+            y < (m[5] * 818 + m[13]).floor();
+            y++
+          ) {
+            var inside = 0,
+                count = 0,
+                active = 0,
+                resampled = 0,
+                removed = 0,
+                edges = 0;
+            var previous = 0;
+            for (
+              var x = (m[0] * 470 + m[12]).ceil();
+              x < (m[0] * 545 + m[12]).floor();
+              x++
+            ) {
+              final i = y * w + x;
+              if ([
+                i,
+                i - 1,
+                i + 1,
+                i - w,
+                i + w,
+              ].every((p) => (mask[p] >> 24) >= 248)) {
+                inside++;
+              }
+              final delta = green(actual[i]) - green(without[i]);
+              if (count > 0 && delta != previous) edges++;
+              previous = delta;
+              count++;
+              if ((green(actual[i]) - green(off[i])).abs() > 2) active++;
+              if ((green(control[i]) - green(off[i])).abs() > 2) resampled++;
+              if ((green(without[i]) - green(off[i])).abs() > 2) removed++;
+            }
+            rows.add([y, count, inside, active, resampled, removed, edges]);
+          }
+          File('$out/$key-bridge.json').writeAsStringSync(jsonEncode(rows));
+          expect(rows, isNotEmpty);
+          expect(
+            rows.where((r) => r.last == 0),
+            isEmpty,
+            reason: '$key 跨页木纹无横向变化',
+          );
           await render('transparent-control');
           if (grainProbe) {
             for (final prefix in ['', 'transparent-']) {

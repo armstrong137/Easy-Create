@@ -1,0 +1,38 @@
+[
+  {
+    "expected": "build/qa/wide-rest/360-3x-near-transparent-base.png",
+    "internalMaxError": 23,
+    "internalP99Error": 19,
+    "contourError": 0
+  },
+  {
+    "expected": "build/qa/wide-rest/360-3x-near-base.png",
+    "internalMaxError": 22,
+    "internalP99Error": 19,
+    "contourError": null
+  },
+  {
+    "expected": "build/qa/wide-rest/430-3x-near-transparent-base.png",
+    "internalMaxError": 23,
+    "internalP99Error": 19,
+    "contourError": 0
+  },
+  {
+    "expected": "build/qa/wide-rest/430-3x-near-base.png",
+    "internalMaxError": 22,
+    "internalP99Error": 19,
+    "contourError": null
+  },
+  {
+    "expected": "build/qa/wide-rest/900-3x-near-transparent-base.png",
+    "internalMaxError": 18,
+    "internalP99Error": 14,
+    "contourError": 0
+  },
+  {
+    "expected": "build/qa/wide-rest/900-3x-near-base.png",
+    "internalMaxError": 17,
+    "internalP99Error": 13,
+    "contourError": null
+  }
+]
