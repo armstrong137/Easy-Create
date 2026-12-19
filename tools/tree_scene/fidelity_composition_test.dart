@@ -62,7 +62,7 @@ void main() {
     final tree = await load('master');
     final canopy = FidelityCanopy(layout['matureChapterAddress']);
     var calls = 0;
-    void Function(Canvas)? drawOpen;
+    void Function(Canvas, Rect?)? drawOpen;
     if (open) {
       const raw = 'assets/source/magic_tree/fidelity_v1/raw';
       final trunk = await FidelityOpenTrunk.load(
@@ -117,16 +117,16 @@ void main() {
           expect(image.height / rect.height, greaterThanOrEqualTo(density));
         }
       }
-      drawOpen = (c) {
+      drawOpen = (c, space) {
         calls++;
         if (roots) {
-          trunk.drawRoots(c);
+          trunk.drawRoots(c, space);
         } else {
-          trunk.drawDetails(c);
+          trunk.drawDetails(c, space);
         }
       };
       final rec = PictureRecorder();
-      drawOpen(Canvas(rec));
+      drawOpen(Canvas(rec), null);
       final pic = rec.endRecording();
       if (detailCore) {
         final region = roots
@@ -649,6 +649,18 @@ void main() {
             final split = top + ((bottom - top) * .7).round();
             bool solid(int y, [int? column]) =>
                 rgba.getUint8((y * im.width + (column ?? x)) * 4 + 3) > 128;
+            // 左上枝叶应落入章框上方的留白，不在画面顶边只剩断梢。
+            var crown = 0, clipped = 0;
+            for (var y = 0; y < top; y++) {
+              for (var u = 0; u < x - 12; u++) {
+                if (!solid(y, u)) continue;
+                if (y < 6) clipped++;
+                if (y >= 64 * 3) crown++;
+              }
+            }
+            rows['$size-upper-leaves'] = [clipped, crown];
+            expect(clipped, 0, reason: '$size 左上枝梢被顶边截断');
+            expect(crown, greaterThan(1000), reason: '$size 章框上方未见枝叶');
             if (size.height == 839) {
               // 第九章框底右梢下方应透空，不能留下第二个木桩。
               for (var y = bottom - 25; y < bottom - 15; y++) {

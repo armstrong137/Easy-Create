@@ -1128,7 +1128,7 @@ class IllustratedArtAsset {
     bool showRootGlow = false,
     bool debugOverlay = false,
     // 独立成熟近景使用相同树体坐标，缩远后交回原位整树。
-    void Function(ui.Canvas)? matureCloseup,
+    void Function(ui.Canvas, ui.Rect?)? matureCloseup,
     // 仅供同章承托构图对照，默认保留计划规定的章框宽度。
     bool supportStudy = false,
   }) {
@@ -1533,6 +1533,14 @@ class IllustratedArtAsset {
       );
       if (!placements.containsKey('chapter-a')) fixedRoot = chapterPort;
     }
+    // 缩放前反投影上章框的留白，疏枝与树体共用后续的全景变换。
+    final upper = sizes['chapter-a']?.frame;
+    final space = supportStudy && upper != null && upper.top > 64
+        ? ui.Rect.fromPoints(
+            (ui.Offset(upper.left, 64) - origin) / projection,
+            (upper.topRight - origin) / projection,
+          )
+        : null;
     target.save();
     if (overview > 0) {
       // 在阅读坐标中包住母稿和实际可见框，统一变换纸窗、文字和树体。
@@ -1599,7 +1607,9 @@ class IllustratedArtAsset {
       fixedRoot: fixedRoot,
       slide: slide,
       referenceTree: referenceTree,
-      matureCloseup: matureCloseup,
+      matureCloseup: matureCloseup == null
+          ? null
+          : (c) => matureCloseup(c, space),
       showDetail: referenceTree == null && showDetail && overview < 1,
       overview: overview,
       showRootGlow: showRootGlow,

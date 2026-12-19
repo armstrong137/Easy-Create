@@ -302,7 +302,7 @@ class ReadingArtComparison extends InheritedWidget {
   final bool showDetail;
   final bool supportStudy;
   final ui.Image? master;
-  final void Function(Canvas)? matureCloseup;
+  final void Function(Canvas, Rect?)? matureCloseup;
   @override
   bool updateShouldNotify(ReadingArtComparison oldWidget) =>
       oldWidget.supportStudy != supportStudy ||

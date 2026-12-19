@@ -84,8 +84,8 @@ class FidelityOpenTrunk {
     }
   }
 
-  void drawRoots(Canvas c) {
-    drawDetails(c);
+  void drawRoots(Canvas c, [Rect? space]) {
+    drawDetails(c, space);
     drawTiles(c, rootTiles, roots: true);
   }
 
@@ -100,8 +100,8 @@ class FidelityOpenTrunk {
     details.clear();
   }
 
-  void drawDetails(Canvas c) {
-    draw(c);
+  void drawDetails(Canvas c, [Rect? space]) {
+    draw(c, space);
     drawTiles(c, details);
   }
 
@@ -193,7 +193,7 @@ class FidelityOpenTrunk {
     fringe.dispose();
   }
 
-  void draw(Canvas c) {
+  void draw(Canvas c, [Rect? space]) {
     final paint = Paint()..filterQuality = FilterQuality.high;
     asset.drawReadingTree(c);
     const band = Rect.fromLTRB(0, 0, 1088, 1005);
@@ -258,10 +258,18 @@ class FidelityOpenTrunk {
     c.restore();
     mask.dispose();
     paint.blendMode = BlendMode.dstOver;
+    final span = space == null ? 0.0 : (space.height * 3.6).clamp(0.0, 405.0);
     c.drawImageRect(
       left,
       Offset.zero & Size(left.width.toDouble(), left.height.toDouble()),
-      const Rect.fromLTWH(195, 205, 405, 202.5),
+      space == null
+          ? const Rect.fromLTWH(195, 205, 405, 202.5)
+          : Rect.fromLTWH(
+              462 - .6 * span,
+              space.top - .11 * span,
+              span,
+              span / 2,
+            ),
       paint,
     );
     c.drawImageRect(
