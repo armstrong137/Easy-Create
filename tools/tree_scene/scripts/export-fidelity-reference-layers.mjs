@@ -207,9 +207,11 @@ export function transferCanopy(base, leaf, [left, top, w, h]) {
     const edge = Math.max(-14, Math.min(14, rgb[1] - local / coverage));
     // 叶面单独限幅，避免跨叶隙的强反差抹平细脉。
     const surface = mean(1);
-    const broad = Math.max(-15, Math.min(15, surface - mean(6)));
-    // 近邻和远邻底色不同且与细纹反向时，避免远处的明暗抵消成对叶脉。
+    // 近邻仍在平坦叶面时，不把远处叶隙的反差带入底色。
     const fine = green[i] - surface;
+    const relief = Math.min(1, (Math.abs(surface - mean(3)) + Math.abs(fine)) / 8);
+    const broad = Math.max(-15, Math.min(15, surface - mean(6))) * relief;
+    // 近邻和远邻底色不同且与细纹反向时，避免远处的明暗抵消成对叶脉。
     const supported = Math.min(1, Math.abs(broad) / 8);
     const conflict = fine * broad < 0 ? Math.max(0, Math.min(1, (Math.abs(fine)-16)/8)) : 0;
     const limit = 16 + 5 * supported;
