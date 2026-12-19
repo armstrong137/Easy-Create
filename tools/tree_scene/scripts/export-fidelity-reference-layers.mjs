@@ -433,7 +433,17 @@ export function readingTrunkDetail(base, donor, rect, minimumSize, page, id = 'r
           if (Math.abs(existing) > Math.abs(peak)) peak = existing;
           // 母稿已有的起伏不重复叠加，方向冲突时保留原稿。
           if (extra * existing >= 0) {
-            relief += Math.sign(extra) * Math.max(0, Math.abs(extra) - Math.abs(existing));
+            // 宽亮带内可能另有暗沟。近处两侧都确认反向时，逐渐撤掉远处的补纹。
+            const near = 4 * step;
+            const inner = donor.data[i-near*4+3] >= 248 && donor.data[i+near*4+3] >= 248
+              ? ridge(grain, i / 4, near) : 0;
+            // 母稿有明确坡向时保留原来的起伏，避免局部撤纹形成反向台阶。
+            const p = i / 4;
+            const slope = Math.max(Math.abs(baseLuma[p]-baseLuma[p-step]),
+              Math.abs(baseLuma[p]-baseLuma[p+step]));
+            const gain = inner * extra < 0
+              ? 1 - Math.min(1, Math.abs(inner) / 16) * Math.max(0, 1 - slope / 4) : 1;
+            relief += gain * Math.sign(extra) * Math.max(0, Math.abs(extra) - Math.abs(existing));
           }
         }
         detail = 2 * relief / 9 * ridgeGain(peak, relief);

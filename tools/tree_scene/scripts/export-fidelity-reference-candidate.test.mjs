@@ -497,6 +497,21 @@ test('高清木纹只补足同方向缺少的起伏，保留平坦处的新脊�
   assert.equal(red(77), 63);
 });
 
+test('高清主干不把亮带内的暗沟补成亮脊，也不反向压暗细亮脊', () => {
+  const base = new PNG({width:96, height:96});
+  const donor = new PNG({width:96, height:96});
+  for (let i=0; i<96*96; i++) {
+    const x = i%96, distance = Math.min(Math.abs(x-30), Math.abs(x-66));
+    const g = 120 + (x<48 ? 1 : -1) * (distance<=1 ? 30 : distance<=6 ? 60 : 0);
+    base.data.set([120,120,120,255],4*i);
+    donor.data.set([g,g,g,255],4*i);
+  }
+  let tile;
+  readingTrunkDetail(base,donor,[0,0,96,96],[96,96],
+    (_,bytes) => { tile = PNG.sync.read(bytes); }, 'reading-trunk-detail',null,true);
+  for (const x of [30,66]) assert.equal(tile.data[4*(48*96+x)],120);
+});
+
 test('高清主干不把供体单侧明暗分界复制成亮边或黑边', () => {
   const base = new PNG({width: 96, height: 96});
   const donor = new PNG({width: 96, height: 96});
