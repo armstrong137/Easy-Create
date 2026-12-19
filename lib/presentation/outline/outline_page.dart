@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,11 +12,14 @@ import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
 import '../../domain/entities/outline_chapter.dart';
 import '../section/section_page.dart';
+import '../section/card_editor_page.dart';
 import '../home/planet_scene/planet_scene.dart' show advanced3DProvider;
 import '../shared/soft_toast.dart';
 import 'label_layout.dart';
 import 'magic_carpet.dart';
 import 'outline_controller.dart';
+import 'tree_scene/fidelity/fidelity_outline_reading.dart';
+import 'tree_scene/fidelity/fidelity_resources.dart';
 import 'tree_scene/tree_scene.dart';
 import 'tree_scene/tree_scene_controller.dart';
 import 'tree_scene/tree_scene_gestures.dart';
@@ -69,6 +73,7 @@ class OutlinePage extends ConsumerStatefulWidget {
     required this.novelId,
     required this.title,
     this.treeSceneBuilder,
+    this.enableFidelity = true,
     this.enableIllustratedCamera = const bool.fromEnvironment(
       'ENABLE_ILLUSTRATED_TREE_CAMERA', defaultValue: true),
   });
@@ -76,6 +81,7 @@ class OutlinePage extends ConsumerStatefulWidget {
   final int novelId;
   final String title;
   final bool enableIllustratedCamera;
+  final bool enableFidelity;
   final Widget Function(TreeSceneController controller)? treeSceneBuilder;
 
   @override
@@ -83,6 +89,22 @@ class OutlinePage extends ConsumerStatefulWidget {
 }
 
 class _OutlinePageState extends ConsumerState<OutlinePage> {
+  FidelityResources? _resources;
+  late final _loading = _loadArt();
+  Future<FidelityResources> _loadArt() async {
+    try {
+      final resources = await FidelityResources.load(keepLoading: () => mounted);
+      if (mounted) {
+        _resources = resources;
+      } else {
+        resources.dispose();
+      }
+      return resources;
+    } catch (error, stack) {
+      if (mounted) debugPrint('高清魔树加载失败，已切换备用绘制。$error\n$stack');
+      rethrow;
+    }
+  }
   bool _treeOverview = false;
   late final TreeSceneController _treeSceneController;
   late final OutlineController _outlineController;
@@ -189,6 +211,7 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
 
   @override
   void dispose() {
+    _resources?.dispose();
     carpetTucked.value = false; // 离开大纲页恢复完整魔毯球
     _treeSceneEvents?.cancel();
     _treeSceneController.removeListener(_clearProjectedBridges);
@@ -210,7 +233,9 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
     setState(() => _creatingChapter = true);
     HapticFeedback.lightImpact();
     try {
-      await _precacheIllustratedMutation(_illustratedNodeCount(outline) + 1);
+      if (_resources == null) {
+        await _precacheIllustratedMutation(_illustratedNodeCount(outline) + 1);
+      }
       if (!mounted) return;
       final chapter = await _outlineController.addChapter();
       if (mounted) {
@@ -233,7 +258,9 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
     setState(() => _creatingSection = true);
     HapticFeedback.lightImpact();
     try {
-      await _precacheIllustratedMutation(_illustratedNodeCount(outline) + 1);
+      if (_resources == null) {
+        await _precacheIllustratedMutation(_illustratedNodeCount(outline) + 1);
+      }
       if (!mounted) return;
       final section = await _outlineController.addSection(chapterId);
       if (mounted) {
@@ -249,6 +276,7 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
   Widget _realtimeTreeBody(
     List<OutlineChapter> outline, {
     required bool enable3D,
+    FidelityResources? art,
   }) {
     void focusChapter(int chapterId, {bool animate = true}) {
       _outlineController.focusChapter(chapterId, animate: animate);
@@ -334,6 +362,126 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
           text: '',
           chapterId: hit.kind == 'chapter' ? hit.id : null,
           sectionId: hit.kind == 'section' ? hit.id : null,
+        ),
+      );
+    }
+
+    if (art != null) {
+      final current = _currentChapterId(outline);
+      final owner = outline.where((c) => c.chapter.id == current).firstOrNull;
+      final age = (_illustratedNodeCount(outline) / 10).clamp(0.0, 1.0);
+      // 仓库可能已发布下一帧。只允许当前作品和当前章节中的真实 ID 响应操作。
+      PlacedLabel? labelOf(String key) {
+        if (!identical(ref.read(outlineProvider(widget.novelId)).value, outline)) {
+          return null;
+        }
+        final id = int.parse(key.split(':').last);
+        if (key.startsWith('chapter:')) {
+          final item = outline.where((c) => c.chapter.id == id).firstOrNull;
+          return item == null ? null : PlacedLabel(text: item.chapter.title, chapterId: id);
+        }
+        final section = owner?.sections.where((s) => s.id == id).firstOrNull;
+        return section == null ? null : PlacedLabel(text: section.title, sectionId: id);
+      }
+
+      void select(String key) {
+        final label = labelOf(key);
+        if (label == null) return;
+        if (label.chapterId case final id?) {
+          focusChapter(id, animate: false);
+        } else {
+          _outlineController.focusSection(current!, label.sectionId!);
+          setState(() {});
+          _openSection(label);
+        }
+      }
+
+      return CustomPaint(
+        painter: FidelityParchment(art.asset, View.of(context).devicePixelRatio),
+        child: SafeArea(
+          // 阅读镜头已为页头和下方操作各留 64，不能再缩减两次可用高度。
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: LayoutBuilder(builder: (context, constraints) {
+                  final width = constraints.maxWidth;
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    dragStartBehavior: DragStartBehavior.down,
+                    onVerticalDragStart: (d) => _realtimeGestures.begin(
+                      x: d.localPosition.dx, width: width,
+                    ),
+                    onVerticalDragUpdate: (d) => _realtimeGestures.update(
+                      deltaY: d.delta.dy, x: d.localPosition.dx, width: width,
+                    ),
+                    onVerticalDragCancel: _realtimeGestures.cancel,
+                    onVerticalDragEnd: (_) {
+                      final side = _realtimeGestures.owner;
+                      final direction = _realtimeGestures.end();
+                      if (side == TreeGestureOwner.chapter) moveChapter(direction);
+                      if (side == TreeGestureOwner.section) moveSection(direction);
+                    },
+                    child: ClipRect(
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          _creationZones(outline),
+                          TweenAnimationBuilder<double>(
+                            tween: Tween<double>(end: age),
+                            duration: const Duration(milliseconds: 1400),
+                            builder: (_, value, _) => FidelityOutlineReading(
+                              asset: art.asset,
+                              twigs: art.twigs,
+                              drawCurrentTree: value == 1 ? null : art.growth.reading(value),
+                              overview: outline.isEmpty || _treeOverview,
+                              outline: outline,
+                              chapterId: current,
+                              sectionId: current == null ? null : _outlineController.focusedSectionId(current),
+                              onSelect: select,
+                              onOpen: (key) {
+                                final label = labelOf(key);
+                                if (label == null) return;
+                                if (label.chapterId != null) {
+                                  _rename(label);
+                                } else {
+                                  select(key);
+                                }
+                              },
+                              onHold: (key) {
+                                final label = labelOf(key);
+                                if (label != null) _showBranchMenu(label);
+                              },
+                              paperTarget: (key, hit) => DragTarget<Inspiration>(
+                                key: ValueKey('纸窗_$key'),
+                                hitTestBehavior: HitTestBehavior.deferToChild,
+                                onWillAcceptWithDetails: (_) => labelOf(key) != null,
+                                onAcceptWithDetails: (details) async {
+                                  final label = labelOf(key);
+                                  if (label == null) return;
+                                  try {
+                                    await assignInspiration(details.data, label);
+                                  } catch (_) {
+                                    if (mounted) showSoftToast(this.context, '挂靠失败，请重试');
+                                  }
+                                },
+                                builder: (_, _, _) => hit,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+              ),
+              Positioned(
+                bottom: 12,
+                left: 0,
+                right: 0,
+                child: Center(child: _readingActions(outline)),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -834,6 +982,44 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
     );
   }
 
+  // 章、节和镜头切换共用一条浅色纸带，冠层的深色树干不会遮没按钮。
+  Widget _readingActions(List<OutlineChapter> outline) {
+    Widget action(String key, String label, VoidCallback? onPressed) =>
+        Expanded(
+          child: TextButton(
+            key: Key(key),
+            onPressed: onPressed,
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 3),
+              foregroundColor: _ink,
+              textStyle: const TextStyle(fontFamily: 'LXGWWenKai', fontSize: 16),
+            ),
+            child: FittedBox(child: Text(label)),
+          ),
+        );
+    const rule = VerticalDivider(width: 1, indent: 14, endIndent: 14, color: Color(0x665B3917));
+    final width = (MediaQuery.sizeOf(context).width - 170).clamp(144.0, 240.0);
+    return Material(
+      color: const Color(0xFFF9EDD6),
+      elevation: 4,
+      shadowColor: const Color(0x66402009),
+      shape: const StadiumBorder(side: BorderSide(color: Color(0x998D693B))),
+      child: SizedBox(
+        width: width,
+        height: 48,
+        child: Row(children: [
+          action('新增章节入口', '＋章', _creatingChapter ? null : () => _createChapter(outline)),
+          rule,
+          action('魔树全景切换', _treeOverview ? '近景' : '全景',
+              outline.isEmpty ? null : () => setState(() => _treeOverview = !_treeOverview)),
+          rule,
+          action('新增小节入口', '＋节',
+              outline.isEmpty || _creatingSection ? null : () => _createSection(outline)),
+        ]),
+      ),
+    );
+  }
+
   /// 空白新增手势位于枝牌下层，不能覆盖章牌或延迟新芽按钮的轻点。
   Widget _creationZones(List<OutlineChapter> outline) => Row(children: [
     Expanded(child: GestureDetector(
@@ -957,6 +1143,12 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
       builder: (context) => CupertinoActionSheet(
         title: Text(label.text, style: _dlgStyle(size: 14)),
         actions: [
+          if (label.chapterId != null)
+            CupertinoActionSheetAction(
+              key: const Key('菜单本章灵感'),
+              onPressed: () => Navigator.of(context).pop('cards'),
+              child: Text('本章灵感', style: _dlgStyle()),
+            ),
           CupertinoActionSheetAction(
             key: const Key('菜单重命名'),
             onPressed: () => Navigator.of(context).pop('rename'),
@@ -984,6 +1176,54 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
     if (!mounted) return;
     if (action == 'rename') await _rename(label);
     if (action == 'delete') await _delete(label);
+    if (action == 'cards') await _chapterCards(label.chapterId!);
+  }
+
+  Future<void> _chapterCards(int chapterId) async {
+    final provider = chapterInspirationsProvider(widget.novelId);
+    final card = await showModalBottomSheet<Inspiration>(
+      context: context,
+      backgroundColor: _parchment,
+      useSafeArea: true,
+      builder: (_) => Consumer(
+        builder: (context, ref, _) => ref.watch(provider).when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, _) => Center(child: TextButton(
+            onPressed: () => ref.invalidate(provider),
+            child: const Text('灵感读取失败，点此重试'),
+          )),
+          data: (groups) {
+            final cards = groups[chapterId] ?? const <Inspiration>[];
+            return SafeArea(child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text('本章灵感', style: _dlgStyle(weight: FontWeight.bold)),
+                ),
+                if (cards.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text('长按卷轴中的灵感，拖到章牌上即可收进这一章。'),
+                  ),
+                Flexible(child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: cards.length,
+                  itemBuilder: (context, i) => ListTile(
+                    title: Text(cards[i].content, maxLines: 3, overflow: TextOverflow.ellipsis),
+                    trailing: const Icon(CupertinoIcons.chevron_right, size: 18),
+                    onTap: () => Navigator.pop(context, cards[i]),
+                  ),
+                )),
+              ],
+            ));
+          },
+        ),
+      ),
+    );
+    if (mounted && card != null) {
+      await Navigator.of(context).push(cardEditorRoute(context, card));
+    }
   }
 
   /// 单击节标签 → 直接进小节页（用户定稿：单击即进）
@@ -1064,6 +1304,8 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
     final enable3D =
         requested3D &&
         (_enableExperimentalTree3D || widget.treeSceneBuilder != null);
+    final useArt = widget.enableFidelity && widget.enableIllustratedCamera && !enable3D;
+    ref.listen(outlineProvider(widget.novelId), (_, _) => _realtimeGestures.cancel());
     _treeSceneController.setTransportEnabled(
       enable3D && !_treeSceneController.useStaticFallback,
     );
@@ -1098,7 +1340,7 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
       );
       _syncIllustratedNodeGrowth(
         outline,
-        enabled: !enable3D || _treeSceneController.useStaticFallback,
+        enabled: !useArt && (!enable3D || _treeSceneController.useStaticFallback),
       );
     }
 
@@ -1107,12 +1349,31 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
       body: LayoutBuilder(
         builder: (context, constraints) => Center(
           child: SizedBox(
-            width: math.min(constraints.maxWidth, constraints.maxHeight * 0.6),
+            width: useArt ? constraints.maxWidth : math.min(constraints.maxWidth, constraints.maxHeight * 0.6),
             height: constraints.maxHeight,
             child: Stack(
               fit: StackFit.expand,
               children: [
-                _realtimeTreeBody(outline, enable3D: enable3D),
+                if (outlineState.hasError)
+                  Center(child: TextButton(
+                    onPressed: () => ref.invalidate(outlineProvider(widget.novelId)),
+                    child: const Text('大纲读取失败，点此重试'),
+                  ))
+                else if (useArt)
+                  FutureBuilder<FidelityResources>(
+                    future: _loading,
+                    builder: (_, snapshot) {
+                      if (snapshot.hasError) {
+                        return _realtimeTreeBody(outline, enable3D: false);
+                      }
+                      if (!snapshot.hasData || !outlineState.hasValue) {
+                        return const Center(child: CircularProgressIndicator(color: _ink));
+                      }
+                      return _realtimeTreeBody(outline, enable3D: false, art: snapshot.data);
+                    },
+                  )
+                else
+                  _realtimeTreeBody(outline, enable3D: enable3D),
                 Positioned(
                   left: 0,
                   right: 0,

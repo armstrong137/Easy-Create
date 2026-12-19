@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart';
 
 import 'illustrated_art_asset.dart';
@@ -319,6 +320,8 @@ class IllustratedReadingSurface extends StatefulWidget {
     required this.view,
     required this.onOpen,
     this.onSelect,
+    this.onHold,
+    this.paperTarget,
     this.progress = const {},
     this.firstPair = false,
     this.onlyAssigned = false,
@@ -338,6 +341,8 @@ class IllustratedReadingSurface extends StatefulWidget {
   final FidelityReadingView view;
   final ValueChanged<String> onOpen;
   final ValueChanged<String>? onSelect;
+  final ValueChanged<String>? onHold;
+  final Widget Function(String, Widget)? paperTarget;
   final Map<String, double> progress;
   final bool firstPair;
   final bool onlyAssigned;
@@ -406,6 +411,12 @@ class _ReadingSurfaceState extends State<IllustratedReadingSurface>
       onPointerDown: (event) => pressed = painter.paperAt(event.localPosition),
       onPointerCancel: (_) => pressed = null,
       child: GestureDetector(
+        excludeFromSemantics: widget.paperTarget != null,
+        onLongPress: widget.onHold == null
+            ? null
+            : () {
+                if (pressed case final id?) widget.onHold!(id);
+              },
         onTap: widget.onSelect == null
             ? null
             : () {
@@ -419,10 +430,34 @@ class _ReadingSurfaceState extends State<IllustratedReadingSurface>
         onDoubleTap: () {
           if (second case final id?) widget.onOpen(id);
         },
-        child: CustomPaint(painter: painter, child: const SizedBox.expand()),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            CustomPaint(painter: painter, child: const SizedBox.expand()),
+            // 拖动的落点由手指命中当前纸窗决定，浮影的锚点不参与换算。
+            if (widget.paperTarget case final target?)
+              for (final id in widget.titles.keys)
+                target(id, CustomPaint(painter: _PaperHit(painter, id))),
+          ],
+        ),
       ),
     );
   }
+}
+
+class _PaperHit extends CustomPainter {
+  _PaperHit(this.frame, this.id);
+  final _ReadingPainter frame;
+  final String id;
+
+  @override
+  bool hitTest(Offset position) => frame.paperAt(position) == id;
+
+  @override
+  void paint(Canvas canvas, Size size) {}
+
+  @override
+  bool shouldRepaint(_PaperHit oldDelegate) => false;
 }
 
 class _ReadingPainter extends CustomPainter {
@@ -488,6 +523,26 @@ class _ReadingPainter extends CustomPainter {
     );
     centers = {for (final e in boxes.entries) e.key: e.value.paper.center};
   }
+
+  @override
+  SemanticsBuilderCallback? get semanticsBuilder => surface.paperTarget == null
+      ? null
+      : (size) => [
+          for (final entry in paths.entries)
+            if (surface.titles.containsKey(entry.key) &&
+                entry.value.getBounds().overlaps(Offset.zero & size))
+              CustomPainterSemantics(
+                key: ValueKey(entry.key),
+                rect: entry.value.getBounds().intersect(Offset.zero & size),
+                properties: SemanticsProperties(
+                  label: surface.titles[entry.key],
+                  textDirection: TextDirection.ltr,
+                  button: true,
+                  onTap: () => surface.onSelect?.call(entry.key),
+                  onLongPress: () => surface.onHold?.call(entry.key),
+                ),
+              ),
+        ];
 
   @override
   bool shouldRepaint(_ReadingPainter oldDelegate) => true;

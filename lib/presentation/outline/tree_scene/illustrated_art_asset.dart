@@ -1737,7 +1737,7 @@ class IllustratedArtAsset {
     light.dispose();
     final paper = _pages['paper']!;
     final grain = ui.ImageShader(
-      paper,
+      kIsWeb && !kIsWasm ? paper.clone() : paper,
       ui.TileMode.mirror,
       ui.TileMode.mirror,
       Matrix4.diagonal3Values(1 / dpr, 1 / dpr, 1).storage,

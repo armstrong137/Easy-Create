@@ -1,0 +1,51 @@
+{
+  "tile": 320,
+  "slots": [
+    {
+      "id": "left-middle-crown",
+      "origin": [
+        0,
+        474
+      ],
+      "pivot": [
+        226,
+        683
+      ],
+      "radii": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "rear-crown",
+      "origin": [
+        356,
+        12
+      ],
+      "pivot": [
+        514,
+        236
+      ],
+      "radii": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "right-front-crown",
+      "origin": [
+        757,
+        477
+      ],
+      "pivot": [
+        851,
+        685
+      ],
+      "radii": [
+        0,
+        1
+      ]
+    }
+  ],
+  "masterSha256": "0c6dc9190b432bb350eed0718a3b4abc167039b13bc825b7aee3226dfd92267b"
+}

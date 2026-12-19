@@ -19,7 +19,7 @@ foreach($file in $android,$ios){
 }
 Copy-Item tools/tree_scene/fidelity_live_preview.dart "$out/lib/main.dart"
 foreach($file in 'growth','bough','sapling','late','live_crown'){
- Copy-Item "tools/tree_scene/fidelity_$file.dart" "$out/lib"
+ Copy-Item "lib/presentation/outline/tree_scene/fidelity/fidelity_$file.dart" "$out/lib"
 }
 Copy-Item shaders/fidelity_canopy.frag "$out/shaders"
 foreach($file in 'current_age_ports','sapling_sections','late_sections'){

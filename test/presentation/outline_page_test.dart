@@ -136,6 +136,7 @@ void main() {
     final page = OutlinePage(
       novelId: 1,
       title: '测试小说',
+      enableFidelity: false,
       treeSceneBuilder: treeSceneBuilder,
       enableIllustratedCamera: enableIllustratedCamera,
     );
@@ -254,7 +255,7 @@ void main() {
     );
   }
 
-  testWidgets('无实验参数的正式入口渲染连续树苗和原生几何', (tester) async {
+  testWidgets('旧绘制回退入口渲染连续树苗和原生几何', (tester) async {
     await seedNovel();
     await tester.pumpWidget(ProviderScope(
       overrides: [
@@ -264,7 +265,7 @@ void main() {
         sectionInspirationsProvider.overrideWith((ref, novelId) => Stream.value(const {})),
         chapterInspirationsProvider.overrideWith((ref, novelId) => Stream.value(const {})),
       ],
-      child: const MaterialApp(home: OutlinePage(novelId: 1, title: '测试小说')),
+      child: const MaterialApp(home: OutlinePage(novelId: 1, title: '测试小说', enableFidelity: false)),
     ));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(OrganicTree), findsOneWidget);

@@ -12,6 +12,7 @@ import '../../core/content_font.dart';
 import '../../data/database/app_database.dart';
 import '../../data/providers.dart' show inspirationRepositoryProvider;
 import '../home/home_page.dart' show inspirationPoolProvider;
+import '../section/card_editor_page.dart';
 import '../home/planet_scene/planet_scene.dart' show advanced3DProvider;
 import '../shared/quick_capture/quick_capture_layer.dart'
     show captureSheetOpenProvider;
@@ -859,7 +860,15 @@ class CarpetItem extends StatelessWidget {
       ),
       // 淡墨残影：拖起后原位留下若隐若现的墨痕
       childWhenDragging: Opacity(opacity: 0.25, child: tile),
-      child: tile,
+      child: GestureDetector(
+        onTap: () {
+          final navigator = rootNavigatorKey.currentState;
+          if (navigator == null) return;
+          magicCarpetKey.currentState?.collapse();
+          navigator.push(cardEditorRoute(context, inspiration));
+        },
+        child: tile,
+      ),
     );
   }
 

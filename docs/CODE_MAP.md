@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-19 16:45:56　对应提交：24f97218 之后的工作区状态
+> 生成时间：2026-12-19 16:47:14　对应提交：82b8cf4c 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     379
-  Nodes:     10,121
-  Edges:     34,039
-  DB Size:   46.27 MB
+  Files:     381
+  Nodes:     10,136
+  Edges:     34,085
+  DB Size:   46.40 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,197
+  function        2,199
   constant        2,105
-  method          2,070
-  import          1,697
+  method          2,074
+  import          1,702
   variable        1,023
-  class           588
-  file            370
+  class           590
+  file            372
   enum_member     39
   type_alias      21
   enum            9
   namespace       2
 
 Files by Language:
-  dart            194
+  dart            196
   javascript      128
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (379 files):
+Project Structure (381 files):
 
 |-- .agents
 |   `-- skills
@@ -175,7 +175,7 @@ Project Structure (379 files):
 |   |   |   |   |-- planet_scene_web.dart (dart, 19 symbols)
 |   |   |   |   |-- planet_scene.dart (dart, 6 symbols)
 |   |   |   |   `-- scene_server.dart (dart, 11 symbols)
-|   |   |   |-- home_page.dart (dart, 98 symbols)
+|   |   |   |-- home_page.dart (dart, 99 symbols)
 |   |   |   |-- orbiting_inspirations.dart (dart, 20 symbols)
 |   |   |   |-- planet_view.dart (dart, 19 symbols)
 |   |   |   |-- saturn_rings_painter.dart (dart, 12 symbols)
@@ -192,7 +192,7 @@ Project Structure (379 files):
 |   |   |   |   |   |-- fidelity_live_crown.dart (dart, 13 symbols)
 |   |   |   |   |   |-- fidelity_outline_reading.dart (dart, 22 symbols)
 |   |   |   |   |   |-- fidelity_reading_probe.dart (dart, 11 symbols)
-|   |   |   |   |   |-- fidelity_resources.dart (dart, 19 symbols)
+|   |   |   |   |   |-- fidelity_resources.dart (dart, 21 symbols)
 |   |   |   |   |   |-- fidelity_sapling.dart (dart, 22 symbols)
 |   |   |   |   |   `-- fidelity_twigs.dart (dart, 21 symbols)
 |   |   |   |   |-- illustrated_art_asset.dart (dart, 85 symbols)
@@ -221,7 +221,7 @@ Project Structure (379 files):
 |   |   |   |-- label_layout.dart (dart, 2 symbols)
 |   |   |   |-- magic_carpet.dart (dart, 68 symbols)
 |   |   |   |-- outline_controller.dart (dart, 34 symbols)
-|   |   |   |-- outline_page.dart (dart, 101 symbols)
+|   |   |   |-- outline_page.dart (dart, 102 symbols)
 |   |   |   `-- scroll_carpet.dart (dart, 38 symbols)
 |   |   |-- section
 |   |   |   |-- card_deck_sheet.dart (dart, 19 symbols)
@@ -239,7 +239,8 @@ Project Structure (379 files):
 |   |       |   |-- speech_service.dart (dart, 9 symbols)
 |   |       |   |-- text_capture_sheet.dart (dart, 11 symbols)
 |   |       |   `-- voice_capture_sheet.dart (dart, 18 symbols)
-|   |       `-- soft_toast.dart (dart, 11 symbols)
+|   |       |-- soft_toast.dart (dart, 11 symbols)
+|   |       `-- title_save_dialog.dart (dart, 8 symbols)
 |   `-- main.dart (dart, 16 symbols)
 |-- scripts
 |   |-- tests
@@ -273,6 +274,7 @@ Project Structure (379 files):
 |   |-- presentation
 |   |   |-- editor_save_test.dart (dart, 19 symbols)
 |   |   |-- fidelity_delivery_test.dart (dart, 30 symbols)
+|   |   |-- fidelity_loading_test.dart (dart, 4 symbols)
 |   |   |-- home_loading_regression_test.dart (dart, 10 symbols)
 |   |   |-- home_page_test.dart (dart, 21 symbols)
 |   |   |-- illustrated_art_asset_test.dart (dart, 25 symbols)

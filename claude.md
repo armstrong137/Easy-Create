@@ -1,5 +1,9 @@
 # claude.md — 项目设计目标与开发架构
 
+### 正式高清二维大纲
+
+默认 OutlinePage 加载 lib/presentation/outline/tree_scene/fidelity 内运行模块与 assets/tree_scene/fidelity 的 37 份资源，工具侧转导出同一份实现。业务只用真实 ID 和状态，导出验证见 test/presentation/fidelity_delivery_test.dart。
+
 ### 12 月 20 日 08:00 整应用交付
 
 限时目标见 docs/superpowers/plans/2026-12-19-整应用限时交付.md。优先交付真实写作与持久化、正常入口高清大纲、可用 Android 和 Web，艺术参考与真机分项记录。旧计划的个别色差不再阻塞并行集成。基线 368 通过、11 跳过、2 失败。删除时在同一条 SQL 限定章与节都为空，文件库重开与归属等 24 项通过；已补 Android 回环联网权限并统一应用外显名称。双端待测。

@@ -38,6 +38,30 @@ void main() {
       jsonDecode(await File('$dir/sapling_sections.json').readAsString()),
     );
     final out = Directory('build/qa/sapling')..createSync(recursive: true);
+    // 一章一节时中龄冠层还挤在幼苗木轴上，不能把整冠压成一条碎线。
+    final first = scene.at(.2);
+    Future<Uint8List> firstPixels(bool both) async {
+      final recorder = PictureRecorder();
+      final canvas = Canvas(recorder);
+      if (both) {
+        first.draw(canvas, seed, middle);
+      } else {
+        first.young.draw(canvas, seed);
+      }
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(1088, 1446);
+      picture.dispose();
+      final pixels = (await image.toByteData())!.buffer.asUint8List();
+      image.dispose();
+      return pixels;
+    }
+    final seedOnly = await firstPixels(false);
+    final combined = await firstPixels(true);
+    var contaminated = 0;
+    for (int i = 0; i < combined.length; i += 4) {
+      if ((seedOnly[i + 1] - combined[i + 1]).abs() > 32) contaminated++;
+    }
+    expect(contaminated, 0, reason: '未展枝时不应出现压缩冠层的碎纹');
     // 上枝交接时分别实绘两层，检查幼苗是否从新树皮外露出。
     final leakage = <int>[];
     for (var k = 390; k <= 420; k++) {

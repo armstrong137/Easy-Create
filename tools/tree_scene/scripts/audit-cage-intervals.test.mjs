@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 
 async function fixture(name,last,first=[0,0,0,1,0,0,0,0,1]){
-  const path=resolve('build/qa/cage-audit-tests',name);await mkdir(path,{recursive:true});
+  const path=resolve(fileURLToPath(new URL('../../../build/qa/cage-audit-tests/',import.meta.url)),name);await mkdir(path,{recursive:true});
   const values=[0,0,0,1,1,0,2,0,1, ...first, ...last];
   const bytes=Buffer.alloc(values.length*4);values.forEach((v,i)=>bytes.writeFloatLE(v,i*4));
   await writeFile(resolve(path,'mesh.bin'),bytes);
@@ -14,7 +15,7 @@ async function fixture(name,last,first=[0,0,0,1,0,0,0,0,1]){
     vertexPoseSections:['positions0','positions1'],poseFrames:[{age:0},{age:1}],
     camera:{target:[0,0,0],right:[1,0,0],up:[0,0,1]},
   }));
-  const run=spawnSync(process.execPath,['tools/tree_scene/scripts/audit-cage-intervals.mjs',path],{encoding:'utf8'});
+  const run=spawnSync(process.execPath,[fileURLToPath(new URL('./audit-cage-intervals.mjs',import.meta.url)),path],{encoding:'utf8'});
   return {status:run.status,report:JSON.parse(await readFile(resolve(path,'interval-audit.json'),'utf8'))};
 }
 
