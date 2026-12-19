@@ -460,6 +460,10 @@ export function maskGrainOverlaps(layers) {
   }
 }
 
+export function canopyCubic(a,b,c,d,t) {
+  return b + .5*t*(c-a + t*(2*a-5*b+4*c-d + t*(3*(b-c)+d-a)));
+}
+
 // 用母稿尺度的叶隙与明暗匹配局部位置，低纹理区优先保持原位。
 export function alignCanopy(base, leaf, [left, top, w, h]) {
   const {data, width, height} = leaf;
@@ -497,6 +501,22 @@ export function alignCanopy(base, leaf, [left, top, w, h]) {
       b*((1-a)*grid[k+2*cols]+a*grid[k+2*cols+2]);
     const px = Math.max(0,Math.min(width-1,x+sx*shift(i)));
     const py = Math.max(0,Math.min(height-1,y+sy*shift(i+1)));
+    const k = 4*(y*width+x);
+    // 仅对连续实体使用三次插值，半透明叶缘仍按预乘颜色采样。
+    const stride = 4*width, origin = Math.floor(py)*stride + 4*Math.floor(px);
+    let solid = px>=1 && py>=1 && px<width-2 && py<height-2;
+    for (let row=-1; solid && row<=2; row++) {
+      const j = origin + row*stride;
+      solid = source[j-1]>=248 && source[j+3]>=248 && source[j+7]>=248 && source[j+11]>=248;
+    }
+    if (solid) {
+      const line = j => canopyCubic(source[j-4],source[j],source[j+4],source[j+8],px%1);
+      for (let c=0; c<3; c++) {
+        const j = origin+c;
+        const value = canopyCubic(line(j-stride),line(j),line(j+stride),line(j+2*stride),py%1);
+        data[k+c] = Math.max(0,Math.min(255,Math.round(value)));
+      }
+    }
     let r=0,g=0,blue=0,alpha=0;
     for (let dy=0;dy<=1;dy++) for (let dx=0;dx<=1;dx++) {
       const weight = (dx ? px%1 : 1-px%1)*(dy ? py%1 : 1-py%1);
@@ -508,9 +528,8 @@ export function alignCanopy(base, leaf, [left, top, w, h]) {
       g += source[j+1]*opacity;
       blue += source[j+2]*opacity;
     }
-    const k = 4*(y*width+x);
     data[k+3] = Math.round(alpha);
-    if (alpha) {
+    if (alpha && !solid) {
       data[k] = Math.round(r/alpha);
       data[k+1] = Math.round(g/alpha);
       data[k+2] = Math.round(blue/alpha);

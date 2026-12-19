@@ -713,3 +713,24 @@ test('冠层局部配准同时修正左右相反的偏移', async () => {
   for (const x of [14,42]) assert.equal(leaf.data[4*(28*56+x)+1],210);
   assert.ok(leaf.data.every((v,i) => i%4!==3 || v===255));
 });
+test('冠层三次采样保留斜坡与平台峰值', async () => {
+  const {canopyCubic} = await import('./export-fidelity-reference-layers.mjs');
+  assert.equal(canopyCubic(0,10,20,30,.25),12.5);
+  assert.equal(canopyCubic(0,80,80,0,.5),90);
+  assert.equal(canopyCubic(5,22,60,11,0),22);
+  assert.equal(canopyCubic(5,22,60,11,1),60);
+});
+test('实心叶片覆盖率252使用三次采样，保留原透明度', async () => {
+  const {alignCanopy} = await import('./export-fidelity-reference-layers.mjs');
+  const base = new PNG({width:56,height:56});
+  const leaf = new PNG({width:56,height:56});
+  for (let i=0; i<56*56; i++) {
+    const x = i%56;
+    base.data.set([0,x===14 ? 210 : 30,0,255],4*i);
+    leaf.data.set([0,x===16 ? 210 : 30,0,252],4*i);
+  }
+  alignCanopy(base,leaf,[0,0,56,56]);
+  const k = 4*(28*56+16);
+  assert.equal(leaf.data[k+1], Math.round(30 - 90*(5/7)*(2/7)**2));
+  assert.ok(leaf.data.every((v,i) => i%4!==3 || v===252));
+});
