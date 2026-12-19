@@ -153,6 +153,8 @@ class _LiveState extends ConsumerState<FidelityLiveOutline> {
             );
             final targetAge = (nodes / 10).clamp(0.0, 1.0);
             final growing = growth != null && (!reading || nodes == 0);
+            // 示例书缩放时根盘经过底部中央，顶部两侧按钮之间留给镜头切换。
+            final topToggle = growth == null && widget.asset.usesWideChapters;
             return LayoutBuilder(
               builder: (context, constraints) => GestureDetector(
                 behavior: HitTestBehavior.opaque,
@@ -263,7 +265,8 @@ class _LiveState extends ConsumerState<FidelityLiveOutline> {
                       ),
                     if (!growing)
                       Positioned(
-                        bottom: 16,
+                        top: topToggle ? 0 : null,
+                        bottom: topToggle ? null : 16,
                         left: 0,
                         right: 0,
                         child: Center(

@@ -126,6 +126,7 @@ void main() {
               reason: label,
             );
             final rect = tester.getRect(control);
+            if (label == '全景') expect(rect.bottom, lessThanOrEqualTo(64));
             expect(rect.intersect(Offset.zero & size), rect, reason: label);
             expect(rects.any(rect.overlaps), isFalse, reason: label);
             rects.add(rect);
@@ -571,6 +572,17 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(current().overview, 1);
+    if (wide) {
+      final back = find.byKey(const Key('魔树全景切换'));
+      expect(tester.getRect(back).bottom, lessThanOrEqualTo(64));
+      await tester.tap(back);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 160));
+      expect(current().overview, closeTo(.5, .01));
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      expect(current().overview, 1);
+    }
     await tester.tap(find.text('返回章节'));
     await tester.pumpAndSettle();
     expect(current().titles['chapter-b'], '夜航');
