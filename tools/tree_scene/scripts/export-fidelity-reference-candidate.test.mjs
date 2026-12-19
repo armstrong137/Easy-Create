@@ -734,3 +734,16 @@ test('实心叶片覆盖率252使用三次采样，保留原透明度', async ()
   assert.equal(leaf.data[k+1], Math.round(30 - 90*(5/7)*(2/7)**2));
   assert.ok(leaf.data.every((v,i) => i%4!==3 || v===252));
 });
+test('冠层深色叶隙之间的细亮脉不被粗尺度限幅抹平', () => {
+  const base = new PNG({width:8,height:8});
+  const leaf = new PNG({width:40,height:40});
+  for (let i=0; i<64; i++) base.data.set([100,100,100,255],4*i);
+  for (let i=0; i<1600; i++) {
+    const x = i%40;
+    const g = x===20 ? 161 : Math.abs(x-20)<=2 ? 160 : 20;
+    leaf.data.set([g,g,g,255],4*i);
+  }
+  transferCanopy(base,leaf,[0,0,8,8]);
+  const k = 4*(20*40+20)+1;
+  assert.ok(leaf.data[k]>leaf.data[k-4] && leaf.data[k]>leaf.data[k+4]);
+});

@@ -185,13 +185,16 @@ export function transferCanopy(base, leaf, [left, top, w, h]) {
     if (!data[k+3]) continue;
     const rgb = cubicRGB(base, xs[x], ys[y]);
     if (!rgb.every(Number.isFinite)) continue;
-    let sum = 0, weight = 0;
-    for (const dy of [-6, 0, 6]) for (const dx of [-6, 0, 6]) {
-      if (x+dx < 0 || x+dx >= width || y+dy < 0 || y+dy >= height) continue;
-      const j = i + dy * width + dx;
-      const a = data[4*j+3];
-      sum += green[j] * a;
-      weight += a;
+    function mean(step) {
+      let sum = 0, weight = 0;
+      for (let dy=-step; dy<=step; dy+=step) for (let dx=-step; dx<=step; dx+=step) {
+        if (x+dx < 0 || x+dx >= width || y+dy < 0 || y+dy >= height) continue;
+        const j = i + dy * width + dx;
+        const a = data[4*j+3];
+        sum += green[j] * a;
+        weight += a;
+      }
+      return sum / weight;
     }
     // 从母稿本身提取叶缘，避免强化供图中偏离原位的轮廓。
     let local = 0, coverage = 0;
@@ -202,7 +205,10 @@ export function transferCanopy(base, leaf, [left, top, w, h]) {
       coverage += a;
     }
     const edge = Math.max(-14, Math.min(14, rgb[1] - local / coverage));
-    const vein = Math.max(-16, Math.min(16, green[i] - sum / weight));
+    // 叶面单独限幅，避免跨叶隙的强反差抹平细脉。
+    const surface = mean(1);
+    const broad = Math.max(-15, Math.min(15, surface - mean(6)));
+    const vein = Math.max(-16, Math.min(16, green[i] - surface + broad));
     const light = Math.max(-21, Math.min(21, edge + vein));
     for (let c = 0; c < 3; c++) {
       data[k+c] = Math.round(Math.max(0, Math.min(255, rgb[c] + light)));
