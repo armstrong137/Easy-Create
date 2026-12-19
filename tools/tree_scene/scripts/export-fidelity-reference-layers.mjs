@@ -193,7 +193,17 @@ export function transferCanopy(base, leaf, [left, top, w, h]) {
       sum += green[j] * a;
       weight += a;
     }
-    const light = Math.max(-16, Math.min(16, green[i] - sum / weight));
+    // 从母稿本身提取叶缘，避免强化供图中偏离原位的轮廓。
+    let local = 0, coverage = 0;
+    for (const row of ys[y]) for (const col of xs[x]) {
+      const j = (row.index * base.width + col.index) * 4;
+      const a = (2 - row.distance) * (2 - col.distance) * base.data[j+3];
+      local += a * base.data[j+1];
+      coverage += a;
+    }
+    const edge = Math.max(-14, Math.min(14, rgb[1] - local / coverage));
+    const vein = Math.max(-16, Math.min(16, green[i] - sum / weight));
+    const light = Math.max(-21, Math.min(21, edge + vein));
     for (let c = 0; c < 3; c++) {
       data[k+c] = Math.round(Math.max(0, Math.min(255, rgb[c] + light)));
     }

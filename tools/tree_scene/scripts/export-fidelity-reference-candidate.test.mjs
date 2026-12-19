@@ -686,3 +686,17 @@ test('冠层保留半透明母稿底色与供体覆盖，只引入局部明暗',
   assert.ok(leaf.data[k+1] > 90 && leaf.data[k+1] <= 106);
   assert.equal(leaf.data[k]-70, leaf.data[k+1]-90);
 });
+test('冠层母稿明暗交界增强且限制过冲', () => {
+  const base = new PNG({width: 8, height: 8});
+  const leaf = new PNG({width: 40, height: 40});
+  for (let i = 0; i < 64; i++) {
+    const g = i % 8 < 4 ? 80 : 160;
+    base.data.set([g,g,g,255], 4*i);
+  }
+  leaf.data.fill(255);
+  transferCanopy(base, leaf, [0,0,8,8]);
+  const row = Array.from({length:40}, (_, x) => leaf.data[4*(800+x)]);
+  assert.ok(row[17] < 80 && row[22] > 160);
+  assert.ok(Math.min(...row) >= 60 && Math.max(...row) <= 180);
+  assert.ok(leaf.data.every((a,i) => i%4 !== 3 || a === 255));
+});
