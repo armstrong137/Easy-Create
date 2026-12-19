@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-19 10:45:11　对应提交：eebc851d 之后的工作区状态
+> 生成时间：2026-12-19 10:49:17　对应提交：3a62ecd0 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,15 +13,15 @@ Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
   Files:     362
-  Nodes:     9,925
-  Edges:     33,317
-  DB Size:   44.78 MB
+  Nodes:     9,927
+  Edges:     33,330
+  DB Size:   44.82 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,162
-  constant        2,091
+  function        2,163
+  constant        2,092
   method          2,032
   import          1,615
   variable        1,023
@@ -366,14 +366,14 @@ Project Structure (362 files):
 |       |   |-- compare-fidelity-png.test.mjs (javascript, 15 symbols)
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
 |       |   |-- export-fidelity-bright-root-candidate.mjs (javascript, 43 symbols)
-|       |   |-- export-fidelity-full-uv.mjs (javascript, 79 symbols)
+|       |   |-- export-fidelity-full-uv.mjs (javascript, 80 symbols)
 |       |   |-- export-fidelity-lower-wood-detail.mjs (javascript, 14 symbols)
 |       |   |-- export-fidelity-mature-side-roots.mjs (javascript, 20 symbols)
 |       |   |-- export-fidelity-middle-rear-canopy-detail.mjs (javascript, 54 symbols)
 |       |   |-- export-fidelity-middle-v3.mjs (javascript, 76 symbols)
 |       |   |-- export-fidelity-reference-candidate.mjs (javascript, 83 symbols)
 |       |   |-- export-fidelity-reference-candidate.test.mjs (javascript, 18 symbols)
-|       |   |-- export-fidelity-reference-layers.mjs (javascript, 20 symbols)
+|       |   |-- export-fidelity-reference-layers.mjs (javascript, 21 symbols)
 |       |   |-- export-fidelity-root-material-candidate.mjs (javascript, 66 symbols)
 |       |   |-- export-fidelity-root-neck-residual.mjs (javascript, 21 symbols)
 |       |   |-- export-fidelity-static-candidate.mjs (javascript, 89 symbols)

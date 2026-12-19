@@ -700,3 +700,16 @@ test('冠层母稿明暗交界增强且限制过冲', () => {
   assert.ok(Math.min(...row) >= 60 && Math.max(...row) <= 180);
   assert.ok(leaf.data.every((a,i) => i%4 !== 3 || a === 255));
 });
+test('冠层局部配准同时修正左右相反的偏移', async () => {
+  const {alignCanopy} = await import('./export-fidelity-reference-layers.mjs');
+  const base = new PNG({width:56,height:56});
+  const leaf = new PNG({width:56,height:56});
+  for (let i=0; i<56*56; i++) {
+    const x = i%56;
+    base.data.set([0, x===14 || x===42 ? 210 : 30,0,255],4*i);
+    leaf.data.set([0, x===16 || x===40 ? 210 : 30,0,255],4*i);
+  }
+  alignCanopy(base,leaf,[0,0,56,56]);
+  for (const x of [14,42]) assert.equal(leaf.data[4*(28*56+x)+1],210);
+  assert.ok(leaf.data.every((v,i) => i%4!==3 || v===255));
+});

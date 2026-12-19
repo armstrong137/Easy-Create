@@ -459,3 +459,61 @@ export function maskGrainOverlaps(layers) {
     }
   }
 }
+
+// 用母稿尺度的叶隙与明暗匹配局部位置，低纹理区优先保持原位。
+export function alignCanopy(base, leaf, [left, top, w, h]) {
+  const {data, width, height} = leaf;
+  const sx = width / w, sy = height / h;
+  const step = 14, cols = Math.ceil(w / step) + 1, rows = Math.ceil(h / step) + 1;
+  const grid = new Float64Array(cols * rows * 2);
+  const sample = (x,y) => 4 * (Math.floor((y+.5)*sy)*width + Math.floor((x+.5)*sx));
+  for (let gy=0; gy<rows; gy++) for (let gx=0; gx<cols; gx++) {
+    let best = Infinity;
+    const k = 2*(gy*cols+gx);
+    for (let dy=-3; dy<=3; dy++) for (let dx=-3; dx<=3; dx++) {
+      let cost = 0, count = 0;
+      for (let y=Math.max(3,gy*step-7); y<=Math.min(h-4,gy*step+7); y++) {
+        for (let x=Math.max(3,gx*step-7); x<=Math.min(w-4,gx*step+7); x++) {
+          const i = 4*((top+y)*base.width+left+x), j = sample(x+dx,y+dy);
+          const a = base.data[i+3], b = data[j+3];
+          cost += Math.abs(a-b)*.4 + Math.abs(base.data[i+1]-data[j+1])*Math.min(a,b)/255;
+          count++;
+        }
+      }
+      const score = cost / count + .65*(dx*dx+dy*dy);
+      if (score < best) {
+        best = score;
+        grid[k] = dx;
+        grid[k+1] = dy;
+      }
+    }
+  }
+  const source = Buffer.from(data);
+  for (let y=0; y<height; y++) for (let x=0; x<width; x++) {
+    const u = Math.max(0,(x+.5)/sx-.5)/step, v = Math.max(0,(y+.5)/sy-.5)/step;
+    const i = 2*(Math.floor(v)*cols+Math.floor(u));
+    const a = u%1, b = v%1;
+    const shift = k => (1-b)*((1-a)*grid[k]+a*grid[k+2]) +
+      b*((1-a)*grid[k+2*cols]+a*grid[k+2*cols+2]);
+    const px = Math.max(0,Math.min(width-1,x+sx*shift(i)));
+    const py = Math.max(0,Math.min(height-1,y+sy*shift(i+1)));
+    let r=0,g=0,blue=0,alpha=0;
+    for (let dy=0;dy<=1;dy++) for (let dx=0;dx<=1;dx++) {
+      const weight = (dx ? px%1 : 1-px%1)*(dy ? py%1 : 1-py%1);
+      if (!weight) continue;
+      const j = 4*((Math.floor(py)+dy)*width+Math.floor(px)+dx);
+      const opacity = weight*source[j+3];
+      alpha += opacity;
+      r += source[j]*opacity;
+      g += source[j+1]*opacity;
+      blue += source[j+2]*opacity;
+    }
+    const k = 4*(y*width+x);
+    data[k+3] = Math.round(alpha);
+    if (alpha) {
+      data[k] = Math.round(r/alpha);
+      data[k+1] = Math.round(g/alpha);
+      data[k+2] = Math.round(blue/alpha);
+    }
+  }
+}
