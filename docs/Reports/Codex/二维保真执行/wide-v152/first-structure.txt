@@ -1,0 +1,6 @@
+360-3x-near-guided 63 19  False
+360-3x-near-transparent-guided 63 19 0 False
+430-3x-near-guided 71 19  False
+430-3x-near-transparent-guided 71 19 0 False
+900-3x-near-guided 112 14  False
+900-3x-near-transparent-guided 112 14 0 False

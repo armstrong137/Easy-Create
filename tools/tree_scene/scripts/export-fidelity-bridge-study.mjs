@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { alignCanopy } from './export-fidelity-reference-layers.mjs';
+import { alignCanopy, guideBridge } from './export-fidelity-reference-layers.mjs';
 
 const root = 'build/qa/fidelity-execution-baseline/wide-rest-review/project/tree_fidelity_candidate/';
 const raw = 'assets/source/magic_tree/fidelity_v1/';
@@ -19,6 +19,11 @@ function emit(mode, path, sha256) {
   const source = PNG.sync.read(bytes);
   if (source.width !== tile.width || source.height !== tile.height) throw Error('原图和覆盖页尺寸不符');
   alignCanopy(base, source, rect);
+  if (mode === 'redrawn') {
+    const guided = PNG.sync.read(readFileSync(root+'trunk-bridge.png'));
+    guideBridge(base,source,guided,rect);
+    writeFileSync(out+'guided.png',PNG.sync.write(guided));
+  }
   for (let i=0; i<source.data.length; i+=4) {
     if (tile.data[i+3] && source.data[i+3]<248) throw Error('木体存在透明孔');
     source.data[i+3] = tile.data[i+3];

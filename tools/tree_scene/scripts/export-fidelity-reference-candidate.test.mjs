@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 
-import { transferBridgeEdges, transferCanopy, maskGrainOverlaps, encodeGrain, rebaseRootDetail, alignReadingTrunk, readingTrunkDetail, sample } from './export-fidelity-reference-layers.mjs';
+import { guideBridge, transferBridgeEdges, transferCanopy, maskGrainOverlaps, encodeGrain, rebaseRootDetail, alignReadingTrunk, readingTrunkDetail, sample } from './export-fidelity-reference-layers.mjs';
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 
 test('从仓库源稿重建三龄静态候选', (t) => {
@@ -846,4 +846,45 @@ test('配准木纹在母稿明暗交界处保护原来的方向', () => {
   const base = PNG.sync.read(PNG.sync.write(tile));
   transferBridgeEdges(tile,donor,base,[0,0,32,32]);
   assert.ok(tile.data[p-3] < tile.data[p+1]);
+});
+
+test('跨页局部回归只采用同向结构，反向沟槽和透明孔保留原图', () => {
+  const master = new PNG({width:16, height:16});
+  const donor = new PNG({width:128, height:128});
+  const tile = new PNG({width:128, height:128});
+  for (let i=0; i<256; i++) {
+    const g = i%16 < 8 ? 70 : 170;
+    master.data.set([g,g,g,255],4*i);
+  }
+  for (let i=0; i<128*128; i++) {
+    const g = i%128 < 64 ? 70 : 170;
+    donor.data.set([g,g,g,255],4*i);
+    tile.data.set([120,120,120,192],4*i);
+  }
+  const p = 4*(64*128+64);
+  tile.data[p+3] = 0;
+  const copy = PNG.sync.read(PNG.sync.write(tile));
+  guideBridge(master,donor,tile,[0,0,16,16]);
+  assert.ok(tile.data[p-3] < 120 && tile.data[p+5] > 120);
+  assert.equal(tile.data[p+7],192);
+  assert.deepEqual([...tile.data.slice(p,p+4)],[120,120,120,0]);
+  for (let i=1;i<donor.data.length;i+=4) donor.data[i]=240-donor.data[i];
+  guideBridge(master,donor,copy,[0,0,16,16]);
+  assert.equal(copy.data[p+5],120);
+});
+
+test('跨页回归不能把供图已有的苔藓亮点外推成更亮的白斑', () => {
+  const base = new PNG({width:16,height:16});
+  const donor = new PNG({width:128,height:128});
+  const tile = new PNG({width:128,height:128});
+  const fill = (image,i,g) => image.data.set([g,g,g,255],i*4);
+  for (let i=0; i<256; i++) fill(base,i,i%16<8 ? 60 : 180);
+  for (let i=0; i<128*128; i++) {
+    fill(donor,i,i%128<64 ? 90 : 150);
+    fill(tile,i,i%128<64 ? 60 : 180);
+  }
+  const p=64*128+62;
+  fill(donor,p,170);
+  guideBridge(base,donor,tile,[0,0,16,16]);
+  assert.ok(tile.data[4*p+1]<=170, '发生亮度外推 '+tile.data[4*p+1]);
 });

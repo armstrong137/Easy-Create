@@ -620,3 +620,47 @@ export function transferBridgeEdges(tile, donor, base, [left, top, w, h]) {
     }
   }
 }
+
+// 每个母稿像素用邻近 5×5 格拟合供图绿值到母稿的线性关系。
+// 在高清页插值回归参数，不移动木节。反向、低相关或穿过透明孔时沿用原页。
+export function guideBridge(base, donor, tile, [left,top,w,h]) {
+  const {width,height,data} = donor;
+  if (tile.width!==width || tile.height!==height) throw Error('跨页尺寸不符');
+  const sx=width/w, sy=height/h;
+  const low = new Float32Array(w*h);
+  for (let y=0;y<h;y++) for (let x=0;x<w;x++) {
+    let sum=0, n=0;
+    for (let j=Math.round(y*sy);j<Math.round((y+1)*sy);j++) {
+      for (let i=Math.round(x*sx);i<Math.round((x+1)*sx);i++) {
+        const k=4*(j*width+i);
+        sum += data[k+3]>=248 ? data[k+1] : NaN;
+        n++;
+      }
+    }
+    low[y*w+x]=sum/n;
+  }
+  const fit={width:w,height:h,data:new Float32Array(4*w*h)};
+  for (let y=2;y<h-2;y++) for (let x=2;x<w-2;x++) {
+    let a=0,b=0,aa=0,bb=0,ab=0;
+    for (let j=y-2;j<=y+2;j++) for (let i=x-2;i<=x+2;i++) {
+      const p=4*((top+j)*base.width+left+i);
+      const u=low[j*w+i], v=base.data[p+3]>=248 ? base.data[p+1] : NaN;
+      a+=u; b+=v; aa+=u*u; bb+=v*v; ab+=u*v;
+    }
+    const cov=ab-a*b/25, src=aa-a*a/25, dst=bb-b*b/25;
+    if (!(cov>0)) continue;
+    const gain=Math.min(1,cov/(src+25*16));
+    const trust=Math.max(0,2*gain*cov/(dst+25*16)-1);
+    fit.data.set([gain*trust,(b-gain*a)*trust/25,trust],4*(y*w+x));
+  }
+  for (let y=0;y<height;y++) for (let x=0;x<width;x++) {
+    const p=4*(y*width+x);
+    if (!tile.data[p+3]) continue;
+    const u=(x+.5)/sx-.5, v=(y+.5)/sy-.5;
+    // 小片苔藓和木节可能落在拟合范围外，结果不得越过供图和现用页的亮度区间。
+    const estimate=sample(fit,u,v,0)*data[p+1]+sample(fit,u,v,1)-sample(fit,u,v,2)*tile.data[p+1];
+    const span=data[p+1]-tile.data[p+1];
+    const delta=Math.max(Math.min(0,span),Math.min(Math.max(0,span),estimate));
+    for (let c=0;c<3;c++) tile.data[p+c]=Math.max(0,Math.min(255,Math.round(tile.data[p+c]+delta)));
+  }
+}
