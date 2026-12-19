@@ -176,6 +176,52 @@ void main() {
             return capture(to, filename: to == '高清' ? '复原' : null);
           }
 
+          Future<void> reverseTurn(String mode, double dy) async {
+            if (size != const Size(430, 839) ||
+                !const bool.fromEnvironment('EXPORT_TURNS')) {
+              return;
+            }
+            final start = current().treeOrigin!;
+            var n = 0;
+            Future<void> frame(int ms) async {
+              await tester.pump(Duration(milliseconds: ms));
+              await tester.runAsync(() async {
+                final boundary =
+                    screen.currentContext!.findRenderObject()!
+                        as RenderRepaintBoundary;
+                final img = await boundary.toImage(pixelRatio: 3);
+                final bytes = await img.toByteData(
+                  format: ui.ImageByteFormat.png,
+                );
+                await File(
+                  '$output/turn-$mode-$n.png',
+                ).writeAsBytes(bytes!.buffer.asUint8List());
+                img.dispose();
+              });
+              n++;
+            }
+
+            await frame(0);
+            await tester.dragFrom(const Offset(80, 420), Offset(0, dy));
+            await frame(0);
+            expect(current().titles['chapter-b'], dy > 0 ? '第9章' : '第11章');
+            expect((current().treeOrigin! - start).distance, lessThan(.01));
+            for (var i = 0; i < 3; i++) {
+              await frame(48);
+            }
+            final mid = current().treeOrigin!;
+            expect((mid - start).distance, greaterThan(1));
+            await tester.dragFrom(const Offset(80, 420), Offset(0, -dy));
+            await frame(0);
+            expect((current().treeOrigin! - mid).distance, lessThan(.01));
+            for (var i = 0; i < 5; i++) {
+              await frame(64);
+            }
+            await tester.pumpAndSettle();
+            expect((current().treeOrigin! - start).distance, lessThan(.01));
+            expect(current().titles, live.titles);
+          }
+
           final hd = await capture('高清');
           if (size == const Size(430, 839)) {
             // 第十章金线两头应融进木纹，中段仍能清楚看到亮芯。
@@ -198,6 +244,8 @@ void main() {
             expect(bright(490), greaterThan(50));
             expect(bright(575), lessThan(15));
           }
+          await reverseTurn('wide', 110);
+          await reverseTurn('crown', -110);
           final woodBefore = woodLoads, shadowBefore = shadowLoads;
           final master = await switchTo('高清', '母稿');
           expect(shadowLoads, shadowBefore + 1);
@@ -285,6 +333,7 @@ void main() {
             expect(current().overview, 0);
           }
           final slim = await switchTo('根盘', '窄框');
+          await reverseTurn('slim', 110);
           final liveSlim = current();
           expect(
             liveSlim.treeOrigin,
