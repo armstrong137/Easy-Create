@@ -147,10 +147,11 @@ class NovelRepository {
   }
 
   /// 重命名节（小节页顶部可编辑标题）
-  Future<void> renameSection(int id, String title) =>
-      (_db.update(_db.sections)..where((t) => t.id.equals(id))).write(
-        SectionsCompanion(title: Value(title)),
-      );
+  Future<void> renameSection(int id, String title) async {
+    final updated = await (_db.update(_db.sections)..where((t) => t.id.equals(id)))
+        .write(SectionsCompanion(title: Value(title)));
+    if (updated == 0) throw StateError('小节已删除，无法保存标题');
+  }
 
   /// 删除节（其下灵感由外键置回魔毯，不陪葬）
   Future<void> deleteSection(int id) =>

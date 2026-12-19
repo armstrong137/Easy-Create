@@ -9,15 +9,18 @@ import 'package:speech_to_text/speech_to_text.dart';
 class SpeechService {
   final SpeechToText _speech = SpeechToText();
 
-  /// 初始化系统本地识别引擎；false = 设备不支持或权限被拒
-  Future<bool> init() => _speech.initialize();
+  /// 初始化系统识别引擎；false = 设备不支持或权限被拒
+  Future<bool> init() => _speech.initialize(onError: (_) => onError?.call());
+
+  void Function()? onError;
 
   /// 开始聆听，[onResult] 持续收到 (识别文字, 是否最终结果)
   Future<void> listen(void Function(String text, bool isFinal) onResult) {
     return _speech.listen(
       onResult: (SpeechRecognitionResult r) =>
           onResult(r.recognizedWords, r.finalResult),
-      listenOptions: SpeechListenOptions(partialResults: true),
+      // Android 无本地识别器时仅偏好离线，Web 插件不处理此选项。
+      listenOptions: SpeechListenOptions(partialResults: true, onDevice: true),
     );
   }
 

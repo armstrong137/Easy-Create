@@ -34,6 +34,21 @@ void main() {
     return section.id;
   }
 
+  test('已删除的小节无法保存标题', () async {
+    final id = await createSectionChain();
+    await novelRepo.deleteSection(id);
+    await expectLater(novelRepo.renameSection(id, '新标题'), throwsStateError);
+  });
+
+  test('已删除的卡片无法保存正文', () async {
+    final card = await inspirationRepo.addInspiration('旧正文');
+    await inspirationRepo.deleteForever(card.id);
+    await expectLater(
+      inspirationRepo.updateContent(card.id, '新正文'),
+      throwsStateError,
+    );
+  });
+
   group('星球纹理循环与数量上限', () {
     test('前五颗依次 earth→saturn，第六颗起五个一组循环（不复制上一颗）', () async {
       const expected = [

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../data/providers.dart';
+import 'capture_save.dart';
 import 'capture_sheet_style.dart';
 
 /// 弹出文字速记输入层：输入灵感 → 存入全局灵感池（魔毯）
@@ -22,7 +22,8 @@ class _TextCaptureSheet extends ConsumerStatefulWidget {
   ConsumerState<_TextCaptureSheet> createState() => _TextCaptureSheetState();
 }
 
-class _TextCaptureSheetState extends ConsumerState<_TextCaptureSheet> {
+class _TextCaptureSheetState extends ConsumerState<_TextCaptureSheet>
+    with CaptureSave {
   final _controller = TextEditingController();
 
   @override
@@ -31,17 +32,9 @@ class _TextCaptureSheetState extends ConsumerState<_TextCaptureSheet> {
     super.dispose();
   }
 
-  /// 保存灵感入池并关闭弹层；空内容不保存
-  Future<void> _save() async {
-    final content = _controller.text.trim();
-    if (content.isEmpty) return;
-    await ref.read(inspirationRepositoryProvider).addInspiration(content);
-    if (mounted) Navigator.of(context).pop();
-  }
-
   @override
   Widget build(BuildContext context) {
-    return CaptureSheetShell(
+    return captureShell(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -52,6 +45,7 @@ class _TextCaptureSheetState extends ConsumerState<_TextCaptureSheet> {
           TextField(
             key: const Key('灵感输入框'),
             controller: _controller,
+            readOnly: saving,
             autofocus: true,
             maxLines: 5,
             minLines: 1,
@@ -83,8 +77,9 @@ class _TextCaptureSheetState extends ConsumerState<_TextCaptureSheet> {
           const SizedBox(height: 18),
           CapturePillButton(
             key: const Key('灵感保存按钮'),
-            label: '存入灵感卷轴',
-            onPressed: _save,
+            label: saving ? '正在保存…' : '存入灵感卷轴',
+            enabled: !saving,
+            onPressed: () => saveCapture(_controller.text),
           ),
         ],
       ),

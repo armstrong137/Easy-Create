@@ -24,8 +24,12 @@ class FakeSpeechService extends SpeechService {
   void Function(String text, bool isFinal)? _onResult;
   bool stopCalled = false;
 
+  bool errorDuringInit = false;
   @override
-  Future<bool> init() async => available;
+  Future<bool> init() async {
+    if (errorDuringInit) onError?.call();
+    return available;
+  }
 
   @override
   Future<void> listen(void Function(String text, bool isFinal) onResult) async {
@@ -75,6 +79,15 @@ void main() {
 
   // 单按钮：长按 = 语音速记
   final captureBtn = find.byKey(const Key('速记按钮'));
+
+  testWidgets('初始化已收到权限错误时忽略迟到的成功结果', (tester) async {
+    await pumpApp(tester);
+    speech.errorDuringInit = true;
+    await tester.longPress(captureBtn);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('语音不可用提示')), findsOneWidget);
+    expect(speech._onResult, isNull);
+  });
 
   testWidgets('识别文字实时显示，确认后入池、弹层关闭', (tester) async {
     await pumpApp(tester);

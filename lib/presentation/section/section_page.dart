@@ -36,25 +36,16 @@ class SectionPage extends ConsumerStatefulWidget {
   ConsumerState<SectionPage> createState() => _SectionPageState();
 }
 
-class _SectionPageState extends ConsumerState<SectionPage> {
-  late final TextEditingController _title = TextEditingController(
-    text: widget.initialTitle,
-  );
+class _SectionPageState extends DraftEditorState<SectionPage> {
+  @override
+  String get initialText => widget.initialTitle;
 
   @override
-  void dispose() {
-    _title.dispose();
-    super.dispose();
-  }
+  String get draft => controller.text.trim();
 
-  /// 标题失焦/提交时保存（空标题不保存）
-  Future<void> _saveTitle() async {
-    final text = _title.text.trim();
-    if (text.isEmpty || text == widget.initialTitle) return;
-    await ref
-        .read(novelRepositoryProvider)
-        .renameSection(widget.sectionId, text);
-  }
+  @override
+  Future<void> writeDraft(String text) =>
+      ref.read(novelRepositoryProvider).renameSection(widget.sectionId, text);
 
   /// iOS 极简头部：返回箭头 + 居中可编辑标题
   Widget _header(BuildContext context) => SizedBox(
@@ -72,7 +63,9 @@ class _SectionPageState extends ConsumerState<SectionPage> {
         Expanded(
           child: TextField(
             key: const Key('小节标题输入框'),
-            controller: _title,
+            controller: controller,
+            focusNode: editorFocus,
+            onChanged: scheduleSave,
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontFamily: 'LXGWWenKai',
@@ -84,9 +77,8 @@ class _SectionPageState extends ConsumerState<SectionPage> {
               border: InputBorder.none,
               isCollapsed: true,
             ),
-            onSubmitted: (_) => _saveTitle(),
+            onSubmitted: (_) => saveDraft(),
             onTapOutside: (_) {
-              _saveTitle();
               FocusScope.of(context).unfocus();
             },
           ),
@@ -116,18 +108,20 @@ class _SectionPageState extends ConsumerState<SectionPage> {
   Widget build(BuildContext context) {
     // 整个小节页 = 一个落点：从右上角魔毯拖一条灵感下来松手 → 挂进本节
     // （用户定稿：图1 灵感拖不进具体小节。原先落点只在大纲树上。）
-    return Scaffold(
-      backgroundColor: kSectionParchment,
-      body: DragTarget<Inspiration>(
-        onWillAcceptWithDetails: (d) => d.data.sectionId != widget.sectionId,
-        onAcceptWithDetails: (d) => _acceptFromCarpet(d.data),
-        builder: (context, candidates, _) => Stack(
-          children: [
-            _body(context),
-            // 拖拽悬停时：金色提示层，明示"松手放入本节"
-            if (candidates.isNotEmpty)
-              const Positioned.fill(child: _DropHint()),
-          ],
+    return guardDraft(
+      Scaffold(
+        backgroundColor: kSectionParchment,
+        body: DragTarget<Inspiration>(
+          onWillAcceptWithDetails: (d) => d.data.sectionId != widget.sectionId,
+          onAcceptWithDetails: (d) => _acceptFromCarpet(d.data),
+          builder: (context, candidates, _) => Stack(
+            children: [
+              _body(context),
+              // 拖拽悬停时：金色提示层，明示"松手放入本节"
+              if (candidates.isNotEmpty)
+                const Positioned.fill(child: _DropHint()),
+            ],
+          ),
         ),
       ),
     );
@@ -137,6 +131,7 @@ class _SectionPageState extends ConsumerState<SectionPage> {
     return Column(
       children: [
         SafeArea(bottom: false, child: _header(context)),
+        saveWarning,
         Expanded(
           child: Consumer(
             builder: (context, ref, _) {
