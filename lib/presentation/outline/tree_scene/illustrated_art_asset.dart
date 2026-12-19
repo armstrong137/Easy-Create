@@ -1696,6 +1696,8 @@ class IllustratedArtAsset {
     final fronts = <String, ui.Offset>{};
     ReadingJoints? recorded;
     final radius = 44 / (readingProjection ?? 1);
+    var upperInset = 0.0;
+    final upperBlend = (slide / 28).clamp(0.0, 1.0);
     if (drawBranches != null && reading != null) {
       // 托枝采样与框体使用相同设备投影，逻辑纸窗和命中坐标不变。
       final matrix = target.getTransform();
@@ -1723,7 +1725,8 @@ class IllustratedArtAsset {
         // 手机双章向右让出托枝空间时，沿框底深入木纹；宽屏保留原接点。
         if (id == 'chapter-a' && usesWideChapters && slide > 0) {
           final inset = inner.dx - _points(vein[1] as List).single.dx;
-          inner = inner.translate(-inset * (slide / 28).clamp(0.0, 1.0), 0);
+          upperInset = inset * upperBlend;
+          inner = inner.translate(-upperInset, 0);
         }
         final joint = port + (inner - seat.pivot) * seat.scale;
         return id == 'section-b' && slide > 0
@@ -2399,6 +2402,24 @@ class IllustratedArtAsset {
             );
             tip.dispose();
           }
+        }
+        // 上章接点内移时沿木纹斜收下缘，保留上缘与托枝的重叠。
+        if (patch['id'] == 'chapter-a' && upperInset > 0) {
+          final trim = ui.Gradient.linear(
+            start + const ui.Offset(-.55, -.01) * upperInset,
+            _points(fade.last as List).single +
+                const ui.Offset(-.75, .265) * upperInset,
+            [
+              const ui.Color(0xFFFFFFFF),
+              const ui.Color(0xFFFFFFFF).withValues(alpha: 1 - upperBlend),
+            ],
+          );
+          target.drawPaint(
+            ui.Paint()
+              ..blendMode = ui.BlendMode.dstIn
+              ..shader = trim,
+          );
+          trim.dispose();
         }
         final mask = ui.Gradient.linear(
           joined

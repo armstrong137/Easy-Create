@@ -649,6 +649,18 @@ void main() {
             final split = top + ((bottom - top) * .7).round();
             bool solid(int y, [int? column]) =>
                 rgba.getUint8((y * im.width + (column ?? x)) * 4 + 3) > 128;
+            if (size.height == 839) {
+              // 第九章框底右梢下方应透空，不能留下第二个木桩。
+              for (var y = bottom - 25; y < bottom - 15; y++) {
+                for (var u = x - 68; u < x - 43; u++) {
+                  expect(
+                    rgba.getUint8((y * im.width + u) * 4 + 3),
+                    lessThanOrEqualTo(1),
+                    reason: '框底余梢 x=$u y=$y',
+                  );
+                }
+              }
+            }
             // 宽屏托枝斜向上接入主干，只跟随和前一列相连的实体。
             var previous = List<bool>.generate(bottom, (y) => y >= split);
             int thicknessAt(int column) {
