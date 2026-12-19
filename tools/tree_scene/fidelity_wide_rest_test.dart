@@ -4,6 +4,7 @@ import 'dart:math' show sqrt;
 import 'dart:typed_data';
 import 'dart:ui';
 import 'package:flutter/services.dart' show FontLoader;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_asset.dart';
 import 'fidelity_canopy.dart';
@@ -223,6 +224,24 @@ void main() {
       }
     }
     final variants = <String, IllustratedArtAsset>{};
+    const bridgeStudy = bool.fromEnvironment('TREE_BRIDGE_STUDY');
+    if (bridgeStudy) {
+      for (final mode in ['registered', 'redrawn']) {
+        final asset = await IllustratedArtAsset.load(
+          '$root/tree_soil.json',
+          loadReadingDetail: true,
+          matureLayers: layout['matureReferenceVisibleLayers'],
+          read: (key) => read(
+            key.endsWith('/trunk-bridge.png')
+                ? 'build/qa/bridge-study/$mode.png'
+                : key,
+          ),
+        );
+        addTearDown(asset.dispose);
+        await asset.prepareReadingFrames();
+        variants[mode] = asset;
+      }
+    }
     if (grainProbe) {
       expect(controls.length, tiles.length);
       final paths = [
@@ -717,6 +736,22 @@ void main() {
       }
       // 第十章四牌使用相同挂点、托枝和纸窗，只有树体改由原页直绘。
       if (zoom == 0 && dpr == 3) {
+        if (bridgeStudy) {
+          for (final mode in ['registered', 'redrawn']) {
+            final full = await render(mode);
+            final baseline = await render('scene', save: false);
+            expect(
+              listEquals(full, baseline),
+              isFalse,
+              reason: '$key $mode 未接入',
+            );
+            final clear = await render('transparent-$mode');
+            final ref = await render('transparent-scene', save: false);
+            for (var i = 0; i < ref.length; i++) {
+              if (ref[i] >> 24 != clear[i] >> 24) fail('$key $mode 改变轮廓 $i');
+            }
+          }
+        }
         await render('direct');
         await render('transparent-direct');
         if (isolateSampling) {

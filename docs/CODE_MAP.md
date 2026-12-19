@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-19 15:51:58　对应提交：0f9bf945 之后的工作区状态
+> 生成时间：2026-12-19 15:58:15　对应提交：66a777f0 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     362
-  Nodes:     9,944
-  Edges:     33,628
-  DB Size:   45.45 MB
+  Files:     363
+  Nodes:     9,958
+  Edges:     33,665
+  DB Size:   45.59 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,176
-  constant        2,093
+  function        2,177
+  constant        2,100
   method          2,034
-  import          1,616
+  import          1,621
   variable        1,023
   class           578
-  file            353
+  file            354
   enum_member     39
   type_alias      21
   enum            9
@@ -34,7 +34,7 @@ Nodes by Kind:
 
 Files by Language:
   dart            179
-  javascript      126
+  javascript      127
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (362 files):
+Project Structure (363 files):
 
 |-- .agents
 |   `-- skills
@@ -365,6 +365,7 @@ Project Structure (362 files):
 |       |   |-- compare-fidelity-png.mjs (javascript, 52 symbols)
 |       |   |-- compare-fidelity-png.test.mjs (javascript, 15 symbols)
 |       |   |-- continuous-tree-layout.mjs (javascript, 2 symbols)
+|       |   |-- export-fidelity-bridge-study.mjs (javascript, 13 symbols)
 |       |   |-- export-fidelity-bright-root-candidate.mjs (javascript, 43 symbols)
 |       |   |-- export-fidelity-full-uv.mjs (javascript, 81 symbols)
 |       |   |-- export-fidelity-lower-wood-detail.mjs (javascript, 14 symbols)
@@ -490,7 +491,7 @@ Project Structure (362 files):
 |       |-- fidelity_visible_support_test.dart (dart, 20 symbols)
 |       |-- fidelity_wide_chapters_test.dart (dart, 27 symbols)
 |       |-- fidelity_wide_crown_test.dart (dart, 23 symbols)
-|       |-- fidelity_wide_rest_test.dart (dart, 43 symbols)
+|       |-- fidelity_wide_rest_test.dart (dart, 44 symbols)
 |       |-- organic_tree_preview.dart (dart, 12 symbols)
 |       |-- seeded_outline_preview.dart (dart, 13 symbols)
 |       `-- volume_mesh_preview.dart (dart, 38 symbols)

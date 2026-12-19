@@ -1,0 +1,12 @@
+360-3x-near-registered 139 20  False
+360-3x-near-transparent-registered 141 20 0 False
+360-3x-near-redrawn 161 21  False
+360-3x-near-transparent-redrawn 162 21 0 False
+430-3x-near-registered 140 20  False
+430-3x-near-transparent-registered 140 21 0 False
+430-3x-near-redrawn 170 22  False
+430-3x-near-transparent-redrawn 171 22 0 False
+900-3x-near-registered 161 30  False
+900-3x-near-transparent-registered 161 30 0 False
+900-3x-near-redrawn 181 34  False
+900-3x-near-transparent-redrawn 181 34 0 False
