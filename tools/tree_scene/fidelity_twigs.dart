@@ -302,7 +302,10 @@ class FidelityTwigs {
           : 0.0;
       // 节牌沿木心增粗，接点及余梢保持原截面，出生只揭开已伸展的部分。
       final reach = lowerSection ? t / .72 : t;
-      final support = section
+      // 上章托枝沿木心展宽，根端与框底接点维持原截面。
+      final support = left && !lowerChapter
+          ? chapterBend * (8 * t * (1 - t)).clamp(0.0, 1.0)
+          : section
           ? 3.6 * (reach * (1 - reach)).clamp(0.0, .25)
           : 0.0;
       // 下节木心从下方进入框底，收住接点上方的余梢，保留木心和下缘。
@@ -402,6 +405,8 @@ class FidelityTwigs {
         // 上节截面包含原宽、木心增量和肩部增量，三者合计最多 2.9 倍。
         final span = upper || crownLower
             ? length.clamp(210.0, double.infinity) * 2.9 / pixel
+            : slot == 'chapter-a'
+            ? length.clamp(210.0, double.infinity) * (1 + attachment) / pixel
             : length / pixel;
         // 根颈到梢端占原稿 1995 像素。只在下弯且整体缩小时使用，避免改动其他枝向。
         final descending =

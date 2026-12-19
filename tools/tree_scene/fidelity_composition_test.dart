@@ -649,6 +649,13 @@ void main() {
             final split = top + ((bottom - top) * .7).round();
             bool solid(int y) =>
                 rgba.getUint8((y * im.width + x) * 4 + 3) > 128;
+            var run = 0, thickness = 0;
+            for (var y = split; y < bottom; y++) {
+              run = solid(y) ? run + 1 : 0;
+              if (run > thickness) thickness = run;
+            }
+            expect(thickness, greaterThanOrEqualTo(21), reason: '$size 上章托枝过细');
+            rows['$size-upper-support-px'] = thickness;
             expect(
               [
                 for (var y = top; y < split; y++)
