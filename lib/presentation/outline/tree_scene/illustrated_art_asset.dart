@@ -1833,10 +1833,17 @@ class IllustratedArtAsset {
 
       ui.Offset contact(String id, _ReadingPlacement seat) {
         final port = seat.pivot + seat.shift;
-        // 下章直接锚定母枝，另三席让接枝深入木纹，避开半透明的根颈末端。
+        // 幼树下章的框尾还有渐隐，托枝先伸入木纹，成熟时回到母枝原位。
         final vein = byId[id]?['supportVein'];
-        if (id == 'chapter-b' || vein is! List || vein.length < 3) {
-          return port;
+        if (vein is! List || vein.length < 3) return port;
+        if (id == 'chapter-b') {
+          if (!usesWideChapters ||
+              maturity == 1 ||
+              !reading.containsKey('chapter-a')) {
+            return port;
+          }
+          final inner = _points(vein[vein.length - 2] as List).single;
+          return port + (inner - seat.pivot) * (seat.scale * (1 - maturity));
         }
         // 下节牌在第三点仍处于框尾渐隐区，接到下一处完整木纹。
         final index = switch (id) {

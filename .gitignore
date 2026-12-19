@@ -31,6 +31,8 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+# 本地交付包与复验证据独立保留，避免被 flutter clean 一并清理。
+/交付/Easy-Create-*/
 /coverage/
 **/node_modules/
 

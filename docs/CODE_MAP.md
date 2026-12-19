@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-19 17:07:27　对应提交：22686cc0 之后的工作区状态
+> 生成时间：2026-12-19 17:31:08　对应提交：860bd3ec 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,28 +12,28 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     382
-  Nodes:     10,148
-  Edges:     34,154
-  DB Size:   46.53 MB
+  Files:     383
+  Nodes:     10,154
+  Edges:     34,171
+  DB Size:   46.57 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,200
+  function        2,202
   constant        2,105
   method          2,076
-  import          1,710
+  import          1,713
   variable        1,023
   class           590
-  file            373
+  file            374
   enum_member     39
   type_alias      21
   enum            9
   namespace       2
 
 Files by Language:
-  dart            197
+  dart            198
   javascript      128
   python          28
   kotlin          8
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (382 files):
+Project Structure (383 files):
 
 |-- .agents
 |   `-- skills
@@ -252,9 +252,10 @@ Project Structure (382 files):
 |   |-- export_magic_tree.py (python, 14 symbols)
 |   |-- generate_magic_tree_pbr.py (python, 12 symbols)
 |   |-- optimize_magic_tree_glb.py (python, 16 symbols)
+|   |-- preview_delivery.dart (dart, 4 symbols)
 |   |-- refine_magic_tree_blend.py (python, 23 symbols)
 |   |-- render_magic_tree_art_previews.py (python, 19 symbols)
-|   |-- serve_web.dart (dart, 4 symbols)
+|   |-- serve_web.dart (dart, 5 symbols)
 |   |-- square_standins.py (python, 11 symbols)
 |   |-- validate_magic_tree_3d.py (python, 17 symbols)
 |   |-- validate_magic_tree_art_package.py (python, 16 symbols)
@@ -273,7 +274,7 @@ Project Structure (382 files):
 |   |   `-- repository_reopen_test.dart (dart, 8 symbols)
 |   |-- presentation
 |   |   |-- editor_save_test.dart (dart, 20 symbols)
-|   |   |-- fidelity_delivery_test.dart (dart, 31 symbols)
+|   |   |-- fidelity_delivery_test.dart (dart, 32 symbols)
 |   |   |-- fidelity_loading_test.dart (dart, 4 symbols)
 |   |   |-- home_loading_regression_test.dart (dart, 10 symbols)
 |   |   |-- home_page_test.dart (dart, 21 symbols)

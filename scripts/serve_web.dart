@@ -1,7 +1,6 @@
 // 局域网静态服务：手机浏览器体验 Flutter Web 版 App
 //
-// 由 scripts/serve_web.ps1 拉起，不要直接跑（端口/防火墙/构建都在 ps1 里处理）。
-// 绑 0.0.0.0 而非 127.0.0.1——只听环回地址手机就永远连不上。
+// 手机局域网预览由 scripts/serve_web.ps1 拉起。仅在本机预览请使用 preview_delivery.dart。
 import 'dart:io';
 
 /// MIME 表：.wasm 必须精确（drift 的 sqlite3.wasm 走 MIME 校验，
@@ -25,16 +24,18 @@ const _mimes = {
   'bin': 'application/octet-stream',
 };
 
-Future<void> main(List<String> args) async {
-  final port = args.isNotEmpty ? int.parse(args[0]) : 8788;
+Future<void> main(List<String> args) =>
+    serveWeb(InternetAddress.anyIPv4, args.isNotEmpty ? int.parse(args[0]) : 8788);
+
+Future<void> serveWeb(InternetAddress address, int port) async {
   final root = Directory('build/web').absolute;
   if (!root.existsSync()) {
     stderr.writeln('未找到 ${root.path}，请先 flutter build web');
     exit(1);
   }
 
-  final server = await HttpServer.bind(InternetAddress.anyIPv4, port);
-  stdout.writeln('serving ${root.path} on 0.0.0.0:$port');
+  final server = await HttpServer.bind(address, port);
+  stdout.writeln('serving ${root.path} on ${address.address}:$port');
 
   await for (final req in server) {
     final path = req.uri.path == '/' ? '/index.html' : req.uri.path;

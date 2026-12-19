@@ -14,6 +14,7 @@ import 'package:novel_app/presentation/home/planet_scene/planet_scene.dart'
     show advanced3DProvider;
 import 'package:novel_app/presentation/outline/outline_page.dart';
 import 'package:novel_app/presentation/outline/tree_scene/fidelity/fidelity_book_growth.dart';
+import 'package:novel_app/presentation/outline/tree_scene/fidelity/fidelity_outline_reading.dart';
 import 'package:novel_app/presentation/outline/tree_scene/fidelity/fidelity_resources.dart';
 import 'package:novel_app/presentation/outline/tree_scene/fidelity/fidelity_reading_probe.dart';
 import 'package:novel_app/presentation/outline/tree_scene/illustrated_art_tree.dart';
@@ -259,6 +260,35 @@ void main() {
       expect(outline.length, i);
       expect(labels()['chapter-b'], 'chapter:${outline.last.chapter.id}');
       expect(labels().length, i <= 10 ? 2 : 1);
+      if (i == 2) {
+        await capture('near-2');
+        // 430 宽第二章的下框木心到主干之间，不能出现整列露底的断枝。
+        final target = find
+            .descendant(of: surface, matching: find.byType(CustomPaint))
+            .first;
+        final painter = tester.widget<CustomPaint>(target).painter!;
+        final recorder = ui.PictureRecorder();
+        painter.paint(
+          Canvas(recorder)..translate(-180, -726),
+          tester.getSize(target),
+        );
+        final picture = recorder.endRecording();
+        final gaps = await tester.runAsync(() async {
+          final image = await picture.toImage(54, 32);
+          final bytes = (await image.toByteData())!;
+          image.dispose();
+          return <int>[
+            for (var x = 0; x < 54; x++)
+              if (!List.generate(
+                32,
+                (y) => bytes.getUint8((y * 54 + x) * 4 + 3),
+              ).any((alpha) => alpha >= 200))
+                x + 180,
+          ];
+        });
+        picture.dispose();
+        expect(gaps, isEmpty, reason: '第二章下框托枝未接入主干');
+      }
       if (i == 4 || i == 10 || i == 11) {
         await capture('near-$i');
         await add('魔树全景切换');
@@ -384,6 +414,26 @@ void main() {
       await tester.dragFrom(const Offset(88, 400), const Offset(0, -160));
       await tester.pumpAndSettle();
       expect(labels()['chapter-b'], 'chapter:${outline.last.chapter.id}');
+      // 长书跳到抽样章后，按实际纸窗长按。相邻章节的滑动由上面的手势覆盖。
+      for (final index in [0, count ~/ 2 - 1, count - 1]) {
+        final snapshot = container.read(outlineProvider(novel.id)).requireValue;
+        final target = snapshot[index].chapter;
+        tester
+            .widget<FidelityOutlineReading>(find.byType(FidelityOutlineReading))
+            .onSelect!('chapter:${target.id}');
+        await tester.pumpAndSettle();
+        final slot = index == 0 ? 'chapter-a' : 'chapter-b';
+        expect(labels()[slot], 'chapter:${target.id}');
+        expect(
+          tester.widget<FidelityReadingProbe>(probe).drawCurrentTree,
+          isNull,
+        );
+        await tester.longPressAt(point(slot));
+        await tester.pumpAndSettle();
+        expect(find.text(target.title), findsOneWidget);
+        await tester.tap(find.text('取消'));
+        await tester.pumpAndSettle();
+      }
     }
     await tester.longPressAt(point('chapter-b'));
     await tester.pumpAndSettle();

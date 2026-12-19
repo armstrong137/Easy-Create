@@ -377,7 +377,13 @@ class FidelityTwigs {
       if (end == null) continue;
       final growth = progress[slot] ?? 1;
       if (growth <= 0) continue;
-      final growingRoot = growingRoots?[slot];
+      var growingRoot = growingRoots?[slot];
+      if (slot == 'chapter-b' && growingRoot != null && upperRoot != null) {
+        // 地线抬高后框底降至母稿 1190 行，顺框尾下斜的木纹接到根颈。
+        const collar = Offset(530, 1220);
+        final reach = (end.dy - growingRoot.dy) / (1190 - growingRoot.dy);
+        growingRoot = Offset.lerp(growingRoot, collar, reach.clamp(0.0, 1.0));
+      }
       final root = Offset.lerp(growingRoot ?? end, anchor, attachment)!;
       final delta = end - root;
       if (delta.distance < .001) continue;
