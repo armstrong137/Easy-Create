@@ -586,3 +586,37 @@ export function alignCanopy(base, leaf, [left, top, w, h]) {
     }
   }
 }
+
+// 跨页供图每个母稿像素约九个采样点。只取一像素邻域内的明暗变化，保留底色与遮罩。
+export function transferBridgeEdges(tile, donor, base, [left, top, w, h]) {
+  const {width, height, data} = donor;
+  if (tile.width !== width || tile.height !== height) throw Error('跨页供图尺寸不一致');
+  const cols = cubicAxis(width,left,w,base.width), rows = cubicAxis(height,top,h,base.height);
+  const green = Float32Array.from({length: width*height}, (_,i) =>
+    cubicRGB(base,cols[i%width],rows[Math.floor(i/width)])[1]);
+  const luma = i => data[i]*.2126 + data[i+1]*.7152 + data[i+2]*.0722;
+  for (let y=4; y<height-4; y++) for (let x=4; x<width-4; x++) {
+    const i = 4*(y*width+x);
+    if (!tile.data[i+3] || data[i+3]<248) continue;
+    let sum = 0, n = 0;
+    for (let dy=-4; dy<=4; dy+=2) for (let dx=-4; dx<=4; dx+=2) {
+      const j = i+4*(dy*width+dx);
+      if (data[j+3]<248) continue;
+      sum += luma(j);
+      n++;
+    }
+    // 在原稿有坡度的区域约束增量，防止供图细纹把原来的亮边翻成暗沟。
+    const p = i/4;
+    let slope = 0;
+    for (const d of [2, 2*width, 4, 4*width]) {
+      slope = Math.max(slope, Math.abs(green[p+d]-green[p-d]));
+    }
+    if (!Number.isFinite(slope) || !Number.isFinite(green[p])) continue;
+    const detail = tile.data[i+1]-green[p] + 14*Math.tanh((luma(i)-sum/n)/18);
+    const limit = 20/(1+slope*slope/100);
+    const edge = limit*Math.tanh(detail/limit) - (tile.data[i+1]-green[p]);
+    for (let c=0; c<3; c++) {
+      tile.data[i+c] = Math.max(0,Math.min(255,Math.round(tile.data[i+c]+edge)));
+    }
+  }
+}

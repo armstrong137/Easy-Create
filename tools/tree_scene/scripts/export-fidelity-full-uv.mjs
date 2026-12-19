@@ -6,11 +6,12 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 import { PNG } from 'pngjs';
-import { alignCanopy, transferCanopy, maskGrainOverlaps, rebaseRootDetail, alignReadingTrunk, readingTrunkDetail } from './export-fidelity-reference-layers.mjs';
+import { transferBridgeEdges, alignCanopy, transferCanopy, maskGrainOverlaps, rebaseRootDetail, alignReadingTrunk, readingTrunkDetail } from './export-fidelity-reference-layers.mjs';
 
 const probeGrain = process.argv[3] === '--direct-grain';
 const canopyStudy = process.argv[3] === '--canopy-study';
-const wide = probeGrain || canopyStudy || process.argv[3] === '--wide-chapters';
+const bridgeStudy = process.argv[3] === '--bridge-study';
+const wide = bridgeStudy || probeGrain || canopyStudy || process.argv[3] === '--wide-chapters';
 const paired = wide || process.argv[3] === '--paired-support';
 if (process.argv.length !== (paired ? 4 : 3)) throw Error('请指定三龄复验工程目录');
 const output = resolve(process.argv[2]);
@@ -179,7 +180,14 @@ try {
         }
         function addGrain(id, rect, minimum, band) {
           const donor = readGrain(id);
+          const bridge = bridgeStudy && id === 'trunk-bridge';
+          if (bridge) alignCanopy(body, donor, rect);
           scene.readingDetail.push(readingTrunkDetail(body, donor, rect, minimum, (id, data) => {
+            if (bridge) {
+              const tile = PNG.sync.read(data);
+              transferBridgeEdges(tile, donor, body, rect);
+              data = PNG.sync.write(tile);
+            }
             const path = id + '.png';
             writeFileSync(join(dir, path), data);
             scene.pages.push({id, path, width: donor.width, height: donor.height,

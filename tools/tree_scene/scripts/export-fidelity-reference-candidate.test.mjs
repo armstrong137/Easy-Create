@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
 
-import { transferCanopy, maskGrainOverlaps, encodeGrain, rebaseRootDetail, alignReadingTrunk, readingTrunkDetail, sample } from './export-fidelity-reference-layers.mjs';
+import { transferBridgeEdges, transferCanopy, maskGrainOverlaps, encodeGrain, rebaseRootDetail, alignReadingTrunk, readingTrunkDetail, sample } from './export-fidelity-reference-layers.mjs';
 import { auditFidelityArt } from './audit-fidelity-art.mjs';
 
 test('从仓库源稿重建三龄静态候选', (t) => {
@@ -809,4 +809,41 @@ test('宽叶底色修正保留母稿强边缘两端的原有亮度', () => {
 test('冠层半幅采样不从相邻叶面带入强边缘偏色', () => {
   assert.deepEqual(wideLeafEdge(120), [188,205,188,205]);
   assert.deepEqual(wideLeafEdge(120,true), [188,188,205,205]);
+});
+
+test('跨页木纹只引入局部明暗，保留透明度并排除供图透明孔', () => {
+  const donor = new PNG({width: 32, height: 32});
+  const tile = new PNG({width: 32, height: 32});
+  for (let i = 0; i < 1024; i++) {
+    donor.data.set([130,130,130,255], i*4);
+    tile.data.set([170,140,90,192], i*4);
+  }
+  const base = PNG.sync.read(PNG.sync.write(tile));
+  const p = 4*(16*32+16);
+  transferBridgeEdges(tile, donor, base, [0,0,32,32]);
+  assert.deepEqual([...tile.data.slice(p,p+4)], [170,140,90,192]);
+  donor.data.set([245,245,245,255], p);
+  donor.data.set([50,50,50,255], p+4);
+  donor.data.set([255,255,255,0], p-4);
+  transferBridgeEdges(tile, donor, base, [0,0,32,32]);
+  assert.ok(tile.data[p+1] > 140 && tile.data[p+5] < 140);
+  assert.deepEqual([...tile.data.slice(p-4,p)], [170,140,90,192]);
+  assert.equal(tile.data[p+3], 192);
+  assert.equal(tile.data[p+7], 192);
+});
+
+test('配准木纹在母稿明暗交界处保护原来的方向', () => {
+  const donor = new PNG({width: 32, height: 32});
+  const tile = new PNG({width: 32, height: 32});
+  for (let i=0; i<1024; i++) {
+    const value = i%32<16 ? 110 : 130;
+    donor.data.set([128,128,128,255],i*4);
+    tile.data.set([value,value,value,255],i*4);
+  }
+  const p = 4*(16*32+16);
+  donor.data.set([255,255,255,255],p-4);
+  donor.data.set([0,0,0,255],p);
+  const base = PNG.sync.read(PNG.sync.write(tile));
+  transferBridgeEdges(tile,donor,base,[0,0,32,32]);
+  assert.ok(tile.data[p-3] < tile.data[p+1]);
 });
