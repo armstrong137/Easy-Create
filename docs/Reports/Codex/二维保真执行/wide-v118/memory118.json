@@ -1,0 +1,86 @@
+[
+  {
+    "file": "bare.png",
+    "group": "growth",
+    "width": 1088,
+    "height": 1445,
+    "rgbaBytes": 6288640
+  },
+  {
+    "file": "branch.png",
+    "group": "growth",
+    "width": 1774,
+    "height": 887,
+    "rgbaBytes": 6294152
+  },
+  {
+    "file": "canopy.png",
+    "group": "growth",
+    "width": 1280,
+    "height": 960,
+    "rgbaBytes": 4915200
+  },
+  {
+    "file": "ground-contact.png",
+    "group": "growth",
+    "width": 1088,
+    "height": 98,
+    "rgbaBytes": 426496
+  },
+  {
+    "file": "mature-left-airy-v1.png",
+    "group": "wood",
+    "width": 1774,
+    "height": 887,
+    "rgbaBytes": 6294152
+  },
+  {
+    "file": "mature-open-trunk-v1.png",
+    "group": "wood",
+    "width": 971,
+    "height": 1619,
+    "rgbaBytes": 6288196
+  },
+  {
+    "file": "mature-open-upper-v1.png",
+    "group": "wood",
+    "width": 1086,
+    "height": 1448,
+    "rgbaBytes": 6290112
+  },
+  {
+    "file": "mature-right-fringe-v1.png",
+    "group": "wood",
+    "width": 1254,
+    "height": 1254,
+    "rgbaBytes": 6290064
+  },
+  {
+    "file": "mature-right-sprays-v1.png",
+    "group": "wood",
+    "width": 1254,
+    "height": 1254,
+    "rgbaBytes": 6290064
+  },
+  {
+    "file": "middle.png",
+    "group": "growth",
+    "width": 1088,
+    "height": 1445,
+    "rgbaBytes": 6288640
+  },
+  {
+    "file": "seed.png",
+    "group": "growth",
+    "width": 1086,
+    "height": 1448,
+    "rgbaBytes": 6290112
+  },
+  {
+    "file": "reference",
+    "group": "reference",
+    "width": 1088,
+    "height": 1446,
+    "rgbaBytes": 6292992
+  }
+]

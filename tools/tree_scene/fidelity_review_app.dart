@@ -53,18 +53,49 @@ class _ReviewState extends State<FidelityReviewApp> {
   FidelityOpenTrunk? trunk;
   ui.Image? master, support, reference;
   _Source source = _Source.detail;
-  bool loadingTiles = false;
+  Future<void>? loadingTiles;
+
+  void switchBook() {
+    if (growing) {
+      final old = growth!;
+      growth = null;
+      // 生长书只释放专用画页，书稿仍由仓库保管，母稿继续供阅读使用。
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        old.then<void>((pages) => pages.dispose(), onError: (_, _) {});
+      });
+    } else {
+      growth = BookGrowth.load(root, image, master!);
+    }
+    setState(() => growing = !growing);
+  }
+
+  Future<void> loadSource(_Source next) async {
+    switch (next) {
+      case _Source.master:
+        reference = await composeReference();
+      case _Source.trunk:
+        trunk = await FidelityOpenTrunk.load(asset!, image);
+      case _Source.stem:
+        await trunk!.loadDetails(image);
+      case _Source.roots:
+        await trunk!.loadRoots(image);
+      default:
+        break;
+    }
+  }
+
   Future<void> nextSource(BuildContext context) async {
+    if (loadingTiles != null) return;
     final next = _Source.values[(source.index + 1) % _Source.values.length];
-    if (next == _Source.stem || next == _Source.roots) {
-      final wood = trunk!;
-      setState(() => loadingTiles = true);
+    if (next == _Source.master ||
+        next == _Source.trunk ||
+        next == _Source.stem ||
+        next == _Source.roots) {
+      setState(() {
+        loadingTiles = loadSource(next);
+      });
       try {
-        if (next == _Source.roots) {
-          await wood.loadRoots(image);
-        } else {
-          await wood.loadDetails(image);
-        }
+        await loadingTiles;
       } catch (error) {
         if (context.mounted) {
           ScaffoldMessenger.of(
@@ -73,15 +104,20 @@ class _ReviewState extends State<FidelityReviewApp> {
         }
         return;
       } finally {
-        if (mounted) {
-          setState(() => loadingTiles = false);
-        } else {
-          wood.clearDetails();
-        }
+        if (mounted) setState(() => loadingTiles = null);
       }
       if (!mounted) return;
     }
-    if (source == _Source.roots) {
+    // 旧画面仍可能在本帧绘制，下一帧切换后才释放对应的独立图页。
+    if (source == _Source.master) {
+      final old = reference!;
+      reference = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    } else if (source == _Source.slim) {
+      final old = trunk!;
+      trunk = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    } else if (source == _Source.roots) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         trunk?.clearDetails();
       });
@@ -151,10 +187,6 @@ class _ReviewState extends State<FidelityReviewApp> {
     );
     await asset!.prepareReadingFrames();
     master = await image('master');
-    if (asset!.usesWideChapters) {
-      reference = await composeReference();
-      trunk = await FidelityOpenTrunk.load(asset!, image);
-    }
     final sheet = await image('plaque-support-sheet-v1');
     try {
       support = await FidelityTwigs.branchBark(master!, sheet);
@@ -210,7 +242,9 @@ class _ReviewState extends State<FidelityReviewApp> {
     growth?.then<void>((pages) => pages.dispose(), onError: (_, _) {});
     ready
         .then<void>((twigs) => twigs.disposeSupports(), onError: (_, _) {})
-        .whenComplete(() {
+        .whenComplete(() async {
+          // 对照图解码和合成可能仍在引用母稿，等该次请求结束后统一释放。
+          await loadingTiles?.catchError((_) {});
           trunk?.dispose();
           asset?.dispose();
           reference?.dispose();
@@ -298,11 +332,11 @@ class _ReviewState extends State<FidelityReviewApp> {
                       top: 0,
                       left: 8,
                       child: TextButton(
-                        onPressed: loadingTiles
+                        onPressed: loadingTiles != null
                             ? null
                             : () => nextSource(context),
                         child: Text(
-                          loadingTiles ? '载入中' : source.label,
+                          loadingTiles != null ? '载入中' : source.label,
                           style: const TextStyle(color: Color(0xff50351d)),
                         ),
                       ),
@@ -311,10 +345,7 @@ class _ReviewState extends State<FidelityReviewApp> {
                     top: 0,
                     right: 8,
                     child: TextButton(
-                      onPressed: () => setState(() {
-                        growth ??= BookGrowth.load(root, image, master!);
-                        growing = !growing;
-                      }),
+                      onPressed: switchBook,
                       child: Text(
                         growing ? '示例书' : '生长书',
                         style: const TextStyle(color: Color(0xff50351d)),

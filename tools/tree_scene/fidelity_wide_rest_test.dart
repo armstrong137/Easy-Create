@@ -151,7 +151,23 @@ void main() {
         Rect.fromLTWH(x.toDouble(), y.toDouble(), w.toDouble(), h.toDouble()),
       ));
     }
-    expect(tiles, hasLength(10));
+    // 保留十页木纹检查，同时核对四个冠区及其叠放次序。
+    expect((manifest['readingDetail'] as List).map((p) => p['id']), [
+      'root-neck-detail',
+      'reading-trunk-detail',
+      'left-shoulder-detail',
+      'right-shoulder-detail',
+      'mature-left-root-current-detail',
+      'mature-right-root-current-detail',
+      'mature-lower-trunk-detail',
+      'central-fork',
+      'trunk-bridge',
+      'low-right-grain',
+      'east-canopy',
+      'west-canopy',
+      'mid-canopy',
+      'top-canopy',
+    ]);
     final forkIndex = (manifest['readingDetail'] as List).indexWhere(
       (p) => p['id'] == 'central-fork',
     );

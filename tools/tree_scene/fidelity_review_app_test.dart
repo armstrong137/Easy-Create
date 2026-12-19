@@ -46,6 +46,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     var stemLoads = 0;
     var rootLoads = 0;
+    var woodLoads = 0, shadowLoads = 0;
     tester.binding.defaultBinaryMessenger.setMockMessageHandler(
       'flutter/assets',
       (data) async {
@@ -53,6 +54,16 @@ void main() {
           data!.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
         );
         if (!path.startsWith('tree_fidelity_candidate/')) return null;
+        if (const {
+          'mature-open-trunk-v1.png',
+          'mature-open-upper-v1.png',
+          'mature-left-airy-v1.png',
+          'mature-right-sprays-v1.png',
+          'mature-right-fringe-v1.png',
+        }.contains(path.split('/').last)) {
+          woodLoads++;
+        }
+        if (path.endsWith('/ground-contact.png')) shadowLoads++;
         if (RegExp(r'mature-open-(high|low|core)-v1').hasMatch(path)) {
           stemLoads++;
         }
@@ -84,6 +95,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
     }
     expect(find.textContaining('复验加载失败'), findsNothing);
+    if (wide) {
+      expect(woodLoads, 0);
+      expect(shadowLoads, 1); // 仅分层合成所需地影。
+    }
     IllustratedReadingSurface current() =>
         tester.widget<IllustratedReadingSurface>(surface);
     for (var n = 29; n >= 2; n--) {
@@ -149,6 +164,12 @@ void main() {
 
           Future<Uint32List> switchTo(String from, String to) async {
             await tester.tap(find.text(from));
+            for (var i = 0; i < 300 && find.text(to).evaluate().isEmpty; i++) {
+              await tester.runAsync(
+                () => Future<void>.delayed(const Duration(milliseconds: 10)),
+              );
+              await tester.pump(const Duration(milliseconds: 16));
+            }
             await tester.pumpAndSettle();
             return capture(to, filename: to == '高清' ? '复原' : null);
           }
@@ -175,9 +196,30 @@ void main() {
             expect(bright(490), greaterThan(50));
             expect(bright(575), lessThan(15));
           }
+          final woodBefore = woodLoads, shadowBefore = shadowLoads;
           final master = await switchTo('高清', '母稿');
+          expect(shadowLoads, shadowBefore + 1);
+          final reference = tester
+              .widget<ReadingArtComparison>(find.byType(ReadingArtComparison))
+              .master!;
           final layers = await switchTo('母稿', '分层');
-          final trunk = await switchTo('分层', '木干');
+          expect(reference.debugDisposed, isTrue);
+          expect(woodLoads, woodBefore);
+          final created = <ui.Image>[];
+          final previous = ui.Image.onCreate;
+          ui.Image.onCreate = (image) {
+            previous?.call(image);
+            created.add(image);
+          };
+          final Uint32List trunk;
+          try {
+            trunk = await switchTo('分层', '木干');
+          } finally {
+            ui.Image.onCreate = previous;
+          }
+          final wood = created.where((image) => !image.debugDisposed).toList();
+          expect(wood, hasLength(5));
+          expect(woodLoads, woodBefore + 5);
           if (size == const Size(430, 839)) {
             await tester.tap(find.text('全景'));
             await tester.pumpAndSettle();
@@ -202,19 +244,7 @@ void main() {
           }
           final previousLoads = stemLoads;
           final previousRoots = rootLoads;
-          Future<Uint32List> loadMode(String from, String to) async {
-            await tester.tap(find.text(from));
-            for (var i = 0; i < 300 && find.text(to).evaluate().isEmpty; i++) {
-              await tester.runAsync(
-                () => Future<void>.delayed(const Duration(milliseconds: 10)),
-              );
-              await tester.pump(const Duration(milliseconds: 16));
-            }
-            await tester.pumpAndSettle();
-            return capture(to);
-          }
-
-          final stem = await loadMode('木干', '精纹');
+          final stem = await switchTo('木干', '精纹');
           expect(rootLoads, previousRoots);
           expect(stemLoads - previousLoads, 3);
           var changed = 0;
@@ -232,7 +262,7 @@ void main() {
             await tester.pumpAndSettle();
             expect(current().overview, 0);
           }
-          final roots = await loadMode('精纹', '根盘');
+          final roots = await switchTo('精纹', '根盘');
           expect(rootLoads - previousRoots, 6);
           expect(stemLoads - previousLoads, 3);
           var rootChanges = 0;
@@ -299,6 +329,7 @@ void main() {
             expect(current().titles, live.titles);
           }
           final restored = await switchTo('窄框', '高清');
+          expect(wood.every((image) => image.debugDisposed), isTrue);
           var changedSlim = 0;
           var changedTrunk = 0;
           var changes = 0;
@@ -1370,6 +1401,30 @@ void main() {
     await tester.tap(find.text('示例书'));
     await tester.pumpAndSettle();
     expect(current().titles['chapter-b'], '第31章');
+    for (final image in [
+      pages.seed,
+      pages.middle,
+      pages.branch,
+      pages.shadow,
+      pages.atlas!,
+      pages.bare!,
+    ]) {
+      expect(image.debugDisposed, isTrue);
+    }
+    expect(pages.master.debugDisposed, isFalse);
+    await tester.tap(find.text('生长书'));
+    for (var i = 0; i < 300 && find.text('进入阅读').evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('树龄 100%'), findsOneWidget);
+    await tester.tap(find.text('进入阅读'));
+    await tester.pumpAndSettle();
+    expect(current().titles['chapter-b'], '第5章');
+    expect(current().titles['section-b'], '第一节');
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
   });
