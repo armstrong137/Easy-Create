@@ -1,0 +1,54 @@
+00:00 +0: loading tools/tree_scene/fidelity_candidate_preview_test.dart
+00:00 +0: tools/tree_scene/fidelity_candidate_preview_test.dart: 清单提供内收端口时，窄屏阅读保持两席和纸窗尺寸
+00:00 +1: tools/tree_scene/fidelity_candidate_preview_test.dart: 独立复验画布避开系统安全区
+00:00 +2: tools/tree_scene/fidelity_candidate_preview_test.dart: 独立复验画布避开系统安全区
+00:00 +3: tools/tree_scene/fidelity_candidate_preview_test.dart: 独立复验画布避开系统安全区
+魔树候选资产加载失败：Unable to load asset: "tree_fidelity_candidate/tree_art.json".
+The asset does not exist or has empty data.
+00:00 +4: tools/tree_scene/fidelity_current_review_safe_area_test.dart: 以两龄资产核对系统安全区内阅读镜头
+00:01 +4: tools/tree_scene/fidelity_candidate_preview_test.dart: 承托构图可切回标准阅读，不修改原清单
+魔树候选资产加载失败：Unable to load asset: "tree_fidelity_candidate/tree_art.json".
+The asset does not exist or has empty data.
+魔树候选资产加载失败：Unable to load asset: "tree_fidelity_candidate/tree_branches.json".
+The asset does not exist or has empty data.
+魔树候选资产加载失败：Unable to load asset: "tree_fidelity_candidate/tree_airy.json".
+The asset does not exist or has empty data.
+魔树候选资产加载失败：Unable to load asset: "tree_fidelity_candidate/tree_soil.json".
+The asset does not exist or has empty data.
+魔树候选资产加载失败：Unable to load asset: "tree_fidelity_candidate/tree_airy.json".
+The asset does not exist or has empty data.
+魔树候选资产加载失败：Unable to load asset: "tree_fidelity_candidate/tree_branches.json".
+The asset does not exist or has empty data.
+魔树候选资产加载失败：Unable to load asset: "tree_fidelity_candidate/tree_art.json".
+The asset does not exist or has empty data.
+00:01 +5: tools/tree_scene/fidelity_current_review_safe_area_test.dart: 以两龄资产核对系统安全区内阅读镜头
+00:01 +5: tools/tree_scene/fidelity_candidate_preview_test.dart: 独立复验可切换树龄和镜头并收起菜单
+魔树候选资产加载失败：Unable to load asset: "tree_fidelity_candidate/tree_art.json".
+The asset does not exist or has empty data.
+魔树候选资产加载失败：Unable to load asset: "tree_fidelity_middle/tree_art.json".
+The asset does not exist or has empty data.
+魔树候选资产加载失败：Unable to load asset: "tree_fidelity_seedling/tree_art.json".
+The asset does not exist or has empty data.
+00:01 +6: tools/tree_scene/fidelity_current_review_safe_area_test.dart: 以两龄资产核对系统安全区内阅读镜头
+00:01 +6: tools/tree_scene/fidelity_candidate_preview_test.dart: 同一个阅读镜头可切换原稿、分层和完整场景
+魔树候选资产加载失败：Unable to load asset: "tree_fidelity_middle/tree_art.json".
+The asset does not exist or has empty data.
+魔树候选资产加载失败：Unable to load asset: "tree_fidelity_middle/tree_art.json".
+The asset does not exist or has empty data.
+魔树候选资产加载失败：Unable to load asset: "tree_fidelity_middle/tree_art.json".
+The asset does not exist or has empty data.
+魔树候选资产加载失败：Unable to load asset: "tree_fidelity_middle/tree_art.json".
+The asset does not exist or has empty data.
+00:01 +7: tools/tree_scene/fidelity_current_review_safe_area_test.dart: 以两龄资产核对系统安全区内阅读镜头
+00:01 +8: tools/tree_scene/fidelity_current_review_safe_area_test.dart: 以两龄资产核对系统安全区内阅读镜头
+00:01 +9: tools/tree_scene/fidelity_current_review_safe_area_test.dart: 以两龄资产核对系统安全区内阅读镜头
+00:03 +9: tools/tree_scene/fidelity_growth_test.dart: 实际幼苗固定纹素绘制，接点全程覆盖不低于250/255
+幼苗六个观察点最低覆盖 [253, 253, 250, 253, 250, 249]
+00:03 +10: tools/tree_scene/fidelity_current_review_safe_area_test.dart: 以两龄资产核对系统安全区内阅读镜头
+00:04 +11: tools/tree_scene/fidelity_current_review_safe_area_test.dart: 以两龄资产核对系统安全区内阅读镜头
+00:10 +12: tools/tree_scene/fidelity_review_app_test.dart: 独立包入口实载、改章名、进入小节及全景返回
+00:11 +13: tools/tree_scene/fidelity_review_app_test.dart: 独立包入口实载、改章名、进入小节及全景返回
+00:14 +14: tools/tree_scene/fidelity_review_app_test.dart: 独立包入口实载、改章名、进入小节及全景返回
+00:14 +15: tools/tree_scene/fidelity_review_app_test.dart: 独立包入口实载、改章名、进入小节及全景返回
+00:17 +16: tools/tree_scene/fidelity_review_app_test.dart: 独立包入口实载、改章名、进入小节及全景返回
+01:14 +17: All tests passed!
