@@ -580,6 +580,11 @@ void main() {
         if (study) {
           final upper = boxes['chapter-a']!.frame;
           final lower = boxes['chapter-b']!.frame;
+          final section = boxes['section-b']!.frame;
+          expect(
+            section.center.dy - lower.center.dy,
+            closeTo(size.height * .13, .01),
+          );
           expect(
             lower.center.dy - upper.center.dy,
             closeTo(size.height * .30, .01),

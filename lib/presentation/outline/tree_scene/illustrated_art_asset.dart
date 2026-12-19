@@ -240,7 +240,10 @@ _manifestReading(
           )
         : 16.0;
     move('chapter-a', lower.center.dx, lower.top - chapterGap);
-    final offsetY = supportStudy ? viewport.height * .12 : 0.0;
+    // 参考图按两框中心定位，补偿章框和节框的高度差。
+    final offsetY = supportStudy
+        ? viewport.height * .13 + (right.height - lower.height) / 2
+        : 0.0;
     move('section-b', edge, lower.bottom + offsetY);
     move('section-a', edge, lower.bottom + offsetY - right.height - 16);
     final frame = envelope(projection);
