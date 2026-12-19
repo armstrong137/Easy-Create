@@ -261,7 +261,7 @@ class FidelityOpenTrunk {
     c.drawImageRect(
       left,
       Offset.zero & Size(left.width.toDouble(), left.height.toDouble()),
-      const Rect.fromLTWH(195, 383, 405, 202.5),
+      const Rect.fromLTWH(195, 205, 405, 202.5),
       paint,
     );
     c.drawImageRect(

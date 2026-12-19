@@ -639,6 +639,33 @@ void main() {
             (size.width * 3).round(),
             (size.height * 3).round(),
           );
+          if (study && roots) {
+            // 框右侧的上段应透空，底部仍须有实体托枝穿过。
+            final frame = boxes['chapter-a']!.frame;
+            final rgba = (await im.toByteData())!;
+            final x = ((frame.right + 4) * 3).round();
+            final top = (frame.top * 3).round();
+            final bottom = (frame.bottom * 3).round();
+            final split = top + ((bottom - top) * .7).round();
+            bool solid(int y) =>
+                rgba.getUint8((y * im.width + x) * 4 + 3) > 128;
+            expect(
+              [
+                for (var y = top; y < split; y++)
+                  if (solid(y)) y,
+              ],
+              isEmpty,
+              reason: '$size 上章框侧被疏枝围合',
+            );
+            expect(
+              [
+                for (var y = split; y < bottom; y++)
+                  if (solid(y)) y,
+              ],
+              isNotEmpty,
+              reason: '$size 上章缺少托枝',
+            );
+          }
           if (size.height == 839) {
             panel(im, study ? 728 : 364);
             if (study) {
