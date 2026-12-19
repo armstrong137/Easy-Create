@@ -245,6 +245,39 @@ void main() {
         expect(ratio, cut == 12 ? greaterThanOrEqualTo(1.5) : closeTo(1, .001));
       }
     }
+    // 中龄双章使用原来的木轴；向粗框尾逐段展宽，不能再以细线接入框底。
+    for (final lower in [false, true]) {
+      const end = Offset(-200, -40);
+      final original = joined.supportMesh(
+        Offset.zero,
+        end,
+        1,
+        left: true,
+        lowerChapter: lower,
+      );
+      final growing = joined.supportMesh(
+        Offset.zero,
+        end,
+        1,
+        left: true,
+        lowerChapter: lower,
+        growingChapter: 1,
+      );
+      for (final cut in [0, 16, 32]) {
+        final i = 2 * (cut + 1);
+        final axis = (287 - 199 * cut / 32) / 386;
+        final before = original.positions, after = growing.positions;
+        final center = Offset.lerp(before[i], before[i + 1], axis)!;
+        expect(
+          (Offset.lerp(after[i], after[i + 1], axis)! - center).distance,
+          lessThan(.001),
+        );
+        final ratio =
+            (after[i + 1] - after[i]).distance /
+            (before[i + 1] - before[i]).distance;
+        expect(ratio, closeTo(1 + cut / 32, .001));
+      }
+    }
     // 在每个网格单元中点，对角线插值应接近相邻截面的中点，避免木纹被扯出锯齿。
     final upper = joined.supportMesh(
       Offset.zero,

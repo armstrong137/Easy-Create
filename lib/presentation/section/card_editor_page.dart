@@ -65,13 +65,15 @@ abstract class DraftEditorState<T extends ConsumerStatefulWidget>
     with WidgetsBindingObserver {
   String get initialText;
   String get draft => controller.text;
+  String get savedText => _saved;
+  bool get saveFailed => _failed;
   Future<void> writeDraft(String text);
 
   late final controller = TextEditingController(text: initialText);
   final editorFocus = FocusNode();
   late String _saved = initialText;
   Future<bool>? _writing;
-  Timer? _timer;
+  Timer? _timer, _saveDeadline;
   bool _leaving = false;
   bool _removing = false;
   bool _failed = false;
@@ -95,10 +97,18 @@ abstract class DraftEditorState<T extends ConsumerStatefulWidget>
   void scheduleSave(String _) {
     _timer?.cancel();
     _timer = Timer(const Duration(milliseconds: 700), saveDraft);
+    // 连续打字时不重置最晚保存时间，避免整段正文一直留在输入框里。
+    _saveDeadline ??= Timer(const Duration(seconds: 2), saveDraft);
+  }
+
+  void _cancelScheduledSave() {
+    _timer?.cancel();
+    _saveDeadline?.cancel();
+    _saveDeadline = null;
   }
 
   Future<bool> saveDraft() {
-    _timer?.cancel();
+    _cancelScheduledSave();
     if (_removing) return Future.value(false);
     return _writing ??= _flush().whenComplete(() => _writing = null);
   }
@@ -163,7 +173,7 @@ abstract class DraftEditorState<T extends ConsumerStatefulWidget>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _timer?.cancel();
+    _cancelScheduledSave();
     editorFocus.dispose();
     controller.dispose();
     super.dispose();
@@ -183,7 +193,7 @@ class _CardEditorPageState extends DraftEditorState<CardEditorPage> {
   Future<void> _saveCopy() async {
     if (_leaving || draft.trim().isEmpty) return;
     _leaving = true;
-    _timer?.cancel();
+    _cancelScheduledSave();
     setState(() => _removing = true);
     try {
       await _writing;

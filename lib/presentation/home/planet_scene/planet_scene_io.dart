@@ -140,7 +140,13 @@ class _PlanetSceneState extends ConsumerState<PlanetScene> {
     await controller.setNavigationDelegate(
       NavigationDelegate(
         onPageStarted: (u) => debugPrint('星球场景: 页面开始 $u'),
-        onPageFinished: (u) => debugPrint('星球场景: 页面完成 $u'),
+        onPageFinished: (u) async {
+          if (!mounted) return;
+          final now = widget.active && widget.visible;
+          await controller.runJavaScript(
+            now ? 'window.resumeRender?.()' : 'window.pauseRender?.()',
+          );
+        },
         onWebResourceError: (e) =>
             debugPrint('星球场景资源错误: ${e.errorCode} ${e.description}'),
       ),
@@ -174,6 +180,7 @@ class _PlanetSceneState extends ConsumerState<PlanetScene> {
         // lod=mid：移动端放大档封顶 4096。8192 单张纹理占显存约 134MB，
         // iPhone Safari/WKWebView 会直接卡死
         '&stage=${widget.stageScale}&lod=mid'
+        '&render=${widget.active && widget.visible ? 1 : 0}'
         '&prewarm=${Uri.encodeComponent(widget.prewarmPlanets.join(','))}',
       ),
     );
@@ -220,7 +227,9 @@ class _PlanetSceneState extends ConsumerState<PlanetScene> {
     final was = old.active && old.visible;
     final now = widget.active && widget.visible;
     if (was != now) {
-      _web?.runJavaScript(now ? 'resumeRender()' : 'pauseRender()');
+      _web?.runJavaScript(
+        now ? 'window.resumeRender?.()' : 'window.pauseRender?.()',
+      );
     }
   }
 

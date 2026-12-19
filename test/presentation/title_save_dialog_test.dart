@@ -19,10 +19,10 @@ void main() {
                 writes.add(title);
                 if (writes.length == 1) await first.future;
               },
-              builder: (controller, submit, failed) => AlertDialog(
+              builder: (controller, submit, error) => AlertDialog(
                 content: TextField(controller: controller),
                 actions: [
-                  if (failed) const Text('写入失败'),
+                  if (error != null) Text(error),
                   TextButton(onPressed: submit, child: const Text('保存')),
                 ],
               ),
@@ -43,7 +43,7 @@ void main() {
     expect(find.byType(AlertDialog), findsOneWidget);
     first.completeError(StateError('写入失败'));
     await tester.pumpAndSettle();
-    expect(find.text('写入失败'), findsOneWidget);
+    expect(find.text('保存失败，内容已保留，请重试'), findsOneWidget);
     expect(find.text('保留的新标题'), findsOneWidget);
     await tester.tap(find.text('保存'));
     await tester.pumpAndSettle();

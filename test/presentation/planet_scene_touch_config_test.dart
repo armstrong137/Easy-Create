@@ -144,7 +144,17 @@ void main() {
     // 滑过的页 keepAlive 后 iframe 仍后台渲染，多球常驻越用越卡
     expect(sceneHtml, contains('m.render'), reason: '渲染暂停通道');
     expect(homePage, contains('active: true'));
-    expect(ioWrapper, contains("'pauseRender()'"));
+    // 页面加载完成时和显隐变化时都要同步，允许脚本尚未初始化。
+    expect(
+      "now ? 'window.resumeRender?.()' : 'window.pauseRender?.()'".allMatches(
+        ioWrapper,
+      ),
+      hasLength(2),
+    );
+    expect(ioWrapper, contains('onPageFinished:'));
+    expect(ioWrapper, contains('&render='));
+    expect(webWrapper, contains("if (text == 'sceneBoot:\$_seq')"));
+    expect(webWrapper, contains("_post({'render': _shouldRender ? 1 : 0})"));
   });
 
   test('Web 护栏：首页只保留一个共享星球场景，禁止多 WebGL 场景保活', () {
@@ -761,12 +771,17 @@ void main() {
     );
   });
 
-  test('Web 端 iframe viewType 必须每实例唯一（工厂闭包捕获旧 State 的回归）', () {
-    // Flutter web 对同名 viewType 的重复注册会被忽略：PageView 滑页重建后
-    // 新 State 的工厂不生效，iframe 被写进旧 State → postMessage 全部打空，
-    // 表现为"多星球滑页后缩放/旋转全失效"（真实发生过）
+  test('Web 端独立绑定每个 iframe，禁止工厂捕获已销毁的旧 State', () {
+    // 同名工厂重复注册时消息曾被发给旧页面，逐实例注册又会使旧页面常驻。
+    expect(webWrapper, isNot(contains('registerViewFactory(')));
+    expect(webWrapper, contains('HtmlElementView.fromTagName('));
+    expect(webWrapper, contains("tagName: 'iframe'"));
+    expect(webWrapper, contains('onElementCreated: _configureFrame'));
+    expect(webWrapper, contains('_iframe = iframe;'));
+    expect(webWrapper, contains("removeEventListener('message', _onMessage)"));
+    expect(webWrapper, contains('_iframe = null;'));
     expect(webWrapper, contains('++_instanceSeq'));
-    expect(webWrapper, contains(r'_$_seq'), reason: 'viewType 须带实例序号');
+    expect(webWrapper, contains(r'&token=$_seq'), reason: '消息须带实例序号');
   });
 
   test('场景页自带 selftest：serve_web.ps1 每次构建后无头跑核心链路', () {

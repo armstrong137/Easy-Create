@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/app_keys.dart';
 import 'core/startup_focus_binding.dart';
+import 'data/database/app_database.dart';
+import 'data/providers.dart';
 import 'presentation/home/home_page.dart';
 import 'presentation/outline/magic_carpet.dart' show CarpetOverlay;
 import 'presentation/shared/quick_capture/capture_button_prefs.dart';
@@ -16,11 +18,72 @@ Future<void> main() async {
   } else {
     WidgetsFlutterBinding.ensureInitialized();
   }
-  // 预载偏好存储（按钮位置等），以同步 Provider 形式注入
-  final prefs = await SharedPreferences.getInstance();
+  await _openLibrary();
+}
+
+Future<void> _openLibrary() async {
+  final SharedPreferences prefs;
+  final AppDatabase? database;
+  try {
+    prefs = await SharedPreferences.getInstance();
+    database = kIsWeb ? await AppDatabase.openWeb() : null;
+  } catch (_) {
+    // 同时禁用主页、速记和卷轴，避免在无法保存的环境里接受稿件。
+    var retrying = false;
+    runApp(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          backgroundColor: const Color(0xff101b25),
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    '暂时无法打开本地书库',
+                    style: TextStyle(color: Colors.white, fontSize: 21),
+                  ),
+                  const SizedBox(height: 14),
+                  const Text(
+                    kIsWeb
+                        ? '请允许此网站使用本地存储后重试。为保护已有作品，请勿清除网站数据。'
+                        : '请检查设备存储空间后重试。请勿清除应用数据。',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white70, height: 1.6),
+                  ),
+                  const SizedBox(height: 22),
+                  StatefulBuilder(
+                    builder: (context, refresh) => FilledButton(
+                      onPressed: retrying
+                          ? null
+                          : () {
+                              refresh(() => retrying = true);
+                              _openLibrary();
+                            },
+                      child: Text(retrying ? '正在打开…' : '重新打开书库'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return;
+  }
   runApp(
     ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        if (database case final db?)
+          appDatabaseProvider.overrideWith((ref) {
+            ref.onDispose(db.close);
+            return db;
+          }),
+      ],
       child: const NovelApp(),
     ),
   );

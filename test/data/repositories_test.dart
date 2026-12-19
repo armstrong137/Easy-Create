@@ -40,6 +40,24 @@ void main() {
     await expectLater(novelRepo.renameSection(id, '新标题'), throwsStateError);
   });
 
+  test('书章节过期改名均保留先前提交，同一目标名称可重复确认', () async {
+    final book = (await novelRepo.createNovel(title: '原名'))!;
+    final chapter = await novelRepo.createChapter(novelId: book.id, title: '原名');
+    final section = await novelRepo.createSection(chapterId: chapter.id, title: '原名');
+    for (final write in <Future<void> Function(String)>[
+      (title) => novelRepo.renameNovel(book.id, title, expectedTitle: '原名'),
+      (title) => novelRepo.renameChapter(chapter.id, title, expectedTitle: '原名'),
+      (title) => novelRepo.renameSection(section.id, title, expectedTitle: '原名'),
+    ]) {
+      await write('先保存');
+      await expectLater(write('迟到提交'), throwsStateError);
+      await write('先保存');
+    }
+    expect((await novelRepo.watchNovels().first).single.title, '先保存');
+    expect((await novelRepo.watchChapters(book.id).first).single.title, '先保存');
+    expect((await novelRepo.watchSections(chapter.id).first).single.title, '先保存');
+  });
+
   test('已删除的书与章无法保存标题', () async {
     final novel = (await novelRepo.createNovel(title: '旧书名'))!;
     final chapter = await novelRepo.createChapter(novelId: novel.id);

@@ -1065,9 +1065,9 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
       builder: (context) => TitleSaveDialog(
         initial: label.text,
         write: (title) => label.chapterId != null
-            ? repo.renameChapter(label.chapterId!, title)
-            : repo.renameSection(label.sectionId!, title),
-        builder: (controller, submit, failed) => CupertinoAlertDialog(
+            ? repo.renameChapter(label.chapterId!, title, expectedTitle: label.text)
+            : repo.renameSection(label.sectionId!, title, expectedTitle: label.text),
+        builder: (controller, submit, error) => CupertinoAlertDialog(
           title: Text(
             label.chapterId != null ? '重命名这一章' : '重命名这一节',
             style: _dlgStyle(weight: FontWeight.w600),
@@ -1085,7 +1085,7 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
                   style: _dlgStyle(size: 15, color: _ink),
                   onSubmitted: (_) => submit?.call(),
                 ),
-                if (failed) Text('保存失败，内容已保留，请重试', style: _dlgStyle(size: 14)),
+                if (error != null) Text(error, style: _dlgStyle(size: 14)),
               ],
             ),
           ),

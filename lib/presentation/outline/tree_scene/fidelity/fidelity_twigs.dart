@@ -242,6 +242,7 @@ class FidelityTwigs {
     double growth, {
     required bool left,
     double chapterBend = 0,
+    double growingChapter = 0,
     bool lowerChapter = false,
     bool upperSection = false,
     bool lowerSection = false,
@@ -316,6 +317,9 @@ class FidelityTwigs {
       final collar = lowerChapter
           ? chapterBend * ((t - .75) * 4).clamp(0.0, 1.0)
           : 0.0;
+      // 中龄双章从母枝的原截面接出，向粗框尾渐宽，木轴与挂点不动。
+      final along = t.clamp(0.0, 1.0);
+      final growingCollar = growingChapter * along * along * (3 - 2 * along);
       for (var row = 0; row <= strips; row++) {
         // 第五行贴到梢端木心，透明外边界保持固定，避免收窄时拉偏挂点。
         final sourceY = 386.0 * row / strips;
@@ -334,7 +338,8 @@ class FidelityTwigs {
               axisShift +
               across *
                   (girth *
-                      ((y - axis) * (1 + collar + support - inset) +
+                      ((y - axis) *
+                              (1 + collar + support + growingCollar - inset) +
                           shoulder * (y - axis - 18)) /
                       (tip.dx - neck.dx)),
         );
@@ -393,12 +398,19 @@ class FidelityTwigs {
         // 冠层下节横向接入，增粗延伸到末段，不使用上节的肩部偏移。
         final crownLower = crown && slot == 'section-b';
         final upper = slot == 'section-a';
+        final growingChapter =
+            slot.startsWith('chapter-') &&
+                growingRoot != null &&
+                upperRoot != null
+            ? 1 - attachment
+            : 0.0;
         final mesh = supportMesh(
           root,
           end,
           growth,
           left: slot.startsWith('chapter-'),
           lowerChapter: slot == 'chapter-b',
+          growingChapter: growingChapter,
           lowerSection: lower,
           upperSection: upper,
           crownLower: crownLower,
@@ -412,8 +424,13 @@ class FidelityTwigs {
         final span = upper || crownLower
             ? length.clamp(210.0, double.infinity) * 2.9 / pixel
             : slot == 'chapter-a'
-            ? length.clamp(210.0, double.infinity) * (1 + attachment) / pixel
-            : length / pixel;
+            ? length.clamp(210.0, double.infinity) *
+                  (1 + attachment + growingChapter) /
+                  pixel
+            : (length +
+                      (2 * length.clamp(210.0, double.infinity) - length) *
+                          growingChapter) /
+                  pixel;
         // 根颈到梢端占原稿 1995 像素。只在下弯且整体缩小时使用，避免改动其他枝向。
         final descending =
             !slot.startsWith('chapter-') && delta.dx > 0 && delta.dy > 0;

@@ -8,8 +8,10 @@ part 'app_database.g.dart';
 /// 应用唯一数据库（纯本地 SQLite，无账号无后端）
 @DriftDatabase(tables: [Novels, Chapters, Sections, Inspirations])
 class AppDatabase extends _$AppDatabase {
-  /// 正式运行用：native 自动选本地文件；Web 显式指定 wasm/worker 运行时
-  AppDatabase() : super(_openConnection());
+  /// 原生端使用本地文件。Web 在展示写作入口前先确认浏览器能持久保存。
+  AppDatabase() : super(driftDatabase(name: _name));
+  AppDatabase._web(super.executor);
+  static const _name = 'novel_app';
 
   /// 测试用：允许注入内存数据库等任意执行器
   AppDatabase.forTesting(super.executor);
@@ -33,13 +35,30 @@ class AppDatabase extends _$AppDatabase {
     },
   );
 
-  static QueryExecutor _openConnection() {
-    return driftDatabase(
-      name: 'novel_app',
-      web: DriftWebOptions(
-        sqlite3Wasm: Uri.parse('sqlite3.wasm'),
-        driftWorker: Uri.parse('drift_worker.js'),
+  static Future<AppDatabase> openWeb() async {
+    var persistent = false;
+    final db = AppDatabase._web(
+      driftDatabase(
+        name: _name,
+        web: DriftWebOptions(
+          sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+          driftWorker: Uri.parse('drift_worker.js'),
+          onResult: (result) {
+            persistent =
+                result.chosenImplementation !=
+                WasmStorageImplementation.inMemory;
+          },
+        ),
       ),
     );
+    try {
+      // 触发数据库实际打开和迁移。临时内存库也能读写，不能仅凭查询成功放行。
+      await db.customSelect('SELECT 1').getSingle();
+      if (!persistent) throw StateError('浏览器未提供可持久保存的书库');
+      return db;
+    } catch (_) {
+      await db.close();
+      rethrow;
+    }
   }
 }

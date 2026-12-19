@@ -38,6 +38,8 @@ class SectionPage extends ConsumerStatefulWidget {
 }
 
 class _SectionPageState extends DraftEditorState<SectionPage> {
+  bool _writingTitle = false;
+
   @override
   String get initialText => widget.initialTitle;
 
@@ -45,8 +47,22 @@ class _SectionPageState extends DraftEditorState<SectionPage> {
   String get draft => controller.text.trim();
 
   @override
-  Future<void> writeDraft(String text) =>
-      ref.read(novelRepositoryProvider).renameSection(widget.sectionId, text);
+  Future<void> writeDraft(String text) async {
+    setState(() => _writingTitle = true);
+    try {
+      await ref.read(novelRepositoryProvider)
+          .renameSection(widget.sectionId, text, expectedTitle: savedText);
+    } finally {
+      if (mounted) setState(() => _writingTitle = false);
+    }
+  }
+
+  void _discardTitleAndLeave() {
+    if (_writingTitle || ModalRoute.of(context)?.isCurrent != true) return;
+    // 避免返回动画中的失焦回调再次提交已放弃的输入。
+    controller.text = savedText;
+    Navigator.of(context).pop();
+  }
 
   /// iOS 极简头部：返回箭头 + 居中可编辑标题
   Widget _header(BuildContext context) => SizedBox(
@@ -140,7 +156,19 @@ class _SectionPageState extends DraftEditorState<SectionPage> {
     return Column(
       children: [
         SafeArea(bottom: false, child: _header(context)),
-        saveWarning,
+        if (saveFailed)
+          TextFieldTapRegion(
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              children: [
+                saveWarning,
+                TextButton(
+                  onPressed: _writingTitle ? null : _discardTitleAndLeave,
+                  child: const Text('放弃未保存的标题并返回'),
+                ),
+              ],
+            ),
+          ),
         Expanded(
           child: Consumer(
             builder: (context, ref, _) {

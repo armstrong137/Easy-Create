@@ -207,7 +207,10 @@ void main() {
       'lib/presentation/home/planet_scene/planet_scene_io.dart',
     ).readAsStringSync();
     expect(io, contains('final bool visible'));
-    expect(io, contains("now ? 'resumeRender()' : 'pauseRender()'"));
+    expect(io, contains("'window.resumeRender?.()'"));
+    expect(io, contains("'window.pauseRender?.()'"));
+    expect(io, contains('onPageFinished: (u) async'));
+    expect(io, contains(r'render=${widget.active && widget.visible ? 1 : 0}'));
   });
 
   test(
@@ -299,6 +302,12 @@ void main() {
 
   test('超时后重建场景，防止永久卡在同一次加载', () {
     expect(homePage, contains('Timer? _sceneFallbackTimer'));
+    expect(homePage, contains('if (!_sceneVisible) return;'));
+    final web = File(
+      'lib/presentation/home/planet_scene/planet_scene_web.dart',
+    ).readAsStringSync();
+    expect(web, contains('HtmlElementView.fromTagName('));
+    expect(web, isNot(contains('registerViewFactory(')));
     expect(homePage, contains('_armSceneRevealFallback'));
     // 冷启动首个 config 未就绪时启动兜底揭幕定时器
     expect(

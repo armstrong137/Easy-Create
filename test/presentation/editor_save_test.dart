@@ -56,9 +56,12 @@ class _Cards extends Fake implements InspirationRepository {
 
 class _Titles extends Fake implements NovelRepository {
   final writes = <String>[];
+  String stored = '原名';
   @override
-  Future<void> renameSection(int id, String title) async {
+  Future<void> renameSection(int id, String title, {String? expectedTitle}) async {
     writes.add(title);
+    if (expectedTitle != stored) throw StateError('标题已在其他页面修改');
+    stored = title;
   }
 }
 
@@ -127,6 +130,22 @@ void main() {
     expect(cards.writes, ['中稿', '终稿']);
     expect(cards.bases, ['原稿', '中稿']);
     expect(find.text('入口'), findsOneWidget);
+  });
+
+  testWidgets('连续打字不会无限推迟保存，停笔时仍补写尾稿', (tester) async {
+    await open(tester);
+    for (var i = 1; i <= 12; i++) {
+      await tester.enterText(editor, '正在写第$i行');
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    expect(cards.writes, ['正在写第4行', '正在写第8行', '正在写第12行']);
+    expect(cards.bases, ['原稿', '正在写第4行', '正在写第8行']);
+    await tester.enterText(editor, '最后一行');
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(cards.writes.last, '最后一行');
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(cards.writes, hasLength(4));
   });
 
   testWidgets('持续输入后停顿保存，切后台立即保存，空白不覆盖', (tester) async {
@@ -214,5 +233,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(cards.removed, 3);
     expect(find.text('入口'), findsOneWidget);
+  });
+
+  testWidgets('小节冲突时保留输入，明确放弃后退出且不写回', (tester) async {
+    await open(tester, section: true);
+    titles.stored = '另一窗口的新标题';
+    await tester.enterText(find.byKey(const Key('小节标题输入框')), '本页的修改');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('本页的修改'), findsOneWidget);
+    final attempts = titles.writes.length;
+    await tester.tap(find.text('放弃未保存的标题并返回'));
+    await tester.pumpAndSettle();
+    expect(find.text('入口'), findsOneWidget);
+    expect(titles.writes, hasLength(attempts));
+    expect(titles.stored, '另一窗口的新标题');
   });
 }

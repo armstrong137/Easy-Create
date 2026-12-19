@@ -737,7 +737,7 @@ window.setRotation = function (yaw, pitch) {
   pitchTarget = Math.max(-maxPitch, Math.min(maxPitch, pitch));
 };
 
-let paused = false, disposed = false, rafId = 0;
+let paused = params.get('render') === '0', disposed = false, rafId = 0;
 function requestNextFrame() {
   if (!paused && !disposed && !rafId) rafId = requestAnimationFrame(animate);
 }
@@ -1089,6 +1089,9 @@ function animate() {
   }
 }
 updateFraming();
+if (window.parent !== window) {
+  window.parent.postMessage('sceneBoot:' + (params.get('token') || ''), '*');
+}
 requestNextFrame();
 // 首屏星球的高清档同样只预取字节（第一次放大不等文件读取）
 prefetchTexturePath(lodSrc);

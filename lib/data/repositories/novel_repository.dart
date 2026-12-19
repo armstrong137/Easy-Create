@@ -5,6 +5,10 @@ import '../../core/planet_constants.dart';
 import '../../domain/entities/outline_chapter.dart';
 import '../database/app_database.dart';
 
+class TitleChangedOrDeleted extends StateError {
+  TitleChangedOrDeleted() : super('标题已更改或记录已删除');
+}
+
 /// 大纲结构仓库：小说（星球）→ 章 → 节 三层的增删改查
 ///
 /// 删除均依赖数据库级联规则：删小说→删章→删节；
@@ -53,12 +57,13 @@ class NovelRepository {
   }
 
   /// 重命名小说
-  Future<void> renameNovel(int id, String title) async {
-    final updated =
-        await (_db.update(_db.novels)..where((t) => t.id.equals(id))).write(
-          NovelsCompanion(title: Value(title)),
-        );
-    if (updated == 0) throw StateError('作品已删除，无法保存书名');
+  Future<void> renameNovel(int id, String title, {String? expectedTitle}) async {
+    final update = _db.update(_db.novels)..where((t) => t.id.equals(id));
+    if (expectedTitle != null) {
+      update.where((t) => t.title.equals(expectedTitle) | t.title.equals(title));
+    }
+    final updated = await update.write(NovelsCompanion(title: Value(title)));
+    if (updated == 0) throw TitleChangedOrDeleted();
   }
 
   /// 删除小说（级联删除其下章与节；节下灵感放回魔毯）
@@ -102,12 +107,13 @@ class NovelRepository {
   }
 
   /// 重命名章
-  Future<void> renameChapter(int id, String title) async {
-    final updated =
-        await (_db.update(_db.chapters)..where((t) => t.id.equals(id))).write(
-          ChaptersCompanion(title: Value(title)),
-        );
-    if (updated == 0) throw StateError('章节已删除，无法保存章名');
+  Future<void> renameChapter(int id, String title, {String? expectedTitle}) async {
+    final update = _db.update(_db.chapters)..where((t) => t.id.equals(id));
+    if (expectedTitle != null) {
+      update.where((t) => t.title.equals(expectedTitle) | t.title.equals(title));
+    }
+    final updated = await update.write(ChaptersCompanion(title: Value(title)));
+    if (updated == 0) throw TitleChangedOrDeleted();
   }
 
   /// 删除章（级联删除其下节；节下灵感放回魔毯）
@@ -148,12 +154,13 @@ class NovelRepository {
   }
 
   /// 重命名节（小节页顶部可编辑标题）
-  Future<void> renameSection(int id, String title) async {
-    final updated =
-        await (_db.update(_db.sections)..where((t) => t.id.equals(id))).write(
-          SectionsCompanion(title: Value(title)),
-        );
-    if (updated == 0) throw StateError('小节已删除，无法保存标题');
+  Future<void> renameSection(int id, String title, {String? expectedTitle}) async {
+    final update = _db.update(_db.sections)..where((t) => t.id.equals(id));
+    if (expectedTitle != null) {
+      update.where((t) => t.title.equals(expectedTitle) | t.title.equals(title));
+    }
+    final updated = await update.write(SectionsCompanion(title: Value(title)));
+    if (updated == 0) throw TitleChangedOrDeleted();
   }
 
   /// 删除节（其下灵感由外键置回魔毯，不陪葬）

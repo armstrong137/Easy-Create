@@ -119,6 +119,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   bool _sharedSceneReady = false;
   Timer? _sceneRevealTimer;
   Timer? _sceneFallbackTimer;
+  bool _sceneVisible = true;
   int _sceneGeneration = 0;
 
   /// 场景最近一次上报"已接管"的星球名（与当前页星球比对，判断要不要盖替身）
@@ -329,6 +330,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         return;
       }
 
+      if (!_sceneVisible) return;
       if (DateTime.now().isAfter(deadline)) {
         t.cancel();
         _sceneFallbackTimer = null;
@@ -401,6 +403,11 @@ class _HomePageState extends ConsumerState<HomePage> {
     final pool = ref.watch(inspirationPoolProvider).value ?? const [];
     final popupOpen = ref.watch(captureSheetOpenProvider);
     final routeCurrent = ModalRoute.of(context)?.isCurrent ?? true;
+    final sceneVisible = routeCurrent || popupOpen;
+    if (sceneVisible && !_sceneVisible && _sceneFallbackTimer != null) {
+      _armSceneRevealFallback();
+    }
+    _sceneVisible = sceneVisible;
     if (!routeCurrent && !popupOpen && !_coverGone) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _dropStartupCover());
     }
@@ -1230,13 +1237,14 @@ class _PlanetPageState extends ConsumerState<_PlanetPage>
   Future<void> _renameNovel(BuildContext context, WidgetRef ref) async {
     final repo = ref.read(novelRepositoryProvider);
     final id = widget.novel.id;
+    final initial = widget.novel.title;
     await _promptText(
-      write: (title) => repo.renameNovel(id, title),
+      write: (title) => repo.renameNovel(id, title, expectedTitle: initial),
       context: context,
       heading: '重命名这颗星球',
       hint: '新名字',
       confirm: '保存',
-      initial: widget.novel.title,
+      initial: initial,
       fieldKey: const Key('书名重命名输入框'),
       confirmKey: const Key('书名重命名确认按钮'),
     );
@@ -1343,7 +1351,7 @@ Future<void> _promptText({
     pageBuilder: (dialogContext, animation, secondaryAnimation) => TitleSaveDialog(
       initial: initial,
       write: write,
-      builder: (controller, submit, failed) {
+      builder: (controller, submit, error) {
         final media = MediaQuery.of(dialogContext);
         final width = math.min(media.size.width - 48, 310.0);
         final keyboardOpen = media.viewInsets.bottom > 0;
@@ -1421,8 +1429,7 @@ Future<void> _promptText({
                         onSubmitted: (_) => submit?.call(),
                       ),
                     ),
-                    if (failed)
-                      Text('保存失败，内容已保留，请重试', style: _dlgStyle(size: 14)),
+                    if (error != null) Text(error, style: _dlgStyle(size: 14)),
                     DecoratedBox(
                       decoration: const BoxDecoration(
                         border: Border(top: BorderSide(color: Color(0x1F3D332A))),

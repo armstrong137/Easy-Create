@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-19 17:37:02　对应提交：e6d109c5 之后的工作区状态
+> 生成时间：2026-12-19 17:51:16　对应提交：9af5b473 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,21 +12,21 @@ CodeGraph Status
 Project: C:\Users\Armstrong\Desktop\Easy Create
 
 Index Statistics:
-  Files:     383
-  Nodes:     10,154
-  Edges:     34,171
-  DB Size:   46.57 MB
+  Files:     384
+  Nodes:     10,172
+  Edges:     34,583
+  DB Size:   46.89 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  function        2,202
-  constant        2,105
-  method          2,076
-  import          1,713
+  function        2,203
+  constant        2,108
+  method          2,082
+  import          1,719
   variable        1,023
-  class           590
-  file            374
+  class           591
+  file            375
   enum_member     39
   type_alias      21
   enum            9
@@ -34,7 +34,7 @@ Nodes by Kind:
 
 Files by Language:
   dart            198
-  javascript      128
+  javascript      129
   python          28
   kotlin          8
   xml             6
@@ -52,7 +52,7 @@ Files by Language:
 
 ```
 
-Project Structure (383 files):
+Project Structure (384 files):
 
 |-- .agents
 |   `-- skills
@@ -158,12 +158,12 @@ Project Structure (383 files):
 |   |   `-- startup_focus_binding.dart (dart, 7 symbols)
 |   |-- data
 |   |   |-- database
-|   |   |   |-- app_database.dart (dart, 9 symbols)
+|   |   |   |-- app_database.dart (dart, 11 symbols)
 |   |   |   |-- app_database.g.dart (dart, 247 symbols)
 |   |   |   `-- tables.dart (dart, 26 symbols)
 |   |   |-- repositories
 |   |   |   |-- inspiration_repository.dart (dart, 15 symbols)
-|   |   |   `-- novel_repository.dart (dart, 26 symbols)
+|   |   |   `-- novel_repository.dart (dart, 27 symbols)
 |   |   `-- providers.dart (dart, 8 symbols)
 |   |-- domain
 |   |   `-- entities
@@ -225,9 +225,9 @@ Project Structure (383 files):
 |   |   |   `-- scroll_carpet.dart (dart, 38 symbols)
 |   |   |-- section
 |   |   |   |-- card_deck_sheet.dart (dart, 20 symbols)
-|   |   |   |-- card_editor_page.dart (dart, 32 symbols)
+|   |   |   |-- card_editor_page.dart (dart, 35 symbols)
 |   |   |   |-- inspiration_card.dart (dart, 11 symbols)
-|   |   |   `-- section_page.dart (dart, 30 symbols)
+|   |   |   `-- section_page.dart (dart, 31 symbols)
 |   |   |-- settings
 |   |   |   `-- settings_page.dart (dart, 14 symbols)
 |   |   `-- shared
@@ -240,8 +240,8 @@ Project Structure (383 files):
 |   |       |   |-- text_capture_sheet.dart (dart, 11 symbols)
 |   |       |   `-- voice_capture_sheet.dart (dart, 18 symbols)
 |   |       |-- soft_toast.dart (dart, 11 symbols)
-|   |       `-- title_save_dialog.dart (dart, 8 symbols)
-|   `-- main.dart (dart, 16 symbols)
+|   |       `-- title_save_dialog.dart (dart, 9 symbols)
+|   `-- main.dart (dart, 19 symbols)
 |-- scripts
 |   |-- tests
 |   |   `-- test_validate_magic_tree_art_package.py (python, 16 symbols)
@@ -298,6 +298,7 @@ Project Structure (383 files):
 |   |   |-- outline_controller_test.dart (dart, 10 symbols)
 |   |   |-- outline_page_test.dart (dart, 40 symbols)
 |   |   |-- planet_scene_touch_config_test.dart (dart, 8 symbols)
+|   |   |-- planet_scene_visibility.test.mjs (javascript, 7 symbols)
 |   |   |-- quick_capture_test.dart (dart, 24 symbols)
 |   |   |-- realtime_tree_single_path_test.dart (dart, 4 symbols)
 |   |   |-- sapling_plaque_test.dart (dart, 5 symbols)

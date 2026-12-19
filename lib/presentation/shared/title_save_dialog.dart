@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../../data/repositories/novel_repository.dart';
+
 /// 书名与章节名共用的提交状态；输入框随弹窗路由一起释放。
 class TitleSaveDialog extends StatefulWidget {
   const TitleSaveDialog({
@@ -14,7 +16,7 @@ class TitleSaveDialog extends StatefulWidget {
   final Widget Function(
     TextEditingController controller,
     VoidCallback? submit,
-    bool failed,
+    String? error,
   ) builder;
 
   @override
@@ -24,7 +26,7 @@ class TitleSaveDialog extends StatefulWidget {
 class _TitleSaveDialogState extends State<TitleSaveDialog> {
   late final controller = TextEditingController(text: widget.initial);
   bool saving = false;
-  bool failed = false;
+  String? error;
 
   Future<void> submit() async {
     if (saving) return;
@@ -35,15 +37,17 @@ class _TitleSaveDialogState extends State<TitleSaveDialog> {
     }
     setState(() {
       saving = true;
-      failed = false;
+      error = null;
     });
     try {
       await widget.write(title);
-    } catch (_) {
+    } catch (cause) {
       if (mounted) {
         setState(() {
           saving = false;
-          failed = true;
+          error = cause is TitleChangedOrDeleted
+              ? '标题已更改或记录已删除。可复制输入，取消后重新打开。'
+              : '保存失败，内容已保留，请重试';
         });
       }
       return;
@@ -60,7 +64,7 @@ class _TitleSaveDialogState extends State<TitleSaveDialog> {
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: !saving,
-    child: widget.builder(controller, saving ? null : submit, failed),
+    child: widget.builder(controller, saving ? null : submit, error),
   );
 
   @override

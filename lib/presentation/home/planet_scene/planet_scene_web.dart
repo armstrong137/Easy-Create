@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:js_interop';
-import 'dart:ui_web' as ui_web;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -76,13 +75,10 @@ class PlanetScene extends StatefulWidget {
 }
 
 class _PlanetSceneState extends State<PlanetScene> {
-  /// viewType 必须**每个实例唯一**：Flutter web 对同名 viewType 的重复注册
-  /// 会被忽略——PageView 滑动销毁重建页面后，新 State 注册的工厂不生效，
-  /// 旧工厂闭包把 iframe 写进旧 State → 新 State 的 _iframe 恒为 null，
-  /// 缩放/旋转 postMessage 全部打空（真实回归：多星球滑页后手势失效）
+  /// Flutter 创建每个 iframe，实例序号只用于隔离不同场景的消息。
+  /// 不向全局注册表写入捕获当前 State 的工厂，避免退出后仍保留旧场景。
   static int _instanceSeq = 0;
   late final int _seq = ++_instanceSeq;
-  late final String _viewType = '共享星球场景_$_seq';
   web.HTMLIFrameElement? _iframe;
 
   /// 最近一次收到场景心跳/就绪的时刻。心跳只在场景**真正渲染出帧后**才发，
@@ -99,6 +95,10 @@ class _PlanetSceneState extends State<PlanetScene> {
     final data = e.data;
     if (!data.isA<JSString>()) return;
     final text = (data as JSString).toDart;
+    if (text == 'sceneBoot:$_seq') {
+      _post({'render': _shouldRender ? 1 : 0});
+      return;
+    }
     // 心跳：只更新存活时刻，不做别的
     if (text.startsWith('sceneAlive:$_seq:')) {
       _lastAlive = DateTime.now();
@@ -127,25 +127,13 @@ class _PlanetSceneState extends State<PlanetScene> {
       '?planet=${widget.planet}&spin=${widget.spin}'
       '&stage=${widget.stageScale}'
       '&prewarm=${Uri.encodeComponent(widget.prewarmPlanets.join(','))}'
+      '&render=${_shouldRender ? 1 : 0}'
       '&token=$_seq';
 
   @override
   void initState() {
     super.initState();
     web.window.addEventListener('message', _onMessage);
-    ui_web.platformViewRegistry.registerViewFactory(_viewType, (_) {
-      final iframe = web.HTMLIFrameElement()
-        ..src = _sceneSrc()
-        ..style.border = 'none'
-        ..style.width = '100%'
-        ..style.height = '100%'
-        ..style.backgroundColor = 'transparent'
-        ..style.pointerEvents = 'none'
-        // 若创建时首页已被覆盖（罕见），初始即隐藏
-        ..style.display = widget.visible ? '' : 'none';
-      _iframe = iframe;
-      return iframe;
-    });
     // 看门狗：只在"本该出帧"时判活。心跳每秒一次，6 秒无心跳即判定画面冻结
     // （iPhone 实测会卡死不动：丢 WebGL 上下文后旧实现永远停在最后一帧）。
     _watchdog = Timer.periodic(const Duration(seconds: 2), (_) {
@@ -159,6 +147,20 @@ class _PlanetSceneState extends State<PlanetScene> {
         _recoverScene('连续 6 秒无渲染心跳');
       }
     });
+  }
+
+  void _configureFrame(Object element) {
+    final iframe = element as web.HTMLIFrameElement;
+    _iframe = iframe;
+    iframe
+      ..src = _sceneSrc()
+      ..style.border = 'none'
+      ..style.width = '100%'
+      ..style.height = '100%'
+      ..style.backgroundColor = 'transparent'
+      ..style.pointerEvents = 'none'
+      // 若创建时首页已被覆盖（罕见），初始即隐藏
+      ..style.display = widget.visible ? '' : 'none';
   }
 
   /// 画面冻结自愈：重载 iframe 拿一个全新的 WebGL 上下文（沿用当前星球）。
@@ -241,7 +243,12 @@ class _PlanetSceneState extends State<PlanetScene> {
       // 赢走所有手势——iframe 的 pointer-events:none 只管 DOM 层，
       // 不包这层则"点星球进大纲"在 web 上永远不触发（真实回归，
       // 已用 CDP 探针实证：书名可点、星球区域不可点）
-      child: IgnorePointer(child: HtmlElementView(viewType: _viewType)),
+      child: IgnorePointer(
+        child: HtmlElementView.fromTagName(
+          tagName: 'iframe',
+          onElementCreated: _configureFrame,
+        ),
+      ),
     );
   }
 }
