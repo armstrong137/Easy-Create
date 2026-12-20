@@ -1,10 +1,12 @@
 /// 速记弹层统一 iOS 羊皮纸质感（文字/语音两弹层共用）
 ///
 /// 阶段七·3：替换裸 Material 弹层——羊皮纸暖底 + 顶部圆角 + iOS 抓手 +
-/// 楷体墨色文字 + 金色描边，与大纲/小节页一致（UI 红线：禁裸 Material 组件）。
+/// 宋体墨色文字 + 金色描边，与大纲/小节页一致（UI 红线：禁裸 Material 组件）。
 library;
 
 import 'package:flutter/material.dart';
+
+import '../../../core/content_font.dart';
 
 /// 羊皮纸暖底
 const captureParchment = Color(0xFFFDF6EC);
@@ -21,13 +23,14 @@ const captureGold = Color(0xFFC9A050);
 /// 速记弹层遮罩：只轻微压暗背景，避免输入时星球被压成黑色。
 const kCaptureSheetBarrierColor = Color(0x2E000000);
 
-/// 弹层楷体文字样式
+/// 弹层宋体文字样式
 TextStyle captureText({
   double size = 16,
   FontWeight weight = FontWeight.w500,
   Color color = captureInk,
 }) => TextStyle(
-  fontFamily: 'LXGWWenKai',
+  fontFamily: appFontFamily,
+  fontFamilyFallback: brandFallback,
   fontSize: size,
   fontWeight: weight,
   color: color,

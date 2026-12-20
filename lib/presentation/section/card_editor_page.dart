@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/content_font.dart';
 import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
 import '../../core/carpet_constants.dart';
@@ -13,32 +14,24 @@ import 'inspiration_card.dart' show kSectionParchment, kInk;
 Route<void> cardEditorRoute(BuildContext context, Inspiration inspiration) {
   final reduceMotion = MediaQuery.disableAnimationsOf(context);
   return PageRouteBuilder<void>(
-    transitionDuration: Duration(milliseconds: reduceMotion ? 0 : 380),
-    reverseTransitionDuration: Duration(milliseconds: reduceMotion ? 0 : 280),
-    pageBuilder: (_, _, _) => CardEditorPage(inspiration: inspiration),
+    transitionDuration: Duration(milliseconds: reduceMotion ? 0 : 280),
+    reverseTransitionDuration: Duration(milliseconds: reduceMotion ? 0 : 220),
+    pageBuilder: (_, _, _) => RepaintBoundary(
+      child: CardEditorPage(inspiration: inspiration),
+    ),
     transitionsBuilder: (_, animation, _, child) {
-      final progress = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      );
-      return AnimatedBuilder(
-        animation: progress,
-        child: child,
-        builder: (_, page) {
-          final remaining = 1 - progress.value;
-          return FadeTransition(
-            opacity: progress,
-            child: Transform(
-              alignment: Alignment.bottomCenter,
-              transform: Matrix4.identity()
-                ..setEntry(3, 2, 0.001)
-                ..translateByDouble(0, 36 * remaining, 0, 1)
-                ..rotateX(-0.08 * remaining),
-              child: page,
-            ),
-          );
-        },
+      final t = Curves.fastOutSlowIn.transform(animation.value);
+      final remaining = 1 - t;
+      return Opacity(
+        opacity: t,
+        child: Transform(
+          alignment: Alignment.bottomCenter,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, 0.001)
+            ..translateByDouble(0, 36 * remaining, 0, 1)
+            ..rotateX(-0.08 * remaining),
+          child: child,
+        ),
       );
     },
   );
@@ -252,7 +245,8 @@ class _CardEditorPageState extends DraftEditorState<CardEditorPage> {
 
   TextStyle _s({double size = 17, FontWeight? weight, Color? color}) =>
       TextStyle(
-        fontFamily: 'LXGWWenKai',
+        fontFamily: appFontFamily,
+        fontFamilyFallback: brandFallback,
         fontSize: size,
         fontWeight: weight,
         color: color,
@@ -327,6 +321,7 @@ class _CardEditorPageState extends DraftEditorState<CardEditorPage> {
             Expanded(
               child: TextField(
                 key: const Key('全文编辑框'),
+                autofillHints: null,
                 readOnly: _removing,
                 controller: controller,
                 onChanged: scheduleSave,
@@ -337,7 +332,8 @@ class _CardEditorPageState extends DraftEditorState<CardEditorPage> {
                 textAlignVertical: TextAlignVertical.top,
                 cursorColor: kInk,
                 style: const TextStyle(
-                  fontFamily: 'LXGWWenKai',
+                  fontFamily: appFontFamily,
+                  fontFamilyFallback: brandFallback,
                   fontSize: 16,
                   height: 1.9,
                   color: kInk,
@@ -347,7 +343,8 @@ class _CardEditorPageState extends DraftEditorState<CardEditorPage> {
                   contentPadding: EdgeInsets.fromLTRB(22, 8, 22, 22),
                   hintText: '在这里尽情写，没有字数上限…',
                   hintStyle: TextStyle(
-                    fontFamily: 'LXGWWenKai',
+                    fontFamily: appFontFamily,
+                    fontFamilyFallback: brandFallback,
                     color: Color(0x663A2A18),
                   ),
                 ),

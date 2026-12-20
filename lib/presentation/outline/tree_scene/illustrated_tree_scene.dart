@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+
+import '../../../core/content_font.dart';
 import 'organic_branch.dart';
 
 export 'illustrated_tree_growth.dart';
@@ -177,7 +179,8 @@ class _IllustratedBranchPlaqueState extends State<IllustratedBranchPlaque>
                     _verticalTitle,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontFamily: 'LXGWWenKai',
+                      fontFamily: appFontFamily,
+                      fontFamilyFallback: brandFallback,
                       fontSize: widget.side == IllustratedBranchSide.left
                           ? 28
                           : 24,

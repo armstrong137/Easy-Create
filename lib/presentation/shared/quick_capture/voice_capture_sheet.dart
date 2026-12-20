@@ -13,7 +13,7 @@ Future<void> showVoiceCaptureSheet(BuildContext context) {
     isScrollControlled: true,
     barrierColor: kCaptureSheetBarrierColor,
     backgroundColor: Colors.transparent, // 透出羊皮纸圆角外壳
-    builder: (_) => const _VoiceCaptureSheet(),
+    builder: (_) => const RepaintBoundary(child: _VoiceCaptureSheet()),
   );
 }
 

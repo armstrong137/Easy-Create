@@ -9,9 +9,9 @@
 /// 画成蓝色牌子或把纸面挖成硬黑洞。
 library;
 
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
+
+import '../../core/content_font.dart';
 
 /// 墨色（与羊皮纸匹配）
 const kScrollInk = Color(0xFF3A2A18);
@@ -45,8 +45,8 @@ class ScrollFrame extends StatelessWidget {
     required this.onClose,
     required this.child,
     this.progress,
-    this.progressOpacity = 1,
-    this.titleOpacity = 1,
+    this.progressOpacity = kAlwaysCompleteAnimation,
+    this.titleOpacity = kAlwaysCompleteAnimation,
   });
 
   /// 灵感条数（织入活标题牌）
@@ -60,14 +60,14 @@ class ScrollFrame extends StatelessWidget {
   /// 纸面窗口内容（墨迹/滚动/拖拽层）
   final Widget child;
 
-  /// 滚动进度 0~1（null = 无溢出不显示进度线）
-  final double? progress;
+  /// 滚动控制器（null = 无溢出不显示进度线）
+  final ScrollController? progress;
 
   /// 进度线透明度（展开分镜里最后淡入）
-  final double progressOpacity;
+  final Animation<double> progressOpacity;
 
   /// 标题牌透明度（展开分镜里随滚轴现身淡入）
-  final double titleOpacity;
+  final Animation<double> titleOpacity;
 
   @override
   Widget build(BuildContext context) {
@@ -117,11 +117,23 @@ class ScrollFrame extends StatelessWidget {
                   height: hole.height - 20,
                   width: 10,
                   child: IgnorePointer(
-                    child: Opacity(
-                      opacity: progressOpacity.clamp(0.0, 1.0),
-                      child: CustomPaint(
-                        key: const Key('卷轴进度线'),
-                        painter: InkProgressPainter(t: progress!, glow: glow),
+                    child: FadeTransition(
+                      opacity: progressOpacity,
+                      child: ListenableBuilder(
+                        listenable: progress!,
+                        builder: (context, _) {
+                          final position = progress!.positions.singleOrNull;
+                          final t =
+                              position != null &&
+                                  position.hasContentDimensions &&
+                                  position.maxScrollExtent > 0
+                              ? position.pixels / position.maxScrollExtent
+                              : 0.0;
+                          return CustomPaint(
+                            key: const Key('卷轴进度线'),
+                            painter: InkProgressPainter(t: t, glow: glow),
+                          );
+                        },
                       ),
                     ),
                   ),
@@ -130,8 +142,8 @@ class ScrollFrame extends StatelessWidget {
               Positioned.fromRect(
                 rect: title,
                 child: IgnorePointer(
-                  child: Opacity(
-                    opacity: titleOpacity.clamp(0.0, 1.0),
+                  child: FadeTransition(
+                    opacity: titleOpacity,
                     child: _TitleCartouche(count: count, glow: glow),
                   ),
                 ),
@@ -166,7 +178,8 @@ class _TitleCartouche extends StatelessWidget {
           '灵感卷轴 · $count',
           key: const Key('卷轴织物标题'),
           style: TextStyle(
-            fontFamily: 'LXGWWenKai',
+            fontFamily: appFontFamily,
+            fontFamilyFallback: brandFallback,
             color: kScrollGold,
             fontSize: 20,
             fontWeight: FontWeight.w700,
@@ -211,50 +224,27 @@ class _CloseButton extends StatelessWidget {
   }
 }
 
-/// 排序把手：金线书签结（融入卷轴材质，不用系统图标）
+/// 缩小可见圆钮，整块透明留白仍可拖动。
 class InkHandle extends StatelessWidget {
   const InkHandle({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const SizedBox(
-      width: 14,
-      height: 32,
-      child: CustomPaint(painter: _InkHandlePainter()),
-    );
-  }
-}
-
-class _InkHandlePainter extends CustomPainter {
-  const _InkHandlePainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final cx = size.width / 2;
-    // 各元素只比原来亮一档（用户定稿：明显一点但不突兀）——
-    // 织线 35%→50%、金珠 70%→90%、线结 55%→80%，尺寸微放大
-    canvas.drawLine(
-      Offset(cx, 5),
-      Offset(cx, size.height - 5),
-      Paint()
-        ..color = const Color(0x80795A22)
-        ..strokeWidth = 1.2
-        ..strokeCap = StrokeCap.round,
-    );
-    final bead = Paint()..color = const Color(0xE6C9A050);
-    canvas.drawCircle(Offset(cx, 5), 2.3, bead);
-    canvas.drawCircle(Offset(cx, size.height - 5), 2.3, bead);
-    final knot = Path()
-      ..moveTo(cx, size.height / 2 - 2.8)
-      ..lineTo(cx + 2.8, size.height / 2)
-      ..lineTo(cx, size.height / 2 + 2.8)
-      ..lineTo(cx - 2.8, size.height / 2)
-      ..close();
-    canvas.drawPath(knot, Paint()..color = const Color(0xCCA9812F));
-  }
-
-  @override
-  bool shouldRepaint(_InkHandlePainter oldDelegate) => false;
+  Widget build(BuildContext context) => Container(
+    width: 40,
+    height: 40,
+    color: Colors.transparent,
+    alignment: Alignment.center,
+    child: Container(
+      width: 17,
+      height: 17,
+      decoration: BoxDecoration(
+        color: const Color(0x80fff3db),
+        shape: BoxShape.circle,
+        border: Border.all(color: const Color(0x665f4228), width: .7),
+      ),
+      child: const Icon(Icons.drag_handle_rounded, size: 13, color: Color(0xc0604027)),
+    ),
+  );
 }
 
 /// 金色分隔纹：轻装饰单金线 + 中央小菱饰（灵感条目之间，不像表格线）
@@ -347,10 +337,4 @@ class InkProgressPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(InkProgressPainter old) => old.t != t || old.glow != glow;
-}
-
-/// 墨迹条目在展开时间线上的淡入进度（写入感：按序错峰淡入）。
-double inkFadeT(double unroll, int index) {
-  final start = math.min(0.58 + index * 0.05, 0.9);
-  return ((unroll - start) / (1 - start)).clamp(0.0, 1.0);
 }

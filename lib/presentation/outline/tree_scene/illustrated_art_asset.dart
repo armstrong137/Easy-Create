@@ -8,6 +8,8 @@ import 'package:flutter/foundation.dart' show kIsWasm, kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show Matrix4, StringCharacters;
 
+import '../../../core/content_font.dart';
+
 List<String> readingTitleCells(String title, int capacity) {
   if (capacity < 1) return [];
   if (capacity == 3) {
@@ -2892,11 +2894,12 @@ class IllustratedArtAsset {
           (ui.ParagraphBuilder(
                   ui.ParagraphStyle(
                     textAlign: ui.TextAlign.center,
-                    fontFamily: 'LXGWWenKai',
+                    fontFamily: appFontFamily,
                   ),
                 )
                 ..pushStyle(
                   ui.TextStyle(
+                    fontFamilyFallback: brandFallback,
                     color: usesWideChapters
                         ? const ui.Color(0xff271b11)
                         : const ui.Color(0xFF503522),

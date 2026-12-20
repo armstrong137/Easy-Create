@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/app_keys.dart';
+import 'core/content_font.dart';
 import 'core/startup_focus_binding.dart';
 import 'data/database/app_database.dart';
 import 'data/providers.dart';
@@ -12,16 +13,18 @@ import 'presentation/outline/magic_carpet.dart' show CarpetOverlay;
 import 'presentation/shared/quick_capture/capture_button_prefs.dart';
 import 'presentation/shared/quick_capture/quick_capture_layer.dart';
 
-Future<void> main() async {
+Future<void> main() => runWithLibrary(const NovelApp());
+
+Future<void> runWithLibrary(Widget app) async {
   if (kIsWeb) {
     StartupWidgetsBinding();
   } else {
     WidgetsFlutterBinding.ensureInitialized();
   }
-  await _openLibrary();
+  await _openLibrary(app);
 }
 
-Future<void> _openLibrary() async {
+Future<void> _openLibrary(Widget app) async {
   final SharedPreferences prefs;
   final AppDatabase? database;
   try {
@@ -33,6 +36,10 @@ Future<void> _openLibrary() async {
     runApp(
       MaterialApp(
         debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          fontFamily: appFontFamily,
+          fontFamilyFallback: brandFallback,
+        ),
         home: Scaffold(
           backgroundColor: const Color(0xff101b25),
           body: Center(
@@ -60,7 +67,7 @@ Future<void> _openLibrary() async {
                           ? null
                           : () {
                               refresh(() => retrying = true);
-                              _openLibrary();
+                              _openLibrary(app);
                             },
                       child: Text(retrying ? '正在打开…' : '重新打开书库'),
                     ),
@@ -84,14 +91,17 @@ Future<void> _openLibrary() async {
             return db;
           }),
       ],
-      child: const NovelApp(),
+      child: app,
     ),
   );
 }
 
 /// App 根组件：全局速记层覆盖在所有页面之上
 class NovelApp extends ConsumerStatefulWidget {
-  const NovelApp({super.key});
+  const NovelApp({super.key, this.home = const HomePage(), this.captureFace});
+
+  final Widget home;
+  final Widget? captureFace;
 
   @override
   ConsumerState<NovelApp> createState() => _NovelAppState();
@@ -112,16 +122,16 @@ class _NovelAppState extends ConsumerState<NovelApp> {
         // 黑白素净基调（铅笔树风格），后续 core/ 主题细化
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.black),
         useMaterial3: true,
-        // 全局默认字体＝霞鹜文楷：所有未显式指定 fontFamily 的中文文本
-        // 都走楷体（Text 的 style 会合并到主题 DefaultTextStyle 上）。
-        // 品牌标题等显式写 EasyCreateBrand 的照常覆盖。
-        fontFamily: 'LXGWWenKai',
+        fontFamily: appFontFamily,
+        fontFamilyFallback: brandFallback,
       ),
       // 用 builder 把全局魔毯与速记双按钮叠在 Navigator 之上
       // → 任何界面可速记、随时打开灵感魔毯
-      builder: (context, child) =>
-          QuickCaptureLayer(child: CarpetOverlay(child: child!)),
-      home: const HomePage(),
+      builder: (context, child) => QuickCaptureLayer(
+        buttonFace: widget.captureFace,
+        child: CarpetOverlay(child: child!),
+      ),
+      home: widget.home,
     );
   }
 }

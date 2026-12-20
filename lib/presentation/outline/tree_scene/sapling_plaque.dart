@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/content_font.dart';
+
 /// 一体化幼树图的牌面和点击区域，随底图使用相同取景。
 Rect saplingPlaqueRect(Size size) {
   const sourceSize = Size(941, 1672);
@@ -47,7 +49,8 @@ class SaplingPlaqueTitle extends StatelessWidget {
           title.runes.map(String.fromCharCode).take(6).join('\n'),
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'LXGWWenKai',
+            fontFamily: appFontFamily,
+            fontFamilyFallback: brandFallback,
             fontSize: 26,
             height: 1.02,
             color: const Color(0xFF2D2013),

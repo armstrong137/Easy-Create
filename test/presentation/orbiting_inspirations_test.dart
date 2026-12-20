@@ -65,6 +65,18 @@ void main() {
     expect(find.text('灵感7'), findsNothing);
   });
 
+  testWidgets('空书架没有环绕文字时不调度动画帧', (tester) async {
+    await pumpOrbit(tester, []);
+    await tester.pump();
+    expect(tester.binding.transientCallbackCount, 0);
+    await pumpOrbit(tester, [fake(1, '新的灵感')]);
+    await tester.pump();
+    expect(tester.binding.transientCallbackCount, greaterThan(0));
+    await pumpOrbit(tester, []);
+    await tester.pump();
+    expect(tester.binding.transientCallbackCount, 0);
+  });
+
   testWidgets('多次刷新不崩溃且文字仍在', (tester) async {
     await pumpOrbit(tester, [fake(1, 'A'), fake(2, 'B'), fake(3, 'C')]);
 

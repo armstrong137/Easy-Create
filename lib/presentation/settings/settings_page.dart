@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/content_font.dart';
 import '../shared/quick_capture/capture_button_prefs.dart';
 
 /// 羊皮纸暖底
@@ -13,13 +14,14 @@ const _cream = Color(0xFFFFFDF5);
 /// 墨色
 const _ink = Color(0xFF3A2A18);
 
-/// 楷体样式
+/// 宋体样式
 TextStyle _kai({
   double size = 16,
   FontWeight weight = FontWeight.w500,
   Color color = _ink,
 }) => TextStyle(
-  fontFamily: 'LXGWWenKai',
+  fontFamily: appFontFamily,
+  fontFamilyFallback: brandFallback,
   fontSize: size,
   fontWeight: weight,
   color: color,

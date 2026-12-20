@@ -71,6 +71,8 @@ flutter:
 
   # 行星纹理（NASA 公有领域真实摄影，等距圆柱投影）
   assets:
+    - assets/fonts/EasyCreateChapter-OFL.txt
+    - assets/fonts/CormorantGaramond-OFL.txt
     - assets/tree_scene/
     - assets/tree_scene/dist/
     - assets/tree_scene/vendor/
@@ -103,19 +105,22 @@ flutter:
     - shaders/planet.frag
     - shaders/nebula.frag
 
-  # 楷体（霞鹜文楷 Lite，OFL 开源）：全局楷体。
-  # Lite = 去 CJK 扩展 B 区生僻/历史字、保留全部常用汉字，13.7MB（原全量 25.4MB）。
-  # family 名保持 LXGWWenKai，代码零改动。
+  # 中文用章牌宋体，英文保留原版 Cormorant Garamond 斜体。
   fonts:
-    - family: LXGWWenKai
+    - family: EasyCreateChapter
       fonts:
-        - asset: assets/fonts/LXGWWenKaiLite-Medium.ttf
-          weight: 500
+        - asset: assets/fonts/EasyCreateChapter-Semibold.ttf
+          weight: 600
     - family: EasyCreateBrand
       fonts:
         - asset: assets/fonts/CormorantGaramond-SemiBoldItalic.ttf
           weight: 600
           style: italic
+    # CanvasKit 缺少此注册名会联网下载默认字体。实际文件为本地宋体启动子集。
+    - family: Roboto
+      fonts:
+        - asset: assets/fonts/EasyCreateChapter-Boot.ttf
+          weight: 600
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

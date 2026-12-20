@@ -1,0 +1,79 @@
+name: iOS 完整书库
+on:
+  push:
+    branches: [codex/ios-release]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            lib
+            ios
+            assets/fonts
+            assets/planet_scene
+            assets/textures
+            assets/source/magic_tree/approved_mobile
+            tools/iphone_probe/touch_native
+            tools/iphone_probe/touch/fonts
+            shaders
+            scripts
+      - name: 安装固定版本 Flutter
+        run: |
+          git clone -q --depth 1 --branch 3.44.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = ad70ec4617166f1c38e5d2bfd388af71fda14f06
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: 装配完整书库并验证交互
+        run: |
+          python3 scripts/prepare_ios_library.py
+          flutter pub get --enforce-lockfile
+          flutter test --no-pub test/ios_library
+      - name: 构建 iPhone 真机 Release
+        run: |
+          flutter build ios --release --no-codesign --no-pub --target=lib/probe/library.dart --build-number="$GITHUB_RUN_NUMBER"
+          mkdir Payload
+          ditto build/ios/iphoneos/Runner.app Payload/Runner.app
+          app=Payload/Runner.app
+          lipo -verify_arch arm64 "$app/Runner"
+          lipo -verify_arch arm64 "$app/Frameworks/App.framework/App"
+          assets="$app/Frameworks/App.framework/flutter_assets/assets"
+          for path in six-base.png sapling.png soil.png branches/chapter-upper.png planet_scene/index.html textures/scroll_carpet/scroll_full.png; do
+            test -s "$assets/$path"
+          done
+          ditto -c -k --keepParent Payload EasyCreate-unsigned.ipa
+          unzip -tq EasyCreate-unsigned.ipa
+          shasum -a 256 EasyCreate-unsigned.ipa > SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EasyCreate-iOS-unsigned
+          path: |
+            EasyCreate-unsigned.ipa
+            SHA256.txt
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/codex/ios-release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: EasyCreate-iOS-unsigned
+      - name: 发布完整未签名 IPA 和校验文件
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256.txt
+          gh release create "ios-rc-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" EasyCreate-unsigned.ipa SHA256.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Easy Create iOS 候选版 $GITHUB_RUN_NUMBER · 未签名" \
+            --notes "完整书库，含魔树、灵感卷轴、速记和全文编辑。此 IPA 需使用自己的 Apple 签名后安装，无法直接点开安装。"

@@ -75,10 +75,11 @@ class ModalAwareObserver extends NavigatorObserver {
 /// - **轻点写字**（文字速记弹层）、**长按说话**（语音识别弹层）
 /// - 默认在右下；左右侧在设置页切换（偏好持久化，照顾左右利手）
 class QuickCaptureLayer extends ConsumerWidget {
-  const QuickCaptureLayer({super.key, required this.child});
+  const QuickCaptureLayer({super.key, required this.child, this.buttonFace});
 
   /// 被覆盖的页面内容（整个 App 的 Navigator）
   final Widget child;
+  final Widget? buttonFace;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -110,6 +111,7 @@ class QuickCaptureLayer extends ConsumerWidget {
             bottom: 24,
             child: _CaptureButton(
               key: const Key('速记按钮'),
+              face: buttonFace,
               onTap: openText,
               onLongPress: openVoice,
             ),
@@ -123,12 +125,14 @@ class QuickCaptureLayer extends ConsumerWidget {
 class _CaptureButton extends StatelessWidget {
   const _CaptureButton({
     super.key,
+    this.face,
     required this.onTap,
     required this.onLongPress,
   });
 
   final VoidCallback onTap;
   final VoidCallback onLongPress;
+  final Widget? face;
 
   @override
   Widget build(BuildContext context) {
@@ -138,17 +142,19 @@ class _CaptureButton extends StatelessWidget {
       label: '速记：轻点写字，长按说话',
       button: true,
       child: Material(
-        color: Colors.black87,
+        color: face == null ? Colors.black87 : Colors.transparent,
         shape: const CircleBorder(),
-        elevation: 4,
+        elevation: face == null ? 4 : 0,
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
           onLongPress: onLongPress,
-          child: const SizedBox.square(
-            dimension: 56,
-            child: Icon(Icons.edit, color: Colors.white, size: 26),
-          ),
+          child:
+              face ??
+              const SizedBox.square(
+                dimension: 56,
+                child: Icon(Icons.edit, color: Colors.white, size: 26),
+              ),
         ),
       ),
     );

@@ -3,6 +3,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../../core/content_font.dart';
+
 /// 柔和浮层提示（iOS 质感）：毛玻璃墨色药丸，顶部滑入、停留后淡出。
 /// 全局替代 Material SnackBar（用户质感红线：拒绝安卓默认组件）。
 void showSoftToast(BuildContext context, String message) {
@@ -76,7 +78,8 @@ class _SoftToastState extends State<_SoftToast>
                     child: Text(
                       widget.message,
                       style: const TextStyle(
-                        fontFamily: 'LXGWWenKai',
+                        fontFamily: appFontFamily,
+                        fontFamilyFallback: brandFallback,
                         fontSize: 14,
                         color: Color(0xFFFDF6EC),
                         decoration: TextDecoration.none,

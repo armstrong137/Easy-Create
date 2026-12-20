@@ -11,7 +11,7 @@ Future<void> showTextCaptureSheet(BuildContext context) {
     isScrollControlled: true, // 跟随键盘上移
     barrierColor: kCaptureSheetBarrierColor,
     backgroundColor: Colors.transparent, // 透出羊皮纸圆角外壳
-    builder: (_) => const _TextCaptureSheet(),
+    builder: (_) => const RepaintBoundary(child: _TextCaptureSheet()),
   );
 }
 
@@ -41,9 +41,10 @@ class _TextCaptureSheetState extends ConsumerState<_TextCaptureSheet>
         children: [
           Text('记下这一刻', style: captureText(size: 17, weight: FontWeight.w700)),
           const SizedBox(height: 14),
-          // 羊皮纸暖底输入框（楷体墨字、金色描边、聚焦加深）
+          // 羊皮纸暖底输入框（宋体墨字、金色描边、聚焦加深）
           TextField(
             key: const Key('灵感输入框'),
+            autofillHints: null,
             controller: _controller,
             readOnly: saving,
             autofocus: true,

@@ -57,8 +57,9 @@ class Starfield extends StatelessWidget {
             height: double.infinity,
           ),
         ),
-        if (animated) NebulaBackground(energy: _t, evolve: evolveSpeed),
-        if (animated) _MeteorLayer(brightness: _t),
+        if (animated)
+          RepaintBoundary(child: NebulaBackground(energy: _t, evolve: evolveSpeed)),
+        if (animated) RepaintBoundary(child: _MeteorLayer(brightness: _t)),
       ],
     );
   }
@@ -97,6 +98,7 @@ class _NebulaBackgroundState extends State<NebulaBackground>
   /// 管线预热：首帧只画 1×1（触发 GPU program 编译），下一帧再铺全屏。
   /// 直接全屏首帧会因编译卡一下（用户反馈"刚进去背景卡一下"）
   bool _warmed = false;
+  ui.FragmentShader? _shader;
 
   @override
   void initState() {
@@ -111,6 +113,7 @@ class _NebulaBackgroundState extends State<NebulaBackground>
   @override
   void dispose() {
     _ticker.dispose();
+    _shader?.dispose();
     _elapsed.dispose();
     super.dispose();
   }
@@ -124,7 +127,7 @@ class _NebulaBackgroundState extends State<NebulaBackground>
         // 未就绪/失败：留照片底（下层），不占位
         if (program == null) return const SizedBox.shrink();
         final painter = _NebulaPainter(
-          shader: program.fragmentShader(),
+          shader: _shader ??= program.fragmentShader(),
           elapsed: _elapsed,
           energy: widget.energy,
           evolve: widget.evolve,

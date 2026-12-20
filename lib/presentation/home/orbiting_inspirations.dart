@@ -45,6 +45,8 @@ class _OrbitingInspirationsState extends State<OrbitingInspirations>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
+  bool get _moving => widget.enabled && !widget.fade && widget.items.isNotEmpty;
+
   @override
   void initState() {
     super.initState();
@@ -52,7 +54,7 @@ class _OrbitingInspirationsState extends State<OrbitingInspirations>
       vsync: this,
       duration: const Duration(seconds: 46),
     );
-    if (widget.enabled) _controller.repeat();
+    if (_moving) _controller.repeat();
   }
 
   @override
@@ -64,8 +66,8 @@ class _OrbitingInspirationsState extends State<OrbitingInspirations>
   @override
   void didUpdateWidget(covariant OrbitingInspirations oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.enabled == oldWidget.enabled) return;
-    if (widget.enabled) {
+    if (_moving == _controller.isAnimating) return;
+    if (_moving) {
       _controller.repeat();
     } else {
       _controller.stop();
@@ -78,15 +80,16 @@ class _OrbitingInspirationsState extends State<OrbitingInspirations>
         .take(OrbitingInspirations.maxItems)
         .toList(growable: false);
 
+    final seeds = visibleItems.map(_orbitSeed).toList(growable: false);
     return AnimatedBuilder(
       animation: _controller,
       child: widget.child,
       builder: (context, child) {
         final back = <Widget>[];
         final front = <Widget>[];
-        for (var i = 0; i < visibleItems.length; i++) {
+        for (var i = 0; !widget.fade && i < visibleItems.length; i++) {
           final item = visibleItems[i];
-          final seed = _orbitSeed(item);
+          final seed = seeds[i];
           final direction = _orbitDirection(seed);
           final speed = 0.72 + _unit(seed, 17) * 0.56;
           final phase = _unit(seed, 29) * math.pi * 2;
@@ -96,7 +99,7 @@ class _OrbitingInspirationsState extends State<OrbitingInspirations>
           final z = math.sin(theta);
           final depth = (z + 1) / 2;
           final scale = 0.70 + 0.36 * depth;
-          final opacity = widget.fade ? 0.0 : 0.30 + 0.70 * depth;
+          final opacity = 0.30 + 0.70 * depth;
           final tilt = 0.09 + _unit(seed, 43) * 0.13;
           final bob = math.sin(theta * 1.7 + phase) * widget.orbitWidth * 0.025;
 
@@ -144,7 +147,7 @@ double _unit(int seed, int salt) {
   return mixed / 0x1fffffff;
 }
 
-/// 单条环绕文字：中文黑楷体 / 英文品牌斜体 + 轻量白色阴影轮廓，超长省略。
+/// 单条环绕文字：中文章牌宋体 / 英文品牌斜体 + 轻量白色阴影轮廓，超长省略。
 class _OrbitText extends StatelessWidget {
   const _OrbitText({required this.content, required this.opacity});
 

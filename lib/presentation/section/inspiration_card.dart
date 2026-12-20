@@ -56,9 +56,9 @@ class InspirationCard extends StatelessWidget {
           content,
           maxLines: maxLines,
           overflow: TextOverflow.ellipsis,
-          // 英文灵感用品牌斜体，中文用楷体
+          // 英文灵感用品牌斜体，中文用宋体
           style: TextStyle(
-            fontFamily: contentFontFamily(content) ?? 'LXGWWenKai',
+            fontFamily: contentFontFamily(content) ?? appFontFamily,
             fontStyle: contentUsesBrandFont(content)
                 ? FontStyle.italic
                 : FontStyle.normal,
@@ -98,7 +98,7 @@ class InspirationDragFeedback extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontFamily: contentFontFamily(content) ?? 'LXGWWenKai',
+            fontFamily: contentFontFamily(content) ?? appFontFamily,
             fontStyle: contentUsesBrandFont(content)
                 ? FontStyle.italic
                 : FontStyle.normal,

@@ -1,8 +1,10 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/content_font.dart';
 import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
 import '../outline/magic_carpet.dart' show magicCarpetKey;
@@ -39,6 +41,13 @@ class SectionPage extends ConsumerStatefulWidget {
 
 class _SectionPageState extends DraftEditorState<SectionPage> {
   bool _writingTitle = false;
+  final _deckSnapshot = kIsWeb ? SnapshotController() : null;
+
+  @override
+  void dispose() {
+    _deckSnapshot?.dispose();
+    super.dispose();
+  }
 
   @override
   String get initialText => widget.initialTitle;
@@ -80,12 +89,14 @@ class _SectionPageState extends DraftEditorState<SectionPage> {
         Expanded(
           child: TextField(
             key: const Key('小节标题输入框'),
+            autofillHints: null,
             controller: controller,
             focusNode: editorFocus,
             onChanged: scheduleSave,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'LXGWWenKai',
+              fontFamily: appFontFamily,
+              fontFamilyFallback: brandFallback,
               fontSize: 18,
               fontWeight: FontWeight.w600,
               color: kInk,
@@ -180,7 +191,7 @@ class _SectionPageState extends DraftEditorState<SectionPage> {
               // 主区只显示卡包第一张（当前展示卡）；其余卡藏在卡片包里，
               // 不在主区露卡边（用户定稿：主区只要一个框）
               final current = cards.first;
-              return Stack(
+              final deck = Stack(
                 children: [
                   Center(
                     child: SingleChildScrollView(
@@ -215,6 +226,23 @@ class _SectionPageState extends DraftEditorState<SectionPage> {
                     ),
                   ),
                 ],
+              );
+              final snapshot = _deckSnapshot;
+              if (snapshot == null) return RepaintBoundary(child: deck);
+              final route = ModalRoute.of(context)?.animation;
+              if (route == null) return deck;
+              // 网页转场逐帧模糊卡片阴影会反复分配纹理。停稳即释放快照，恢复实时卡片。
+              return AnimatedBuilder(
+                animation: route,
+                child: deck,
+                builder: (context, child) {
+                  snapshot.allowSnapshotting = route.isAnimating;
+                  return SnapshotWidget(
+                    controller: snapshot,
+                    autoresize: true,
+                    child: child!,
+                  );
+                },
               );
             },
           ),
@@ -257,7 +285,8 @@ class _DropHint extends StatelessWidget {
                 Text(
                   '松手，放入本节',
                   style: TextStyle(
-                    fontFamily: 'LXGWWenKai',
+                    fontFamily: appFontFamily,
+                    fontFamilyFallback: brandFallback,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: kInk,
@@ -285,7 +314,8 @@ class _EmptyDeck extends StatelessWidget {
           '还没有灵感卡\n去灵感卷轴上拖一条过来，或随手速记',
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'LXGWWenKai',
+            fontFamily: appFontFamily,
+            fontFamilyFallback: brandFallback,
             color: Color(0x803A2A18),
             fontSize: 14,
             height: 1.9,
@@ -330,7 +360,8 @@ class _DeckButton extends StatelessWidget {
             Text(
               '卡片包 $count',
               style: const TextStyle(
-                fontFamily: 'LXGWWenKai',
+                fontFamily: appFontFamily,
+                fontFamilyFallback: brandFallback,
                 fontSize: 14,
                 color: kInk,
               ),

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/content_font.dart';
 import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
 import '../../domain/entities/outline_chapter.dart';
@@ -40,6 +41,21 @@ import 'tree_scene/organic_tree_camera_layout.dart';
 final outlineProvider = StreamProvider.family<List<OutlineChapter>, int>(
   (ref, novelId) => ref.watch(novelRepositoryProvider).watchOutline(novelId),
 );
+
+/// 独立复验只替换树画面。作品、焦点、卡片归属与页面跳转仍由原大纲管理。
+typedef OutlineTreeData = ({
+  String title,
+  List<OutlineChapter> outline,
+  OutlineController controller,
+  VoidCallback addChapter,
+  void Function(int chapterId) addSection,
+  int Function(PlacedLabel) inspirationCount,
+  void Function(PlacedLabel) open,
+  void Function(PlacedLabel) hold,
+  void Function(Inspiration, PlacedLabel) assign,
+});
+typedef OutlineTreeBuilder = Widget Function(OutlineTreeData data);
+final outlineTreeBuilderProvider = Provider<OutlineTreeBuilder?>((_) => null);
 
 /// 某小说下"已挂靠小节的灵感"，按 section_id 分组（新的在前）。
 /// 大纲页在每个小节标签下显示最新几条。
@@ -234,7 +250,7 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
     setState(() => _creatingChapter = true);
     HapticFeedback.lightImpact();
     try {
-      if (_resources == null) {
+      if (_resources == null && ref.read(outlineTreeBuilderProvider) == null) {
         await _precacheIllustratedMutation(_illustratedNodeCount(outline) + 1);
       }
       if (!mounted) return;
@@ -253,13 +269,13 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
     if (_creatingSection) return;
     final chapterId = _currentChapterId(outline);
     if (chapterId == null) {
-      showSoftToast(context, '先点左边空白，长出第一根章枝吧');
+      showSoftToast(context, '先双击左边空白，长出第一根章枝吧');
       return;
     }
     setState(() => _creatingSection = true);
     HapticFeedback.lightImpact();
     try {
-      if (_resources == null) {
+      if (_resources == null && ref.read(outlineTreeBuilderProvider) == null) {
         await _precacheIllustratedMutation(_illustratedNodeCount(outline) + 1);
       }
       if (!mounted) return;
@@ -278,6 +294,7 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
     List<OutlineChapter> outline, {
     required bool enable3D,
     FidelityResources? art,
+    OutlineTreeBuilder? treeBuilder,
   }) {
     void focusChapter(int chapterId, {bool animate = true}) {
       _outlineController.focusChapter(chapterId, animate: animate);
@@ -342,6 +359,7 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
       PlacedLabel label,
     ) async {
       final repository = ref.read(inspirationRepositoryProvider);
+      magicCarpetKey.currentState?.collapse();
       try {
         if (label.chapterId != null) {
           await repository.assignToChapter(inspiration.id, label.chapterId!);
@@ -350,10 +368,40 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
         } else {
           return;
         }
-        magicCarpetKey.currentState?.collapse();
       } catch (_) {
         if (mounted) showSoftToast(context, '挂靠失败，请核对卡片归属后重试');
       }
+    }
+
+    if (treeBuilder != null) {
+      bool current() => mounted &&
+          identical(ref.read(outlineProvider(widget.novelId)).value, outline);
+      final chapters = ref.watch(chapterInspirationsProvider(widget.novelId)).value;
+      final sections = ref.watch(sectionInspirationsProvider(widget.novelId)).value;
+      return treeBuilder((
+        inspirationCount: (label) => label.sectionId == null
+            ? (chapters?[label.chapterId]?.length ?? 0)
+            : (sections?[label.sectionId]?.length ?? 0),
+        title: widget.title,
+        outline: outline,
+        controller: _outlineController,
+        addChapter: () => _createChapter(outline),
+        addSection: (owner) {
+          if (!current() || !outline.any((c) => c.chapter.id == owner)) return;
+          focusChapter(owner, animate: false);
+          _createSection(outline);
+        },
+        open: (label) {
+          if (!current()) return;
+          if (label.sectionId != null) {
+            _openSection(label);
+          } else if (label.chapterId != null) {
+            _chapterCards(label.chapterId!);
+          }
+        },
+        hold: (label) { if (current()) _showBranchMenu(label); },
+        assign: (card, label) { if (current()) assignInspiration(card, label); },
+      ));
     }
 
     Future<void> acceptInspiration(Inspiration inspiration) async {
@@ -401,8 +449,6 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
         }
       }
 
-      final size = MediaQuery.sizeOf(context);
-      final sideActions = size.width >= 620 && size.aspectRatio > 1.4;
       return CustomPaint(
         painter: FidelityParchment(art.asset, View.of(context).devicePixelRatio),
         child: SafeArea(
@@ -477,20 +523,6 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
                   );
                 }),
               ),
-              if (sideActions)
-                Positioned(
-                  left: 14,
-                  top: 56,
-                  bottom: 12,
-                  child: Center(child: _readingActions(outline, vertical: true)),
-                )
-              else
-                Positioned(
-                  bottom: 12,
-                  left: 0,
-                  right: 0,
-                  child: Center(child: _readingActions(outline)),
-                ),
             ],
           ),
         ),
@@ -942,47 +974,6 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
                           side: item.side,
                           selected: item.selected,
                         ),
-                    Positioned(
-                      left: 8,
-                      top: constraints.maxHeight * 0.16,
-                      child: _SproutAction(
-                        semanticKey: const Key('新增章节入口'),
-                        semanticLabel: '新增章节',
-                        pending: _creatingChapter,
-                        progressKey: const Key('新增章节进度'),
-                        onPressed: _creatingChapter
-                            ? null
-                            : () => _createChapter(outline),
-                      ),
-                    ),
-                    Positioned(
-                      right: 8,
-                      top: constraints.maxHeight * 0.16,
-                      child: _SproutAction(
-                        semanticKey: const Key('新增小节入口'),
-                        semanticLabel: '新增小节',
-                        semanticHint: outline.isEmpty ? '请先创建章节' : null,
-                        pending: _creatingSection,
-                        progressKey: const Key('新增小节进度'),
-                        onPressed: outline.isEmpty || _creatingSection
-                            ? null
-                            : () => _createSection(outline),
-                      ),
-                    ),
-                    if (cameraMode)
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 24,
-                        child: Center(
-                          child: TextButton.icon(
-                            key: const Key('魔树全景切换'),
-                            onPressed: () => setState(() => _treeOverview = !_treeOverview),
-                            icon: Icon(_treeOverview ? CupertinoIcons.zoom_in : CupertinoIcons.zoom_out, color: _ink),
-                            label: Text(_treeOverview ? '返回章节' : '全景', style: const TextStyle(color: _ink)),
-                          ),
-                        ),
-                      ),
                   ],
                 ),
               );
@@ -993,65 +984,34 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
     );
   }
 
-  // 章、节和镜头切换共用一条浅色纸带，冠层的深色树干不会遮没按钮。
-  Widget _readingActions(List<OutlineChapter> outline, {bool vertical = false}) {
-    Widget action(String key, String label, VoidCallback? onPressed) =>
-        Expanded(
-          child: TextButton(
-            key: Key(key),
-            onPressed: onPressed,
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              foregroundColor: _ink,
-              textStyle: const TextStyle(fontFamily: 'LXGWWenKai', fontSize: 16),
-            ),
-            child: FittedBox(child: Text(label)),
-          ),
-        );
-    final rule = vertical
-        ? const Divider(height: 1, indent: 12, endIndent: 12, color: Color(0x665B3917))
-        : const VerticalDivider(width: 1, indent: 14, endIndent: 14, color: Color(0x665B3917));
-    final width = (MediaQuery.sizeOf(context).width - 170).clamp(144.0, 240.0);
-    return Material(
-      color: const Color(0xFFF9EDD6),
-      elevation: 4,
-      shadowColor: const Color(0x66402009),
-      shape: const StadiumBorder(side: BorderSide(color: Color(0x998D693B))),
-      child: SizedBox(
-        width: vertical ? 52 : width,
-        height: vertical ? 154 : 48,
-        child: Flex(direction: vertical ? Axis.vertical : Axis.horizontal, children: [
-          action('新增章节入口', '＋章', _creatingChapter ? null : () => _createChapter(outline)),
-          rule,
-          action('魔树全景切换', _treeOverview ? '近景' : '全景',
-              outline.isEmpty ? null : () => setState(() => _treeOverview = !_treeOverview)),
-          rule,
-          action('新增小节入口', '＋节',
-              outline.isEmpty || _creatingSection ? null : () => _createSection(outline)),
-        ]),
-      ),
-    );
+  /// 枝牌优先命中，空白区域双击后创建。
+  Widget _creationZones(List<OutlineChapter> outline) {
+    Widget zone(bool section) {
+      final pending = section ? _creatingSection : _creatingChapter;
+      void grow() => section ? _createSection(outline) : _createChapter(outline);
+      return Expanded(child: Semantics(
+        key: Key(section ? '节生长状态' : '章生长状态'),
+        button: true,
+        enabled: !pending,
+        label: section ? '新增小节' : '新增章节',
+        hint: section ? '双击右侧空白创建小节' : '双击左侧空白创建章节',
+        value: pending ? '创建中' : null,
+        onTap: pending ? null : grow,
+        child: GestureDetector(
+          key: Key(section ? '右空白区' : '左空白区'),
+          excludeFromSemantics: true,
+          behavior: HitTestBehavior.translucent,
+          onDoubleTap: grow,
+          child: const SizedBox.expand(),
+        ),
+      ));
+    }
+    return Row(children: [zone(false), zone(true)]);
   }
-
-  /// 空白新增手势位于枝牌下层，不能覆盖章牌或延迟新芽按钮的轻点。
-  Widget _creationZones(List<OutlineChapter> outline) => Row(children: [
-    Expanded(child: GestureDetector(
-      key: const Key('左空白区'),
-      behavior: HitTestBehavior.translucent,
-      onDoubleTap: () => _createChapter(outline),
-      child: const SizedBox.expand(),
-    )),
-    Expanded(child: GestureDetector(
-      key: const Key('右空白区'),
-      behavior: HitTestBehavior.translucent,
-      onDoubleTap: () => _createSection(outline),
-      child: const SizedBox.expand(),
-    )),
-  ]);
-
   TextStyle _dlgStyle({double size = 17, FontWeight? weight, Color? color}) =>
       TextStyle(
-        fontFamily: 'LXGWWenKai',
+        fontFamily: appFontFamily,
+        fontFamilyFallback: brandFallback,
         fontSize: size,
         fontWeight: weight,
         color: color,
@@ -1079,6 +1039,7 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
               children: [
                 CupertinoTextField(
                   key: const Key('重命名输入框'),
+                  autofillHints: null,
                   controller: controller,
                   autofocus: true,
                   readOnly: submit == null,
@@ -1266,7 +1227,7 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
   /// 极简自绘头部（替代 Material AppBar）。
   /// 标题用 Stack 相对**整屏**居中（Row+Expanded 会因左箭头/右留白
   /// 不对称而偏移，用户反馈"名字要左右居中"）；两侧对称避让魔毯球。
-  Widget _header(BuildContext context) => SizedBox(
+  Widget _header(BuildContext context, {required bool canZoom}) => SizedBox(
     height: 52,
     child: Stack(
       children: [
@@ -1274,30 +1235,47 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
           child: Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 104),
-              child: DecoratedBox(
-                decoration: const ShapeDecoration(
-                  color: Color(0xEFF9EDD6),
-                  shape: StadiumBorder(),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  child: Text(
-                    widget.title,
-                    key: const Key('大纲页书名'),
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontFamily: 'LXGWWenKai',
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      color: _ink,
-                      shadows: [
-                        Shadow(color: _parchment, offset: Offset(-1, -1), blurRadius: 1),
-                        Shadow(color: _parchment, offset: Offset(1, -1), blurRadius: 1),
-                        Shadow(color: _parchment, offset: Offset(-1, 1), blurRadius: 1),
-                        Shadow(color: _parchment, offset: Offset(1, 1), blurRadius: 1),
-                      ],
+              child: Semantics(
+                button: canZoom,
+                hint: canZoom ? (_treeOverview ? '返回章节近景' : '查看全景') : null,
+                child: GestureDetector(
+                  key: const Key('魔树全景切换'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: canZoom ? () => setState(() => _treeOverview = !_treeOverview) : null,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Center(
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: DecoratedBox(
+                        decoration: const ShapeDecoration(
+                          color: Color(0xEFF9EDD6),
+                          shape: StadiumBorder(),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          child: Text(
+                            widget.title,
+                            key: const Key('大纲页书名'),
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontFamily: appFontFamily,
+                              fontFamilyFallback: brandFallback,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: _ink,
+                              shadows: [
+                                Shadow(color: _parchment, offset: Offset(-1, -1), blurRadius: 1),
+                                Shadow(color: _parchment, offset: Offset(1, -1), blurRadius: 1),
+                                Shadow(color: _parchment, offset: Offset(-1, 1), blurRadius: 1),
+                                Shadow(color: _parchment, offset: Offset(1, 1), blurRadius: 1),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -1324,10 +1302,11 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
   @override
   Widget build(BuildContext context) {
     final outlineState = ref.watch(outlineProvider(widget.novelId));
+    final treeBuilder = ref.watch(outlineTreeBuilderProvider);
     final outline = outlineState.value ?? const <OutlineChapter>[];
     final requested3D = ref.watch(advanced3DProvider);
     final enable3D =
-        requested3D &&
+        treeBuilder == null && requested3D &&
         (_enableExperimentalTree3D || widget.treeSceneBuilder != null);
     final useArt = widget.enableFidelity && widget.enableIllustratedCamera && !enable3D;
     ref.listen(outlineProvider(widget.novelId), (_, _) => _realtimeGestures.cancel());
@@ -1369,6 +1348,14 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
       );
     }
 
+    if (treeBuilder != null && !outlineState.hasError) {
+      return outlineState.hasValue
+          ? _realtimeTreeBody(outline, enable3D: false, treeBuilder: treeBuilder)
+          : const Scaffold(
+              backgroundColor: _parchment,
+              body: Center(child: CircularProgressIndicator(color: _ink)),
+            );
+    }
     return Scaffold(
       backgroundColor: _parchment,
       body: LayoutBuilder(
@@ -1403,89 +1390,16 @@ class _OutlinePageState extends ConsumerState<OutlinePage> {
                   left: 0,
                   right: 0,
                   top: 0,
-                  child: SafeArea(bottom: false, child: _header(context)),
+                  child: SafeArea(
+                    bottom: false,
+                    child: _header(
+                      context,
+                      canZoom: outline.isNotEmpty && widget.enableIllustratedCamera &&
+                          (!enable3D || _treeSceneController.useStaticFallback),
+                    ),
+                  ),
                 ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SproutAction extends StatelessWidget {
-  const _SproutAction({
-    required this.semanticKey,
-    required this.semanticLabel,
-    required this.pending,
-    required this.progressKey,
-    required this.onPressed,
-    this.semanticHint,
-  });
-
-  final Key semanticKey;
-  final String semanticLabel;
-  final String? semanticHint;
-  final bool pending;
-  final Key progressKey;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = onPressed != null && !pending;
-    return Semantics(
-      key: semanticKey,
-      button: true,
-      enabled: enabled,
-      label: semanticLabel,
-      hint: semanticHint,
-      value: pending ? '创建中' : null,
-      child: ExcludeSemantics(
-        child: CupertinoButton(
-          padding: EdgeInsets.zero,
-          pressedOpacity: 0.55,
-          onPressed: enabled ? onPressed : null,
-          child: AnimatedOpacity(
-            opacity: enabled || pending ? 1 : 0.38,
-            duration: const Duration(milliseconds: 140),
-            child: SizedBox(
-              width: 46,
-              height: 46,
-              child: pending
-                  ? Padding(
-                      padding: const EdgeInsets.all(11),
-                      child: CircularProgressIndicator(
-                        key: progressKey,
-                        strokeWidth: 2,
-                        color: _ink,
-                      ),
-                    )
-                  : const Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Align(
-                          alignment: Alignment.center,
-                          child: Icon(
-                            Icons.eco_outlined,
-                            size: 27,
-                            color: _ink,
-                          ),
-                        ),
-                        Positioned(
-                          right: 5,
-                          top: 3,
-                          child: Text(
-                            '+',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFFC18B2E),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
             ),
           ),
         ),

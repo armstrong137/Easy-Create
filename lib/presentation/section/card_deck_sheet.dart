@@ -20,7 +20,7 @@ Future<void> showCardDeckSheet(BuildContext context, int sectionId) {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (_) => _CardDeckSheet(sectionId: sectionId),
+    builder: (_) => RepaintBoundary(child: _CardDeckSheet(sectionId: sectionId)),
   );
 }
 
@@ -76,7 +76,7 @@ class _CardDeckSheetState extends ConsumerState<_CardDeckSheet> {
                 Text(
                   '卡片包 · ${cards.length} 张',
                   style: const TextStyle(
-                    fontFamily: 'LXGWWenKai',
+                    fontFamily: appFontFamily,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: kInk,
@@ -86,7 +86,7 @@ class _CardDeckSheetState extends ConsumerState<_CardDeckSheet> {
                 const Text(
                   '拖动右侧手柄可重排',
                   style: TextStyle(
-                    fontFamily: 'LXGWWenKai',
+                    fontFamily: appFontFamily,
                     color: Color(0x803A2A18),
                     fontSize: 12,
                   ),
@@ -191,7 +191,7 @@ class _DeckTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily:
-                      contentFontFamily(card.content) ?? 'LXGWWenKai',
+                      contentFontFamily(card.content) ?? appFontFamily,
                   fontStyle: contentUsesBrandFont(card.content)
                       ? FontStyle.italic
                       : FontStyle.normal,

@@ -228,7 +228,7 @@ class _TrashDeleteHostState extends ConsumerState<_TrashDeleteHost> {
         title: const Text(
           '永久删除这条灵感？',
           style: TextStyle(
-            fontFamily: 'LXGWWenKai',
+            fontFamily: appFontFamily,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -238,13 +238,13 @@ class _TrashDeleteHostState extends ConsumerState<_TrashDeleteHost> {
             '「${inspiration.content}」将从卷轴彻底删除，无法恢复。',
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontFamily: 'LXGWWenKai', fontSize: 13),
+            style: const TextStyle(fontFamily: appFontFamily, fontSize: 13),
           ),
         ),
         actions: [
           CupertinoDialogAction(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消', style: TextStyle(fontFamily: 'LXGWWenKai')),
+            child: const Text('取消', style: TextStyle(fontFamily: appFontFamily)),
           ),
           CupertinoDialogAction(
             key: const Key('永久删除确认按钮'),
@@ -252,21 +252,26 @@ class _TrashDeleteHostState extends ConsumerState<_TrashDeleteHost> {
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text(
               '永久删除',
-              style: TextStyle(fontFamily: 'LXGWWenKai'),
+              style: TextStyle(fontFamily: appFontFamily),
             ),
           ),
         ],
       ),
     );
-    if (mounted && ok == true) {
-      await ref
-          .read(inspirationRepositoryProvider)
-          .deleteForever(inspiration.id);
+    try {
+      if (mounted && ok == true) {
+        await ref
+            .read(inspirationRepositoryProvider)
+            .deleteForever(inspiration.id);
+      }
+    } catch (_) {
+      if (mounted) showSoftToast(context, '删除失败，请重试');
+    } finally {
+      if (identical(carpetTrashPending.value, inspiration)) {
+        carpetTrashPending.value = null;
+      }
+      _showing = false;
     }
-    if (identical(carpetTrashPending.value, inspiration)) {
-      carpetTrashPending.value = null;
-    }
-    _showing = false;
   }
 }
 
@@ -367,8 +372,8 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
     super.initState();
     _unroll = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1050),
-      reverseDuration: const Duration(milliseconds: 480),
+      duration: const Duration(milliseconds: 460),
+      reverseDuration: const Duration(milliseconds: 260),
     );
   }
 
@@ -376,6 +381,13 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
 
   /// 外部可调用：拖拽完成后自动折叠回右上卷轴（定稿）
   void collapse() {
+    if (_dragging) {
+      carpetExpanded.value = false;
+      setState(() {
+        _expanded = false;
+        _showPanel = false;
+      });
+    }
     _finishDrag();
     if ((_expanded || _showPanel) && mounted) _toggle(false);
   }
@@ -396,14 +408,41 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
     }
   }
 
-  Widget _returnDropTarget(Widget child) {
+  Future<void> _reorder(List<Inspiration> pool, int from, int to) async {
+    if (from < 0 || to < 0 || to >= pool.length || from == to) return;
+    final list = [...pool];
+    list.insert(to, list.removeAt(from));
+    setState(() => _optimisticPool = list);
+    try {
+      await ref.read(inspirationRepositoryProvider)
+          .reorderCards(list.map((e) => e.id).toList());
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _optimisticPool = null);
+      showSoftToast(context, '排序失败，请重试');
+    }
+  }
+
+  Widget _returnDropTarget(Widget child, [List<Inspiration>? pool]) {
     return DragTarget<Inspiration>(
+      hitTestBehavior: HitTestBehavior.opaque,
       onWillAcceptWithDetails: (d) =>
-          d.data.sectionId != null || d.data.chapterId != null,
-      onAcceptWithDetails: (d) => _returnToCarpet(d.data),
+          pool != null || d.data.sectionId != null || d.data.chapterId != null,
+      onLeave: (item) {
+        // 长按先保留原卷轴，指尖越过卷轴外缘后再让出树上的落点。
+        if (pool != null && item != null && carpetDragging.value?.id == item.id) {
+          setState(() => _dragging = true);
+        }
+      },
+      onAcceptWithDetails: (d) {
+        if (d.data.sectionId != null || d.data.chapterId != null) {
+          _returnToCarpet(d.data);
+          return;
+        }
+      },
       builder: (context, candidates, _) => AnimatedScale(
         duration: const Duration(milliseconds: 120),
-        scale: candidates.isNotEmpty ? 1.06 : 1.0,
+        scale: candidates.any((item) => item?.sectionId != null || item?.chapterId != null) ? 1.06 : 1.0,
         child: child,
       ),
     );
@@ -502,22 +541,14 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
     // 纸面窗口净高（相框挖空区），供判断是否溢出显示进度线
     _lastHoleHeight = height * (kScrollHoleBottom - kScrollHoleTop) - 20;
 
-    final box = AnimatedContainer(
-      duration: const Duration(milliseconds: 360),
-      curve: Curves.easeOutCubic,
+    // 只用展卷时间线揭开纸面，避免容器变宽时带动纸张横移。
+    final box = SizedBox(
       width: _showPanel ? width : kCollapsedScrollWidth,
       height: _showPanel ? height : kCollapsedScrollHeight,
       child: _showPanel
-          // OverflowBox 让内容始终以展开后的尺寸布局，避免动画中途挤压溢出
-          ? OverflowBox(
-              minWidth: width,
-              maxWidth: width,
-              minHeight: height,
-              maxHeight: height,
-              alignment: Alignment.topLeft,
-              child: _dragging
-                  ? _buildPanel(pool, glow)
-                  : _returnDropTarget(_buildPanel(pool, glow)),
+          ? IgnorePointer(
+              ignoring: _dragging,
+              child: _returnDropTarget(_buildPanel(pool, glow, width), pool),
             )
           : _returnDropTarget(_buildCollapsedScroll()),
     );
@@ -577,66 +608,54 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
   }
 
   /// 展开态：整条卷轴相框（挖空纸面窗口内放墨迹内容）
-  Widget _buildPanel(List<Inspiration> pool, bool glow) {
-    return IgnorePointer(
-      ignoring: _dragging,
-      child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 150),
-        // 拖拽时完全隐藏面板：半透明残卡会像"残影"干扰落点（用户反馈）
-        opacity: _dragging ? 0 : 1,
-        child: _panelBody(pool, glow),
+  Widget _buildPanel(List<Inspiration> pool, bool glow, double width) {
+    final dx = (MediaQuery.sizeOf(context).width - kCollapsedScrollWidth) / 2 - 12;
+    // 拖出时保留拖拽源，只合成位移、缩放与交叉淡化。取消时沿原路展开。
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: _dragging ? 1 : 0),
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+      child: RepaintBoundary(child: _panelBody(pool, glow)),
+      builder: (context, t, panel) => Transform.translate(
+        offset: Offset(dx * t, -16 * t),
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.topCenter,
+          children: [
+            Transform.scale(
+              alignment: Alignment.topCenter,
+              scale: 1 - t * (1 - kCollapsedScrollWidth / width),
+              child: Opacity(opacity: 1 - t, child: panel),
+            ),
+            if (t > 0) Opacity(opacity: t, child: _buildCollapsedScroll()),
+          ],
+        ),
       ),
     );
   }
 
   Widget _panelBody(List<Inspiration> pool, bool glow) {
-    final content = _paperContent(pool);
-    // 展开分镜：相框随主时间线从上向下"抖开"（heightFactor 揭示，先出滚轴
-    // 后落底部流苏）+ 淡入；墨迹随后按序写入；进度线/标题最后。收起 reverse。
+    final overflow = pool.length * kCarpetItemHeight > _lastHoleHeight + 0.5;
     return Material(
       type: MaterialType.transparency,
-      child: AnimatedBuilder(
-        animation: _unroll,
-        builder: (context, _) {
-          final reveal = Curves.easeOut.transform(
-            (_unroll.value / 0.8).clamp(0.0, 1.0),
-          );
-          final fade = (_unroll.value / 0.3).clamp(0.0, 1.0);
-          double? progress;
-          final overflow =
-              pool.length * kCarpetItemHeight > _lastHoleHeight + 0.5;
-          if (overflow) {
-            progress = 0;
-            if (_listScroll.hasClients &&
-                _listScroll.position.hasContentDimensions &&
-                _listScroll.position.maxScrollExtent > 0) {
-              progress =
-                  _listScroll.position.pixels /
-                  _listScroll.position.maxScrollExtent;
-            }
-          }
-          return Opacity(
-            opacity: fade,
-            child: ClipRect(
-              child: Align(
-                alignment: Alignment.topCenter,
-                heightFactor: reveal.clamp(0.02, 1.0),
-                child: ScrollFrame(
-                  count: pool.length,
-                  glow: glow,
-                  onClose: () => _toggle(false),
-                  progress: progress,
-                  progressOpacity: ((_unroll.value - 0.85) / 0.15).clamp(
-                    0.0,
-                    1.0,
-                  ),
-                  titleOpacity: ((_unroll.value - 0.15) / 0.2).clamp(0.0, 1.0),
-                  child: content,
-                ),
-              ),
+      child: FadeTransition(
+        opacity: _unroll.drive(CurveTween(curve: const Interval(0, 0.3))),
+        child: ClipRect(
+          clipper: _RollClip(_unroll),
+          child: ScrollFrame(
+            count: pool.length,
+            glow: glow,
+            onClose: () => _toggle(false),
+            progress: overflow ? _listScroll : null,
+            progressOpacity: _unroll.drive(
+              CurveTween(curve: const Interval(0.85, 1)),
             ),
-          );
-        },
+            titleOpacity: _unroll.drive(
+              CurveTween(curve: const Interval(0.15, 0.35)),
+            ),
+            child: _paperContent(pool),
+          ),
+        ),
       ),
     );
   }
@@ -654,7 +673,7 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
               '卷轴空空如也\n随时速记一条灵感吧',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontFamily: 'LXGWWenKai',
+                fontFamily: appFontFamily,
                 // 淡墨水印但要可读：比正文墨色略淡，仍压得住羊皮纸
                 color: Color(0xC15A4326),
                 fontSize: 14.5,
@@ -678,7 +697,6 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
               inspiration: pool.first,
               big: true,
               onDragStarted: () {
-                setState(() => _dragging = true);
                 carpetDragging.value = pool.first;
               },
               onDragEnd: _finishDrag,
@@ -710,14 +728,7 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
         },
         // onReorderItem 已自动修正移除位后的 newIndex。
         // 先乐观更新本地顺序（拖完什么样就是什么样），再落库
-        onReorderItem: (oldIndex, newIndex) {
-          final list = [...pool];
-          list.insert(newIndex, list.removeAt(oldIndex));
-          setState(() => _optimisticPool = list);
-          ref
-              .read(inspirationRepositoryProvider)
-              .reorderCards(list.map((e) => e.id).toList());
-        },
+        onReorderItem: (oldIndex, newIndex) => _reorder(pool, oldIndex, newIndex),
         itemCount: pool.length,
         itemBuilder: (context, i) => SizedBox(
           key: Key('魔毯行_${pool[i].id}'),
@@ -735,7 +746,6 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
                         child: CarpetItem(
                           inspiration: pool[i],
                           onDragStarted: () {
-                            setState(() => _dragging = true);
                             carpetDragging.value = pool[i];
                           },
                           onDragEnd: _finishDrag,
@@ -749,7 +759,7 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
                     ],
                   ),
                 ),
-                // 排序把手：金线书签结（融入卷轴材质，不用系统图标）
+                // 排序把手：圆形金扣，整块留白都能按住拖动
                 ReorderableDragStartListener(
                   index: i,
                   child: Padding(
@@ -769,10 +779,9 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
 
   /// 墨迹淡入：第 [index] 条按主时间线错峰写入（收起时反向先淡出）
   Widget _inkFade(int index, Widget child) {
-    return AnimatedBuilder(
-      animation: _unroll,
-      builder: (context, c) =>
-          Opacity(opacity: inkFadeT(_unroll.value, index), child: c),
+    final start = math.min(0.58 + index * 0.05, 0.9);
+    return FadeTransition(
+      opacity: _unroll.drive(CurveTween(curve: Interval(start, 1))),
       child: child,
     );
   }
@@ -804,11 +813,12 @@ class CarpetItem extends StatelessWidget {
 
   /// 浮影锚点 = 纸片**中心**对准手指。默认 pointer 锚在左上角，
   /// 拇指看起来总是捏着纸片最左边（用户实测反馈）。
+  static const _anchor = Offset(_feedbackWidth / 2, _feedbackHeight / 2);
   static Offset _centerDragAnchor(
     Draggable<Object> draggable,
     BuildContext context,
     Offset position,
-  ) => const Offset(_feedbackWidth / 2, _feedbackHeight / 2);
+  ) => _anchor;
 
   @override
   Widget build(BuildContext context) {
@@ -854,7 +864,7 @@ class CarpetItem extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontFamily:
-                  contentFontFamily(inspiration.content) ?? 'LXGWWenKai',
+                  contentFontFamily(inspiration.content) ?? appFontFamily,
               fontStyle: contentUsesBrandFont(inspiration.content)
                   ? FontStyle.italic
                   : FontStyle.normal,
@@ -890,7 +900,7 @@ class CarpetItem extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         textAlign: big ? TextAlign.center : TextAlign.start,
         style: TextStyle(
-          fontFamily: contentFontFamily(inspiration.content) ?? 'LXGWWenKai',
+          fontFamily: contentFontFamily(inspiration.content) ?? appFontFamily,
           fontStyle: contentUsesBrandFont(inspiration.content)
               ? FontStyle.italic
               : FontStyle.normal,
@@ -911,4 +921,19 @@ class CarpetItem extends StatelessWidget {
       ),
     );
   }
+}
+
+// 同一帧只更新裁剪和透明度，避免每帧重建卷轴及列表布局。
+class _RollClip extends CustomClipper<Rect> {
+  _RollClip(this.animation) : super(reclip: animation);
+  final Animation<double> animation;
+
+  @override
+  Rect getClip(Size size) {
+    final t = Curves.easeOut.transform((animation.value / 0.8).clamp(0.0, 1.0));
+    return Rect.fromLTWH(0, 0, size.width, size.height * t.clamp(0.02, 1.0));
+  }
+
+  @override
+  bool shouldReclip(_RollClip oldClipper) => animation != oldClipper.animation;
 }

@@ -106,6 +106,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   int? _pendingStarfieldPage;
 
   int? _pendingNovelId;
+  bool _creatingFirstPlanet = false;
 
   _SharedPlanetSceneConfig? _sharedSceneConfig;
 
@@ -372,6 +373,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       return;
     }
     Novel? created;
+    _creatingFirstPlanet = ref.read(novelsProvider).value?.isEmpty ?? true;
     final repo = ref.read(novelRepositoryProvider);
     await _promptText(
       write: (name) async {
@@ -388,6 +390,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       confirmKey: const Key('新星球确认按钮'),
     );
 
+    _creatingFirstPlanet = false;
     final novel = created;
     if (!mounted || novel == null) return;
     setState(() {
@@ -459,14 +462,18 @@ class _HomePageState extends ConsumerState<HomePage> {
         children: [
           // 动态层跟随高级效果开关：测试/低端机回退纯静态照片。
           // 演化速度随全局创作量（所有星球的章+节+灵感）：越写越"快进"
-          Starfield(
-            brightness: starBrightness(starfieldCount),
-            animated: use3D,
-            evolveSpeed: nebulaEvolveSpeed(
-              ref.watch(globalCreativeCountProvider).value ?? 0,
+          TickerMode(
+            enabled: routeCurrent && !popupOpen,
+            child: Starfield(
+              brightness: starBrightness(starfieldCount),
+              animated: use3D,
+              evolveSpeed: nebulaEvolveSpeed(
+                ref.watch(globalCreativeCountProvider).value ?? 0,
+              ),
             ),
           ),
-          if (novels.isNotEmpty && use3D)
+          // 首颗星球先展示预解码快照，弹窗退场后再创建 3D 平台视图。
+          if (novels.isNotEmpty && use3D && !_creatingFirstPlanet)
             _SharedPlanetSceneLayer(
               key: ValueKey(_sceneGeneration),
               config: _sharedSceneConfig,
@@ -493,7 +500,8 @@ class _HomePageState extends ConsumerState<HomePage> {
                   style: TextStyle(
                     color: Colors.white54,
                     fontSize: 14,
-                    fontFamily: 'LXGWWenKai',
+                    fontFamily: appFontFamily,
+                    fontFamilyFallback: brandFallback,
                     height: 1.6,
                   ),
                   children: [
@@ -648,6 +656,10 @@ class _HomePageState extends ConsumerState<HomePage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _pendingNovelId != pendingId) return;
       _pendingNovelId = null;
+      if (_currentPage == target && _pageController.hasClients &&
+          _pageController.page == target.toDouble()) {
+        return;
+      }
       setState(() {
         _currentPage = target;
         // 新建跳页时复位就绪：让新页正确星球、正确尺寸的替身（_PlanetStandIn）
@@ -717,7 +729,8 @@ class _HomeLoadingCover extends StatelessWidget {
                   style: TextStyle(
                     color: Color(0x8FFFFFFF),
                     fontSize: 13,
-                    fontFamily: 'LXGWWenKai',
+                    fontFamily: appFontFamily,
+                    fontFamilyFallback: brandFallback,
                   ),
                 ),
               ],
@@ -1043,23 +1056,18 @@ class _PlanetPageState extends ConsumerState<_PlanetPage>
   }
 
   Route<void> _outlinePageRoute(Novel novel) => PageRouteBuilder<void>(
-    transitionDuration: const Duration(milliseconds: 420),
-    reverseTransitionDuration: const Duration(milliseconds: 260),
-    pageBuilder: (_, _, _) =>
-        OutlinePage(novelId: novel.id, title: novel.title),
+    transitionDuration: const Duration(milliseconds: 300),
+    reverseTransitionDuration: const Duration(milliseconds: 230),
+    pageBuilder: (_, _, _) => RepaintBoundary(
+      child: OutlinePage(novelId: novel.id, title: novel.title),
+    ),
     transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      final curved = CurvedAnimation(
-        parent: animation,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
-      );
-      return FadeTransition(
-        opacity: curved,
-        child: SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, 0.035),
-            end: Offset.zero,
-          ).animate(curved),
+      if (MediaQuery.disableAnimationsOf(context)) return child;
+      final t = Curves.fastOutSlowIn.transform(animation.value);
+      return Opacity(
+        opacity: t,
+        child: FractionalTranslation(
+          translation: Offset(0, 0.035 * (1 - t)),
           child: child,
         ),
       );
@@ -1166,14 +1174,14 @@ class _PlanetPageState extends ConsumerState<_PlanetPage>
                     // 环绕取"最近几条"：缓存按创建时间倒序，旋转 setState 时不再重排全池。
                     items: _cachedOrbitItems,
                     orbitWidth: diameter * 1.5,
-                    enabled: !_zoomed && (!use3D || widget.sharedSceneReady),
+                    enabled: widget.active && !_zoomed && (!use3D || widget.sharedSceneReady),
                     // 放大态下环绕文字淡出，避免压在放大的星球上
                     fade: _zoomed,
                     child: planetBody(),
                   ),
           ),
           const SizedBox(height: 28),
-          // 书名（楷体白字）：单击可重命名；放大星球时淡出让位
+          // 书名（宋体白字）：单击可重命名；放大星球时淡出让位
           AnimatedOpacity(
             duration: const Duration(milliseconds: 200),
             opacity: _zoomed ? 0 : 1,
@@ -1184,8 +1192,8 @@ class _PlanetPageState extends ConsumerState<_PlanetPage>
                 onTap: () => _renameNovel(context, ref),
                 child: Text(
                   novel.title,
-                  // 方案 A：西文/数字走品牌衬线斜体（与 Create Something 同族），
-                  // 中文走楷体正体；字距比正文更舒展一点，像星图上的标注。
+                  // 方案 A：西文走品牌衬线斜体（与 Create Something 同族），
+                  // 中文走宋体正体；字距比正文更舒展一点，像星图上的标注。
                   style: contentTextStyle(
                     text: novel.title,
                     fontSize: 21,
@@ -1322,10 +1330,11 @@ TextStyle _brandTitleStyle({
   letterSpacing: letterSpacing,
 );
 
-/// 楷体文字（弹窗共用）
+/// 宋体文字（弹窗共用）
 TextStyle _dlgStyle({double size = 17, FontWeight? weight, Color? color}) =>
     TextStyle(
-      fontFamily: 'LXGWWenKai',
+      fontFamily: appFontFamily,
+      fontFamilyFallback: brandFallback,
       fontSize: size,
       fontWeight: weight,
       color: color,
@@ -1341,9 +1350,8 @@ Future<void> _promptText({
   required Key fieldKey,
   required Key confirmKey,
   String? initial,
-}) {
-  return showGeneralDialog<void>(
-    context: context,
+}) async {
+  final route = RawDialogRoute<void>(
     barrierDismissible: true,
     barrierLabel: '关闭',
     barrierColor: Colors.black.withValues(alpha: 0.28),
@@ -1403,6 +1411,7 @@ Future<void> _promptText({
                       padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
                       child: CupertinoTextField(
                         key: fieldKey,
+                        autofillHints: null,
                         controller: controller,
                         readOnly: submit == null,
                         autofocus: true,
@@ -1484,4 +1493,7 @@ Future<void> _promptText({
       },
     ),
   );
+  final navigator = Navigator.of(context, rootNavigator: true);
+  await navigator.push(route);
+  await route.completed;
 }
