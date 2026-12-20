@@ -152,10 +152,10 @@ void main() {
     },
   );
 
-  test('orbiting inspirations stay paused until 3D scene is stable', () {
+  test('仅当前未放大的星球在场景就绪后运行环绕动画', () {
     expect(
       homePage,
-      contains('enabled: !_zoomed && (!use3D || widget.sharedSceneReady)'),
+      contains('enabled: widget.active && !_zoomed && (!use3D || widget.sharedSceneReady)'),
     );
   });
 
@@ -170,6 +170,13 @@ void main() {
       isTrue,
     );
     expect(File('assets/fonts/CormorantGaramond-OFL.txt').existsSync(), isTrue);
+    expect(File('assets/fonts/EasyCreateChapter-Semibold.ttf').existsSync(), isTrue);
+    expect(File('assets/fonts/EasyCreateChapter-OFL.txt').existsSync(), isTrue);
+    final boot = File('web/index.html').readAsStringSync();
+    expect(boot, contains('EasyCreateChapter-Boot.ttf'));
+    expect(boot, contains('italic 600 34px'));
+    expect(boot, contains('EasyCreateBrand'));
+    expect(boot, isNot(contains('font-family: system-ui')));
   });
 
   test('create title visibility follows min zoom instead of page lock', () {

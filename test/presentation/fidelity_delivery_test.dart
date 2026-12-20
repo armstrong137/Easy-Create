@@ -25,8 +25,8 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
     test('按固定机位输出正式生长画面、时间和树龄', () async {
       await (FontLoader(
-            'LXGWWenKai',
-          )..addFont(rootBundle.load('assets/fonts/LXGWWenKaiLite-Medium.ttf')))
+            'EasyCreateChapter',
+          )..addFont(rootBundle.load('assets/fonts/EasyCreateChapter-Semibold.ttf')))
           .load();
       final resources = await FidelityResources.load();
       addTearDown(resources.dispose);
@@ -44,7 +44,7 @@ void main() {
             text:
                 '${(i / 30).toStringAsFixed(2)} s     树龄 ${age.toStringAsFixed(3)}',
             style: const TextStyle(
-              fontFamily: 'LXGWWenKai',
+              fontFamily: 'EasyCreateChapter',
               fontSize: 28,
               color: Color(0xff443322),
             ),
@@ -81,8 +81,8 @@ void main() {
     final boundary = GlobalKey();
     await tester.runAsync(() async {
       await (FontLoader(
-            'LXGWWenKai',
-          )..addFont(rootBundle.load('assets/fonts/LXGWWenKaiLite-Medium.ttf')))
+            'EasyCreateChapter',
+          )..addFont(rootBundle.load('assets/fonts/EasyCreateChapter-Semibold.ttf')))
           .load();
       await (FontLoader('packages/cupertino_icons/CupertinoIcons')..addFont(
             rootBundle.load(
@@ -98,7 +98,7 @@ void main() {
           advanced3DProvider.overrideWithValue(false),
         ],
         child: MaterialApp(
-          theme: ThemeData(fontFamily: 'LXGWWenKai'),
+          theme: ThemeData(fontFamily: 'EasyCreateChapter'),
           home: RepaintBoundary(
             key: boundary,
             child: Stack(
@@ -184,8 +184,20 @@ void main() {
     expect(labels(), isEmpty);
     await capture('empty');
     await record(10);
-    for (final key in ['新增章节入口', '新增小节入口']) {
-      await tester.tap(find.byKey(Key(key)));
+    Future<void> operate(String key) async {
+      if (key == '魔树全景切换') {
+        await tester.tap(find.byKey(Key(key)));
+        return;
+      }
+      final box = tester.getRect(surface);
+      final point = Offset(key == '左空白区' ? box.left + 6 : box.right - 6,
+          box.top + box.height * .82);
+      await tester.tapAt(point);
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.tapAt(point);
+    }
+    for (final key in ['左空白区', '右空白区']) {
+      await operate(key);
       await record(32);
       await tester.pumpAndSettle();
     }
@@ -249,13 +261,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(labels()['chapter-b'], 'chapter:$chapter');
     Future<void> add(String key) async {
-      await tester.tap(find.byKey(Key(key)));
+      await operate(key);
       await record(key == '魔树全景切换' ? 12 : 32);
       await tester.pumpAndSettle();
     }
 
     for (var i = 2; i <= 11; i++) {
-      await add('新增章节入口');
+      await add('左空白区');
       final outline = container.read(outlineProvider(novel.id)).requireValue;
       expect(outline.length, i);
       expect(labels()['chapter-b'], 'chapter:${outline.last.chapter.id}');
@@ -296,8 +308,8 @@ void main() {
         await add('魔树全景切换');
       }
     }
-    await add('新增小节入口');
-    await add('新增小节入口');
+    await add('右空白区');
+    await add('右空白区');
     await capture('crown');
     if (recording) {
       recording = false;
@@ -362,11 +374,11 @@ void main() {
         ]);
       });
       await tester.pumpAndSettle();
-      await add('新增章节入口');
+      await add('左空白区');
       final outline = container.read(outlineProvider(novel.id)).requireValue;
       expect(outline.length, count);
       expect(labels(), {'chapter-b': 'chapter:${outline.last.chapter.id}'});
-      await add('新增小节入口');
+      await add('右空白区');
       await capture('scale-$count');
       final pointInView = point('section-b');
       expect(tester.getRect(surface).contains(pointInView), isTrue);

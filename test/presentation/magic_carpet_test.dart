@@ -47,6 +47,26 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('卷轴展收时纸张不横移，收回后热区立即恢复原大小', (tester) async {
+    await pumpCarpet(tester, [fake(1, '展收')]);
+    final handle = find.byKey(const Key('魔毯小球'));
+    final original = tester.getRect(handle);
+    await tester.tap(handle);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    final paper = find.byType(ScrollFrame);
+    final opening = tester.getRect(paper);
+    final frame = tester.widget<ScrollFrame>(paper);
+    await tester.pump(const Duration(milliseconds: 420));
+    expect(tester.getRect(paper), opening);
+    expect(tester.widget<ScrollFrame>(paper), same(frame));
+    await tester.tap(find.byKey(const Key('魔毯收起按钮')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    expect(tester.getRect(handle), original);
+  });
+
   group('高度伸缩 carpetHeight', () {
     test('有上下限：零灵感取下限，海量灵感封顶', () {
       expect(carpetHeight(0), kCarpetMinHeight);
@@ -175,7 +195,16 @@ void main() {
     await pumpCarpet(tester, [for (var i = 1; i <= 20; i++) fake(i, '灵感$i')]);
     await tester.tap(find.byKey(const Key('魔毯小球')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('卷轴进度线')), findsOneWidget);
+    final indicator = find.byKey(const Key('卷轴进度线'));
+    expect(indicator, findsOneWidget);
+    double progress() =>
+        (tester.widget<CustomPaint>(indicator).painter! as InkProgressPainter).t;
+    expect(progress(), 0);
+    final frame = tester.widget<ScrollFrame>(find.byType(ScrollFrame));
+    frame.progress!.jumpTo(frame.progress!.position.maxScrollExtent);
+    await tester.pump();
+    expect(progress(), 1);
+    expect(tester.widget<ScrollFrame>(find.byType(ScrollFrame)), same(frame));
   });
 
   testWidgets('P4-R1：五条以上不增加外部面板高度，只内部滚动（地球可见区回归）', (tester) async {

@@ -2,10 +2,10 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:novel_app/core/content_font.dart';
 
-/// 灵感文本按语言选字体（中文楷体 / 英文品牌斜体）
+/// 灵感文本按语言选字体（中文宋体 / 英文品牌斜体）
 void main() {
   group('contentFontFamily', () {
-    test('纯中文 → 楷体（返回 null 落全局默认）', () {
+    test('纯中文 → 宋体（返回 null 落全局默认）', () {
       expect(contentFontFamily('深夜地铁站遇见卖橘子的老人'), isNull);
       expect(contentFontFamily('第十三个月亮。'), isNull);
     });
@@ -18,12 +18,12 @@ void main() {
       expect(contentFontFamily('The Thirteenth Moon'), 'EasyCreateBrand');
     });
 
-    test('中英混排含中文 → 楷体（正文体优先）', () {
+    test('中英混排含中文 → 宋体（正文体优先）', () {
       expect(contentFontFamily('深夜的 metro'), isNull);
       expect(contentFontFamily('a 老人 b'), isNull);
     });
 
-    test('纯数字/符号/空 → 楷体（不算英文灵感）', () {
+    test('纯数字/符号/空 → 宋体（不算英文灵感）', () {
       expect(contentFontFamily('12345'), isNull);
       expect(contentFontFamily('!!! ??? 。。。'), isNull);
       expect(contentFontFamily(''), isNull);
@@ -47,17 +47,18 @@ void main() {
       expect(s.fontStyle, FontStyle.italic);
     });
 
-    test('中文内容：楷体且**绝不斜体**（Cormorant 无汉字，斜体会变假斜体歪楷字）', () {
+    test('中文内容：宋体且**绝不斜体**（Cormorant 无汉字，斜体会变假斜体歪宋字）', () {
       for (final t in ['山海之外', '深夜的 metro', '第十三个月亮。']) {
         final s = contentTextStyle(text: t, fontSize: 16);
-        expect(s.fontFamily, 'LXGWWenKai', reason: t);
+        expect(s.fontFamily, 'EasyCreateChapter', reason: t);
         expect(s.fontStyle, FontStyle.normal, reason: t);
+        expect(s.fontFamilyFallback, contains('EasyCreateBrand'));
       }
     });
 
-    test('纯数字走楷体正体（星球名常见 "1"）', () {
+    test('纯数字走宋体正体（星球名常见 "1"）', () {
       final s = contentTextStyle(text: '1', fontSize: 21);
-      expect(s.fontFamily, 'LXGWWenKai');
+      expect(s.fontFamily, 'EasyCreateChapter');
       expect(s.fontStyle, FontStyle.normal);
     });
 

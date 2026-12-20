@@ -215,6 +215,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
   }
 
+  Future<void> grow(WidgetTester tester, {bool section = false}) async {
+    final rect = tester.getRect(find.byType(OutlinePage));
+    final center = rect.center;
+    final width = (rect.width < rect.height * .6 ? rect.width : rect.height * .6);
+    final point = Offset(center.dx + width * (section ? .46 : -.46), rect.top + rect.height * .80);
+    await tester.tapAt(point);
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tapAt(point);
+  }
+
   Future<({int chapterId, int sectionId, List<OutlineChapter> outline})>
   seedOutline() async {
     final chapterId = await database
@@ -527,7 +537,7 @@ void main() {
     await pumpOutline(tester, null, enableIllustratedCamera: true,
         useProductionRepository: true);
     await tester.pump(const Duration(seconds: 2));
-    await tester.tap(find.byKey(const Key('新增章节入口')));
+    await grow(tester);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('静态章交互_11')), findsNothing,
         reason: '冠层母枝尚未长到时不得提前显示悬空热区');
@@ -682,6 +692,10 @@ void main() {
     await pumpOutline(tester, null);
 
     final size = tester.getSize(find.byType(Scaffold));
+    final blank = Offset(size.width * 0.25, size.height * 0.55);
+    await tester.tapAt(blank);
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(await database.select(database.chapters).get(), isEmpty);
     await doubleTapAt(tester, Offset(size.width * 0.25, size.height * 0.55));
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -709,11 +723,11 @@ void main() {
     expect(find.byKey(Key('静态节交互_${sections.single.id}')), findsOneWidget);
   });
 
-  testWidgets('点击左侧新芽入口后由数据库流显示新章节', (tester) async {
+  testWidgets('双击左侧空白后由数据库流显示新章节', (tester) async {
     await seedNovel();
     await pumpOutline(tester, null);
 
-    await tester.tap(find.byKey(const Key('新增章节入口')));
+    await grow(tester);
     await tester.pump(const Duration(milliseconds: 100));
 
     final chapters = await database.select(database.chapters).get();
@@ -731,7 +745,7 @@ void main() {
     await pumpOutline(tester, null);
     expect(tester.widget<TreeStandin>(find.byType(TreeStandin)).stage, 1);
 
-    await tester.tap(find.byKey(const Key('新增章节入口')));
+    await grow(tester);
     final newBranch = find.descendant(
       of: find.byKey(const Key('静态章交互_2')),
       matching: find.byType(ClipRect),
@@ -808,7 +822,7 @@ void main() {
     }
     expect(find.byKey(const Key('静态章交互_1')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('新增章节入口')));
+    await grow(tester);
     await tester.pump(const Duration(milliseconds: 100));
 
     final chapters = await (database.select(
@@ -850,7 +864,7 @@ void main() {
     }
     expect(find.byKey(const Key('静态节交互_1')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('新增小节入口')));
+    await grow(tester, section: true);
     await tester.pump(const Duration(milliseconds: 100));
 
     final sections = await (database.select(
@@ -876,7 +890,7 @@ void main() {
       },
     );
 
-    await tester.tap(find.byKey(const Key('新增章节入口')));
+    await grow(tester);
     await tester.pump(const Duration(milliseconds: 100));
 
     final chapters = await database.select(database.chapters).get();
@@ -972,7 +986,7 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.tap(find.byKey(const Key('新增章节入口')));
+    await grow(tester);
     await tester.pump(const Duration(milliseconds: 100));
 
     await scene!.handleEvent(
@@ -999,18 +1013,18 @@ void main() {
     };
     await pumpOutline(tester, null, repository: repository);
 
-    await tester.tap(find.byKey(const Key('新增章节入口')));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('新增章节入口')));
+    await grow(tester);
+    await tester.pump(const Duration(milliseconds: 350));
+    await grow(tester);
     await tester.pump();
 
     expect(calls, 1);
-    expect(find.byKey(const Key('新增章节进度')), findsOneWidget);
+    expect(tester.widget<Semantics>(find.byKey(const Key('章生长状态'))).properties.value, '创建中');
 
     pending.complete(
       const Chapter(id: 1, novelId: 1, title: '引子', sortOrder: 0),
     );
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
   });
 
   testWidgets('章节创建失败显示中文反馈并可继续创建', (tester) async {
@@ -1019,35 +1033,34 @@ void main() {
       ..createChapterHandler = (_) async => throw StateError('写入失败');
     await pumpOutline(tester, null, repository: repository);
 
-    await tester.tap(find.byKey(const Key('新增章节入口')));
+    await grow(tester);
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('创建章节失败，请稍后再试'), findsOneWidget);
 
     repository.createChapterHandler = null;
-    await tester.tap(find.byKey(const Key('新增章节入口')));
+    await grow(tester);
     await tester.pump(const Duration(milliseconds: 100));
     final chapters = await database.select(database.chapters).get();
     expect(find.byKey(Key('静态章交互_${chapters.single.id}')), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('无章节时小节入口禁用，有当前章后可创建并显示标签', (tester) async {
+  testWidgets('无章节时双击右侧提示先建章，有当前章后可创建并显示标签', (tester) async {
     await seedNovel();
     await pumpOutline(tester, null);
 
-    final disabled = tester.widget<Semantics>(find.byKey(const Key('新增小节入口')));
-    expect(disabled.properties.enabled, isFalse);
-    await tester.tap(find.byKey(const Key('新增小节入口')));
+    expect(find.byKey(const Key('新增小节入口')), findsNothing);
+    await grow(tester, section: true);
     await tester.pump();
     expect(await database.select(database.sections).get(), isEmpty);
+    expect(find.text('先双击左边空白，长出第一根章枝吧'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('新增章节入口')));
+    await grow(tester);
     await tester.pump(const Duration(milliseconds: 100));
-    final enabled = tester.widget<Semantics>(find.byKey(const Key('新增小节入口')));
-    expect(enabled.properties.enabled, isTrue);
+    expect(tester.widget<Semantics>(find.byKey(const Key('节生长状态'))).properties.hint, '双击右侧空白创建小节');
 
-    await tester.tap(find.byKey(const Key('新增小节入口')));
+    await grow(tester, section: true);
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(await database.select(database.sections).get(), hasLength(1));

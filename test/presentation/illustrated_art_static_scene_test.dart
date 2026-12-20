@@ -13,11 +13,11 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('成熟树同场绘制四块纸窗与实际枝框网格', () async {
-    const fontFamily = '四席验收文楷';
+    const fontFamily = 'EasyCreateChapter';
     final font = FontLoader(fontFamily);
     font.addFont(
       File(
-        'assets/fonts/LXGWWenKaiLite-Medium.ttf',
+        'assets/fonts/EasyCreateChapter-Semibold.ttf',
       ).readAsBytes().then(ByteData.sublistView),
     );
     await font.load();

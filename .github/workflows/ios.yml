@@ -42,8 +42,8 @@ jobs:
           mkdir Payload
           ditto build/ios/iphoneos/Runner.app Payload/Runner.app
           app=Payload/Runner.app
-          lipo -verify_arch arm64 "$app/Runner"
-          lipo -verify_arch arm64 "$app/Frameworks/App.framework/App"
+          lipo "$app/Runner" -verify_arch arm64
+          lipo "$app/Frameworks/App.framework/App" -verify_arch arm64
           assets="$app/Frameworks/App.framework/flutter_assets/assets"
           for path in six-base.png sapling.png soil.png branches/chapter-upper.png planet_scene/index.html textures/scroll_carpet/scroll_full.png; do
             test -s "$assets/$path"

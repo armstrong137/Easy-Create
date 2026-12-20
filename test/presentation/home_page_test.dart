@@ -91,9 +91,9 @@ void main() {
     expect(starfield.brightness, kStarBrightnessMin);
     expect(find.textContaining('点亮第一颗星球'), findsOneWidget);
 
-    // 字体与全 App 统一：中文用霞鹜文楷，"Create Something" 用品牌衬线斜体
+    // 字体与全 App 统一：中文用章牌宋体，"Create Something" 用品牌衬线斜体
     final invite = tester.widget<Text>(find.textContaining('点亮第一颗星球'));
-    expect(invite.textSpan?.style?.fontFamily, 'LXGWWenKai');
+    expect(invite.textSpan?.style?.fontFamily, 'EasyCreateChapter');
     final brandSpan = (invite.textSpan! as TextSpan).children!
         .whereType<TextSpan>()
         .firstWhere((s) => s.text == 'Create Something');

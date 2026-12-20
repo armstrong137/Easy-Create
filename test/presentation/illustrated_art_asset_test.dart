@@ -269,9 +269,9 @@ void main() {
   }, skip: !run);
   Future<void>? fontReady;
   Future<void> loadReadingFont() => fontReady ??=
-      (FontLoader('LXGWWenKai')..addFont(
+      (FontLoader('EasyCreateChapter')..addFont(
             File(
-              'assets/fonts/LXGWWenKaiLite-Medium.ttf',
+              'assets/fonts/EasyCreateChapter-Semibold.ttf',
             ).readAsBytes().then(ByteData.sublistView),
           ))
           .load();
