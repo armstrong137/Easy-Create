@@ -331,6 +331,7 @@ class _ManuscriptState extends ConsumerState<Manuscript> {
                                     tooltip: '清空搜索',
                                     icon: const Icon(
                                       CupertinoIcons.xmark_circle_fill,
+                                      color: _pine,
                                       size: 18,
                                     ),
                                     onPressed: () {
@@ -382,7 +383,12 @@ class _ManuscriptState extends ConsumerState<Manuscript> {
                         ),
                       Expanded(
                         child: rows.isEmpty
-                            ? const Center(child: Text('没有找到匹配的文字'))
+                            ? const Center(
+                                child: Text(
+                                  '没有找到匹配的文字',
+                                  style: TextStyle(color: _ink),
+                                ),
+                              )
                             : ListView.builder(
                                 key: ValueKey(q),
                                 padding: const EdgeInsets.fromLTRB(
@@ -433,6 +439,7 @@ class _ManuscriptState extends ConsumerState<Manuscript> {
                                         ? null
                                         : Text(
                                             contentExcerpt(hit.content, q),
+                                            style: const TextStyle(color: _ink),
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                           ),
@@ -440,6 +447,7 @@ class _ManuscriptState extends ConsumerState<Manuscript> {
                                         ? const Icon(
                                             CupertinoIcons.chevron_right,
                                             size: 15,
+                                            color: _brass,
                                           )
                                         : cards.isEmpty
                                         ? const Icon(

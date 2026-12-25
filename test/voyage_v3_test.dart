@@ -65,6 +65,30 @@ void main() {
     expect(find.byKey(const Key('夜航正文')), findsOneWidget);
     await unmount(t);
   });
+  testWidgets('夜航打开纸面检索时使用深色结果文字', (t) async {
+    final books = NovelRepository(db);
+    final notes = InspirationRepository(db);
+    final book = (await books.createNovel(title: '夜窗'))!;
+    final chapter = await books.createChapter(novelId: book.id);
+    final idea = await notes.addInspiration('桥下有光');
+    await notes.assignToChapter(idea.id, chapter.id);
+    await open(t);
+    await t.tap(find.byTooltip('分镜与全书'));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('通读、检索与复制全书'));
+    await t.tap(find.text('通读、检索与复制全书'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), '桥下');
+    await t.pumpAndSettle();
+    final result = find.text('桥下有光');
+    final style = t.widget<Text>(result).style;
+    final inherited = DefaultTextStyle.of(t.element(result)).style;
+    expect(
+      (style?.color ?? inherited.color)!.computeLuminance(),
+      lessThan(.15),
+    );
+    await unmount(t);
+  });
   testWidgets('旧稿按卡序展示，跨章与节翻幕不改变内容或归属', (t) async {
     final books = NovelRepository(db);
     final notes = InspirationRepository(db);
