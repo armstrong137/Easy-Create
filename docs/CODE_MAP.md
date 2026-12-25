@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-25 21:18:21　对应提交：1c15c5f8 之后的工作区状态
+> 生成时间：2026-12-25 21:21:28　对应提交：4f6ff86f 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,8 +13,8 @@ Project: D:\EC-migration\ios-release
 
 Index Statistics:
   Files:     195
-  Nodes:     5,007
-  Edges:     20,175
+  Nodes:     5,008
+  Edges:     20,183
   DB Size:   20.98 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
@@ -24,7 +24,7 @@ Nodes by Kind:
   function        1,351
   import          1,051
   class           443
-  constant        224
+  constant        225
   file            192
   variable        91
   enum_member     31
@@ -108,7 +108,7 @@ Project Structure (195 files):
 |   |   |   |-- ink.dart (dart, 46 symbols)
 |   |   |   |-- reel.dart (dart, 14 symbols)
 |   |   |   |-- return_to_night.dart (dart, 5 symbols)
-|   |   |   `-- voyage.dart (dart, 55 symbols)
+|   |   |   `-- voyage.dart (dart, 56 symbols)
 |   |   |-- outline
 |   |   |   |-- tree_scene
 |   |   |   |   |-- fidelity

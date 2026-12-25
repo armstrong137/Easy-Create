@@ -509,7 +509,17 @@ class _LetterState extends ConsumerState<_Letter> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(text), duration: const Duration(seconds: 2)),
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(24, 0, 24, 84),
+          backgroundColor: const Color(0xff194052),
+          content: Text(
+            text,
+            style: const TextStyle(color: _ivory),
+            textAlign: TextAlign.center,
+          ),
+          duration: const Duration(milliseconds: 1350),
+        ),
       );
   }
 

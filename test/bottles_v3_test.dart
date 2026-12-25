@@ -71,6 +71,23 @@ void main() {
     await unmount(t);
   });
 
+  testWidgets('刚保存就能再写一条，提示避开速记按钮', (t) async {
+    await show(t, const NightBottles());
+    await tap(t, find.text('记下灵感'));
+    await t.enterText(input, '归航');
+    await t.tap(find.text('保存'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 450));
+    await t.pumpAndSettle();
+    expect(
+      t.getBottomLeft(find.text('灵感已保存')).dy,
+      lessThan(t.getTopLeft(find.text('记下灵感')).dy),
+    );
+    await tap(t, find.text('记下灵感'));
+    expect(t.widget<TextField>(input).controller!.text, isEmpty);
+    await unmount(t);
+  });
+
   testWidgets('两瓶相遇互换首尾，写出第三条，不更改原件', (t) async {
     final a = await notes.addInspiration('风从桥下经过');
     final b = await notes.addInspiration('雨落在月球上');

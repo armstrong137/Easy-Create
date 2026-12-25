@@ -76,6 +76,15 @@ class _Voyage extends ConsumerStatefulWidget {
   ConsumerState<_Voyage> createState() => _VoyageState();
 }
 
+// 只有大纲或内容变动才重新整理全书，翻幕只更新位置。
+final _shotsProvider = Provider.autoDispose.family<List<Shot>, int>(
+  (ref, id) => storyShots(
+    ref.watch(outlineProvider(id)).requireValue,
+    ref.watch(chapterInspirationsProvider(id)).requireValue,
+    ref.watch(sectionInspirationsProvider(id)).requireValue,
+  ),
+);
+
 class _VoyageState extends ConsumerState<_Voyage> {
   late final prefs = ref.read(sharedPreferencesProvider);
   late int? bookId = prefs.getInt('night.book');
@@ -431,11 +440,7 @@ class _VoyageState extends ConsumerState<_Voyage> {
     if (!outline.hasValue || !chapters.hasValue || !sections.hasValue) {
       return progress();
     }
-    final shots = storyShots(
-      outline.requireValue,
-      chapters.requireValue,
-      sections.requireValue,
-    );
+    final shots = ref.watch(_shotsProvider(id));
     final last = prefs.getStringList(anchor(id))?.map(int.tryParse).toList();
     var index = -1;
     if (last != null && last.length == 3) {

@@ -473,6 +473,7 @@ class _Dock extends StatelessWidget {
             count: count,
             isLabelVisible: count > 0,
             backgroundColor: const Color(0xffb64848),
+            textColor: Colors.white,
             child: Icon(icon, size: 25, color: ivory),
           ),
           const SizedBox(height: 4),
