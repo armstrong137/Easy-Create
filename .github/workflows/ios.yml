@@ -33,17 +33,21 @@ jobs:
           git clone -q --depth 1 --branch 3.44.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = ad70ec4617166f1c38e5d2bfd388af71fda14f06
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-      - name: 装配完整书库并验证交互
+      - name: 装配完整书库
         run: |
           python3 scripts/prepare_ios_library.py
           flutter pub get --enforce-lockfile
-          set -o pipefail
-          flutter test --no-pub --reporter expanded test/ios_library test/*_v2_test.dart \
-            test/presentation/{editor_save,section_page,quick_capture,voice_capture,magic_carpet,home_page,home_loading_regression,planet_scene_touch_config}_test.dart \
-            2>&1 | tee "$RUNNER_TEMP/tests.log" || {
-              tail -n 100 "$RUNNER_TEMP/tests.log" | sed 's/^/::error::/'
-              exit 1
-            }
+      - name: 验证 2.0 书架、展卷、速记和专注写作
+        timeout-minutes: 3
+        run: flutter test --no-pub --reporter expanded test/*_v2_test.dart
+      - name: 验证原版书架、卷轴、卡堆和编辑器
+        timeout-minutes: 3
+        run: |
+          flutter test --no-pub --reporter expanded \
+            test/presentation/{editor_save,section_page,quick_capture,voice_capture,magic_carpet,home_page,home_loading_regression,planet_scene_touch_config}_test.dart
+      - name: 验证 iPhone 书库整条流程
+        timeout-minutes: 3
+        run: flutter test --no-pub --reporter expanded test/ios_library
       - name: 构建 iPhone 真机 Release
         run: |
           flutter build ios --release --no-codesign --no-pub --target=lib/probe/library.dart --build-number="$GITHUB_RUN_NUMBER"
