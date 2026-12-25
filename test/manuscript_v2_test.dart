@@ -18,7 +18,12 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final db = AppDatabase.forTesting(NativeDatabase.memory());
-    addTearDown(db.close);
+    // 在测试时钟内结束数据库监听，释放 Drift 延迟到下一轮事件循环的查询。
+    Future<void> unmount() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(Duration.zero);
+    }
+
     final notes = InspirationRepository(db);
     final repo = NovelRepository(db);
     final book = (await repo.createNovel(title: '夜航'))!;
@@ -74,13 +79,13 @@ void main() {
     await tester.tap(find.textContaining('再会 Moon'));
     await tester.pumpAndSettle();
     expect(find.text('3 / 3'), findsOneWidget);
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump();
+    await unmount();
     await show();
     await tester.tap(find.byKey(const Key('连读书稿')));
     await tester.pumpAndSettle();
     expect(find.text('明日再会 Moon'), findsOneWidget);
     expect(find.byTooltip('日间阅读'), findsOneWidget);
-    await tester.pumpWidget(const SizedBox.shrink());
+    await unmount();
+    await db.close();
   });
 }

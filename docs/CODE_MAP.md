@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-25 20:32:38　对应提交：bf1e9c88 之后的工作区状态
+> 生成时间：2026-12-25 20:39:49　对应提交：aefc7453 之后的工作区状态
 
 ## 一、索引状态
 
@@ -13,15 +13,15 @@ Project: D:\EC-migration\ios-release
 
 Index Statistics:
   Files:     180
-  Nodes:     4,682
-  Edges:     19,048
+  Nodes:     4,683
+  Edges:     19,053
   DB Size:   20.98 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
   method          1,487
-  function        1,320
+  function        1,321
   import          932
   class           414
   constant        197
@@ -242,7 +242,7 @@ Project Structure (180 files):
 |   |-- fidelity_chapter_address_test.dart (dart, 7 symbols)
 |   |-- fidelity_chapter_art_test.dart (dart, 7 symbols)
 |   |-- ideas_v2_test.dart (dart, 23 symbols)
-|   |-- manuscript_v2_test.dart (dart, 15 symbols)
+|   |-- manuscript_v2_test.dart (dart, 17 symbols)
 |   |-- shelf_v2_test.dart (dart, 18 symbols)
 |   |-- test_validate_magic_tree_visuals.py (python, 20 symbols)
 |   `-- writer_v2_test.dart (dart, 14 symbols)
