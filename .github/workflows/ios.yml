@@ -37,6 +37,9 @@ jobs:
         run: |
           python3 scripts/prepare_ios_library.py
           flutter pub get --enforce-lockfile
+      - name: 验证夜航、放映、剪辑、漂流瓶与试写
+        timeout-minutes: 4
+        run: flutter test --no-pub --reporter expanded test/*_v3_test.dart
       - name: 验证 2.0 书架、展卷、速记和专注写作
         timeout-minutes: 3
         run: flutter test --no-pub --reporter expanded test/*_v2_test.dart
@@ -57,7 +60,7 @@ jobs:
           lipo "$app/Runner" -verify_arch arm64
           lipo "$app/Frameworks/App.framework/App" -verify_arch arm64
           assets="$app/Frameworks/App.framework/flutter_assets/assets"
-          for path in six-base.png sapling.png soil.png branches/chapter-upper.png planet_scene/index.html textures/scroll_carpet/scroll_full.png; do
+          for path in textures/whale.png textures/isle.png textures/train.png six-base.png sapling.png soil.png branches/chapter-upper.png planet_scene/index.html textures/scroll_carpet/scroll_full.png; do
             test -s "$assets/$path"
           done
           ditto -c -k --keepParent Payload EasyCreate-unsigned.ipa
@@ -87,5 +90,5 @@ jobs:
           sha256sum -c SHA256.txt
           gh release create "ios-rc-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" EasyCreate-unsigned.ipa SHA256.txt \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "Easy Create 2.0 星卷 · iOS 候选版 $GITHUB_RUN_NUMBER · 未签名" \
-            --notes "星图书架、全书检索与连读、专注写作、卷轴搜索和灵感速记。请先备份已有作品，沿用原签名账号和应用标识覆盖安装。此 IPA 需使用自己的 Apple 签名后安装，无法直接点开安装。"
+            --title "Easy Create 3.0 夜航 · iOS 候选版 $GITHUB_RUN_NUMBER · 未签名" \
+            --notes "三段原创开场、逐句试写、漂流瓶、分镜剪辑、放映回稿。可从书库切回星卷。请先备份已有作品，沿用原签名账号和应用标识覆盖安装。此 IPA 需使用自己的 Apple 签名后安装，无法直接点开安装。"

@@ -35,7 +35,12 @@ List<_Leaf> _collect(
   final leaves = <_Leaf>[];
   for (final item in outline) {
     final id = item.chapter.id;
-    leaves.add(_Leaf((id, 0), item.chapter.title, chapters[id] ?? const []));
+    final chapterCards = [...?chapters[id]]
+      ..sort((a, b) {
+        final order = a.cardOrder.compareTo(b.cardOrder);
+        return order != 0 ? order : a.id.compareTo(b.id);
+      });
+    leaves.add(_Leaf((id, 0), item.chapter.title, chapterCards));
     for (final s in item.sections) {
       final cards = [...?sections[s.id]]
         ..sort((a, b) {

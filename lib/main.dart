@@ -8,12 +8,13 @@ import 'core/content_font.dart';
 import 'core/startup_focus_binding.dart';
 import 'data/database/app_database.dart';
 import 'data/providers.dart';
+import 'presentation/nightfall/voyage.dart';
 import 'presentation/home/home_page.dart';
 import 'presentation/outline/magic_carpet.dart' show CarpetOverlay;
 import 'presentation/shared/quick_capture/capture_button_prefs.dart';
 import 'presentation/shared/quick_capture/quick_capture_layer.dart';
 
-Future<void> main() => runWithLibrary(const NovelApp());
+Future<void> main() => runWithLibrary(const NightApp(classic: NovelApp()));
 
 Future<void> runWithLibrary(Widget app) async {
   if (kIsWeb) {

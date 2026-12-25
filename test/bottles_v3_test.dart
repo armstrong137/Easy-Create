@@ -1,0 +1,147 @@
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:novel_app/data/database/app_database.dart';
+import 'package:novel_app/data/providers.dart';
+import 'package:novel_app/data/repositories/inspiration_repository.dart';
+import 'package:novel_app/data/repositories/novel_repository.dart';
+import 'package:novel_app/presentation/nightfall/bottles.dart';
+
+void main() {
+  late AppDatabase db;
+  late InspirationRepository notes;
+  int? delivered;
+  final input = find.byKey(const Key('瓶中正文'));
+
+  setUp(() {
+    db = AppDatabase.forTesting(NativeDatabase.memory());
+    notes = InspirationRepository(db);
+    delivered = null;
+  });
+
+  Future<void> tap(WidgetTester t, Finder control) async {
+    await t.tap(control);
+    await t.pumpAndSettle();
+  }
+
+  Future<void> show(WidgetTester t, NightBottles page) async {
+    t.view.physicalSize = const Size(320, 568);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () async {
+                  delivered = await Navigator.push<int>(
+                    context,
+                    MaterialPageRoute<int>(builder: (_) => page),
+                  );
+                },
+                child: const Text('打开'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tap(t, find.text('打开'));
+  }
+
+  Future<void> unmount(WidgetTester t) async {
+    await t.pumpWidget(const SizedBox.shrink());
+    await t.pump(Duration.zero);
+    await db.close();
+  }
+
+  testWidgets('没有书也能直接速记，窄屏键盘下保存换行和组合字符', (t) async {
+    await show(t, const NightBottles(capture: true));
+    t.view.viewInsets = const FakeViewPadding(bottom: 304);
+    expect(find.textContaining('送入'), findsNothing);
+    const text = '  灯塔\n🌙👨‍👧';
+    await t.enterText(input, text);
+    await t.pumpAndSettle();
+    await tap(t, find.text('保存'));
+    expect((await db.select(db.inspirations).get()).single.content, text);
+    expect(delivered, isNull);
+    await unmount(t);
+  });
+
+  testWidgets('两瓶相遇互换首尾，写出第三条，不更改原件', (t) async {
+    final a = await notes.addInspiration('风从桥下经过');
+    final b = await notes.addInspiration('雨落在月球上');
+    await show(t, const NightBottles());
+    await tap(t, find.text('两瓶相遇'));
+    final controller = t.widget<TextField>(input).controller!;
+    final ends = controller.text.split('\n\n\n\n');
+    expect(ends, unorderedEquals([a.content, b.content]));
+    await tap(t, find.text('换一组'));
+    expect(controller.text, ends.reversed.join('\n\n\n\n'));
+    final story = ends.reversed.join('\n\n月亮听见了。\n\n');
+    await t.enterText(input, story);
+    await t.pumpAndSettle();
+    await tap(t, find.text('另存'));
+    final pool = await db.select(db.inspirations).get();
+    expect(
+      pool.map((e) => e.content),
+      unorderedEquals([a.content, b.content, story]),
+    );
+    expect(
+      pool.every((e) => e.sectionId == null && e.chapterId == null),
+      isTrue,
+    );
+    await unmount(t);
+  });
+
+  for (final section in [false, true]) {
+    testWidgets('查找并投递到${section ? "小节" : "章"}，返回正确的原卡编号', (t) async {
+      final books = NovelRepository(db);
+      final novel = (await books.createNovel(title: '未明'))!;
+      final chapter = await books.createChapter(novelId: novel.id);
+      final part = await books.createSection(chapterId: chapter.id);
+      final note = await notes.addInspiration('灯塔 Moon');
+      await notes.addInspiration('归途');
+      await show(
+        t,
+        NightBottles(
+          destination: '未明',
+          chapterId: chapter.id,
+          sectionId: section ? part.id : null,
+        ),
+      );
+      await tap(t, find.byTooltip('搜索灵感'));
+      await t.enterText(find.byType(TextField), ' MOON ');
+      await t.pumpAndSettle();
+      expect(find.text('归途'), findsNothing);
+      await tap(t, find.text('灯塔 Moon'));
+      await t.enterText(input, '灯塔如月');
+      await t.pumpAndSettle();
+      await tap(t, find.textContaining('送入'));
+      expect(delivered, note.id);
+      final moved = (await db.select(db.inspirations).get()).singleWhere(
+        (e) => e.id == note.id,
+      );
+      expect(moved.content, '灯塔如月');
+      expect(moved.sectionId, section ? part.id : null);
+      expect(moved.chapterId, section ? null : chapter.id);
+      await unmount(t);
+    });
+  }
+
+  testWidgets('送入失效章节时回滚并保留输入', (t) async {
+    await notes.addInspiration('旧稿');
+    await show(t, const NightBottles(chapterId: 999, destination: '撤走的章节'));
+    await tap(t, find.text('旧稿'));
+    await t.enterText(input, '新稿');
+    await t.pumpAndSettle();
+    await tap(t, find.textContaining('送入'));
+    expect(find.text('新稿'), findsOneWidget);
+    expect((await db.select(db.inspirations).get()).single.content, '旧稿');
+    expect(delivered, isNull);
+    await unmount(t);
+  });
+}

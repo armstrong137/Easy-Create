@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/content_font.dart';
+import '../nightfall/return_to_night.dart';
 import '../shared/paper_horizon.dart';
 import '../shared/quick_capture/capture_button_prefs.dart';
 
@@ -50,6 +51,12 @@ class SettingsPage extends ConsumerWidget {
                     padding: const EdgeInsets.only(bottom: 100),
                     children: [
                       const SizedBox(height: 12),
+                      if (ReturnToNight.maybeOf(context) case final leave?)
+                        TextButton.icon(
+                          icon: const Icon(Icons.sailing_outlined),
+                          label: Text('返回夜航', style: _kai()),
+                          onPressed: leave,
+                        ),
                       // 速记按钮位置：右（默认）/ 左
                       _SettingRow(
                         title: '速记按钮位置',

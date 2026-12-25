@@ -1,5 +1,6 @@
 import 'package:novel_app/main.dart' as app;
+import 'package:novel_app/presentation/nightfall/voyage.dart';
 import 'main.dart' show TouchApp;
 
-// 仅供独立安装的完整业务复验，默认应用保持原入口。
-Future<void> main() => app.runWithLibrary(const TouchApp.library());
+Future<void> main() =>
+    app.runWithLibrary(const NightApp(classic: TouchApp.library()));
