@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import '../../core/content_font.dart';
 
 /// 小节页配色（羊皮纸暖调，跟随全局魔树/魔毯基调）
-const kSectionParchment = Color(0xFFFDF6EC); // 页面底
+const kSectionParchment = Color(0xFFFAF6EC); // 页面底
 const kCardCream = Color(0xFFFFFDF5); // 卡面（略亮于页面）
 const kCardEdge = Color(0x33B58A3C); // 金色发丝边
+const kPine = Color(0xFF244E43);
 const kInk = Color(0xFF3A2A18); // 墨色正文
 
 /// 灵感卡片：羊皮纸暖调卡 + 金色发丝边 + iOS 柔和投影（2026-07-04 钱包版）
@@ -32,7 +33,8 @@ class InspirationCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        constraints: const BoxConstraints(minWidth: 200, minHeight: 96),
+        width: double.infinity,
+        constraints: const BoxConstraints(maxWidth: 540, minHeight: 136),
         decoration: BoxDecoration(
           color: kCardCream,
           borderRadius: BorderRadius.circular(18),
@@ -40,18 +42,18 @@ class InspirationCard extends StatelessWidget {
           boxShadow: const [
             // iOS 柔和多层投影：近处轻、远处淡，卡片微微浮起
             BoxShadow(
-              color: Color(0x1F000000),
+              color: Color(0x14563B20),
               blurRadius: 10,
               offset: Offset(0, 4),
             ),
             BoxShadow(
-              color: Color(0x14000000),
+              color: Color(0x0D5B4527),
               blurRadius: 28,
               offset: Offset(0, 14),
             ),
           ],
         ),
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+        padding: const EdgeInsets.fromLTRB(24, 26, 24, 28),
         child: Text(
           content,
           maxLines: maxLines,
@@ -62,8 +64,9 @@ class InspirationCard extends StatelessWidget {
             fontStyle: contentUsesBrandFont(content)
                 ? FontStyle.italic
                 : FontStyle.normal,
-            fontSize: 16,
-            height: 1.7,
+            fontFamilyFallback: brandFallback,
+            fontSize: 18,
+            height: 1.85,
             color: kInk,
           ),
         ),

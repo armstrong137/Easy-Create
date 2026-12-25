@@ -9,7 +9,9 @@ import 'package:flutter/material.dart';
 import '../../../core/content_font.dart';
 
 /// 羊皮纸暖底
-const captureParchment = Color(0xFFFDF6EC);
+const captureParchment = Color(0xFFFAF6EC);
+
+const capturePine = Color(0xFF244E43);
 
 /// 输入框米白填充
 const captureCream = Color(0xFFFFFDF5);
@@ -44,31 +46,43 @@ class CaptureSheetShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-    return Container(
-      decoration: const BoxDecoration(
-        color: captureParchment,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      padding: EdgeInsets.fromLTRB(20, 10, 20, bottomInset + 20),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // iOS 抓手
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: const Color(0x333A2A18),
-                borderRadius: BorderRadius.circular(2),
-              ),
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: Container(
+        decoration: const BoxDecoration(
+          color: captureParchment,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          border: Border.fromBorderSide(
+            BorderSide(color: Color(0x77C9A050), width: .7),
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.only(bottom: 18),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(22, 10, 22, 0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // iOS 抓手
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: const Color(0x333A2A18),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                child,
+              ],
             ),
           ),
-          const SizedBox(height: 18),
-          child,
-        ],
+        ),
       ),
     );
   }
@@ -91,30 +105,47 @@ class CapturePillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Opacity(
-      opacity: enabled ? 1 : 0.4,
-      child: GestureDetector(
-        onTap: enabled ? onPressed : null,
-        child: Container(
-          height: 50,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: captureInk,
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x2E3A2A18),
-                blurRadius: 12,
-                offset: Offset(0, 4),
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      child: Opacity(
+        opacity: enabled ? 1 : 0.4,
+        child: GestureDetector(
+          onTap: enabled ? onPressed : null,
+          child: Container(
+            height: 50,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: capturePine,
+              borderRadius: BorderRadius.circular(999),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x28244E43),
+                  blurRadius: 12,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.bookmark_add_outlined,
+                    size: 19,
+                    color: captureParchment,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    label,
+                    style: captureText(
+                      size: 16,
+                      weight: FontWeight.w600,
+                      color: captureParchment,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: Text(
-            label,
-            style: captureText(
-              size: 16,
-              weight: FontWeight.w600,
-              color: const Color(0xFFF7ECD9),
             ),
           ),
         ),

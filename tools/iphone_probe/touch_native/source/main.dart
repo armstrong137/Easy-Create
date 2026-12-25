@@ -17,6 +17,9 @@ import 'package:novel_app/presentation/outline/outline_page.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:novel_app/presentation/outline/manuscript.dart';
+import 'package:novel_app/presentation/shared/quick_capture/capture_button_prefs.dart';
 import 'book.dart';
 import 'branches.dart';
 import 'sprouting.dart';
@@ -586,7 +589,11 @@ class _TouchTreeState extends State<TouchTree> with TickerProviderStateMixin {
       final owner = dragOwner;
       if (owner != null && book.chapters.visible.contains(owner)) {
         mark('浏览节');
+        final before = book.sectionsOf(owner).selected;
         setState(() => book.moveSections(owner, delta));
+        if (before != section && widget.data != null) {
+          HapticFeedback.selectionClick();
+        }
         syncFocus();
       }
       return;
@@ -596,6 +603,7 @@ class _TouchTreeState extends State<TouchTree> with TickerProviderStateMixin {
     window.move(delta);
     if (before != window.selected) {
       mark('浏览章');
+      if (widget.data != null) HapticFeedback.selectionClick();
       syncFocus();
       setState(() {});
     }
@@ -719,13 +727,15 @@ class _TouchTreeState extends State<TouchTree> with TickerProviderStateMixin {
               return;
             }
             final local = b.globalToLocal(event.globalPosition);
-            final nearPlaques = const Rect.fromLTRB(
-              568,
-              585,
-              828,
-              1315,
-            ).contains(local);
-            dragOwner = nearPlaques && visible.length == 2
+            dragOwner =
+                visible.length == 2 &&
+                    (widget.data != null ||
+                        const Rect.fromLTRB(
+                          568,
+                          585,
+                          828,
+                          1315,
+                        ).contains(local))
                 ? visible[local.dy < 958 ? 0 : 1]
                 : chapter;
           },
@@ -789,9 +799,40 @@ class _TouchTreeState extends State<TouchTree> with TickerProviderStateMixin {
     );
   }
 
+  Future<void> openBook() async {
+    final data = widget.data;
+    if (data == null) return;
+    final target = await showModalBottomSheet<LeafTarget>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      clipBehavior: Clip.antiAlias,
+      backgroundColor: const Color(0xfffaf6ec),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (ctx) => AnimatedPadding(
+        duration: const Duration(milliseconds: 160),
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
+        child: FractionallySizedBox(
+          heightFactor: .94,
+          child: Manuscript(
+            novelId: data.controller.novelId,
+            title: data.title,
+            current: chapter == 0 ? null : (chapter, section),
+          ),
+        ),
+      ),
+    );
+    if (!mounted || target == null || !labels.containsKey(target)) return;
+    await choose(target, focusOnly: true);
+    if (target.$2 != 0 && mounted) widget.data?.open(labels[target]!);
+  }
+
   int? dragOwner;
   @override
   Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     final stage = SafeArea(
       child: LayoutBuilder(
         builder: (context, box) {
@@ -1055,13 +1096,49 @@ class _TouchTreeState extends State<TouchTree> with TickerProviderStateMixin {
                     ),
                   ),
                 ),
+              if (widget.data != null)
+                Positioned(
+                  bottom: math.max(6.0, 24 - bottomInset),
+                  left: 21,
+                  right: 21,
+                  child: Consumer(
+                    builder: (context, ref, _) => Align(
+                      alignment: ref.watch(captureOnLeftProvider)
+                          ? Alignment.centerRight
+                          : Alignment.centerLeft,
+                      child: TextButton.icon(
+                        key: const Key('魔树展卷'),
+                        onPressed: openBook,
+                        icon: const Icon(CupertinoIcons.book, size: 19),
+                        label: const Text(
+                          '展卷',
+                          style: TextStyle(fontSize: 15, letterSpacing: 2),
+                        ),
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xff244e43),
+                          backgroundColor: const Color(0xadfff9e9),
+                          minimumSize: const Size(84, 44),
+                          visualDensity: VisualDensity.standard,
+                          side: const BorderSide(
+                            color: Color(0x55785021),
+                            width: .8,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               Positioned(
                 top: 4,
                 left: 6,
                 child: IconButton(
                   tooltip: widget.data == null ? '返回查看计时' : '返回书架',
                   onPressed: back,
-                  icon: const Icon(Icons.chevron_left),
+                  icon: const Icon(
+                    CupertinoIcons.back,
+                    size: 21,
+                    color: Color(0xff244e43),
+                  ),
                 ),
               ),
               CustomSingleChildLayout(
@@ -1185,7 +1262,7 @@ class _BookTitleLayout extends SingleChildLayoutDelegate {
   @override
   Offset getPositionForChild(Size size, Size childSize) {
     final space = size.width - childSize.width;
-    return Offset(math.min(space / 2, space - right), 0);
+    return Offset(math.min(space / 2, space - right), 9);
   }
 
   @override
@@ -1262,7 +1339,7 @@ class _PenFace extends CustomPainter {
       center,
       22.5,
       Paint()
-        ..color = const Color(0xffbc812c)
+        ..color = const Color(0xffad884f)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1,
     );
@@ -1289,7 +1366,7 @@ class _PenFace extends CustomPainter {
         clockwise: false,
       )
       ..close();
-    c.drawPath(nib, Paint()..color = const Color(0xff69401a));
+    c.drawPath(nib, Paint()..color = const Color(0xff244e43));
     c.restore();
   }
 

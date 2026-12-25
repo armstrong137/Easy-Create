@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/content_font.dart';
+import '../shared/paper_horizon.dart';
 import '../shared/quick_capture/capture_button_prefs.dart';
 
 /// 羊皮纸暖底
-const _parchment = Color(0xFFFDF6EC);
+const _parchment = Color(0xfffaf6ec);
 
 /// 米白卡片
 const _cream = Color(0xFFFFFDF5);
@@ -27,7 +28,7 @@ TextStyle _kai({
   color: color,
 );
 
-/// 设置页｜iOS 羊皮纸质感。当前仅"速记按钮位置"一项（用户定稿 2026-07-05）
+/// 速记偏好与当前版本的操作说明。
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
@@ -37,32 +38,118 @@ class SettingsPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: _parchment,
-      body: Column(
+      body: Stack(
         children: [
-          SafeArea(bottom: false, child: _header(context)),
-          const SizedBox(height: 8),
-          // 速记按钮位置：右（默认）/ 左
-          _SettingRow(
-            title: '速记按钮位置',
-            subtitle: '轻点写字，长按说话',
-            trailing: CupertinoSlidingSegmentedControl<bool>(
-              groupValue: onLeft,
-              backgroundColor: const Color(0x14000000),
-              thumbColor: _cream,
-              children: {
-                false: Padding(
-                  key: const Key('速记靠右'),
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Text('靠右', style: _kai(size: 14)),
+          const Positioned(left: 0, right: 0, bottom: 0, child: PaperHorizon()),
+          SafeArea(
+            child: Column(
+              children: [
+                _header(context),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.only(bottom: 100),
+                    children: [
+                      const SizedBox(height: 12),
+                      // 速记按钮位置：右（默认）/ 左
+                      _SettingRow(
+                        title: '速记按钮位置',
+                        subtitle: '轻点写字，长按说话',
+                        trailing: CupertinoSlidingSegmentedControl<bool>(
+                          groupValue: onLeft,
+                          backgroundColor: const Color(0x14000000),
+                          thumbColor: _cream,
+                          children: {
+                            false: Padding(
+                              key: const Key('速记靠右'),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              child: Text('靠右', style: _kai(size: 14)),
+                            ),
+                            true: Padding(
+                              key: const Key('速记靠左'),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
+                              child: Text('靠左', style: _kai(size: 14)),
+                            ),
+                          },
+                          onValueChanged: (v) => ref
+                              .read(captureOnLeftProvider.notifier)
+                              .setOnLeft(v ?? false),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(26, 28, 20, 12),
+                        child: Text(
+                          '创作手册',
+                          style: _kai(size: 22, weight: FontWeight.w600),
+                        ),
+                      ),
+                      for (final (icon, label, body) in const [
+                        (
+                          CupertinoIcons.globe,
+                          '星图书架',
+                          '点星球打开作品，球外左右滑动换书。轻点左上角的书架，可按书名查找。',
+                        ),
+                        (
+                          CupertinoIcons.leaf_arrow_circlepath,
+                          '魔树生长',
+                          '双击左侧空白长出引子与章节，双击右侧上半或下半给对应章节添小节。上下滑动翻看更多枝牌，轻点进入，长按改名或剪枝。点书名缩放。',
+                        ),
+                        (
+                          CupertinoIcons.sparkles,
+                          '收藏灵感',
+                          '轻点钢笔速记，长按说话。在卷轴中长按文字，拖出卷轴后松到枝牌上。轻点卷轴外部即可收回。',
+                        ),
+                        (
+                          CupertinoIcons.book,
+                          '展卷与改稿',
+                          '轻点魔树下方的展卷，搜索正文或连读全书。左右翻篇，点月亮切换夜色。目录右上角可复制全书，未挂靠的灵感需单独保留。',
+                        ),
+                        (
+                          CupertinoIcons.pencil,
+                          '专注写作',
+                          '进入小节可以直接写作。用底部的字号和全屏按钮调整排版与专注模式。作品保存在本机，换机或卸载前请先另存。',
+                        ),
+                      ])
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: ExpansionTile(
+                            shape: const Border(),
+                            collapsedShape: const Border(),
+                            leading: Icon(
+                              icon,
+                              size: 21,
+                              color: const Color(0xff244e43),
+                            ),
+                            title: Text(label, style: _kai()),
+                            childrenPadding: const EdgeInsets.fromLTRB(
+                              18,
+                              0,
+                              18,
+                              18,
+                            ),
+                            children: [
+                              Text(
+                                body,
+                                style: _kai(size: 15).copyWith(height: 1.8),
+                              ),
+                            ],
+                          ),
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 35),
+                        child: Text(
+                          'Easy Create  2.0  ·  星卷',
+                          textAlign: TextAlign.center,
+                          style: _kai(size: 14, color: const Color(0xff765c36)),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                true: Padding(
-                  key: const Key('速记靠左'),
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Text('靠左', style: _kai(size: 14)),
-                ),
-              },
-              onValueChanged: (v) =>
-                  ref.read(captureOnLeftProvider.notifier).setOnLeft(v ?? false),
+              ],
             ),
           ),
         ],

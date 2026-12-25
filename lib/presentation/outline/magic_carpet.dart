@@ -17,6 +17,7 @@ import '../shared/soft_toast.dart';
 import '../home/planet_scene/planet_scene.dart' show advanced3DProvider;
 import '../shared/quick_capture/quick_capture_layer.dart'
     show captureSheetOpenProvider;
+import '../shared/quick_capture/text_capture_sheet.dart';
 import 'scroll_carpet.dart';
 
 /// 墨色（配羊皮纸面板）
@@ -98,10 +99,15 @@ class CarpetOverlay extends StatelessWidget {
       children: [
         child,
         Positioned.fill(
-          child: Overlay(
-            initialEntries: [
-              OverlayEntry(builder: (_) => const _GlobalCarpet()),
-            ],
+          child: ValueListenableBuilder<bool>(
+            valueListenable: writerFocusMode,
+            builder: (_, focused, overlay) =>
+                Offstage(offstage: focused, child: overlay),
+            child: Overlay(
+              initialEntries: [
+                OverlayEntry(builder: (_) => const _GlobalCarpet()),
+              ],
+            ),
           ),
         ),
       ],
@@ -350,6 +356,23 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
 
   /// 列表滚动控制（滚动停止后吸附整卡用）
   final ScrollController _listScroll = ScrollController();
+  final _search = TextEditingController();
+  final _searchFocus = FocusNode();
+  bool _searchOpen = false;
+
+  void _toggleSearch() {
+    if (_reordering || carpetDragging.value != null) return;
+    if (_searchOpen) _searchFocus.unfocus();
+    _search.clear();
+    _refreshResults(toggle: true);
+  }
+
+  void _refreshResults({bool toggle = false}) {
+    if (_listScroll.hasClients) _listScroll.jumpTo(0);
+    setState(() {
+      if (toggle) _searchOpen = !_searchOpen;
+    });
+  }
 
   /// 正在拖动重排：期间不做吸附补正（重排自带自动滚动）
   bool _reordering = false;
@@ -453,13 +476,16 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
     carpetExpanded.value = open; // 全局空白收起层据此挂载/卸载
     if (open) {
       _reTuckTimer?.cancel();
+      _search.clear();
       setState(() {
+        _searchOpen = false;
         _expanded = true;
         _showPanel = true;
         _showFull = false; // 展开后关闭时回到缩边栏态
       });
       await _unroll.forward(from: 0);
     } else {
+      _searchFocus.unfocus();
       _finishDrag();
       setState(() => _expanded = false);
       await _unroll.reverse();
@@ -471,16 +497,12 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
   void didChangeDependencies() {
     super.didChangeDependencies();
     // 预解码卷轴素材，首次折叠/展开不闪帧
-    for (final name in const [
-      'scroll_collapsed',
-      'scroll_full',
-      'scroll_parchment',
-    ]) {
-      precacheImage(
-        AssetImage('assets/textures/scroll_carpet/$name.png'),
-        context,
-      );
-    }
+    precacheImage(const ScrollAsset.collapsed(), context);
+    precacheImage(const ScrollAsset.open(), context);
+    precacheImage(
+      const AssetImage('assets/textures/scroll_carpet/scroll_parchment.png'),
+      context,
+    );
   }
 
   @override
@@ -489,6 +511,8 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
     carpetExpanded.value = false;
     _reTuckTimer?.cancel();
     _listScroll.dispose();
+    _search.dispose();
+    _searchFocus.dispose();
     _unroll.dispose();
     super.dispose();
   }
@@ -524,13 +548,21 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
     ref.listen(inspirationPoolProvider, (_, _) {
       if (_optimisticPool != null) setState(() => _optimisticPool = null);
     });
-    final pool =
+    final all =
         _optimisticPool ?? ref.watch(inspirationPoolProvider).value ?? const [];
+    final keyword = _showPanel && _searchOpen
+        ? _search.text.trim().toLowerCase()
+        : '';
+    final pool = keyword.isEmpty
+        ? all
+        : all
+              .where((idea) => idea.content.toLowerCase().contains(keyword))
+              .toList();
     final screen = MediaQuery.sizeOf(context);
     // P4 整体化返工（2026-07-16）：整条卷轴是**固定宽高比的单张相框**，
     // 尺寸由宽度驱动、高度封顶护住地球可见区（五条以上只在纸面窗口内滚动，
     // 相框绝不长高）。
-    var width = math.min(screen.width * 0.86, 356.0);
+    var width = math.min(screen.width * 0.86, kExpandedScrollWidth);
     var height = width / kScrollFrameAspect;
     final heightCap = math.min(screen.height * 0.62, 560.0);
     if (height > heightCap) {
@@ -540,6 +572,7 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
     final glow = ref.watch(advanced3DProvider);
     // 纸面窗口净高（相框挖空区），供判断是否溢出显示进度线
     _lastHoleHeight = height * (kScrollHoleBottom - kScrollHoleTop) - 20;
+    if (_searchOpen) _lastHoleHeight -= 42 - height * (kScrollHoleTop - .24);
 
     // 只用展卷时间线揭开纸面，避免容器变宽时带动纸张横移。
     final box = SizedBox(
@@ -592,14 +625,13 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
                 _toggle(true); // 完整态→展开魔毯
               }
             },
-            child: Image.asset(
-              'assets/textures/scroll_carpet/scroll_collapsed.png',
-              key: const Key('灵感卷轴折叠态'),
+            child: const Image(
+              image: ScrollAsset.collapsed(),
+              key: Key('灵感卷轴折叠态'),
               width: kCollapsedScrollWidth,
               height: kCollapsedScrollHeight,
               fit: BoxFit.contain,
-              // 折叠态把大幅金饰缩到页眉，用多级过滤避免细纹闪烁。
-              filterQuality: FilterQuality.medium,
+              filterQuality: FilterQuality.high,
             ),
           ),
         );
@@ -646,7 +678,9 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
             count: pool.length,
             glow: glow,
             onClose: () => _toggle(false),
-            progress: overflow ? _listScroll : null,
+            onSearch: pool.isEmpty && !_searchOpen ? null : _toggleSearch,
+            search: _searchOpen ? _searchField() : null,
+            progress: overflow && pool.length > 1 ? _listScroll : null,
             progressOpacity: _unroll.drive(
               CurveTween(curve: const Interval(0.85, 1)),
             ),
@@ -660,19 +694,78 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
     );
   }
 
+  Widget _searchField() => TextField(
+    key: const Key('卷轴检索框'),
+    autofocus: true,
+    focusNode: _searchFocus,
+    controller: _search,
+    autofillHints: null,
+    textInputAction: TextInputAction.search,
+    onChanged: (_) => _refreshResults(),
+    onSubmitted: (_) => _searchFocus.unfocus(),
+    cursorColor: const Color(0xff244e43),
+    style: const TextStyle(
+      color: _ink,
+      fontFamily: appFontFamily,
+      fontFamilyFallback: brandFallback,
+      fontSize: 15,
+    ),
+    decoration: InputDecoration(
+      hintText: '搜索灵感',
+      hintStyle: const TextStyle(color: Color(0xAA3A2A18)),
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+      suffixIconConstraints: const BoxConstraints.tightFor(
+        width: 36,
+        height: 36,
+      ),
+      suffixIcon: _search.text.isEmpty
+          ? null
+          : IconButton(
+              tooltip: '清空搜索',
+              onPressed: () {
+                _search.clear();
+                _refreshResults();
+                _searchFocus.requestFocus();
+              },
+              padding: EdgeInsets.zero,
+              icon: const Icon(
+                Icons.cancel_rounded,
+                color: Color(0xA13A2A18),
+                size: 18,
+              ),
+            ),
+      enabledBorder: const UnderlineInputBorder(
+        borderSide: BorderSide(color: Color(0x603A2A18)),
+      ),
+      focusedBorder: const UnderlineInputBorder(
+        borderSide: BorderSide(color: Color(0xff244e43)),
+      ),
+    ),
+  );
+
   /// 纸面内容：0 条淡墨水印 / 1 条居中大字 / 多条长卷逐条墨迹
   Widget _paperContent(List<Inspiration> pool) {
     if (pool.isEmpty) {
-      // 空状态：提示作淡墨水印融入羊皮纸（星图水印在纸面素材里）
       return _inkFade(
         0,
-        const Center(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8),
+        Center(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _searchOpen
+                ? _toggleSearch
+                : () {
+                    final root = rootNavigatorKey.currentContext;
+                    if (root == null) return;
+                    collapse();
+                    ref
+                        .read(captureSheetOpenProvider.notifier)
+                        .during(() => showTextCaptureSheet(root));
+                  },
             child: Text(
-              '卷轴空空如也\n随时速记一条灵感吧',
+              _searchOpen ? '未找到灵感\n查看全部' : '卷轴空空如也\n轻点记下第一条',
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontFamily: appFontFamily,
                 // 淡墨水印但要可读：比正文墨色略淡，仍压得住羊皮纸
                 color: Color(0xC15A4326),
@@ -692,11 +785,13 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
         0,
         Center(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: CarpetItem(
               inspiration: pool.first,
+              query: _search.text,
               big: true,
               onDragStarted: () {
+                _searchFocus.unfocus();
                 carpetDragging.value = pool.first;
               },
               onDragEnd: _finishDrag,
@@ -710,6 +805,7 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
       // 可重排长卷：右侧把手拖动重排（长按墨迹本体仍是拖上树）
       child: ReorderableListView.builder(
         scrollController: _listScroll,
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.fromLTRB(2, 2, 14, 12),
         // 固定槽高 + 整卡吸附：静止时不出现被拦腰截断的条目
         physics: const _SnapToCardPhysics(),
@@ -728,7 +824,10 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
         },
         // onReorderItem 已自动修正移除位后的 newIndex。
         // 先乐观更新本地顺序（拖完什么样就是什么样），再落库
-        onReorderItem: (oldIndex, newIndex) => _reorder(pool, oldIndex, newIndex),
+        onReorderItem: (oldIndex, newIndex) {
+          // 检索结果只有部分 ID，不能用它覆盖完整卷轴的顺序。
+          if (!_searchOpen) _reorder(pool, oldIndex, newIndex);
+        },
         itemCount: pool.length,
         itemBuilder: (context, i) => SizedBox(
           key: Key('魔毯行_${pool[i].id}'),
@@ -745,7 +844,9 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
                       Expanded(
                         child: CarpetItem(
                           inspiration: pool[i],
+                          query: _search.text,
                           onDragStarted: () {
+                            _searchFocus.unfocus();
                             carpetDragging.value = pool[i];
                           },
                           onDragEnd: _finishDrag,
@@ -760,15 +861,16 @@ class MagicCarpetState extends ConsumerState<MagicCarpet>
                   ),
                 ),
                 // 排序把手：圆形金扣，整块留白都能按住拖动
-                ReorderableDragStartListener(
-                  index: i,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 6),
-                    child: Center(
-                      child: InkHandle(key: Key('魔毯排序把手_${pool[i].id}')),
+                if (!_searchOpen)
+                  ReorderableDragStartListener(
+                    index: i,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 6),
+                      child: Center(
+                        child: InkHandle(key: Key('魔毯排序把手_${pool[i].id}')),
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),
@@ -794,11 +896,14 @@ class CarpetItem extends StatelessWidget {
     super.key,
     required this.inspiration,
     this.big = false,
+    this.query = '',
     this.onDragStarted,
     this.onDragEnd,
   });
 
   final Inspiration inspiration;
+
+  final String query;
 
   /// 单条模式：居中大字（参考 01_单条灵感_展开态）
   final bool big;
@@ -822,7 +927,8 @@ class CarpetItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tile = _inkText();
+    final preview = contentExcerpt(inspiration.content, query);
+    final tile = _inkText(preview);
     // 长按拖拽（列表内普通 Draggable 会与滚动手势冲突）
     return LongPressDraggable<Inspiration>(
       key: Key('魔毯灵感_${inspiration.id}'),
@@ -859,7 +965,7 @@ class CarpetItem extends StatelessWidget {
             ],
           ),
           child: Text(
-            inspiration.content,
+            preview,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -889,13 +995,13 @@ class CarpetItem extends StatelessWidget {
   }
 
   /// 墨迹本体：直接写在羊皮纸上（透明底），两行内优雅截断
-  Widget _inkText() {
+  Widget _inkText(String preview) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: big ? 4 : 8, vertical: 4),
       alignment: big ? Alignment.center : Alignment.centerLeft,
       color: Colors.transparent,
       child: Text(
-        inspiration.content,
+        preview,
         maxLines: big ? 4 : 2,
         overflow: TextOverflow.ellipsis,
         textAlign: big ? TextAlign.center : TextAlign.start,
@@ -905,7 +1011,7 @@ class CarpetItem extends StatelessWidget {
               ? FontStyle.italic
               : FontStyle.normal,
           color: _ink,
-          fontSize: big ? 19 : 13.5,
+          fontSize: big ? 19 : 15,
           height: big ? 1.7 : 1.35,
           fontWeight: FontWeight.w600,
           letterSpacing: big ? 2 : 0.4,

@@ -119,8 +119,17 @@ class _NovelAppState extends ConsumerState<NovelApp> {
       navigatorObservers: [_modalObserver],
       scaffoldMessengerKey: rootScaffoldMessengerKey,
       theme: ThemeData(
-        // 黑白素净基调（铅笔树风格），后续 core/ 主题细化
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.black),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xff244e43),
+          primary: const Color(0xff244e43),
+          surface: const Color(0xfffaf6ec),
+          onSurface: const Color(0xff332e23),
+        ),
+        textSelectionTheme: const TextSelectionThemeData(
+          cursorColor: Color(0xff244e43),
+          selectionColor: Color(0x3864947e),
+          selectionHandleColor: Color(0xff244e43),
+        ),
         useMaterial3: true,
         fontFamily: appFontFamily,
         fontFamilyFallback: brandFallback,

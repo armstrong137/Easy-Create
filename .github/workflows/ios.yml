@@ -26,6 +26,8 @@ jobs:
             tools/iphone_probe/touch/fonts
             shaders
             scripts
+            test
+            web
       - name: 安装固定版本 Flutter
         run: |
           git clone -q --depth 1 --branch 3.44.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
@@ -35,7 +37,13 @@ jobs:
         run: |
           python3 scripts/prepare_ios_library.py
           flutter pub get --enforce-lockfile
-          flutter test --no-pub test/ios_library
+          set -o pipefail
+          flutter test --no-pub --reporter expanded test/ios_library test/*_v2_test.dart \
+            test/presentation/{editor_save,section_page,quick_capture,voice_capture,magic_carpet,home_page,home_loading_regression,planet_scene_touch_config}_test.dart \
+            2>&1 | tee "$RUNNER_TEMP/tests.log" || {
+              tail -n 100 "$RUNNER_TEMP/tests.log" | sed 's/^/::error::/'
+              exit 1
+            }
       - name: 构建 iPhone 真机 Release
         run: |
           flutter build ios --release --no-codesign --no-pub --target=lib/probe/library.dart --build-number="$GITHUB_RUN_NUMBER"
@@ -75,5 +83,5 @@ jobs:
           sha256sum -c SHA256.txt
           gh release create "ios-rc-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" EasyCreate-unsigned.ipa SHA256.txt \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "Easy Create iOS 候选版 $GITHUB_RUN_NUMBER · 未签名" \
-            --notes "完整书库，含魔树、灵感卷轴、速记和全文编辑。此 IPA 需使用自己的 Apple 签名后安装，无法直接点开安装。"
+            --title "Easy Create 2.0 星卷 · iOS 候选版 $GITHUB_RUN_NUMBER · 未签名" \
+            --notes "星图书架、全书检索与连读、专注写作、卷轴搜索和灵感速记。请先备份已有作品，沿用原签名账号和应用标识覆盖安装。此 IPA 需使用自己的 Apple 签名后安装，无法直接点开安装。"

@@ -125,21 +125,25 @@ class _VoiceCaptureSheetState extends ConsumerState<_VoiceCaptureSheet>
               ),
             )
           else ...[
-            // 聆听状态：麦克风图标 + 文案（聆听中金色微光呼吸感）
+            // 聆听时显示松墨色波形。
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
                   _listening
-                      ? CupertinoIcons.mic_fill
+                      ? CupertinoIcons.waveform
                       : CupertinoIcons.mic_slash,
                   size: 20,
-                  color: _listening ? captureGold : const Color(0x803A2A18),
+                  color: _listening ? capturePine : const Color(0x803A2A18),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   _listening ? '聆听中…' : '识别结束',
-                  style: captureText(size: 15, weight: FontWeight.w600),
+                  style: captureText(
+                    size: 18,
+                    weight: FontWeight.w700,
+                    color: capturePine,
+                  ),
                 ),
               ],
             ),
@@ -147,7 +151,7 @@ class _VoiceCaptureSheetState extends ConsumerState<_VoiceCaptureSheet>
             Text(
               '优先使用设备识别，系统或浏览器可能联网',
               textAlign: TextAlign.center,
-              style: captureText(size: 13),
+              style: captureText(size: 13, color: const Color(0xAD3A2A18)),
             ),
             const SizedBox(height: 16),
             // 实时识别文字（羊皮纸暖底卡）
@@ -158,7 +162,7 @@ class _VoiceCaptureSheetState extends ConsumerState<_VoiceCaptureSheet>
               decoration: BoxDecoration(
                 color: captureCream,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0x33C9A050)),
+                border: Border.all(color: const Color(0x77C9A050)),
               ),
               child: Text(
                 key: const Key('语音识别文字'),

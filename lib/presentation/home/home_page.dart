@@ -24,6 +24,9 @@ import 'planet_view.dart';
 import 'saturn_rings_painter.dart';
 import 'starfield.dart';
 
+part 'book_shelf.dart';
+part 'star_chart.dart';
+
 /// 魔毯灵感池流（全局共享，环绕文字数据源）
 final inspirationPoolProvider = StreamProvider<List<Inspiration>>(
   (ref) => ref.watch(inspirationRepositoryProvider).watchPool(),
@@ -364,6 +367,25 @@ class _HomePageState extends ConsumerState<HomePage> {
     return out;
   }
 
+  Future<void> _chooseNovel(int currentId) async {
+    final selected = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _BookShelf(currentId: currentId),
+    );
+    if (!mounted || selected == null || !_pageController.hasClients) return;
+    final target = ref
+        .read(novelsProvider)
+        .value
+        ?.indexWhere((n) => n.id == selected);
+    if (target == null || target < 0 || target == _currentPage) return;
+    // 不逐个加载沿途经过的星球，切到目标书后由现有就绪回调揭开替身。
+    planetZoomLock.value = false;
+    _pageController.jumpToPage(target);
+  }
+
   /// 点击标题创建新星球：输入书名。纹理循环与 30 颗上限由仓库层原子决定
   /// （第 6 颗起重复 earth→mars→… 五个一组循环，不再复制上一颗）。
   Future<void> _createNovel() async {
@@ -456,7 +478,13 @@ class _HomePageState extends ConsumerState<HomePage> {
         : ref.watch(creativeCountProvider(starfieldNovel.id)).value ?? 0;
     _scheduleCreatedNovelJump(novels);
 
+    final size = MediaQuery.sizeOf(context);
+    final compact = size.height < 540;
+    final empty = novelsAsync.hasValue && novels.isEmpty;
     return Scaffold(
+      // 弹窗自行适配键盘，底层星球无需跟着键盘改变画布大小。
+      resizeToAvoidBottomInset: false,
+      backgroundColor: const Color(0xFF081D20),
       body: Stack(
         fit: StackFit.expand,
         children: [
@@ -472,6 +500,9 @@ class _HomePageState extends ConsumerState<HomePage> {
               ),
             ),
           ),
+          const IgnorePointer(
+            child: RepaintBoundary(child: CustomPaint(painter: _StarChart())),
+          ),
           // 首颗星球先展示预解码快照，弹窗退场后再创建 3D 平台视图。
           if (novels.isNotEmpty && use3D && !_creatingFirstPlanet)
             _SharedPlanetSceneLayer(
@@ -486,40 +517,29 @@ class _HomePageState extends ConsumerState<HomePage> {
             Center(
               child: TextButton(
                 onPressed: () => ref.invalidate(novelsProvider),
-                child: const Text('书库读取失败，点击重试'),
+                child: Text('书库读取失败，点击重试', style: _dlgStyle(color: _ivory)),
               ),
             )
           else if (!novelsAsync.hasValue)
-            const Center(child: Text('正在打开书库…'))
-          else if (novels.isEmpty)
-            // 空宇宙：邀请创建第一颗星球。字体与全 App 统一——
-            // 中文用霞鹜文楷（正文体），"Create Something" 用品牌衬线斜体
             Center(
-              child: Text.rich(
-                const TextSpan(
-                  style: TextStyle(
-                    color: Colors.white54,
-                    fontSize: 14,
-                    fontFamily: appFontFamily,
-                    fontFamilyFallback: brandFallback,
-                    height: 1.6,
-                  ),
-                  children: [
-                    TextSpan(text: '宇宙一片寂静\n点上方 '),
-                    TextSpan(
-                      // 与顶部品牌标题同字体（EasyCreateBrand 斜体），
-                      // 只借字形，颜色/字号继承本句样式
-                      text: 'Create Something',
-                      style: TextStyle(
-                        fontFamily: 'EasyCreateBrand',
-                        fontStyle: FontStyle.italic,
-                        fontWeight: FontWeight.w600,
-                      ),
+              child: Text('正在打开书库…', style: _dlgStyle(color: _ivory)),
+            )
+          else if (novels.isEmpty)
+            Center(
+              child: Transform.translate(
+                offset: _planetOffset,
+                child: GestureDetector(
+                  key: const Key('点亮第一颗星球'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _createNovel,
+                  child: SizedBox.square(
+                    dimension: _planetDiameter(size),
+                    child: _PlanetStandIn(
+                      diameter: _planetDiameter(size),
+                      planet: planetForIndex(0),
                     ),
-                    TextSpan(text: ' 点亮第一颗星球'),
-                  ],
+                  ),
                 ),
-                textAlign: TextAlign.center,
               ),
             )
           else
@@ -580,60 +600,114 @@ class _HomePageState extends ConsumerState<HomePage> {
                     ),
                   ),
             ),
-          // 左上角设置入口（齿轮）：进设置页改速记按钮左右侧
+          // 左上角设置入口与作品书架，右侧留给全局灵感卷轴。
           SafeArea(
             child: Align(
               alignment: Alignment.topLeft,
               child: Padding(
-                padding: const EdgeInsets.only(left: 12, top: 4),
-                child: GestureDetector(
-                  key: const Key('设置入口'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const SettingsPage()),
-                  ),
-                  child: const Padding(
-                    padding: EdgeInsets.all(8),
-                    child: Icon(
-                      CupertinoIcons.gear,
-                      color: Colors.white70,
-                      size: 28,
+                padding: const EdgeInsets.only(left: 10, top: 6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      key: const Key('设置入口'),
+                      tooltip: '设置',
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const SettingsPage()),
+                      ),
+                      icon: const Icon(
+                        CupertinoIcons.gear,
+                        color: _ivory,
+                        size: 24,
+                      ),
+                    ),
+                    if (novels.isNotEmpty)
+                      CupertinoButton(
+                        key: const Key('作品书架'),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        onPressed: () => _chooseNovel(novels[safePage].id),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              CupertinoIcons.book,
+                              size: 19,
+                              color: _gold,
+                            ),
+                            const SizedBox(width: 7),
+                            Text(
+                              '书架 ${safePage + 1}/${novels.length}',
+                              style: _dlgStyle(size: 14, color: _ivory),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (novelsAsync.hasValue)
+            SafeArea(
+              child: Align(
+                alignment: compact ? Alignment.centerLeft : Alignment.topCenter,
+                child: Padding(
+                  padding: compact
+                      ? const EdgeInsets.only(left: 16)
+                      : EdgeInsets.only(top: math.min(86, size.height * .09)),
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: planetCreateTitleVisible,
+                    builder: (context, visible, child) => AnimatedOpacity(
+                      duration: const Duration(milliseconds: 200),
+                      opacity: visible ? 1 : 0,
+                      child: IgnorePointer(ignoring: !visible, child: child),
+                    ),
+                    child: CupertinoButton(
+                      key: const Key('创建新星球标题'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
+                      onPressed: _createNovel,
+                      child: compact
+                          ? const Icon(
+                              CupertinoIcons.plus_circle,
+                              color: _gold,
+                              size: 28,
+                              semanticLabel: '新建作品',
+                            )
+                          : Text.rich(
+                              TextSpan(
+                                style: const TextStyle(
+                                  color: _gold,
+                                  fontSize: 16,
+                                  height: 1.6,
+                                  fontFamily: appFontFamily,
+                                  fontFamilyFallback: brandFallback,
+                                ),
+                                children: [
+                                  if (!empty) const TextSpan(text: '＋  '),
+                                  TextSpan(
+                                    text: 'Create Something',
+                                    style: _brandTitleStyle(fontSize: 26),
+                                  ),
+                                  if (empty) const TextSpan(text: '\n点亮第一颗星球'),
+                                ],
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-          // 顶部标题：点击创建新星球
-          // 定稿要求 Arabic Typesetting（微软授权字体，无法打包分发）——
-          // 暂以衬线斜体近似，待终审；有授权字体文件放 assets/fonts 即可替换
-          SafeArea(
-            child: Align(
-              alignment: Alignment.topCenter,
-              // 下移到右上角魔毯球（92px）下方，避免标题右端与球重叠。
-              // padding 放在 GestureDetector 外，热区只裹文字（点击命中稳定）
-              child: Padding(
-                padding: const EdgeInsets.only(top: 100),
-                // 只在当前星球完全最小化时显示；拖动旋转/双指刚按下不再误闪。
-                child: ValueListenableBuilder<bool>(
-                  valueListenable: planetCreateTitleVisible,
-                  builder: (context, visible, child) => AnimatedOpacity(
-                    duration: const Duration(milliseconds: 200),
-                    opacity: visible ? 1 : 0,
-                    child: IgnorePointer(ignoring: !visible, child: child),
-                  ),
-                  child: GestureDetector(
-                    key: const Key('创建新星球标题'),
-                    onTap: _createNovel,
-                    child: Text(
-                      'Create Something',
-                      style: _brandTitleStyle(fontSize: 26),
-                    ),
-                  ),
-                ),
+          if (empty)
+            SafeArea(
+              child: Align(
+                alignment: const Alignment(0, .65),
+                child: _ShelfAction(label: '新建作品', onPressed: _createNovel),
               ),
             ),
-          ),
           // 淡出结束即彻底摘除（封面的星云层停渲染，不再烧 GPU）
           if (!_coverGone)
             _HomeLoadingCover(
@@ -656,7 +730,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _pendingNovelId != pendingId) return;
       _pendingNovelId = null;
-      if (_currentPage == target && _pageController.hasClients &&
+      if (_currentPage == target &&
+          _pageController.hasClients &&
           _pageController.page == target.toDouble()) {
         return;
       }
@@ -812,7 +887,7 @@ class _SharedPlanetSceneLayer extends StatelessWidget {
     return IgnorePointer(
       child: Center(
         child: Transform.translate(
-          offset: const Offset(0, -25),
+          offset: _planetOffset,
           child: OverflowBox(
             maxWidth: config.diameter,
             maxHeight: config.diameter,
@@ -1085,7 +1160,9 @@ class _PlanetPageState extends ConsumerState<_PlanetPage>
     final assets = use3D
         ? null
         : ref.watch(planetAssetsProvider(novel.planet)).value;
-    final diameter = MediaQuery.sizeOf(context).width * 0.62;
+    final size = MediaQuery.sizeOf(context);
+    final diameter = _planetDiameter(size);
+    final compact = size.height < 540;
     final ready = use3D || assets != null;
 
     Widget planetBody() {
@@ -1154,52 +1231,74 @@ class _PlanetPageState extends ConsumerState<_PlanetPage>
       onPointerUp: _onPointerUp,
       onPointerCancel: _onPointerUp,
       behavior: HitTestBehavior.translucent,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          GestureDetector(
-            key: Key('星球_${novel.id}'),
-            behavior: HitTestBehavior.opaque,
-            // 点星球 → 进入该小说的大纲页（铅笔树）。放大态也直接进入，
-            // 避免用户点击地球时被"复位缩放"吞掉第一次点击。
-            onTap: !ready ? null : () => _openOutline(novel),
-            onLongPress: () {
-              if (!_canDeleteByLongPress) return;
-              _confirmDeleteNovel(context, ref);
-            },
-            child: !ready
-                // 占位也要带 key：否则星球未就绪时"手指是否在球上"恒为否
-                ? SizedBox.square(key: _planetKey, dimension: diameter)
-                : OrbitingInspirations(
-                    // 环绕取"最近几条"：缓存按创建时间倒序，旋转 setState 时不再重排全池。
-                    items: _cachedOrbitItems,
-                    orbitWidth: diameter * 1.5,
-                    enabled: widget.active && !_zoomed && (!use3D || widget.sharedSceneReady),
-                    // 放大态下环绕文字淡出，避免压在放大的星球上
-                    fade: _zoomed,
-                    child: planetBody(),
-                  ),
-          ),
-          const SizedBox(height: 28),
-          // 书名（宋体白字）：单击可重命名；放大星球时淡出让位
-          AnimatedOpacity(
-            duration: const Duration(milliseconds: 200),
-            opacity: _zoomed ? 0 : 1,
-            child: IgnorePointer(
-              ignoring: _zoomed,
+          Center(
+            child: Transform.translate(
+              offset: _planetOffset,
               child: GestureDetector(
-                key: Key('书名_${novel.id}'),
-                onTap: () => _renameNovel(context, ref),
-                child: Text(
-                  novel.title,
-                  // 方案 A：西文走品牌衬线斜体（与 Create Something 同族），
-                  // 中文走宋体正体；字距比正文更舒展一点，像星图上的标注。
-                  style: contentTextStyle(
-                    text: novel.title,
-                    fontSize: 21,
-                    letterSpacing: 1.2,
-                    color: Colors.white.withValues(alpha: 0.94),
-                  ),
+                key: Key('星球_${novel.id}'),
+                behavior: HitTestBehavior.opaque,
+                // 点星球 → 进入该小说的大纲页（铅笔树）。放大态也直接进入，
+                // 避免用户点击地球时被"复位缩放"吞掉第一次点击。
+                onTap: !ready ? null : () => _openOutline(novel),
+                onLongPress: () {
+                  if (!_canDeleteByLongPress) return;
+                  _confirmDeleteNovel(context, ref);
+                },
+                child: !ready
+                    // 占位也要带 key：否则星球未就绪时"手指是否在球上"恒为否
+                    ? SizedBox.square(key: _planetKey, dimension: diameter)
+                    : OrbitingInspirations(
+                        // 环绕取"最近几条"：缓存按创建时间倒序，旋转 setState 时不再重排全池。
+                        items: _cachedOrbitItems,
+                        orbitWidth: diameter * 1.5,
+                        enabled: widget.active && !_zoomed && (!use3D || widget.sharedSceneReady),
+                        // 放大态下环绕文字淡出，避免压在放大的星球上
+                        fade: _zoomed,
+                        child: planetBody(),
+                      ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: size.height / 2 + _planetOffset.dy + diameter * .68,
+            left: 24,
+            right: 24,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 200),
+              opacity: _zoomed ? 0 : 1,
+              child: IgnorePointer(
+                ignoring: _zoomed,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CupertinoButton(
+                      key: Key('书名_${novel.id}'),
+                      padding: EdgeInsets.zero,
+                      onPressed: () => _renameNovel(context, ref),
+                      child: Text(
+                        novel.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: contentTextStyle(
+                          text: novel.title,
+                          fontSize: compact ? 20 : 28,
+                          letterSpacing: 2,
+                          color: _ivory,
+                        ),
+                      ),
+                    ),
+                    if (!compact) ...[
+                      SizedBox(height: size.height * .018),
+                      _ShelfAction(
+                        label: '打开作品',
+                        onPressed: () => _openOutline(novel),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ),
@@ -1356,142 +1455,160 @@ Future<void> _promptText({
     barrierLabel: '关闭',
     barrierColor: Colors.black.withValues(alpha: 0.28),
     transitionDuration: const Duration(milliseconds: 160),
-    pageBuilder: (dialogContext, animation, secondaryAnimation) => TitleSaveDialog(
-      initial: initial,
-      write: write,
-      builder: (controller, submit, error) {
-        final media = MediaQuery.of(dialogContext);
-        final width = math.min(media.size.width - 48, 310.0);
-        final keyboardOpen = media.viewInsets.bottom > 0;
-        final topGap = math.max(media.padding.top + 24, 72.0);
-        final bottomGap = keyboardOpen
-            ? media.viewInsets.bottom + 16
-            : math.max(media.padding.bottom + 24, 24.0);
-        return Material(
-          type: MaterialType.transparency,
-          child: AnimatedPadding(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-            padding: EdgeInsets.fromLTRB(24, topGap, 24, bottomGap),
-            child: Align(
-              // iPhone Safari 聚焦输入框时会自行滚动画布；键盘态下固定上边距，
-              // 防止弹窗被顶到状态栏下面。无键盘时仍保持近似居中。
-              alignment: keyboardOpen ? Alignment.topCenter : Alignment.center,
-              child: Container(
-                key: const Key('星球名称弹窗卡片'),
-                width: width,
-                decoration: BoxDecoration(
-                  color: const Color(0xF8FFFDF8),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.78)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.18),
-                      blurRadius: 24,
-                      offset: const Offset(0, 12),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(22, 20, 22, 12),
-                      child: Text(
-                        heading,
-                        textAlign: TextAlign.center,
-                        style: _dlgStyle(
-                          size: 20,
-                          weight: FontWeight.w600,
-                          color: const Color(0xFF3D332A),
+    pageBuilder: (dialogContext, animation, secondaryAnimation) =>
+        TitleSaveDialog(
+          initial: initial,
+          write: write,
+          builder: (controller, submit, error) {
+            final media = MediaQuery.of(dialogContext);
+            final width = math.min(media.size.width - 48, 310.0);
+            final keyboardOpen = media.viewInsets.bottom > 0;
+            final topGap = media.size.height - media.viewInsets.bottom < 310
+                ? media.padding.top + 8
+                : math.max(media.padding.top + 24, 72.0);
+            final bottomGap = keyboardOpen
+                ? media.viewInsets.bottom + 16
+                : math.max(media.padding.bottom + 24, 24.0);
+            return Material(
+              type: MaterialType.transparency,
+              child: AnimatedPadding(
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOutCubic,
+                padding: EdgeInsets.fromLTRB(24, topGap, 24, bottomGap),
+                child: Align(
+                  // iPhone Safari 聚焦输入框时会自行滚动画布；键盘态下固定上边距，
+                  // 防止弹窗被顶到状态栏下面。无键盘时仍保持近似居中。
+                  alignment: keyboardOpen
+                      ? Alignment.topCenter
+                      : Alignment.center,
+                  child: SingleChildScrollView(
+                    child: Container(
+                      key: const Key('星球名称弹窗卡片'),
+                      width: width,
+                      decoration: BoxDecoration(
+                        color: _ivory,
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.78),
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.18),
+                            blurRadius: 24,
+                            offset: const Offset(0, 12),
+                          ),
+                        ],
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
-                      child: CupertinoTextField(
-                        key: fieldKey,
-                        autofillHints: null,
-                        controller: controller,
-                        readOnly: submit == null,
-                        autofocus: true,
-                        placeholder: hint,
-                        // 提示语与输入内容都居中（左对齐时未输入的框显得空落）
-                        textAlign: TextAlign.center,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 13,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.92),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFE3D8C7)),
-                        ),
-                        style: _dlgStyle(
-                          size: 16,
-                          color: const Color(0xFF1A1A1A),
-                        ),
-                        placeholderStyle: _dlgStyle(
-                          size: 16,
-                          color: const Color(0x993D332A),
-                        ),
-                        onSubmitted: (_) => submit?.call(),
-                      ),
-                    ),
-                    if (error != null) Text(error, style: _dlgStyle(size: 14)),
-                    DecoratedBox(
-                      decoration: const BoxDecoration(
-                        border: Border(top: BorderSide(color: Color(0x1F3D332A))),
-                      ),
-                      child: SizedBox(
-                        height: 54,
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: CupertinoButton(
-                                padding: EdgeInsets.zero,
-                                onPressed: submit == null ? null : () => Navigator.of(dialogContext).maybePop(),
-                                child: Text(
-                                  '取消',
-                                  style: _dlgStyle(
-                                    size: 18,
-                                    color: const Color(0xFF8C4A63),
-                                  ),
-                                ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
+                            child: Text(
+                              heading,
+                              textAlign: TextAlign.center,
+                              style: _dlgStyle(
+                                size: 20,
+                                weight: FontWeight.w600,
+                                color: _pine,
                               ),
                             ),
-                            const VerticalDivider(
-                              width: 1,
-                              thickness: 1,
-                              color: Color(0x1F3D332A),
-                            ),
-                            Expanded(
-                              child: CupertinoButton(
-                                key: confirmKey,
-                                padding: EdgeInsets.zero,
-                                onPressed: submit,
-                                child: Text(
-                                  confirm,
-                                  style: _dlgStyle(
-                                    size: 18,
-                                    weight: FontWeight.w600,
-                                    color: const Color(0xFF8C4A63),
-                                  ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+                            child: CupertinoTextField(
+                              key: fieldKey,
+                              autofillHints: null,
+                              controller: controller,
+                              readOnly: submit == null,
+                              autofocus: true,
+                              placeholder: hint,
+                              // 提示语与输入内容都居中（左对齐时未输入的框显得空落）
+                              textAlign: TextAlign.center,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 13,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.92),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: const Color(0xFFE3D8C7),
                                 ),
                               ),
+                              style: _dlgStyle(
+                                size: 16,
+                                color: const Color(0xFF1A1A1A),
+                              ),
+                              placeholderStyle: _dlgStyle(
+                                size: 16,
+                                color: const Color(0x993D332A),
+                              ),
+                              onSubmitted: (_) => submit?.call(),
                             ),
-                          ],
-                        ),
+                          ),
+                          if (error != null)
+                            Text(error, style: _dlgStyle(size: 14)),
+                          DecoratedBox(
+                            decoration: const BoxDecoration(
+                              border: Border(
+                                top: BorderSide(color: Color(0x1F3D332A)),
+                              ),
+                            ),
+                            child: SizedBox(
+                              height: 54,
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: CupertinoButton(
+                                      padding: EdgeInsets.zero,
+                                      onPressed: submit == null
+                                          ? null
+                                          : () => Navigator.of(
+                                              dialogContext,
+                                            ).maybePop(),
+                                      child: Text(
+                                        '取消',
+                                        style: _dlgStyle(
+                                          size: 18,
+                                          color: const Color(0xFF746A59),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const VerticalDivider(
+                                    width: 1,
+                                    thickness: 1,
+                                    color: Color(0x1F3D332A),
+                                  ),
+                                  Expanded(
+                                    child: CupertinoButton(
+                                      key: confirmKey,
+                                      padding: EdgeInsets.zero,
+                                      onPressed: submit,
+                                      child: Text(
+                                        confirm,
+                                        style: _dlgStyle(
+                                          size: 18,
+                                          weight: FontWeight.w600,
+                                          color: _pine,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
-        );
-      },
-    ),
+            );
+          },
+        ),
   );
   final navigator = Navigator.of(context, rootNavigator: true);
   await navigator.push(route);

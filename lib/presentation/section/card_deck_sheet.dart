@@ -20,7 +20,8 @@ Future<void> showCardDeckSheet(BuildContext context, int sectionId) {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (_) => RepaintBoundary(child: _CardDeckSheet(sectionId: sectionId)),
+    builder: (_) =>
+        RepaintBoundary(child: _CardDeckSheet(sectionId: sectionId)),
   );
 }
 
@@ -51,83 +52,98 @@ class _CardDeckSheetState extends ConsumerState<_CardDeckSheet> {
 
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.72,
-      child: Column(
-        children: [
-          // iOS 抓手
-          Container(
-            width: 40,
-            height: 5,
-            margin: const EdgeInsets.only(top: 10, bottom: 4),
-            decoration: BoxDecoration(
-              color: const Color(0x333A2A18),
-              borderRadius: BorderRadius.circular(3),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            // iOS 抓手
+            Container(
+              width: 40,
+              height: 5,
+              margin: const EdgeInsets.only(top: 10, bottom: 4),
+              decoration: BoxDecoration(
+                color: const Color(0x333A2A18),
+                borderRadius: BorderRadius.circular(3),
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(22, 8, 22, 6),
-            child: Row(
-              children: [
-                const Icon(
-                  CupertinoIcons.rectangle_stack,
-                  size: 18,
-                  color: kInk,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '卡片包 · ${cards.length} 张',
-                  style: const TextStyle(
-                    fontFamily: appFontFamily,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: kInk,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 14, 22, 12),
+              child: Row(
+                children: [
+                  const Icon(
+                    CupertinoIcons.rectangle_stack,
+                    size: 18,
+                    color: kPine,
                   ),
-                ),
-                const Spacer(),
-                const Text(
-                  '拖动右侧手柄可重排',
-                  style: TextStyle(
-                    fontFamily: appFontFamily,
-                    color: Color(0x803A2A18),
-                    fontSize: 12,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '卡片包 · ${cards.length} 张',
+                      style: const TextStyle(
+                        fontFamily: appFontFamily,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: kInk,
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                  const Text(
+                    '拖动右侧排序',
+                    style: TextStyle(
+                      fontFamily: appFontFamily,
+                      color: Color(0xFF736450),
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Expanded(
-            // ReorderableListView：重排交给右侧手柄，卡片主体长按用于拖回魔毯。
-            child: ReorderableListView.builder(
-              buildDefaultDragHandles: false,
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-              itemCount: cards.length,
-              // onReorderItem：新回调已自动修正 newIndex（不含自身占位）。
-              // 先乐观更新本地顺序（拖完什么样就是什么样），再落库
-              onReorderItem: (oldIndex, newIndex) {
-                final list = [...cards];
-                list.insert(newIndex, list.removeAt(oldIndex));
-                setState(() => _optimistic = list);
-                ref
-                    .read(inspirationRepositoryProvider)
-                    .reorderCards(list.map((c) => c.id).toList());
-              },
-              itemBuilder: (context, i) => _DeckTile(
-                key: ValueKey(cards[i].id),
-                card: cards[i],
-                index: i,
-                onReturnToCarpet: () async {
-                  HapticFeedback.mediumImpact();
+            Expanded(
+              // ReorderableListView：重排交给右侧手柄，卡片主体长按用于拖回魔毯。
+              child: ReorderableListView.builder(
+                buildDefaultDragHandles: false,
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                itemCount: cards.length,
+                // onReorderItem：新回调已自动修正 newIndex（不含自身占位）。
+                // 先乐观更新本地顺序（拖完什么样就是什么样），再落库
+                onReorderItem: (oldIndex, newIndex) async {
+                  if (oldIndex == newIndex) return;
+                  final list = [...cards];
+                  list.insert(newIndex, list.removeAt(oldIndex));
+                  setState(() => _optimistic = list);
                   try {
                     await ref
                         .read(inspirationRepositoryProvider)
-                        .removeFromSection(cards[i].id, from: cards[i]);
+                        .reorderCards(list.map((c) => c.id).toList());
                   } catch (_) {
-                    if (context.mounted) showSoftToast(context, '放回失败，请核对卡片归属后重试');
+                    if (!context.mounted) return;
+                    if (identical(_optimistic, list)) {
+                      setState(() => _optimistic = null);
+                    }
+                    showSoftToast(context, '排序未保存，请重试');
                   }
                 },
+                itemBuilder: (context, i) => _DeckTile(
+                  key: ValueKey(cards[i].id),
+                  card: cards[i],
+                  index: i,
+                  onReturnToCarpet: () async {
+                    HapticFeedback.mediumImpact();
+                    try {
+                      await ref
+                          .read(inspirationRepositoryProvider)
+                          .removeFromSection(cards[i].id, from: cards[i]);
+                    } catch (_) {
+                      if (context.mounted) {
+                        showSoftToast(context, '放回失败，请核对卡片归属后重试');
+                      }
+                    }
+                  },
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -165,18 +181,16 @@ class _DeckTile extends StatelessWidget {
   Widget _tile(BuildContext context) {
     return GestureDetector(
       // 点缩略卡 → 全文编辑器
-      onTap: () => Navigator.of(context).push(
-        cardEditorRoute(context, card),
-      ),
+      onTap: () => Navigator.of(context).push(cardEditorRoute(context, card)),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
+        padding: const EdgeInsets.fromLTRB(18, 14, 6, 14),
         decoration: BoxDecoration(
           color: kCardCream,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: kCardEdge),
           boxShadow: const [
             BoxShadow(
-              color: Color(0x14000000),
+              color: Color(0x10563B20),
               blurRadius: 8,
               offset: Offset(0, 3),
             ),
@@ -184,19 +198,30 @@ class _DeckTile extends StatelessWidget {
         ),
         child: Row(
           children: [
+            Padding(
+              padding: const EdgeInsets.only(right: 14),
+              child: Text(
+                (index + 1).toString().padLeft(2, '0'),
+                style: const TextStyle(
+                  fontFamily: appFontFamily,
+                  fontSize: 13,
+                  color: kPine,
+                ),
+              ),
+            ),
             Expanded(
               child: Text(
                 card.content,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontFamily:
-                      contentFontFamily(card.content) ?? appFontFamily,
+                  fontFamily: contentFontFamily(card.content) ?? appFontFamily,
                   fontStyle: contentUsesBrandFont(card.content)
                       ? FontStyle.italic
                       : FontStyle.normal,
-                  fontSize: 14,
-                  height: 1.6,
+                  fontSize: 16,
+                  height: 1.75,
+                  fontFamilyFallback: brandFallback,
                   color: kInk,
                 ),
               ),
@@ -204,12 +229,26 @@ class _DeckTile extends StatelessWidget {
             const SizedBox(width: 8),
             ReorderableDragStartListener(
               index: index,
-              child: const Padding(
-                padding: EdgeInsets.all(8),
-                child: Icon(
-                  CupertinoIcons.line_horizontal_3,
-                  size: 18,
-                  color: Color(0x803A2A18),
+              child: Semantics(
+                label: '拖动排序',
+                child: const SizedBox.square(
+                  dimension: 44,
+                  child: Center(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Color(0x10244E43),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.all(5),
+                        child: Icon(
+                          CupertinoIcons.line_horizontal_3,
+                          size: 14,
+                          color: kPine,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),

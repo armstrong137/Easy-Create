@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/app_keys.dart';
+import '../../section/card_editor_page.dart' show writerFocusMode;
 import 'capture_button_prefs.dart';
+import 'capture_sheet_style.dart';
 import 'text_capture_sheet.dart';
 import 'voice_capture_sheet.dart';
 
@@ -109,11 +111,16 @@ class QuickCaptureLayer extends ConsumerWidget {
             left: onLeft ? 24 : null,
             right: onLeft ? null : 24,
             bottom: 24,
-            child: _CaptureButton(
-              key: const Key('速记按钮'),
-              face: buttonFace,
-              onTap: openText,
-              onLongPress: openVoice,
+            child: ValueListenableBuilder<bool>(
+              valueListenable: writerFocusMode,
+              builder: (_, focused, button) =>
+                  Offstage(offstage: focused, child: button),
+              child: _CaptureButton(
+                key: const Key('速记按钮'),
+                face: buttonFace,
+                onTap: openText,
+                onLongPress: openVoice,
+              ),
             ),
           ),
       ],
@@ -121,7 +128,7 @@ class QuickCaptureLayer extends ConsumerWidget {
   }
 }
 
-/// 单个速记圆形按钮（黑白基调，契合素净风格）：轻点写字、长按说话
+/// 单个速记圆形按钮，轻点写字、长按说话。
 class _CaptureButton extends StatelessWidget {
   const _CaptureButton({
     super.key,
@@ -142,7 +149,7 @@ class _CaptureButton extends StatelessWidget {
       label: '速记：轻点写字，长按说话',
       button: true,
       child: Material(
-        color: face == null ? Colors.black87 : Colors.transparent,
+        color: face == null ? capturePine : Colors.transparent,
         shape: const CircleBorder(),
         elevation: face == null ? 4 : 0,
         child: InkWell(
@@ -153,7 +160,11 @@ class _CaptureButton extends StatelessWidget {
               face ??
               const SizedBox.square(
                 dimension: 56,
-                child: Icon(Icons.edit, color: Colors.white, size: 26),
+                child: Icon(
+                  Icons.edit_outlined,
+                  color: captureParchment,
+                  size: 24,
+                ),
               ),
         ),
       ),

@@ -1,4 +1,4 @@
-import 'package:flutter/painting.dart';
+import 'package:flutter/widgets.dart';
 
 /// 宋体保留汉字、数字和标点，拉丁字母交由原版品牌字体绘制。
 const appFontFamily = 'EasyCreateChapter';
@@ -13,6 +13,22 @@ bool contentUsesBrandFont(String text) =>
 
 String? contentFontFamily(String text) =>
     contentUsesBrandFont(text) ? 'EasyCreateBrand' : null;
+
+/// 两行预览保留命中位置前四个完整字符。只截取展示值，编辑和拖动仍用原稿。
+String contentExcerpt(String text, String query) {
+  final term = query.trim();
+  if (term.isEmpty) return text;
+  final match = RegExp(
+    RegExp.escape(term),
+    caseSensitive: false,
+    unicode: true,
+  ).firstMatch(text);
+  if (match == null || match.start == 0) return text;
+  final prefix = text.substring(0, match.start);
+  final before = prefix.characters.takeLast(4).toString();
+  if (before == prefix) return text;
+  return '…$before${text.substring(match.start)}';
+}
 
 TextStyle contentTextStyle({
   required String text,

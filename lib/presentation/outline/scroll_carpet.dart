@@ -9,9 +9,53 @@
 /// 画成蓝色牌子或把纸面挖成硬黑洞。
 library;
 
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../core/carpet_constants.dart';
 
 import '../../core/content_font.dart';
+
+const kExpandedScrollWidth = 356.0;
+
+/// 卷轴原画按设备像素密度解码，折叠和展开各复用一张贴图。
+/// 避免在没有多级纹理的网页画布上直接缩小十倍，金丝和流苏会闪烁。
+class ScrollAsset extends AssetImage {
+  const ScrollAsset.collapsed()
+    : _width = kCollapsedScrollWidth,
+      super('assets/textures/scroll_carpet/scroll_collapsed.png');
+  const ScrollAsset.open()
+    : _width = kExpandedScrollWidth,
+      super('assets/textures/scroll_carpet/scroll_full.png');
+  final double _width;
+
+  @override
+  Future<AssetBundleImageKey> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(
+        AssetBundleImageKey(
+          bundle: configuration.bundle ?? rootBundle,
+          name: assetName,
+          scale: configuration.devicePixelRatio ?? 1,
+        ),
+      );
+
+  @override
+  ImageStreamCompleter loadImage(
+    AssetBundleImageKey key,
+    ImageDecoderCallback decode,
+  ) {
+    final width = (_width * key.scale).round();
+    return super.loadImage(
+      key,
+      (buffer, {getTargetSize}) => decode(
+        buffer,
+        getTargetSize: (w, h) => ui.TargetImageSize(width: math.min(w, width)),
+      ),
+    );
+  }
+}
 
 /// 墨色（与羊皮纸匹配）
 const kScrollInk = Color(0xFF3A2A18);
@@ -31,9 +75,9 @@ const kScrollHoleBottom = 0.805;
 
 /// 标题牌归一化矩形，活标题只绘制鎏金字，底板由资产里的织物牌承担。
 const kScrollTitleLeft = 0.285;
-const kScrollTitleTop = 0.058;
+const kScrollTitleTop = 0.065;
 const kScrollTitleRight = 0.715;
-const kScrollTitleBottom = 0.145;
+const kScrollTitleBottom = 0.151;
 
 /// 整条卷轴（照片级完整素材）。[child] 渲染进羊皮纸安全区，[title]/[onClose]
 /// 绘制活标题与收起按钮，[progressLine] 叠右侧进度线。
@@ -44,6 +88,8 @@ class ScrollFrame extends StatelessWidget {
     required this.glow,
     required this.onClose,
     required this.child,
+    this.search,
+    this.onSearch,
     this.progress,
     this.progressOpacity = kAlwaysCompleteAnimation,
     this.titleOpacity = kAlwaysCompleteAnimation,
@@ -56,6 +102,8 @@ class ScrollFrame extends StatelessWidget {
   final bool glow;
 
   final VoidCallback onClose;
+  final VoidCallback? onSearch;
+  final Widget? search;
 
   /// 纸面窗口内容（墨迹/滚动/拖拽层）
   final Widget child;
@@ -96,17 +144,30 @@ class ScrollFrame extends StatelessWidget {
               const Positioned.fill(
                 child: IgnorePointer(
                   child: Image(
-                    image: AssetImage(
-                      'assets/textures/scroll_carpet/scroll_full.png',
-                    ),
+                    image: ScrollAsset.open(),
                     fit: BoxFit.fill,
                     filterQuality: FilterQuality.high,
                   ),
                 ),
               ),
               // ② 纸面墨迹层：覆盖在资产羊皮纸上，不再另铺一张矩形纸。
+              if (search != null)
+                Positioned(
+                  top: h * .24,
+                  left: w * .235,
+                  right: w * .265,
+                  height: 40,
+                  child: search!,
+                ),
               Positioned.fromRect(
-                rect: hole,
+                rect: search == null
+                    ? hole
+                    : Rect.fromLTRB(
+                        hole.left,
+                        h * .24 + 42,
+                        hole.right,
+                        hole.bottom,
+                      ),
                 child: ClipRect(child: child),
               ),
               // ③ 右侧墨迹进度线（叠在纸面窗口右缘内）
@@ -144,15 +205,36 @@ class ScrollFrame extends StatelessWidget {
                 child: IgnorePointer(
                   child: FadeTransition(
                     opacity: titleOpacity,
-                    child: _TitleCartouche(count: count, glow: glow),
+                    child: Transform.rotate(
+                      angle: .066,
+                      child: _TitleCartouche(count: count, glow: glow),
+                    ),
                   ),
                 ),
               ),
-              // ⑤ 收起按钮（右上轴头附近，可点）
+              // 两颗轴头保留细金边和较大的触摸范围。
+              if (onSearch != null)
+                Positioned(
+                  left: w * .173 - 22,
+                  top: title.center.dy - 22,
+                  child: _ScrollButton(
+                    key: const Key('卷轴检索按钮'),
+                    label: search == null ? '搜索灵感' : '退出搜索',
+                    icon: search == null
+                        ? Icons.search_rounded
+                        : Icons.arrow_back_rounded,
+                    onTap: onSearch!,
+                  ),
+                ),
               Positioned(
-                right: w * 0.055,
-                top: h * 0.060,
-                child: _CloseButton(onClose: onClose),
+                right: w * .19 - 22,
+                top: title.center.dy - 22,
+                child: _ScrollButton(
+                  key: const Key('魔毯收起按钮'),
+                  label: '收起卷轴',
+                  icon: Icons.close_rounded,
+                  onTap: onClose,
+                ),
               ),
             ],
           );
@@ -181,9 +263,9 @@ class _TitleCartouche extends StatelessWidget {
             fontFamily: appFontFamily,
             fontFamilyFallback: brandFallback,
             color: kScrollGold,
-            fontSize: 20,
+            fontSize: 18,
             fontWeight: FontWeight.w700,
-            letterSpacing: 2.6,
+            letterSpacing: 2,
             shadows: [
               const Shadow(
                 color: Color(0xF20A0906),
@@ -200,24 +282,40 @@ class _TitleCartouche extends StatelessWidget {
   }
 }
 
-class _CloseButton extends StatelessWidget {
-  const _CloseButton({required this.onClose});
+class _ScrollButton extends StatelessWidget {
+  const _ScrollButton({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
 
-  final VoidCallback onClose;
+  final VoidCallback onTap;
+  final String label;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      key: const Key('魔毯收起按钮'),
-      behavior: HitTestBehavior.opaque,
-      onTap: onClose,
-      child: const Padding(
-        padding: EdgeInsets.all(6),
-        child: Icon(
-          Icons.close_rounded,
-          color: kScrollGold,
-          size: 18,
-          shadows: [Shadow(color: Color(0xE60A0906), blurRadius: 3)],
+    return Semantics(
+      label: label,
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: SizedBox.square(
+          dimension: 44,
+          child: Center(
+            child: Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: const Color(0xE3232929),
+                shape: BoxShape.circle,
+                border: Border.all(color: kScrollGold, width: .8),
+              ),
+              child: Icon(icon, color: kScrollGold, size: 18),
+            ),
+          ),
         ),
       ),
     );
@@ -242,7 +340,11 @@ class InkHandle extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: const Color(0x665f4228), width: .7),
       ),
-      child: const Icon(Icons.drag_handle_rounded, size: 13, color: Color(0xc0604027)),
+      child: const Icon(
+        Icons.drag_handle_rounded,
+        size: 13,
+        color: Color(0xc0604027),
+      ),
     ),
   );
 }

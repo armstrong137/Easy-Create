@@ -5,26 +5,23 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/content_font.dart';
+import '../../core/carpet_constants.dart';
 import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
 import '../outline/magic_carpet.dart' show magicCarpetKey;
 import '../shared/soft_toast.dart';
+import '../shared/paper_horizon.dart';
 import 'card_deck_sheet.dart';
 import 'card_editor_page.dart';
 import 'inspiration_card.dart';
 
-/// 某小节的卡堆流（按 card_order 升序，最后一张=最新拖入）
+/// 某小节的卡堆流（按 card_order 升序，最新拖入置顶）
 final sectionCardsProvider = StreamProvider.family<List<Inspiration>, int>(
   (ref, sectionId) =>
       ref.watch(inspirationRepositoryProvider).watchSectionCards(sectionId),
 );
 
-/// 小节页｜苹果钱包叠层卡堆（2026-07-04 用户定稿 iOS 照片级改版）
-///
-/// - 羊皮纸暖调、iOS 极简头部（返回 + 可编辑标题，替代 Material AppBar）
-/// - 主区 = 钱包式卡堆：最新一张卡在最前、完整可读；其余卡只在其上方
-///   露出一条卡边（不露正文），像一叠护照卡
-/// - 点最新卡 → 全文编辑器；点卡堆/卡片包 → 展开全部（可重排、开任意卡）
+/// 主区展示首卡，卡片包保留全部灵感的排序和编辑入口。
 class SectionPage extends ConsumerStatefulWidget {
   const SectionPage({
     super.key,
@@ -59,7 +56,8 @@ class _SectionPageState extends DraftEditorState<SectionPage> {
   Future<void> writeDraft(String text) async {
     setState(() => _writingTitle = true);
     try {
-      await ref.read(novelRepositoryProvider)
+      await ref
+          .read(novelRepositoryProvider)
           .renameSection(widget.sectionId, text, expectedTitle: savedText);
     } finally {
       if (mounted) setState(() => _writingTitle = false);
@@ -73,18 +71,15 @@ class _SectionPageState extends DraftEditorState<SectionPage> {
     Navigator.of(context).pop();
   }
 
-  /// iOS 极简头部：返回箭头 + 居中可编辑标题
+  /// 标题左侧可返回，右上为卷轴保留触控区域。
   Widget _header(BuildContext context) => SizedBox(
     height: 52,
     child: Row(
       children: [
-        GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onTap: () => Navigator.of(context).maybePop(),
-          child: const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 14),
-            child: Icon(CupertinoIcons.back, color: kInk, size: 26),
-          ),
+        IconButton(
+          tooltip: '返回',
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(CupertinoIcons.back, color: kPine, size: 22),
         ),
         Expanded(
           child: TextField(
@@ -93,7 +88,7 @@ class _SectionPageState extends DraftEditorState<SectionPage> {
             controller: controller,
             focusNode: editorFocus,
             onChanged: scheduleSave,
-            textAlign: TextAlign.center,
+            cursorColor: kPine,
             style: const TextStyle(
               fontFamily: appFontFamily,
               fontFamilyFallback: brandFallback,
@@ -111,8 +106,7 @@ class _SectionPageState extends DraftEditorState<SectionPage> {
             },
           ),
         ),
-        // 右侧留白避让右上角全局魔毯球（92 球宽 + 12 边距），标题不钻到球下
-        const SizedBox(width: 104),
+        const SizedBox(width: kCollapsedScrollWidth + 16),
       ],
     ),
   );
@@ -152,6 +146,13 @@ class _SectionPageState extends DraftEditorState<SectionPage> {
           onAcceptWithDetails: (d) => _acceptFromCarpet(d.data),
           builder: (context, candidates, _) => Stack(
             children: [
+              if (MediaQuery.viewInsetsOf(context).bottom == 0)
+                const Positioned(
+                  bottom: 0,
+                  left: 0,
+                  right: 0,
+                  child: PaperHorizon(),
+                ),
               _body(context),
               // 拖拽悬停时：金色提示层，明示"松手放入本节"
               if (candidates.isNotEmpty)
@@ -161,6 +162,10 @@ class _SectionPageState extends DraftEditorState<SectionPage> {
         ),
       ),
     );
+  }
+
+  void _startDraft() {
+    Navigator.of(context).push(newSectionDraftRoute(context, widget.sectionId));
   }
 
   Widget _body(BuildContext context) {
@@ -186,45 +191,71 @@ class _SectionPageState extends DraftEditorState<SectionPage> {
               final cards =
                   ref.watch(sectionCardsProvider(widget.sectionId)).value ??
                   const [];
-              if (cards.isEmpty) return const _EmptyDeck();
+              if (cards.isEmpty) return _EmptyDeck(onWrite: _startDraft);
 
               // 主区只显示卡包第一张（当前展示卡）；其余卡藏在卡片包里，
               // 不在主区露卡边（用户定稿：主区只要一个框）
               final current = cards.first;
-              final deck = Stack(
+              final deck = Column(
                 children: [
-                  Center(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(28, 20, 28, 120),
-                      child: LongPressDraggable<Inspiration>(
-                        data: current,
-                        dragAnchorStrategy: pointerDragAnchorStrategy,
-                        onDragStarted: () => _returnToCarpet(current),
-                        feedback: InspirationDragFeedback(
-                          content: current.content,
-                        ),
-                        childWhenDragging: Opacity(
-                          opacity: 0.28,
-                          child: InspirationCard(content: current.content),
-                        ),
-                        child: InspirationCard(
-                          key: Key('主区卡_${current.id}'),
-                          content: current.content,
-                          onTap: () => Navigator.of(context).push(
-                            cardEditorRoute(context, current),
-                          ),
+                  Expanded(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(24, 22, 24, 34),
+                        child: Column(
+                          children: [
+                            LongPressDraggable<Inspiration>(
+                              data: current,
+                              dragAnchorStrategy: pointerDragAnchorStrategy,
+                              onDragStarted: () => _returnToCarpet(current),
+                              feedback: InspirationDragFeedback(
+                                content: current.content,
+                              ),
+                              childWhenDragging: Opacity(
+                                opacity: 0.28,
+                                child: InspirationCard(
+                                  content: current.content,
+                                ),
+                              ),
+                              child: InspirationCard(
+                                key: Key('主区卡_${current.id}'),
+                                content: current.content,
+                                onTap: () => Navigator.of(
+                                  context,
+                                ).push(cardEditorRoute(context, current)),
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: () => Navigator.of(
+                                context,
+                              ).push(cardEditorRoute(context, current)),
+                              icon: const Icon(CupertinoIcons.pencil, size: 16),
+                              label: const Text('继续写作'),
+                              style: TextButton.styleFrom(
+                                foregroundColor: kPine,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                  // 底部：卡片包入口（展开全部 + 重排）
-                  Align(
-                    alignment: const Alignment(0, 0.94),
-                    child: _DeckButton(
-                      count: cards.length,
-                      onTap: () => showCardDeckSheet(context, widget.sectionId),
+                  if (MediaQuery.viewInsetsOf(context).bottom == 0)
+                    SafeArea(
+                      top: false,
+                      minimum: const EdgeInsets.only(bottom: 24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _WriteButton(label: '新写一页', onTap: _startDraft),
+                          _DeckButton(
+                            count: cards.length,
+                            onTap: () =>
+                                showCardDeckSheet(context, widget.sectionId),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
                 ],
               );
               final snapshot = _deckSnapshot;
@@ -301,32 +332,82 @@ class _DropHint extends StatelessWidget {
   }
 }
 
-/// 空节邀请文案（羊皮纸风）
 class _EmptyDeck extends StatelessWidget {
-  const _EmptyDeck();
+  const _EmptyDeck({required this.onWrite});
+
+  final VoidCallback onWrite;
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Padding(
-        padding: EdgeInsets.all(32),
-        child: Text(
-          '还没有灵感卡\n去灵感卷轴上拖一条过来，或随手速记',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontFamily: appFontFamily,
-            fontFamilyFallback: brandFallback,
-            color: Color(0x803A2A18),
-            fontSize: 14,
-            height: 1.9,
-          ),
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(28, 24, 28, 80),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SizedBox(width: 40, child: Divider(color: kCardEdge)),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: Icon(CupertinoIcons.book, size: 32, color: kPine),
+                ),
+                SizedBox(width: 40, child: Divider(color: kCardEdge)),
+              ],
+            ),
+            const SizedBox(height: 20),
+            const Text(
+              '还没有灵感卡',
+              style: TextStyle(
+                color: kInk,
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              '可以直接落笔，也可以从卷轴拖入灵感',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.7,
+                color: Color(0xFF766756),
+              ),
+            ),
+            const SizedBox(height: 26),
+            _WriteButton(label: '开始写作', onTap: onWrite),
+          ],
         ),
       ),
     );
   }
 }
 
-/// 卡片包入口按钮：羊皮纸胶囊 + 叠卡图标 + 张数
+class _WriteButton extends StatelessWidget {
+  const _WriteButton({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => FilledButton.icon(
+    style: FilledButton.styleFrom(
+      backgroundColor: kPine,
+      foregroundColor: kCardCream,
+      minimumSize: const Size(144, 46),
+      textStyle: const TextStyle(
+        fontSize: 16,
+        fontFamily: appFontFamily,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+    onPressed: onTap,
+    icon: const Icon(CupertinoIcons.square_pencil, size: 18),
+    label: Text(label),
+  );
+}
+
 class _DeckButton extends StatelessWidget {
   const _DeckButton({required this.count, required this.onTap});
 
@@ -335,39 +416,17 @@ class _DeckButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return TextButton.icon(
       key: const Key('卡片包按钮'),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-        decoration: BoxDecoration(
-          color: kCardCream,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: kCardEdge),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x1F000000),
-              blurRadius: 12,
-              offset: Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(CupertinoIcons.rectangle_stack, size: 18, color: kInk),
-            const SizedBox(width: 8),
-            Text(
-              '卡片包 $count',
-              style: const TextStyle(
-                fontFamily: appFontFamily,
-                fontFamilyFallback: brandFallback,
-                fontSize: 14,
-                color: kInk,
-              ),
-            ),
-          ],
-        ),
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+        foregroundColor: kPine,
+        minimumSize: const Size(120, 48),
+      ),
+      icon: const Icon(CupertinoIcons.rectangle_stack, size: 17),
+      label: Text(
+        '卡片包 $count',
+        style: const TextStyle(fontFamily: appFontFamily, fontSize: 14),
       ),
     );
   }

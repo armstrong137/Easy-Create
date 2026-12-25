@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,17 +9,24 @@ import '../../core/content_font.dart';
 import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
 import '../../core/carpet_constants.dart';
-import 'inspiration_card.dart' show kSectionParchment, kInk;
+import 'inspiration_card.dart' show kSectionParchment, kInk, kPine, kCardEdge;
+
+/// 全局工具只在用户主动进入专注模式时隐去。
+final writerFocusMode = ValueNotifier<bool>(false);
 
 /// 主区与卡包共享纸页展开转场，减少动画时直接进入正文。
-Route<void> cardEditorRoute(BuildContext context, Inspiration inspiration) {
+Route<void> cardEditorRoute(BuildContext context, Inspiration inspiration) =>
+    _editorRoute(context, CardEditorPage(inspiration: inspiration));
+
+Route<void> newSectionDraftRoute(BuildContext context, int sectionId) =>
+    _editorRoute(context, CardEditorPage.inSection(sectionId: sectionId));
+
+Route<void> _editorRoute(BuildContext context, CardEditorPage page) {
   final reduceMotion = MediaQuery.disableAnimationsOf(context);
   return PageRouteBuilder<void>(
     transitionDuration: Duration(milliseconds: reduceMotion ? 0 : 280),
     reverseTransitionDuration: Duration(milliseconds: reduceMotion ? 0 : 220),
-    pageBuilder: (_, _, _) => RepaintBoundary(
-      child: CardEditorPage(inspiration: inspiration),
-    ),
+    pageBuilder: (_, _, _) => RepaintBoundary(child: page),
     transitionsBuilder: (_, animation, _, child) {
       final t = Curves.fastOutSlowIn.transform(animation.value);
       final remaining = 1 - t;
@@ -37,16 +45,16 @@ Route<void> cardEditorRoute(BuildContext context, Inspiration inspiration) {
   );
 }
 
-/// 全文编辑器：点开单卡查看/编辑全文，无字数上限（可写完整小说）
-///
-/// 长文本策略：单 TextField maxLines:null + expands 即可支撑数万字
-/// （Flutter 文本编辑惰性绘制，仅渲染可视行）。
-/// 保存：停笔、失焦、切后台及返回时自动保存（写作类 App 惯例，不设显式保存按钮）。
-/// 视觉（2026-07-04）：羊皮纸暖调 + iOS 极简头部（替代 Material AppBar）。
+/// 已有灵感和新建小节手稿共用编辑器与自动保存逻辑。
 class CardEditorPage extends ConsumerStatefulWidget {
-  const CardEditorPage({super.key, required this.inspiration});
+  const CardEditorPage({super.key, required Inspiration this.inspiration})
+    : sectionId = null;
 
-  final Inspiration inspiration;
+  const CardEditorPage.inSection({super.key, required int this.sectionId})
+    : inspiration = null;
+
+  final Inspiration? inspiration;
+  final int? sectionId;
 
   @override
   ConsumerState<CardEditorPage> createState() => _CardEditorPageState();
@@ -174,13 +182,70 @@ abstract class DraftEditorState<T extends ConsumerStatefulWidget>
 }
 
 class _CardEditorPageState extends DraftEditorState<CardEditorPage> {
-  @override
-  String get initialText => widget.inspiration.content;
+  late Inspiration? _card = widget.inspiration;
+  late final _status = ValueNotifier<String>(_card == null ? '尚未落笔' : '已保存');
+  late final _count = ValueNotifier<int>(_countText(initialText));
+  static final _spaces = RegExp(r'\s+');
+  int _countText(String text) => text.replaceAll(_spaces, '').characters.length;
+  Timer? _countTimer;
+  bool _focused = false;
 
   @override
-  Future<void> writeDraft(String text) => ref
-      .read(inspirationRepositoryProvider)
-      .updateContent(widget.inspiration.id, text, expectedContent: _saved);
+  String get initialText => widget.inspiration?.content ?? '';
+
+  @override
+  void scheduleSave(String text) {
+    super.scheduleSave(text);
+    _countTimer?.cancel();
+    // 输入法连续组字时只统计最后一次结果，移动光标不重复遍历全文。
+    _countTimer = Timer(const Duration(milliseconds: 140), () {
+      _count.value = _countText(draft);
+    });
+    _status.value = text.trim().isEmpty
+        ? (_card == null ? '尚未落笔' : '空白不覆盖原稿')
+        : text == savedText && _writing == null
+        ? '已保存'
+        : '编辑中';
+  }
+
+  @override
+  Future<void> writeDraft(String text) async {
+    _status.value = '保存中';
+    final notes = ref.read(inspirationRepositoryProvider);
+    final card = _card;
+    if (card == null) {
+      // 首次非空才建卡。若该小节刚被删除，事务回滚，不遗留半张灵感。
+      final sectionId = widget.sectionId!;
+      _card = await ref.read(appDatabaseProvider).transaction(() async {
+        final created = await notes.addInspiration(text);
+        await notes.assignToSection(created.id, sectionId);
+        return created.copyWith(sectionId: Value(sectionId));
+      });
+      if (mounted) setState(() {});
+    } else {
+      await notes.updateContent(card.id, text, expectedContent: savedText);
+    }
+    if (mounted) {
+      _status.value = draft == text
+          ? '已保存'
+          : draft.trim().isEmpty
+          ? '空白不覆盖原稿'
+          : '编辑中';
+    }
+  }
+
+  @override
+  void dispose() {
+    _countTimer?.cancel();
+    _status.dispose();
+    _count.dispose();
+    if (_focused) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => writerFocusMode.value = false,
+      );
+    }
+    super.dispose();
+  }
 
   // 原卡被删除、被其他窗口改写或持续写入失败时，允许保留独立副本。
   Future<void> _saveCopy() async {
@@ -208,7 +273,8 @@ class _CardEditorPageState extends DraftEditorState<CardEditorPage> {
   }
 
   Future<void> _removeFromSection() async {
-    final source = widget.inspiration.chapterId == null ? '这一节' : '这一章';
+    final card = _card!;
+    final source = card.chapterId == null ? '这一节' : '这一章';
     final confirmed = await showCupertinoDialog<bool>(
       context: context,
       builder: (context) => CupertinoAlertDialog(
@@ -239,7 +305,7 @@ class _CardEditorPageState extends DraftEditorState<CardEditorPage> {
     await leave(
       afterSave: () => ref
           .read(inspirationRepositoryProvider)
-          .removeFromSection(widget.inspiration.id, from: widget.inspiration),
+          .removeFromSection(card.id, from: card),
     );
   }
 
@@ -252,107 +318,253 @@ class _CardEditorPageState extends DraftEditorState<CardEditorPage> {
         color: color,
       );
 
+  Future<void> _chooseLayout() async {
+    final current = ref.read(_layoutProvider);
+    final choice = await showModalBottomSheet<_Layout>(
+      context: context,
+      backgroundColor: kSectionParchment,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '正文排版',
+                style: _s(weight: FontWeight.w600, color: kInk),
+              ),
+              for (final layout in _Layout.values)
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 28),
+                  title: Text(
+                    layout.name,
+                    style: _s(size: layout.size, color: kPine),
+                  ),
+                  trailing: current == layout
+                      ? const Icon(CupertinoIcons.check_mark, color: kPine)
+                      : null,
+                  onTap: () => Navigator.pop(context, layout),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (mounted && choice != null) {
+      ref.read(_layoutProvider.notifier).choose(choice);
+    }
+  }
+
+  Widget _header() => SizedBox(
+    height: MediaQuery.textScalerOf(context).scale(44).clamp(54, 84),
+    child: Row(
+      children: [
+        IconButton(
+          key: const Key('编辑器返回'),
+          tooltip: '返回',
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(CupertinoIcons.back, color: kPine, size: 22),
+        ),
+        Expanded(
+          child: _focused
+              ? const SizedBox.shrink()
+              : FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.sectionId != null || _card?.sectionId != null
+                            ? '小节手稿'
+                            : '灵感全文',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _s(weight: FontWeight.w600, color: kInk),
+                      ),
+                      if (!_failed)
+                        ValueListenableBuilder<String>(
+                          valueListenable: _status,
+                          builder: (_, value, _) => Text(
+                            value,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: _s(size: 12, color: kPine),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+        ),
+        if (!_focused && (_card?.chapterId != null || _card?.sectionId != null))
+          IconButton(
+            key: const Key('放回魔毯按钮'),
+            tooltip: '放回卷轴',
+            onPressed: _leaving ? null : _removeFromSection,
+            icon: const Icon(
+              CupertinoIcons.tray_arrow_up,
+              color: kPine,
+              size: 20,
+            ),
+          ),
+        if (!_focused) const SizedBox(width: kCollapsedScrollWidth + 16),
+        if (_focused) _focusButton(),
+      ],
+    ),
+  );
+
+  Widget _focusButton() => IconButton(
+    tooltip: _focused ? '退出专注' : '专注写作',
+    onPressed: () {
+      setState(() => _focused = !_focused);
+      writerFocusMode.value = _focused;
+    },
+    icon: Icon(
+      _focused ? CupertinoIcons.fullscreen_exit : CupertinoIcons.fullscreen,
+      color: kPine,
+      size: 21,
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    final layout = ref.watch(_layoutProvider);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
     return guardDraft(
       Scaffold(
         backgroundColor: kSectionParchment,
-        body: Column(
-          children: [
-            // iOS 极简头部：返回 + 标题 + 放回魔毯
-            SafeArea(
-              bottom: false,
-              child: SizedBox(
-                height: 52,
-                child: Row(
+        body: SafeArea(
+          child: Column(
+            children: [
+              _header(),
+              if (_failed)
+                Wrap(
+                  alignment: WrapAlignment.center,
                   children: [
-                    GestureDetector(
-                      key: const Key('编辑器返回'),
-                      behavior: HitTestBehavior.translucent,
-                      onTap: () => Navigator.of(context).maybePop(),
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 14),
-                        child: Icon(CupertinoIcons.back, color: kInk, size: 26),
-                      ),
+                    saveWarning,
+                    TextButton(
+                      onPressed: _leaving ? null : _saveCopy,
+                      child: const Text('另存到卷轴并返回'),
                     ),
-                    Expanded(
-                      child: Text(
-                        '灵感全文',
-                        textAlign: TextAlign.center,
-                        style: _s(
-                          size: 17,
-                          weight: FontWeight.w600,
-                          color: kInk,
-                        ),
-                      ),
-                    ),
-                    if (widget.inspiration.sectionId != null ||
-                        widget.inspiration.chapterId != null)
-                      GestureDetector(
-                        key: const Key('放回魔毯按钮'),
-                        behavior: HitTestBehavior.translucent,
-                        onTap: _leaving ? null : _removeFromSection,
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 14),
-                          child: Icon(
-                            CupertinoIcons.tray_arrow_up,
-                            color: kInk,
-                            size: 24,
-                          ),
-                        ),
-                      ),
-                    // 为全局折叠卷轴留位，避免盖住放回操作。
-                    const SizedBox(width: kCollapsedScrollWidth + 16),
                   ],
                 ),
-              ),
-            ),
-            if (_failed)
-              Wrap(
-                alignment: WrapAlignment.center,
-                children: [
-                  saveWarning,
-                  TextButton(
-                    onPressed: _leaving ? null : _saveCopy,
-                    child: const Text('另存到卷轴并返回'),
-                  ),
-                ],
-              ),
-            Expanded(
-              child: TextField(
-                key: const Key('全文编辑框'),
-                autofillHints: null,
-                readOnly: _removing,
-                controller: controller,
-                onChanged: scheduleSave,
-                focusNode: editorFocus,
-                maxLines: null, // 无上限
-                expands: true,
-                keyboardType: TextInputType.multiline,
-                textAlignVertical: TextAlignVertical.top,
-                cursorColor: kInk,
-                style: const TextStyle(
-                  fontFamily: appFontFamily,
-                  fontFamilyFallback: brandFallback,
-                  fontSize: 16,
-                  height: 1.9,
-                  color: kInk,
+              if (!_focused)
+                const Divider(
+                  indent: 24,
+                  endIndent: 24,
+                  color: kCardEdge,
+                  height: 1,
                 ),
-                decoration: const InputDecoration(
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.fromLTRB(22, 8, 22, 22),
-                  hintText: '在这里尽情写，没有字数上限…',
-                  hintStyle: TextStyle(
-                    fontFamily: appFontFamily,
-                    fontFamilyFallback: brandFallback,
-                    color: Color(0x663A2A18),
+              Expanded(
+                key: const Key('正文书页'),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 720),
+                    child: TextField(
+                      key: const Key('全文编辑框'),
+                      autofillHints: null,
+                      autofocus: widget.sectionId != null,
+                      readOnly: _removing,
+                      controller: controller,
+                      onChanged: scheduleSave,
+                      focusNode: editorFocus,
+                      maxLines: null,
+                      expands: true,
+                      keyboardType: TextInputType.multiline,
+                      textAlignVertical: TextAlignVertical.top,
+                      cursorColor: kPine,
+                      style: _s(
+                        size: layout.size,
+                        color: kInk,
+                      ).copyWith(height: layout.height, letterSpacing: 0.5),
+                      decoration: const InputDecoration(
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.fromLTRB(24, 18, 24, 22),
+                        hintText: '写下第一句…',
+                        hintStyle: TextStyle(
+                          fontFamily: appFontFamily,
+                          fontFamilyFallback: brandFallback,
+                          color: Color(0x803A2A18),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+              if (!_focused && !_failed)
+                TextFieldTapRegion(
+                  child: Padding(
+                    // 两边都给可切换左右手的速记笔留出空间。
+                    padding: EdgeInsets.symmetric(
+                      horizontal: keyboard ? 16 : 80,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          child: ValueListenableBuilder<int>(
+                            valueListenable: _count,
+                            builder: (_, count, _) => FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                '$count 字',
+                                style: _s(size: 14, color: kPine),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        IconButton(
+                          tooltip: '正文排版',
+                          onPressed: _chooseLayout,
+                          icon: const Icon(
+                            CupertinoIcons.textformat_size,
+                            color: kPine,
+                            size: 21,
+                          ),
+                        ),
+                        _focusButton(),
+                        if (keyboard)
+                          IconButton(
+                            tooltip: '收起键盘',
+                            onPressed: editorFocus.unfocus,
+                            icon: const Icon(
+                              CupertinoIcons.keyboard_chevron_compact_down,
+                              color: kPine,
+                              size: 22,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+enum _Layout {
+  small('紧凑', 16, 1.65),
+  regular('标准', 18, 1.85),
+  large('舒展', 21, 2);
+
+  const _Layout(this.name, this.size, this.height);
+  final String name;
+  final double size;
+  final double height;
+}
+
+// 同一次创作中切换卡片，沿用刚选择的排版。
+final _layoutProvider = NotifierProvider<_LayoutChoice, _Layout>(
+  _LayoutChoice.new,
+);
+
+class _LayoutChoice extends Notifier<_Layout> {
+  @override
+  _Layout build() => _Layout.regular;
+  void choose(_Layout layout) => state = layout;
 }

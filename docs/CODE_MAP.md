@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-20 11:04:44　对应提交：b2860ff1 之后的工作区状态
+> 生成时间：2026-12-25 20:26:53　对应提交：a3a24c19 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,32 +12,32 @@ CodeGraph Status
 Project: D:\EC-migration\ios-release
 
 Index Statistics:
-  Files:     123
-  Nodes:     3,433
-  Edges:     13,734
-  DB Size:   12.21 MB
+  Files:     180
+  Nodes:     4,682
+  Edges:     19,048
+  DB Size:   20.98 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  method          1,427
-  import          628
-  function        545
-  class           387
-  constant        180
-  file            120
-  variable        87
-  enum_member     28
-  type_alias      24
-  enum            7
+  method          1,487
+  function        1,320
+  import          932
+  class           414
+  constant        197
+  file            177
+  variable        91
+  enum_member     31
+  type_alias      25
+  enum            8
 
 Files by Language:
-  dart            101
-  python          14
+  dart            153
+  python          15
+  javascript      5
   swift           3
   yaml            3
   c               1
-  javascript      1
 
 [OK] Index is up to date
 
@@ -47,7 +47,7 @@ Files by Language:
 
 ```
 
-Project Structure (123 files):
+Project Structure (180 files):
 
 |-- .github
 |   `-- workflows
@@ -67,7 +67,7 @@ Project Structure (123 files):
 |   |   |-- app_keys.dart (dart, 4 symbols)
 |   |   |-- carpet_constants.dart (dart, 10 symbols)
 |   |   |-- chinese_numbers.dart (dart, 5 symbols)
-|   |   |-- content_font.dart (dart, 9 symbols)
+|   |   |-- content_font.dart (dart, 10 symbols)
 |   |   |-- creative_energy.dart (dart, 15 symbols)
 |   |   |-- planet_constants.dart (dart, 4 symbols)
 |   |   |-- spin_inertia.dart (dart, 9 symbols)
@@ -91,10 +91,12 @@ Project Structure (123 files):
 |   |   |   |   |-- planet_scene_web.dart (dart, 19 symbols)
 |   |   |   |   |-- planet_scene.dart (dart, 6 symbols)
 |   |   |   |   `-- scene_server.dart (dart, 11 symbols)
-|   |   |   |-- home_page.dart (dart, 99 symbols)
+|   |   |   |-- book_shelf.dart (dart, 10 symbols)
+|   |   |   |-- home_page.dart (dart, 100 symbols)
 |   |   |   |-- orbiting_inspirations.dart (dart, 21 symbols)
 |   |   |   |-- planet_view.dart (dart, 19 symbols)
 |   |   |   |-- saturn_rings_painter.dart (dart, 12 symbols)
+|   |   |   |-- star_chart.dart (dart, 6 symbols)
 |   |   |   |-- starfield_motion.dart (dart, 7 symbols)
 |   |   |   `-- starfield.dart (dart, 31 symbols)
 |   |   |-- outline
@@ -135,26 +137,28 @@ Project Structure (123 files):
 |   |   |   |   |-- tree_scene.dart (dart, 2 symbols)
 |   |   |   |   `-- tree_standin.dart (dart, 7 symbols)
 |   |   |   |-- label_layout.dart (dart, 2 symbols)
-|   |   |   |-- magic_carpet.dart (dart, 74 symbols)
+|   |   |   |-- magic_carpet.dart (dart, 78 symbols)
+|   |   |   |-- manuscript.dart (dart, 38 symbols)
 |   |   |   |-- outline_controller.dart (dart, 34 symbols)
 |   |   |   |-- outline_page.dart (dart, 109 symbols)
-|   |   |   `-- scroll_carpet.dart (dart, 34 symbols)
+|   |   |   `-- scroll_carpet.dart (dart, 43 symbols)
 |   |   |-- section
 |   |   |   |-- card_deck_sheet.dart (dart, 20 symbols)
-|   |   |   |-- card_editor_page.dart (dart, 36 symbols)
-|   |   |   |-- inspiration_card.dart (dart, 11 symbols)
-|   |   |   `-- section_page.dart (dart, 34 symbols)
+|   |   |   |-- card_editor_page.dart (dart, 55 symbols)
+|   |   |   |-- inspiration_card.dart (dart, 12 symbols)
+|   |   |   `-- section_page.dart (dart, 39 symbols)
 |   |   |-- settings
-|   |   |   `-- settings_page.dart (dart, 15 symbols)
+|   |   |   `-- settings_page.dart (dart, 16 symbols)
 |   |   `-- shared
 |   |       |-- quick_capture
 |   |       |   |-- capture_button_prefs.dart (dart, 9 symbols)
 |   |       |   |-- capture_save.dart (dart, 8 symbols)
-|   |       |   |-- capture_sheet_style.dart (dart, 13 symbols)
-|   |       |   |-- quick_capture_layer.dart (dart, 27 symbols)
+|   |       |   |-- capture_sheet_style.dart (dart, 14 symbols)
+|   |       |   |-- quick_capture_layer.dart (dart, 29 symbols)
 |   |       |   |-- speech_service.dart (dart, 9 symbols)
 |   |       |   |-- text_capture_sheet.dart (dart, 11 symbols)
 |   |       |   `-- voice_capture_sheet.dart (dart, 18 symbols)
+|   |       |-- paper_horizon.dart (dart, 8 symbols)
 |   |       |-- soft_toast.dart (dart, 12 symbols)
 |   |       `-- title_save_dialog.dart (dart, 9 symbols)
 |   `-- main.dart (dart, 21 symbols)
@@ -180,16 +184,68 @@ Project Structure (123 files):
 |   `-- verify_illustrated_tree_growth.dart (dart, 5 symbols)
 |-- test
 |   |-- core
-|   |   `-- content_font_test.dart (dart, 5 symbols)
-|   `-- presentation
-|       |-- fidelity_delivery_test.dart (dart, 34 symbols)
-|       |-- home_loading_regression_test.dart (dart, 10 symbols)
-|       |-- home_page_test.dart (dart, 21 symbols)
-|       |-- illustrated_art_asset_test.dart (dart, 25 symbols)
-|       |-- illustrated_art_static_scene_test.dart (dart, 14 symbols)
-|       |-- magic_carpet_test.dart (dart, 20 symbols)
-|       |-- orbiting_inspirations_test.dart (dart, 11 symbols)
-|       `-- outline_page_test.dart (dart, 42 symbols)
+|   |   |-- chinese_numbers_test.dart (dart, 4 symbols)
+|   |   |-- content_font_test.dart (dart, 5 symbols)
+|   |   |-- creative_energy_test.dart (dart, 4 symbols)
+|   |   |-- spin_inertia_test.dart (dart, 7 symbols)
+|   |   `-- startup_focus_binding_test.dart (dart, 9 symbols)
+|   |-- data
+|   |   |-- app_database_config_test.dart (dart, 4 symbols)
+|   |   |-- repositories_test.dart (dart, 9 symbols)
+|   |   `-- repository_reopen_test.dart (dart, 8 symbols)
+|   |-- presentation
+|   |   |-- editor_save_test.dart (dart, 20 symbols)
+|   |   |-- fidelity_delivery_test.dart (dart, 34 symbols)
+|   |   |-- fidelity_frame_birth_test.dart (dart, 9 symbols)
+|   |   |-- fidelity_loading_test.dart (dart, 4 symbols)
+|   |   |-- home_loading_regression_test.dart (dart, 10 symbols)
+|   |   |-- home_page_test.dart (dart, 21 symbols)
+|   |   |-- illustrated_art_asset_test.dart (dart, 25 symbols)
+|   |   |-- illustrated_art_fidelity_test.dart (dart, 19 symbols)
+|   |   |-- illustrated_art_layer_rest_test.dart (dart, 13 symbols)
+|   |   |-- illustrated_art_plaque_aperture_test.dart (dart, 10 symbols)
+|   |   |-- illustrated_art_static_scene_test.dart (dart, 14 symbols)
+|   |   |-- illustrated_branch_hit_region_test.dart (dart, 5 symbols)
+|   |   |-- illustrated_tree_camera_layout_test.dart (dart, 5 symbols)
+|   |   |-- illustrated_tree_trunk_test.dart (dart, 12 symbols)
+|   |   |-- illustrated_tree_viewport_test.dart (dart, 24 symbols)
+|   |   |-- magic_carpet_test.dart (dart, 20 symbols)
+|   |   |-- orbiting_inspirations_test.dart (dart, 11 symbols)
+|   |   |-- organic_branch_test.dart (dart, 8 symbols)
+|   |   |-- organic_leaf_crop_test.dart (dart, 10 symbols)
+|   |   |-- organic_tree_camera_layout_test.dart (dart, 7 symbols)
+|   |   |-- organic_tree_projection_test.dart (dart, 6 symbols)
+|   |   |-- organic_tree_study_test.dart (dart, 14 symbols)
+|   |   |-- organic_tree_test.dart (dart, 27 symbols)
+|   |   |-- outline_controller_test.dart (dart, 10 symbols)
+|   |   |-- outline_page_test.dart (dart, 42 symbols)
+|   |   |-- planet_scene_touch_config_test.dart (dart, 8 symbols)
+|   |   |-- planet_scene_visibility.test.mjs (javascript, 7 symbols)
+|   |   |-- quick_capture_test.dart (dart, 24 symbols)
+|   |   |-- realtime_tree_single_path_test.dart (dart, 4 symbols)
+|   |   |-- sapling_plaque_test.dart (dart, 5 symbols)
+|   |   |-- section_page_test.dart (dart, 24 symbols)
+|   |   |-- starfield_motion_test.dart (dart, 6 symbols)
+|   |   |-- starfield_test.dart (dart, 7 symbols)
+|   |   |-- title_save_dialog_test.dart (dart, 6 symbols)
+|   |   |-- tree_scene_asset_test.dart (dart, 8 symbols)
+|   |   |-- tree_scene_browser_test.dart (dart, 5 symbols)
+|   |   |-- tree_scene_controller_test.dart (dart, 6 symbols)
+|   |   |-- tree_scene_gestures_test.dart (dart, 4 symbols)
+|   |   |-- tree_scene_protocol_test.dart (dart, 5 symbols)
+|   |   |-- tree_scene_snapshot_test.dart (dart, 8 symbols)
+|   |   |-- tree_scene_web_fallback_test.dart (dart, 4 symbols)
+|   |   |-- tree_standin_test.dart (dart, 7 symbols)
+|   |   `-- voice_capture_test.dart (dart, 22 symbols)
+|   |-- tools
+|   |   `-- web_serve_test.dart (dart, 6 symbols)
+|   |-- fidelity_chapter_address_test.dart (dart, 7 symbols)
+|   |-- fidelity_chapter_art_test.dart (dart, 7 symbols)
+|   |-- ideas_v2_test.dart (dart, 23 symbols)
+|   |-- manuscript_v2_test.dart (dart, 15 symbols)
+|   |-- shelf_v2_test.dart (dart, 18 symbols)
+|   |-- test_validate_magic_tree_visuals.py (python, 20 symbols)
+|   `-- writer_v2_test.dart (dart, 14 symbols)
 |-- tools
 |   `-- iphone_probe
 |       `-- touch_native
@@ -197,13 +253,17 @@ Project Structure (123 files):
 |           |   |-- book.dart (dart, 21 symbols)
 |           |   |-- branches.dart (dart, 18 symbols)
 |           |   |-- library.dart (dart, 4 symbols)
-|           |   |-- main.dart (dart, 80 symbols)
+|           |   |-- main.dart (dart, 84 symbols)
 |           |   `-- sprouting.dart (dart, 16 symbols)
 |           `-- test
 |               |-- carpet_reuse_test.dart (dart, 22 symbols)
 |               |-- library_test.dart (dart, 39 symbols)
 |               |-- probe_test.dart (dart, 54 symbols)
 |               `-- window_test.dart (dart, 4 symbols)
+|-- web
+|   |-- canvaskit_path_compat.mjs (javascript, 2 symbols)
+|   |-- drift_worker.js (javascript, 666 symbols)
+|   `-- flutter_bootstrap.js (javascript, 1 symbols)
 |-- analysis_options.yaml (yaml, 0 symbols)
 `-- pubspec.yaml (yaml, 0 symbols)
 
