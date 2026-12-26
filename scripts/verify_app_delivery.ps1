@@ -37,7 +37,7 @@ try {
     if((Read-ZipSha $s "web/$name") -ne (Read-ZipSha $w $name)){throw "Web 图标不同 $name"}
   }
   $null=Read-ZipSha $s 'ios/Runner/Assets.xcassets/EasyCreate.appiconset/Icon-App-1024x1024@1x.png'
-  $null=Read-ZipSha $s 'assets/source/branding/easy-create-quill.png'
+  $null=Read-ZipSha $s 'assets/source/branding/easy-create-journal.png'
   "同源一致 $($files.Count) 项，含 37 份高清文件、两款字体、星球入口和三张卷轴。三种着色器、SQLite、Worker、CanvasKit 和 iOS 主工程已查。"
 } finally { $a.Dispose();$w.Dispose();$s.Dispose() }
 $cert=& "$bt/apksigner.bat" verify --verbose --print-certs $apk

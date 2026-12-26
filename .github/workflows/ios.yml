@@ -92,4 +92,4 @@ jobs:
           gh release create "ios-rc-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" EasyCreate-unsigned.ipa SHA256.txt \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "Easy Create 4.0 · iOS 候选版 $GITHUB_RUN_NUMBER · 未签名" \
-            --notes "启动图标改用暖白底与石墨羽笔，保留 4.0 的书库、写作和星卷。请先备份已有作品，沿用原签名账号和应用标识覆盖安装。此 IPA 需使用自己的 Apple 签名后安装，无法直接点开安装。"
+            --notes "启动图标采用朱红布面手记与象牙白钢笔，保留 4.0 的书库、写作和星卷。请先备份已有作品，沿用原签名账号和应用标识覆盖安装。此 IPA 需使用自己的 Apple 签名后安装，无法直接点开安装。"
