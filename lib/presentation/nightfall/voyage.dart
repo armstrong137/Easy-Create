@@ -207,7 +207,8 @@ class _VoyageState extends ConsumerState<_Voyage> {
     if (result == null || !mounted) return;
     final (value, scene) = result;
     if (coverOnly) {
-      setState(() => prefs.setInt('night.scene.${rename!.id}', scene));
+      await prefs.setInt('night.scene.${rename!.id}', scene);
+      if (mounted) setState(() {});
       return;
     }
     final repo = ref.read(novelRepositoryProvider);
