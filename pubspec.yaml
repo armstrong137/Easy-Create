@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 3.0.0+6
+version: 4.0.0+11
 
 environment:
   sdk: ^3.12.2
@@ -71,6 +71,7 @@ flutter:
 
   # 行星纹理（NASA 公有领域真实摄影，等距圆柱投影）
   assets:
+    - assets/fonts/FolioSans-OFL.txt
     - assets/fonts/EasyCreateChapter-OFL.txt
     - assets/fonts/CormorantGaramond-OFL.txt
     - assets/tree_scene/
@@ -107,6 +108,12 @@ flutter:
 
   # 中文用章牌宋体，英文保留原版 Cormorant Garamond 斜体。
   fonts:
+    - family: FolioSans
+      fonts:
+        - asset: assets/fonts/FolioSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/FolioSans-SemiBold.ttf
+          weight: 600
     - family: EasyCreateChapter
       fonts:
         - asset: assets/fonts/EasyCreateChapter-Semibold.ttf

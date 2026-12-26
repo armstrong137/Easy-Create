@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-25 21:35:19　对应提交：acf743c6 之后的工作区状态
+> 生成时间：2026-12-26 09:48:20　对应提交：3f9557e4 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,27 +12,27 @@ CodeGraph Status
 Project: D:\EC-migration\ios-release
 
 Index Statistics:
-  Files:     195
-  Nodes:     5,008
-  Edges:     20,192
+  Files:     197
+  Nodes:     5,051
+  Edges:     20,384
   DB Size:   20.98 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
 Nodes by Kind:
-  method          1,589
-  function        1,351
-  import          1,051
-  class           443
-  constant        225
-  file            192
+  method          1,608
+  function        1,355
+  import          1,084
+  class           447
+  constant        205
+  file            194
   variable        91
   enum_member     31
-  type_alias      27
+  type_alias      28
   enum            8
 
 Files by Language:
-  dart            168
+  dart            170
   python          15
   javascript      5
   swift           3
@@ -47,7 +47,7 @@ Files by Language:
 
 ```
 
-Project Structure (195 files):
+Project Structure (197 files):
 
 |-- .github
 |   `-- workflows
@@ -100,15 +100,17 @@ Project Structure (195 files):
 |   |   |   |-- starfield_motion.dart (dart, 7 symbols)
 |   |   |   `-- starfield.dart (dart, 31 symbols)
 |   |   |-- nightfall
-|   |   |   |-- bottles.dart (dart, 35 symbols)
-|   |   |   |-- chart.dart (dart, 24 symbols)
-|   |   |   |-- cinema.dart (dart, 28 symbols)
-|   |   |   |-- cut.dart (dart, 23 symbols)
-|   |   |   |-- deck.dart (dart, 20 symbols)
-|   |   |   |-- ink.dart (dart, 46 symbols)
+|   |   |   |-- bottles.dart (dart, 33 symbols)
+|   |   |   |-- chart.dart (dart, 20 symbols)
+|   |   |   |-- cinema.dart (dart, 29 symbols)
+|   |   |   |-- cut.dart (dart, 24 symbols)
+|   |   |   |-- deck.dart (dart, 30 symbols)
+|   |   |   |-- ink.dart (dart, 49 symbols)
+|   |   |   |-- jacket.dart (dart, 9 symbols)
+|   |   |   |-- palette.dart (dart, 14 symbols)
 |   |   |   |-- reel.dart (dart, 14 symbols)
 |   |   |   |-- return_to_night.dart (dart, 5 symbols)
-|   |   |   `-- voyage.dart (dart, 56 symbols)
+|   |   |   `-- voyage.dart (dart, 57 symbols)
 |   |   |-- outline
 |   |   |   |-- tree_scene
 |   |   |   |   |-- fidelity
@@ -148,7 +150,7 @@ Project Structure (195 files):
 |   |   |   |   `-- tree_standin.dart (dart, 7 symbols)
 |   |   |   |-- label_layout.dart (dart, 2 symbols)
 |   |   |   |-- magic_carpet.dart (dart, 78 symbols)
-|   |   |   |-- manuscript.dart (dart, 38 symbols)
+|   |   |   |-- manuscript.dart (dart, 41 symbols)
 |   |   |   |-- outline_controller.dart (dart, 34 symbols)
 |   |   |   |-- outline_page.dart (dart, 109 symbols)
 |   |   |   `-- scroll_carpet.dart (dart, 43 symbols)
@@ -249,18 +251,18 @@ Project Structure (195 files):
 |   |   `-- voice_capture_test.dart (dart, 22 symbols)
 |   |-- tools
 |   |   `-- web_serve_test.dart (dart, 6 symbols)
-|   |-- bottles_v3_test.dart (dart, 17 symbols)
-|   |-- chart_v3_test.dart (dart, 17 symbols)
+|   |-- bottles_v3_test.dart (dart, 18 symbols)
+|   |-- chart_v3_test.dart (dart, 18 symbols)
 |   |-- cinema_v3_test.dart (dart, 8 symbols)
-|   |-- cut_v3_test.dart (dart, 15 symbols)
+|   |-- cut_v3_test.dart (dart, 16 symbols)
 |   |-- fidelity_chapter_address_test.dart (dart, 7 symbols)
 |   |-- fidelity_chapter_art_test.dart (dart, 7 symbols)
 |   |-- ideas_v2_test.dart (dart, 23 symbols)
-|   |-- ink_v3_test.dart (dart, 15 symbols)
-|   |-- manuscript_v2_test.dart (dart, 17 symbols)
+|   |-- ink_v3_test.dart (dart, 16 symbols)
+|   |-- manuscript_v2_test.dart (dart, 22 symbols)
 |   |-- shelf_v2_test.dart (dart, 18 symbols)
 |   |-- test_validate_magic_tree_visuals.py (python, 20 symbols)
-|   |-- voyage_v3_test.dart (dart, 18 symbols)
+|   |-- voyage_v3_test.dart (dart, 19 symbols)
 |   `-- writer_v2_test.dart (dart, 14 symbols)
 |-- tools
 |   `-- iphone_probe

@@ -6,6 +6,7 @@ import 'package:novel_app/data/database/app_database.dart';
 import 'package:novel_app/data/providers.dart';
 import 'package:novel_app/data/repositories/inspiration_repository.dart';
 import 'package:novel_app/data/repositories/novel_repository.dart';
+import 'package:novel_app/presentation/nightfall/jacket.dart';
 import 'package:novel_app/presentation/nightfall/reel.dart';
 import 'package:novel_app/presentation/nightfall/voyage.dart';
 import 'package:novel_app/presentation/shared/quick_capture/capture_button_prefs.dart';
@@ -111,6 +112,41 @@ void main() {
       expect(find.text(content), findsOneWidget);
     }
     expect(await db.select(db.inspirations).get(), before);
+    await unmount(t);
+  });
+
+  testWidgets('深色窄屏滑动选书，修改封面不会改写章节', (t) async {
+    t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
+    final books = NovelRepository(db);
+    final a = (await books.createNovel(title: '潮汐'))!;
+    final b = (await books.createNovel(title: '松林'))!;
+    await books.createChapter(novelId: a.id);
+    await books.createChapter(novelId: b.id);
+    final before = await db.select(db.chapters).get();
+    await prefs.setInt('night.book', a.id);
+    await open(t);
+    expect(
+      Theme.of(t.element(find.byType(Scaffold).first)).brightness,
+      Brightness.dark,
+    );
+    await t.drag(find.byType(PageView), const Offset(-146, 0));
+    await t.pumpAndSettle();
+    expect(prefs.getInt('night.book'), b.id);
+    await t.tap(find.byTooltip('分镜与全书'));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('更换封面'));
+    await t.tap(find.text('更换封面'));
+    await t.pumpAndSettle();
+    final covers = find.byWidgetPredicate((w) => w is Jacket && w.small);
+    expect(covers, findsNWidgets(3));
+    await t.tap(covers.last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('保存'));
+    await t.pumpAndSettle();
+    expect(prefs.getInt('night.scene.${b.id}'), 2);
+    expect(prefs.getInt('night.scene.${a.id}'), isNull);
+    expect(await db.select(db.chapters).get(), before);
     await unmount(t);
   });
 }

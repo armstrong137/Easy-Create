@@ -111,24 +111,53 @@ void main() {
     expect(homePage, contains('!routeCurrent && !popupOpen && !_coverGone'));
   });
 
-  test('HTML 启动屏与 Flutter 封面同款（消掉"两段式"观感）', () {
+  test('HTML 启动屏只显示线条书本和斜体品牌名，底色跟随系统明暗', () {
     final bootHtml = File('web/index.html').readAsStringSync();
-    expect(bootHtml, contains('Easy Create'), reason: '标题须与 Flutter 封面一致');
-    expect(bootHtml, contains('正在点亮你的宇宙'));
+    final cover = RegExp(
+      r'<div id="app_boot_cover"[^>]*>(.*?)</div>',
+      dotAll: true,
+    ).firstMatch(bootHtml)!.group(1)!;
+    expect(cover, contains('<svg id="boot_book"'));
+    expect(cover, contains('stroke="currentColor"'));
+    expect(cover, contains('<path '));
+    expect(cover, contains('<h1>Easy Create</h1>'));
+    expect(cover.replaceAll(RegExp('<[^>]+>'), '').trim(), 'Easy Create');
+    expect(bootHtml, contains('italic 600 34px/1.1 "EasyCreateBrand"'));
+    expect(bootHtml, isNot(contains('夜航')));
+    expect(bootHtml, isNot(contains('正在点亮你的宇宙')));
+    expect(bootHtml, isNot(contains('starfield_4.jpg')));
+    final css = bootHtml.split('@media (prefers-color-scheme: dark)');
+    expect(css, hasLength(2));
+    expect(css.first, contains('--boot-paper: #f2f2f7'));
+    expect(css.first, contains('--boot-ink: #171719'));
+    expect(css.last, contains('--boot-paper: #09090b'));
+    expect(css.last, contains('--boot-ink: #f5f5f7'));
+    expect(bootHtml, contains('background: var(--boot-paper)'));
+    expect(bootHtml, contains('color: var(--boot-ink)'));
     expect(
       bootHtml,
-      contains('starfield_4.jpg'),
-      reason: 'HTML 与 Flutter 封面共用同一张图',
+      contains('media="(prefers-color-scheme: light)" content="#f2f2f7"'),
     );
+    expect(
+      bootHtml,
+      contains('media="(prefers-color-scheme: dark)" content="#09090b"'),
+    );
+  });
+
+  test('HTML 启动屏首帧到达后立即交接，淡出期间不拦截点击', () {
+    final bootHtml = File('web/index.html').readAsStringSync();
     expect(bootHtml, contains('flutter-first-frame'), reason: 'Flutter 首帧后交接');
+    expect(bootHtml, contains('pointer-events: none'));
+    expect(bootHtml, contains('const bootMinVisibleMs = 0;'));
     expect(
       bootHtml,
-      contains('bootMinVisibleMs'),
-      reason: 'HTML 封面要多盖住 Flutter/场景启动期，不能第一帧就退造成两段式',
+      contains('setTimeout(hideBootCover, bootMinVisibleMs)'),
+      reason: '首帧就绪后不额外等候',
     );
+    expect(bootHtml, contains('const bootMaxVisibleMs = 5200;'));
     expect(
       bootHtml,
-      contains('bootMaxVisibleMs'),
+      contains('setTimeout(hideBootCover, bootMaxVisibleMs)'),
       reason: '场景异常时仍要兜底消失，不能永久遮住',
     );
     expect(

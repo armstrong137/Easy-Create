@@ -1,4 +1,6 @@
 import 'package:drift/native.dart';
+import 'package:flutter/cupertino.dart'
+    show CupertinoAlertDialog, CupertinoIcons;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,6 +79,7 @@ void main() {
     await tap(t, find.text('目录'));
     for (final (oldTitle, title) in [('引子', '序幕'), ('第一节', '开场')]) {
       await tap(t, find.byTooltip('改名 · $oldTitle'));
+      expect(find.byType(CupertinoAlertDialog), findsOneWidget);
       await t.enterText(find.byType(TextField), title);
       await tap(t, find.text('保存'));
       expect(find.text(title), findsOneWidget);
@@ -116,6 +119,7 @@ void main() {
     expect(find.text('1 段'), findsOneWidget);
     expect(find.text('2 段'), findsOneWidget);
     expect(find.text('上岸').hitTestable(), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.bookmark_fill), findsOneWidget);
     result = null;
     await tap(t, find.text('上岸'));
     expect(result, (chapter.id, part.id));

@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:novel_app/core/content_font.dart';
 import 'package:novel_app/data/database/app_database.dart';
 import 'package:novel_app/data/providers.dart';
 import 'package:novel_app/data/repositories/inspiration_repository.dart';
@@ -33,6 +34,8 @@ void main() {
   Future<void> open(
     WidgetTester t, {
     bool inSection = false,
+    bool dark = false,
+    String? previous,
     Inspiration? card,
   }) async {
     t.view.devicePixelRatio = 1;
@@ -42,6 +45,7 @@ void main() {
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(db)],
         child: MaterialApp(
+          theme: dark ? ThemeData.dark() : null,
           home: Scaffold(
             body: Builder(
               builder: (context) => TextButton(
@@ -50,6 +54,7 @@ void main() {
                     MaterialPageRoute(
                       builder: (_) => NightInk(
                         title: '引子',
+                        previous: previous,
                         chapterId: chapter.id,
                         sectionId: inSection ? section.id : null,
                         card: card,
@@ -169,6 +174,56 @@ void main() {
     expect((await db.select(db.inspirations).get()).length, 2);
     await unmount(t);
   });
+
+  for (final dark in [false, true]) {
+    testWidgets('小屏${dark ? "深色" : "浅色"}纸张可读，键盘上方试写不覆盖前文', (t) async {
+      await open(t, dark: dark, previous: '上一句。');
+      expect(find.text('上一句。'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(NightInk),
+          matching: find.byType(Image),
+        ),
+        findsNothing,
+      );
+      final editor = t.widget<TextField>(field);
+      final paper = t
+          .widget<Scaffold>(
+            find.descendant(
+              of: find.byType(NightInk),
+              matching: find.byType(Scaffold),
+            ),
+          )
+          .backgroundColor!;
+      expect(editor.style!.fontFamily, appFontFamily);
+      expect(editor.style!.fontFamilyFallback, brandFallback);
+      expect(paper.computeLuminance() < .2, dark);
+      expect(
+        (paper.computeLuminance() - editor.style!.color!.computeLuminance())
+            .abs(),
+        greaterThan(.7),
+      );
+      t.view.viewInsets = const FakeViewPadding(bottom: 304);
+      await t.enterText(field, '月亮落下来了。');
+      await t.pump(const Duration(milliseconds: 250));
+      await t.pumpAndSettle();
+      expect(find.text('试写').hitTestable(), findsOneWidget);
+      await t.tap(find.text('试写'));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('平行句')), '月亮落在窗沿上。');
+      expect(t.getBottomRight(find.text('采用')).dy, lessThan(264));
+      await t.tap(find.text('采用'));
+      await t.pumpAndSettle();
+      expect(editor.controller!.text, '月亮落在窗沿上。');
+      await t.tap(find.text('完成'));
+      await t.pumpAndSettle();
+      expect(
+        (await db.select(db.inspirations).getSingle()).content,
+        '月亮落在窗沿上。',
+      );
+      await unmount(t);
+    });
+  }
 
   testWidgets('旧稿被其他页面修改时保留两个版本', (t) async {
     final id = (await notes.addInspiration('一')).id;

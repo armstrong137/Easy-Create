@@ -7,6 +7,7 @@ import 'package:novel_app/data/providers.dart';
 import 'package:novel_app/data/repositories/inspiration_repository.dart';
 import 'package:novel_app/data/repositories/novel_repository.dart';
 import 'package:novel_app/presentation/nightfall/bottles.dart';
+import 'package:novel_app/presentation/nightfall/palette.dart';
 
 void main() {
   late AppDatabase db;
@@ -25,7 +26,11 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  Future<void> show(WidgetTester t, NightBottles page) async {
+  Future<void> show(
+    WidgetTester t,
+    NightBottles page, {
+    bool dark = false,
+  }) async {
     t.view.physicalSize = const Size(320, 568);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -33,6 +38,7 @@ void main() {
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(db)],
         child: MaterialApp(
+          theme: dark ? const Folio(true).theme : null,
           home: Scaffold(
             body: Builder(
               builder: (context) => TextButton(
@@ -148,6 +154,39 @@ void main() {
       await unmount(t);
     });
   }
+
+  testWidgets('夜间检索能收起键盘、恢复原顺序，并保留未保存的修改', (t) async {
+    await notes.addInspiration('岸上的烟火');
+    await notes.addInspiration('远处的船');
+    await show(t, const NightBottles(), dark: true);
+    expect(
+      t.widget<Text>(find.text('岸上的烟火')).style!.color,
+      const Folio(true).ink,
+    );
+    await tap(t, find.byTooltip('搜索灵感'));
+    t.view.viewInsets = const FakeViewPadding(bottom: 304);
+    await t.enterText(find.byType(TextField), '不匹配');
+    await t.pumpAndSettle();
+    expect(find.text('没有找到灵感'), findsOneWidget);
+    await t.enterText(find.byType(TextField), '远处');
+    await t.pumpAndSettle();
+    expect(find.text('远处的船'), findsOneWidget);
+    expect(find.text('岸上的烟火'), findsNothing);
+    t.view.viewInsets = FakeViewPadding.zero;
+    await tap(t, find.text('取消'));
+    expect(
+      t.getTopLeft(find.text('岸上的烟火')).dy,
+      lessThan(t.getTopLeft(find.text('远处的船')).dy),
+    );
+    await tap(t, find.text('岸上的烟火'));
+    await t.enterText(input, '岸上亮起灯火');
+    await t.pumpAndSettle();
+    await tap(t, find.byTooltip('关闭'));
+    await tap(t, find.text('继续写'));
+    expect(t.widget<TextField>(input).controller!.text, '岸上亮起灯火');
+    expect((await db.select(db.inspirations).get()).first.content, '岸上的烟火');
+    await unmount(t);
+  });
 
   testWidgets('送入失效章节时回滚并保留输入', (t) async {
     await notes.addInspiration('旧稿');

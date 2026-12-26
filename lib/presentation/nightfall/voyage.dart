@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'palette.dart';
+import 'jacket.dart';
 import '../../core/content_font.dart';
 import '../../core/planet_constants.dart';
 import '../../data/database/app_database.dart';
@@ -44,27 +46,15 @@ class _NightAppState extends State<NightApp> {
     return MaterialApp(
       title: 'Easy Create',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        fontFamily: appFontFamily,
-        fontFamilyFallback: brandFallback,
-        scaffoldBackgroundColor: midnight,
-        colorScheme: const ColorScheme.dark(
-          primary: amber,
-          onPrimary: midnight,
-          secondary: Color(0xff87dcd9),
-          surface: midnight,
-          onSurface: ivory,
-        ),
-        bottomSheetTheme: const BottomSheetThemeData(
-          backgroundColor: Color(0xff0c2134),
-          showDragHandle: true,
-        ),
+      theme: const Folio(false).theme,
+      darkTheme: const Folio(true).theme,
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: Folio.of(context).dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
+        child: child!,
       ),
-      home: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light,
-        child: _Voyage(leave: () => setState(() => classic = true)),
-      ),
+      home: _Voyage(leave: () => setState(() => classic = true)),
     );
   }
 }
@@ -110,8 +100,9 @@ class _VoyageState extends ConsumerState<_Voyage> {
   void notice(String message) => ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message)));
-  Future<T?> push<T>(Widget page) =>
-      Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => page));
+  Future<T?> push<T>(Widget page) => Navigator.of(
+    context,
+  ).push<T>(CupertinoPageRoute<T>(builder: (_) => page));
   Future<String?> sheet(List<Widget> items) => showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
@@ -124,7 +115,7 @@ class _VoyageState extends ConsumerState<_Voyage> {
         top: false,
         child: ListView(
           shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 18),
+          padding: const EdgeInsets.fromLTRB(9, 0, 9, 20),
           children: items,
         ),
       ),
@@ -141,32 +132,30 @@ class _VoyageState extends ConsumerState<_Voyage> {
     builder: (ctx) => ListTile(
       selected: selected,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      leading: leading ?? Icon(icon, color: amber),
+      leading: leading ?? Icon(icon, color: Folio.of(ctx).ink),
       trailing: Icon(
         selected ? CupertinoIcons.checkmark_alt : CupertinoIcons.chevron_right,
         size: 16,
+        color: selected ? Folio.of(ctx).tint : Folio.of(ctx).secondary,
       ),
-      title: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500),
+      ),
       subtitle: detail == null ? null : Text(detail),
       onTap: () => Navigator.pop(ctx, key),
-    ),
-  );
-  Widget cover(int scene) => ClipRRect(
-    borderRadius: BorderRadius.circular(8),
-    child: Image.asset(
-      sceneAsset(scene),
-      width: 54,
-      height: 52,
-      fit: BoxFit.cover,
-      cacheWidth: 216,
-      errorBuilder: (_, _, _) => const Icon(CupertinoIcons.moon),
     ),
   );
   Future<void> library(List<Novel> books, Novel? book) async {
     final selected = await sheet([
       const Padding(
         padding: EdgeInsets.fromLTRB(16, 0, 0, 10),
-        child: Text('我的书库', style: TextStyle(fontSize: 24)),
+        child: Text(
+          '我的书库',
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+        ),
       ),
       choice('add', CupertinoIcons.add_circled, '新建作品'),
       for (final b in books)
@@ -174,12 +163,15 @@ class _VoyageState extends ConsumerState<_Voyage> {
           '${b.id}',
           CupertinoIcons.book,
           b.title,
-          leading: cover(sceneOf(b.id)),
+          leading: SizedBox(
+            width: 35,
+            child: Jacket(title: b.title, scene: sceneOf(b.id), small: true),
+          ),
           selected: book == b,
         ),
-      const Divider(color: Colors.white12),
+      Divider(color: Folio.of(context).line, height: 22),
       choice('demo', CupertinoIcons.sparkles, '借一个开场', detail: '鲸背之城、借光的人、第零站'),
-      choice('legacy', CupertinoIcons.globe, '切回星卷', detail: '从星卷的设置返回夜航'),
+      choice('legacy', CupertinoIcons.globe, '切回星卷', detail: '从星卷的设置返回书库'),
     ]);
     if (!mounted || selected == null) return;
     switch (selected) {
@@ -194,19 +186,30 @@ class _VoyageState extends ConsumerState<_Voyage> {
     }
   }
 
-  Future<void> start({int? through, Novel? rename}) async {
+  Future<void> start({
+    int? through,
+    Novel? rename,
+    bool coverOnly = false,
+  }) async {
     final seed = through == null ? null : openings[sample];
-    final value = await showModalBottomSheet<String>(
+    final result = await showModalBottomSheet<(String, int)>(
       isScrollControlled: true,
       useSafeArea: true,
       context: context,
       builder: (_) => _NameSheet(
         initial: rename?.title ?? seed?.title.replaceAll(' ', '') ?? '',
         rename: rename != null,
+        coverOnly: coverOnly,
+        scene: rename == null ? sample : sceneOf(rename.id),
         passage: seed?.lines.take(through ?? 0).join(''),
       ),
     );
-    if (value == null || !mounted) return;
+    if (result == null || !mounted) return;
+    final (value, scene) = result;
+    if (coverOnly) {
+      setState(() => prefs.setInt('night.scene.${rename!.id}', scene));
+      return;
+    }
     final repo = ref.read(novelRepositoryProvider);
     if (rename != null) {
       try {
@@ -239,7 +242,7 @@ class _VoyageState extends ConsumerState<_Voyage> {
         return;
       }
       final (book, chapter, prefix) = result;
-      prefs.setInt('night.scene.${book.id}', sample);
+      prefs.setInt('night.scene.${book.id}', scene);
       choose(book.id);
       await edit(book, Stop(chapter, null, prefix));
     } catch (_) {
@@ -294,6 +297,14 @@ class _VoyageState extends ConsumerState<_Voyage> {
     final target = await push<(int, int)>(
       read
           ? Manuscript(
+              folio: true,
+              editCard: (card) async {
+                final shot = ref
+                    .read(_shotsProvider(book.id))
+                    .where((s) => s.card?.id == card.id)
+                    .firstOrNull;
+                if (shot != null) await edit(book, shot.stop, card);
+              },
               title: book.title,
               novelId: book.id,
               current: stop?.location,
@@ -344,15 +355,31 @@ class _VoyageState extends ConsumerState<_Voyage> {
 
   Future<void> actions(Novel book, List<Shot> shots, Shot? current) async {
     final which = await sheet([
-      if (current?.card != null) choice('edit', CupertinoIcons.pencil, '修改这一幕'),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: Text(
+          book.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w700),
+        ),
+      ),
       if (current?.card != null)
-        choice('cut', CupertinoIcons.film, '剪辑分镜', detail: '拖动调序，试映后再决定'),
+        choice('edit', CupertinoIcons.pencil, '编辑当前段落'),
+      if (current?.card != null) choice('cut', CupertinoIcons.film, '剪辑分镜'),
       choice('read', CupertinoIcons.book, '通读、检索与复制全书'),
       choice(
         'scene',
         CupertinoIcons.photo,
-        '更换布景',
-        leading: cover(sceneOf(book.id)),
+        '更换封面',
+        leading: SizedBox(
+          width: 35,
+          child: Jacket(
+            title: book.title,
+            scene: sceneOf(book.id),
+            small: true,
+          ),
+        ),
       ),
       choice('rename', CupertinoIcons.textformat, '修改书名'),
     ]);
@@ -367,28 +394,14 @@ class _VoyageState extends ConsumerState<_Voyage> {
       case 'rename':
         await start(rename: book);
       case 'scene':
-        final v = await sheet([
-          for (int i = 0; i < scenes.length; i++)
-            choice(
-              '$i',
-              CupertinoIcons.photo,
-              openings[i].title,
-              selected: i == sceneOf(book.id),
-              leading: cover(i),
-            ),
-        ]);
-        if (v != null && mounted) {
-          setState(() {
-            prefs.setInt('night.scene.${book.id}', int.parse(v));
-          });
-        }
+        await start(rename: book, coverOnly: true);
     }
   }
 
   Widget progress({VoidCallback? retry}) => Scaffold(
     body: Center(
       child: retry == null
-          ? const CircularProgressIndicator()
+          ? const CupertinoActivityIndicator()
           : TextButton(onPressed: retry, child: const Text('书稿暂时未能打开，轻点重试')),
     ),
   );
@@ -407,8 +420,12 @@ class _VoyageState extends ConsumerState<_Voyage> {
     if (book == null) {
       return Deck(
         demo: true,
-        title: openings[sample].title,
-        scene: sample,
+        covers: [
+          for (int i = 0; i < openings.length; i++)
+            (title: openings[i].title, scene: i),
+        ],
+        selected: sample,
+        select: (i) => setState(() => sample = i),
         index: sample,
         total: openings.length,
         ideas: ideas,
@@ -437,10 +454,9 @@ class _VoyageState extends ConsumerState<_Voyage> {
         },
       );
     }
-    if (!outline.hasValue || !chapters.hasValue || !sections.hasValue) {
-      return progress();
-    }
-    final shots = ref.watch(_shotsProvider(id));
+    final waiting =
+        !outline.hasValue || !chapters.hasValue || !sections.hasValue;
+    final shots = waiting ? const <Shot>[] : ref.watch(_shotsProvider(id));
     final last = prefs.getStringList(anchor(id))?.map(int.tryParse).toList();
     var index = -1;
     if (last != null && last.length == 3) {
@@ -452,6 +468,7 @@ class _VoyageState extends ConsumerState<_Voyage> {
     if (index < 0) index = 0;
     final current = shots.isEmpty ? null : shots[index];
     Future<void> write([Inspiration? card]) async {
+      if (waiting) return;
       if (current != null) {
         await edit(book, current.stop, card);
         return;
@@ -467,8 +484,10 @@ class _VoyageState extends ConsumerState<_Voyage> {
     }
 
     return Deck(
-      title: book.title,
-      scene: sceneOf(id),
+      covers: [for (final b in books) (title: b.title, scene: sceneOf(b.id))],
+      selected: books.indexOf(book),
+      select: (i) => choose(books[i].id),
+      waiting: waiting,
       index: index,
       total: shots.isEmpty ? 1 : shots.length,
       ideas: ideas,
@@ -492,9 +511,16 @@ class _VoyageState extends ConsumerState<_Voyage> {
 }
 
 class _NameSheet extends StatefulWidget {
-  const _NameSheet({required this.initial, required this.rename, this.passage});
-  final bool rename;
+  const _NameSheet({
+    required this.initial,
+    required this.rename,
+    required this.scene,
+    required this.coverOnly,
+    this.passage,
+  });
+  final bool rename, coverOnly;
   final String initial;
+  final int scene;
   final String? passage;
   @override
   State<_NameSheet> createState() => _NameSheetState();
@@ -502,6 +528,7 @@ class _NameSheet extends StatefulWidget {
 
 class _NameSheetState extends State<_NameSheet> {
   late final name = TextEditingController(text: widget.initial);
+  late int scene = widget.scene;
   @override
   void dispose() {
     name.dispose();
@@ -510,56 +537,171 @@ class _NameSheetState extends State<_NameSheet> {
 
   void done() {
     final value = name.text.trim();
-    if (value.isNotEmpty) Navigator.pop(context, value);
+    if (value.isNotEmpty) Navigator.pop(context, (value, scene));
   }
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    padding: EdgeInsets.fromLTRB(
-      24,
-      0,
-      24,
-      24 + MediaQuery.viewInsetsOf(context).bottom,
-    ),
-    child: SafeArea(
+  Widget build(BuildContext context) {
+    final p = Folio.of(context);
+    final screen = MediaQuery.sizeOf(context);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final h = (screen.height - keyboard) * .27;
+    final size = h
+        .clamp(84.0, (screen.width - 86) / 3 / .672)
+        .clamp(84.0, 174.0);
+    final title = widget.coverOnly
+        ? '更换封面'
+        : widget.rename
+        ? '修改书名'
+        : '新建作品';
+    return SafeArea(
       top: false,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            widget.rename ? '修改书名' : '给故事起个名字',
-            style: const TextStyle(fontSize: 23),
-          ),
-          if (widget.passage != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 14),
-              child: Text(
-                widget.passage!,
-                style: const TextStyle(color: amber, height: 1.65),
+      child: Padding(
+        padding: EdgeInsets.only(bottom: keyboard),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(19, 0, 19, 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: TextStyle(
+                        color: p.ink,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 23,
+                      ),
+                    ),
+                  ),
+                  CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: () => Navigator.pop(context),
+                    child: Icon(
+                      CupertinoIcons.clear_circled_solid,
+                      color: p.secondary,
+                      size: 27,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: name,
-            autofocus: true,
-            onSubmitted: (_) => done(),
-            decoration: const InputDecoration(hintText: '书名'),
-            style: const TextStyle(fontSize: 22),
+              if (!widget.coverOnly) ...[
+                const SizedBox(height: 12),
+                TextField(
+                  autofocus: true,
+                  controller: name,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => done(),
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(15),
+                      borderSide: BorderSide.none,
+                    ),
+                    hintText: '书名',
+                    filled: true,
+                    fillColor: p.wash,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 15,
+                      vertical: 13,
+                    ),
+                  ),
+                  style: TextStyle(fontSize: 18, color: p.ink),
+                ),
+              ],
+              if (!widget.rename || widget.coverOnly)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 21),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      for (int i = 0; i < scenes.length; i++)
+                        Semantics(
+                          button: true,
+                          label: const ['海潮', '松林', '落日'][i],
+                          selected: scene == i,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              if (scene == i) return;
+                              HapticFeedback.selectionClick();
+                              setState(() => scene = i);
+                            },
+                            child: AnimatedContainer(
+                              duration: Duration(
+                                milliseconds:
+                                    MediaQuery.disableAnimationsOf(context)
+                                    ? 0
+                                    : 160,
+                              ),
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: scene == i
+                                      ? p.tint
+                                      : Colors.transparent,
+                                  width: 2,
+                                ),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: SizedBox(
+                                height: size,
+                                child: Jacket(
+                                  title: name.text.trim(),
+                                  scene: i,
+                                  small: true,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                )
+              else
+                const SizedBox(height: 20),
+              if (widget.passage != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 18),
+                  child: Text(
+                    widget.passage!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: contentTextStyle(
+                      text: widget.passage!,
+                      color: p.secondary,
+                      fontSize: 15,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+              CupertinoButton(
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                color: p.tint,
+                borderRadius: BorderRadius.circular(100),
+                disabledColor: p.wash,
+                onPressed: name.text.trim().isEmpty ? null : done,
+                child: Text(
+                  widget.rename
+                      ? '保存'
+                      : widget.passage != null
+                      ? '接着写'
+                      : '写下第一句',
+                  style: TextStyle(
+                    color: name.text.trim().isEmpty
+                        ? p.secondary
+                        : Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 22),
-          FilledButton(
-            onPressed: done,
-            child: Text(
-              widget.rename
-                  ? '保存'
-                  : widget.passage != null
-                  ? '接着写'
-                  : '写下第一句',
-            ),
-          ),
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

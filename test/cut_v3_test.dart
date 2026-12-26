@@ -1,4 +1,5 @@
 import 'package:drift/native.dart';
+import 'package:flutter/cupertino.dart' show CupertinoActionSheet;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -100,6 +101,12 @@ void main() {
         .onReorderItem!(0, 1);
     await tester.pumpAndSettle();
     expect(source.first.id, 1);
+    expect(find.text('保存顺序'), findsOneWidget);
+    await tester.tap(find.text('山'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CupertinoActionSheet), findsOneWidget);
+    await tester.tap(find.text('继续剪辑'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('试映'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -111,6 +118,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('还原'));
     await tester.pumpAndSettle();
+    expect(find.text('保存顺序'), findsNothing);
     expect(
       tester.getTopLeft(find.text('山')).dy,
       lessThan(tester.getTopLeft(find.text('海')).dy),

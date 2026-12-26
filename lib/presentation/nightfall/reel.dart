@@ -8,7 +8,7 @@ String sceneAsset(int index) =>
 // 演示故事只在内存中生成。用户从某一幕接写时才把选中的开场写入新书。
 const openings = [
   (
-    title: '鲸 背 之 城',
+    title: '鲸背之城',
     name: 'The City Afloat',
     lines: [
       '那年冬天，鲸第一次游过了我家的窗。',
@@ -19,7 +19,7 @@ const openings = [
     ],
   ),
   (
-    title: '借 光 的 人',
+    title: '借光的人',
     name: 'The Lightkeeper',
     lines: [
       '灯塔每晚都把光借给一个迷路的人。',
@@ -30,7 +30,7 @@ const openings = [
     ],
   ),
   (
-    title: '第 零 站',
+    title: '第零站',
     name: 'Station Zero',
     lines: [
       '末班车开过雪山，车厢里多了一个春天。',

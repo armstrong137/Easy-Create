@@ -1,10 +1,10 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/content_font.dart';
 import '../../data/database/app_database.dart';
 
-const _cream = Color(0xfffff3d9);
-const _gold = Color(0xffffd18b);
 const _scenes = ['whale', 'isle', 'train'];
 final _end = RegExp(
   r'''(?:[。！？!?；;…]+|\.(?!\w)|[\r\n]+)[。！？!?….”’"』」）】》]*\s*''',
@@ -185,93 +185,125 @@ class _NightCinemaState extends State<NightCinema>
                   ? widget.backdrop
                   : _cue.scene - _firstScene + widget.backdrop) %
               _scenes.length;
-    return Scaffold(
-      backgroundColor: const Color(0xff081828),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          RepaintBoundary(
-            child: AnimatedSwitcher(
-              duration: fade * 2,
-              layoutBuilder: (current, previous) => Stack(
-                fit: StackFit.expand,
-                children: [...previous, ?current],
-              ),
-              child: Image.asset(
-                'assets/textures/${_scenes[scene]}.png',
-                key: ValueKey(scene),
-                fit: BoxFit.cover,
-                excludeFromSemantics: true,
-                errorBuilder: (_, _, _) => const SizedBox.expand(),
-              ),
-            ),
-          ),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xc204101f),
-                  Colors.transparent,
-                  Color(0x1504101f),
-                  Color(0xcf04101f),
-                  Color(0xff04101f),
-                ],
-                stops: [0, .22, .43, .73, 1],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            RepaintBoundary(
+              child: AnimatedSwitcher(
+                duration: fade * 2,
+                layoutBuilder: (current, previous) => Stack(
+                  fit: StackFit.expand,
+                  children: [...previous, ?current],
+                ),
+                child: Image.asset(
+                  'assets/textures/${_scenes[scene]}.png',
+                  key: ValueKey(scene),
+                  fit: BoxFit.cover,
+                  excludeFromSemantics: true,
+                  errorBuilder: (_, _, _) => const SizedBox.expand(),
+                ),
               ),
             ),
-          ),
-          SafeArea(
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    IconButton(
-                      tooltip: '退出放映',
-                      color: _cream,
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close_rounded),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xb3000000),
+                    Colors.transparent,
+                    Color(0x15000000),
+                    Color(0xc5000000),
+                    Colors.black,
+                  ],
+                  stops: [0, .2, .43, .77, 1],
+                ),
+              ),
+            ),
+            SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 6, 16, 6),
+                    child: Row(
+                      children: [
+                        _control(
+                          '退出放映',
+                          CupertinoIcons.xmark,
+                          () => Navigator.pop(context),
+                          size: 18,
+                          close: true,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            widget.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        if (_cues.isNotEmpty) ...[
+                          const SizedBox(width: 10),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 118),
+                            child: CupertinoButton(
+                              padding: EdgeInsets.zero,
+                              onPressed: () =>
+                                  Navigator.pop<int>(context, _cue.card),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(
+                                      CupertinoIcons.square_pencil,
+                                      size: 18,
+                                      color: Colors.white,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      widget.demo ? '从这里续写' : '回到原稿',
+                                      style: const TextStyle(
+                                        fontSize: 15,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                    Expanded(
-                      child: Text(
-                        widget.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: _cream,
-                          fontSize: 18,
-                          letterSpacing: 1,
+                  ),
+                  if (_cues.isEmpty)
+                    const Expanded(
+                      child: Center(
+                        child: Text(
+                          '还没有可以放映的文字',
+                          style: TextStyle(color: Colors.white),
                         ),
                       ),
-                    ),
-                    if (_cues.isNotEmpty)
-                      TextButton.icon(
-                        style: TextButton.styleFrom(foregroundColor: _gold),
-                        onPressed: () => Navigator.pop<int>(context, _cue.card),
-                        icon: const Icon(Icons.edit_outlined, size: 17),
-                        label: Text(widget.demo ? '从这里续写' : '回到原稿'),
-                      ),
-                    const SizedBox(width: 8),
+                    )
+                  else ...[
+                    Expanded(child: _screen(fade)),
+                    _transport(),
                   ],
-                ),
-                if (_cues.isEmpty)
-                  const Expanded(
-                    child: Center(
-                      child: Text(
-                        '还没有可以放映的文字',
-                        style: TextStyle(color: _cream),
-                      ),
-                    ),
-                  )
-                else ...[
-                  Expanded(child: _screen(fade)),
-                  _transport(),
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -280,7 +312,7 @@ class _NightCinemaState extends State<NightCinema>
     final heading = widget.headings[_cue.card] ?? '';
     return LayoutBuilder(
       builder: (context, bounds) {
-        final width = (bounds.maxWidth - 44).clamp(1.0, 560.0);
+        final width = (bounds.maxWidth - 52).clamp(1.0, 560.0);
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
           excludeFromSemantics: true,
@@ -300,7 +332,7 @@ class _NightCinemaState extends State<NightCinema>
           },
           onLongPress: () => Navigator.pop<int>(context, _cue.card),
           child: Align(
-            alignment: const Alignment(0, .82),
+            alignment: const Alignment(0, .77),
             child: AnimatedSwitcher(
               duration: fade,
               switchInCurve: const Interval(.45, 1, curve: Curves.easeOut),
@@ -319,10 +351,11 @@ class _NightCinemaState extends State<NightCinema>
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: _gold,
+                            color: Color(0xccffffff),
                             fontSize: 14,
-                            letterSpacing: 2,
-                            shadows: [Shadow(blurRadius: 5)],
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: .5,
+                            shadows: [Shadow(blurRadius: 6)],
                           ),
                         ),
                         const SizedBox(height: 14),
@@ -330,9 +363,10 @@ class _NightCinemaState extends State<NightCinema>
                       Text(
                         _cue.text,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontFamily: contentFontFamily(_cue.text),
-                          color: _cream,
+                        style: contentTextStyle(
+                          text: _cue.text,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
                           fontSize:
                               (width /
                                       (_cue.text.characters.length <= 16
@@ -359,123 +393,151 @@ class _NightCinemaState extends State<NightCinema>
     );
   }
 
+  Widget _control(
+    String label,
+    IconData icon,
+    VoidCallback? action, {
+    double size = 25,
+    bool close = false,
+  }) {
+    final glyph = Icon(
+      icon,
+      size: size,
+      color: action == null ? Colors.white30 : Colors.white,
+    );
+    return Tooltip(
+      message: label,
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: Size.square(size > 30 ? 60 : 48),
+        onPressed: action,
+        child: close
+            ? DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: Colors.white24,
+                  shape: BoxShape.circle,
+                ),
+                child: Padding(padding: const EdgeInsets.all(9), child: glyph),
+              )
+            : glyph,
+      ),
+    );
+  }
+
   Widget _transport() {
     final total = _cues.length;
     return Padding(
-      padding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 18),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 570),
         child: Column(
           children: [
-            RepaintBoundary(
-              child: AnimatedBuilder(
-                animation: _clock,
-                builder: (context, _) => SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    trackHeight: 2,
-                    activeTrackColor: _gold,
-                    inactiveTrackColor: Colors.white24,
-                    overlayColor: const Color(0x20ffd18b),
-                    thumbColor: _gold,
-                    thumbShape: const RoundSliderThumbShape(
-                      enabledThumbRadius: 4,
+            SizedBox(
+              height: 48,
+              child: RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation: _clock,
+                  builder: (context, _) => SliderTheme(
+                    data: SliderTheme.of(context).copyWith(
+                      trackHeight: _seeking ? 8 : 5,
+                      trackShape: const RoundedRectSliderTrackShape(),
+                      activeTrackColor: Colors.white,
+                      inactiveTrackColor: Colors.white30,
+                      overlayShape: SliderComponentShape.noOverlay,
+                      thumbColor: Colors.white,
+                      thumbShape: RoundSliderThumbShape(
+                        enabledThumbRadius: _seeking ? 6 : 2.5,
+                      ),
                     ),
-                  ),
-                  child: Slider(
-                    value: _index + _clock.value,
-                    max: total.toDouble(),
-                    semanticFormatterCallback: (value) =>
-                        '第 ${(value.floor() + 1).clamp(1, total)} 句，共 $total 句',
-                    onChangeStart: (_) {
-                      _resume = _playing;
-                      _playing = false;
-                      _seeking = true;
-                      _clock.stop();
-                    },
-                    onChanged: _seek,
-                    onChangeEnd: (_) {
-                      setState(() {
-                        _seeking = false;
-                        _playing = _resume && !_finished;
-                        if (_playing) _play();
-                      });
-                    },
+                    child: Slider(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      value: _index + _clock.value,
+                      max: total.toDouble(),
+                      semanticFormatterCallback: (value) =>
+                          '第 ${(value.floor() + 1).clamp(1, total)} 句，共 $total 句',
+                      onChangeStart: (_) {
+                        _resume = _playing;
+                        _playing = false;
+                        _seeking = true;
+                        _clock.stop();
+                      },
+                      onChanged: _seek,
+                      onChangeEnd: (_) {
+                        setState(() {
+                          _seeking = false;
+                          _playing = _resume && !_finished;
+                          if (_playing) _play();
+                        });
+                      },
+                    ),
                   ),
                 ),
               ),
             ),
-            IconButtonTheme(
-              data: IconButtonThemeData(
-                style: IconButton.styleFrom(
-                  foregroundColor: _cream,
-                  disabledForegroundColor: Colors.white24,
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: TextButton(
-                      style: TextButton.styleFrom(
-                        foregroundColor: _cream,
-                        padding: EdgeInsets.zero,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _speed = _speed == 1.5 ? .75 : _speed + .25;
-                          if (_playing) _play();
-                        });
-                      },
-                      child: FittedBox(
-                        child: Text(_speed == 1 ? '1×' : '$_speed×'),
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: '上一句',
-                    onPressed: _index == 0 ? null : () => _jump(_index - 1),
-                    icon: const Icon(Icons.skip_previous_rounded),
-                  ),
-                  IconButton.filled(
-                    tooltip: _finished
-                        ? '重新放映'
-                        : _playing
-                        ? '暂停'
-                        : '继续放映',
-                    onPressed: _toggle,
-                    style: IconButton.styleFrom(
-                      backgroundColor: _cream,
-                      foregroundColor: const Color(0xff081828),
-                      fixedSize: const Size.square(52),
-                    ),
-                    iconSize: 30,
-                    icon: Icon(
-                      _finished
-                          ? Icons.replay_rounded
-                          : _playing
-                          ? Icons.pause_rounded
-                          : Icons.play_arrow_rounded,
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: '下一句',
-                    onPressed: _index == total - 1
-                        ? null
-                        : () => _jump(_index + 1),
-                    icon: const Icon(Icons.skip_next_rounded),
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: FittedBox(
-                        child: Text(
-                          '${_index + 1} / $total',
-                          style: const TextStyle(color: _cream, fontSize: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: () {
+                      setState(() {
+                        _speed = _speed == 1.5 ? .75 : _speed + .25;
+                        if (_playing) _play();
+                      });
+                    },
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        _speed == 1 ? '1×' : '$_speed×',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+                _control(
+                  '上一句',
+                  CupertinoIcons.backward_fill,
+                  _index == 0 ? null : () => _jump(_index - 1),
+                ),
+                _control(
+                  _finished
+                      ? '重新放映'
+                      : _playing
+                      ? '暂停'
+                      : '继续放映',
+                  _finished
+                      ? CupertinoIcons.arrow_counterclockwise
+                      : _playing
+                      ? CupertinoIcons.pause_fill
+                      : CupertinoIcons.play_fill,
+                  _toggle,
+                  size: 37,
+                ),
+                _control(
+                  '下一句',
+                  CupertinoIcons.forward_fill,
+                  _index == total - 1 ? null : () => _jump(_index + 1),
+                ),
+                Expanded(
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '${_index + 1} / $total',
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 14,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

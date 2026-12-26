@@ -1,17 +1,17 @@
 import 'package:drift/drift.dart' as drift;
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/content_font.dart';
 import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/inspiration_repository.dart';
 import 'cinema.dart';
-
-const _sea = Color(0xff081828);
-const _ivory = Color(0xfffff3d9);
-const _gold = Color(0xffffd18b);
-const _foam = Color(0xff87dcd9);
+import 'palette.dart';
+import 'reel.dart' show sceneAsset;
 
 /// 同一个事务里核对整组分镜并保存，防止在试映期间覆盖新稿或改变其他组。
 Future<bool> saveNightCut(
@@ -95,24 +95,26 @@ class _NightCutState extends ConsumerState<NightCut> {
   Future<void> _leave([int? id]) async {
     if (_busy) return;
     if (_dirty) {
-      final save = await showDialog<bool>(
+      final save = await showCupertinoModalPopup<bool>(
         context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('保存新的分镜顺序？'),
+        builder: (ctx) => CupertinoActionSheet(
+          title: const Text('保存新的片段顺序？'),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('继续剪辑'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('不保存'),
-            ),
-            FilledButton(
+            CupertinoActionSheetAction(
+              isDefaultAction: true,
               onPressed: () => Navigator.pop(ctx, true),
               child: const Text('保存'),
             ),
+            CupertinoActionSheetAction(
+              isDestructiveAction: true,
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('不保存'),
+            ),
           ],
+          cancelButton: CupertinoActionSheetAction(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('继续剪辑'),
+          ),
         ),
       );
       if (!mounted || save == null) return;
@@ -123,7 +125,7 @@ class _NightCutState extends ConsumerState<NightCut> {
 
   Future<void> _preview() async {
     final id = await Navigator.of(context).push<int>(
-      MaterialPageRoute(
+      CupertinoPageRoute(
         builder: (_) => NightCinema(
           title: widget.title,
           cards: _draft,
@@ -139,123 +141,203 @@ class _NightCutState extends ConsumerState<NightCut> {
 
   @override
   Widget build(BuildContext context) {
-    final multiple = _draft.length > 1;
+    final colors = Folio.of(context);
+    final dirty = _dirty;
+    final motion = !MediaQuery.disableAnimationsOf(context);
     return PopScope<int>(
-      canPop: !_dirty && !_busy,
+      canPop: !dirty && !_busy,
       onPopInvokedWithResult: (popped, id) {
         if (!popped) _leave(id);
       },
-      child: Scaffold(
-        backgroundColor: _sea,
-        body: AbsorbPointer(
-          absorbing: _busy,
-          child: SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    BackButton(color: _ivory, onPressed: _leave),
-                    const Expanded(
-                      child: Text(
-                        '剪辑台',
-                        style: TextStyle(
-                          color: _ivory,
-                          fontSize: 22,
-                          letterSpacing: 3,
-                        ),
+      child: AbsorbPointer(
+        absorbing: _busy,
+        child: Scaffold(
+          backgroundColor: colors.bg,
+          appBar: CupertinoNavigationBar(
+            backgroundColor: colors.bg,
+            border: null,
+            automaticallyImplyLeading: false,
+            leading: CupertinoNavigationBarBackButton(
+              color: colors.tint,
+              onPressed: _leave,
+            ),
+            middle: Text(
+              '剪辑台',
+              style: TextStyle(fontWeight: FontWeight.w600, color: colors.ink),
+            ),
+            trailing: _draft.length < 2
+                ? null
+                : CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: dirty
+                        ? () => setState(() {
+                            _draft
+                              ..clear()
+                              ..addAll(_snapshot);
+                          })
+                        : null,
+                    child: Text(
+                      '还原',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: dirty ? colors.tint : colors.secondary,
                       ),
                     ),
-                    if (multiple)
-                      TextButton(
-                        onPressed: _dirty
-                            ? () => setState(() {
-                                _draft
-                                  ..clear()
-                                  ..addAll(_snapshot);
-                              })
-                            : null,
-                        style: TextButton.styleFrom(foregroundColor: _gold),
-                        child: const Text('还原'),
+                  ),
+          ),
+          body: SafeArea(
+            top: false,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 680),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(22, 14, 22, 16),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  widget.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: contentTextStyle(
+                                    text: widget.title,
+                                    fontSize: 30,
+                                    color: colors.ink,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: .35,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  '${_draft.length} 个片段',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: colors.secondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          CupertinoButton(
+                            padding: const EdgeInsets.symmetric(horizontal: 18),
+                            color: colors.paper,
+                            borderRadius: BorderRadius.circular(30),
+                            onPressed: _draft.isEmpty ? null : _preview,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  CupertinoIcons.play_fill,
+                                  size: 15,
+                                  color: colors.tint,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  '试映',
+                                  style: TextStyle(
+                                    color: colors.tint,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
+                    ),
+                    Expanded(
+                      child: ReorderableListView.builder(
+                        physics: const BouncingScrollPhysics(
+                          parent: AlwaysScrollableScrollPhysics(),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 4,
+                        ),
+                        buildDefaultDragHandles: false,
+                        itemCount: _draft.length,
+                        onReorderStart: (_) => HapticFeedback.selectionClick(),
+                        onReorderItem: (from, to) {
+                          if (from == to || _busy) return;
+                          setState(
+                            () => _draft.insert(to, _draft.removeAt(from)),
+                          );
+                        },
+                        proxyDecorator: (child, index, animation) =>
+                            AnimatedBuilder(
+                              animation: animation,
+                              child: child,
+                              builder: (_, card) {
+                                final lift = motion
+                                    ? Curves.easeOut.transform(animation.value)
+                                    : 0.0;
+                                return Transform.scale(
+                                  scale: 1 + .018 * lift,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(18),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(
+                                            alpha: .16 * lift,
+                                          ),
+                                          blurRadius: 24,
+                                          offset: const Offset(0, 8),
+                                        ),
+                                      ],
+                                    ),
+                                    child: card,
+                                  ),
+                                );
+                              },
+                            ),
+                        itemBuilder: (_, i) => _frame(i, colors),
+                      ),
+                    ),
+                    AnimatedSize(
+                      duration: motion
+                          ? const Duration(milliseconds: 240)
+                          : Duration.zero,
+                      curve: Curves.easeOutCubic,
+                      child: !dirty
+                          ? const SizedBox.shrink()
+                          : Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 22,
+                                vertical: 12,
+                              ),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: CupertinoButton(
+                                  onPressed: _save,
+                                  color: colors.tint,
+                                  borderRadius: BorderRadius.circular(28),
+                                  child: _busy
+                                      ? const CupertinoActivityIndicator()
+                                      : Text(
+                                          '保存顺序',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                            color: colors.dark
+                                                ? Colors.black
+                                                : Colors.white,
+                                          ),
+                                        ),
+                                ),
+                              ),
+                            ),
+                    ),
                   ],
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 18, 22, 4),
-                  child: Text(
-                    widget.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: _ivory,
-                      fontSize: 24,
-                      height: 1.4,
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 4, 22, 18),
-                  child: Text(
-                    multiple
-                        ? '${_draft.length} 个分镜  ·  拖动右侧手柄调整顺序'
-                        : '轻点分镜修改原稿',
-                    style: const TextStyle(color: _foam, fontSize: 14),
-                  ),
-                ),
-                Expanded(
-                  child: ReorderableListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    buildDefaultDragHandles: false,
-                    itemCount: _draft.length,
-                    onReorderItem: (from, to) {
-                      if (from == to || _busy) return;
-                      setState(() => _draft.insert(to, _draft.removeAt(from)));
-                    },
-                    proxyDecorator: (child, index, animation) =>
-                        ScaleTransition(
-                          scale: Tween(
-                            begin: 1.0,
-                            end: 1.03,
-                          ).animate(animation),
-                          child: child,
-                        ),
-                    itemBuilder: (_, i) => _frame(i),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _draft.isEmpty ? null : _preview,
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: _ivory,
-                            side: const BorderSide(color: Color(0x5587dcd9)),
-                            minimumSize: const Size(0, 50),
-                          ),
-                          icon: const Icon(Icons.play_arrow_rounded),
-                          label: const Text('试映'),
-                        ),
-                      ),
-                      if (multiple) ...[
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: _dirty ? _save : null,
-                            style: FilledButton.styleFrom(
-                              foregroundColor: _sea,
-                              backgroundColor: _gold,
-                              minimumSize: const Size(0, 50),
-                            ),
-                            child: Text(_busy ? '保存中…' : '保存顺序'),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -263,73 +345,72 @@ class _NightCutState extends ConsumerState<NightCut> {
     );
   }
 
-  Widget _frame(int index) {
+  Widget _frame(int index, Folio colors) {
     final card = _draft[index];
-    const scenes = ['whale', 'isle', 'train'];
-    final scene = scenes[(widget.backdrop + index) % scenes.length];
     final quote = card.content.characters.take(100).toString().trim();
     return Padding(
       key: ValueKey(card.id),
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Material(
-        color: const Color(0xff122c3d),
-        borderRadius: BorderRadius.circular(16),
-        clipBehavior: Clip.antiAlias,
+      padding: const EdgeInsets.only(bottom: 10),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.paper,
+          borderRadius: BorderRadius.circular(18),
+        ),
         child: Row(
           children: [
             Expanded(
-              child: InkWell(
-                onTap: () => _leave(card.id),
-                child: Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: Row(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: SizedBox(
-                          width: 58,
+              child: CupertinoButton(
+                padding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
+                onPressed: () => _leave(card.id),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(9),
+                      child: Image.asset(
+                        sceneAsset(widget.backdrop + index),
+                        width: 60,
+                        height: 78,
+                        fit: BoxFit.cover,
+                        alignment: const Alignment(0, -.25),
+                        cacheWidth: 180,
+                        excludeFromSemantics: true,
+                        errorBuilder: (_, _, _) => SizedBox(
+                          width: 60,
                           height: 78,
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              Image.asset(
-                                'assets/textures/$scene.png',
-                                fit: BoxFit.cover,
-                                cacheWidth: 160,
-                                excludeFromSemantics: true,
-                                errorBuilder: (_, _, _) =>
-                                    const ColoredBox(color: _sea),
-                              ),
-                              Align(
-                                alignment: const Alignment(0, .89),
-                                child: Text(
-                                  (index + 1).toString().padLeft(2, '0'),
-                                  style: const TextStyle(
-                                    color: _ivory,
-                                    letterSpacing: 2,
-                                    shadows: [Shadow(blurRadius: 6)],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                          child: ColoredBox(color: colors.wash),
                         ),
                       ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Text(
-                          quote.isEmpty ? '空白分镜' : quote,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: _ivory,
-                            fontSize: 16,
-                            height: 1.5,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '片段 ${index + 1}',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: colors.secondary,
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: 6),
+                          Text(
+                            quote.isEmpty ? '空白片段' : quote,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: contentTextStyle(
+                              text: quote,
+                              fontSize: 17,
+                              color: colors.ink,
+                              height: 1.42,
+                              letterSpacing: .2,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -338,15 +419,17 @@ class _NightCutState extends ConsumerState<NightCut> {
                 index: index,
                 child: SizedBox(
                   width: 48,
-                  height: 82,
+                  height: 86,
                   child: Icon(
-                    Icons.drag_indicator_rounded,
-                    semanticLabel: '拖动分镜 ${index + 1}',
-                    color: _foam,
-                    size: 20,
+                    CupertinoIcons.line_horizontal_3,
+                    semanticLabel: '拖动片段 ${index + 1}',
+                    color: colors.secondary,
+                    size: 21,
                   ),
                 ),
-              ),
+              )
+            else
+              const SizedBox(width: 14),
           ],
         ),
       ),

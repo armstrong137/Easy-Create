@@ -51,11 +51,12 @@ void main() {
     expect(html, contains('window.scrollTo(0, 0)'));
   });
 
-  test('Web 首屏必须有原生宇宙封面，避免用户看到 Flutter/CanvasKit 后台加载空白', () {
+  test('Web 首屏使用内联书本封面，避免 Flutter/CanvasKit 加载时出现空白', () {
     final html = File('web/index.html').readAsStringSync();
     expect(html, contains('id="app_boot_cover"'));
     expect(html, contains('flutter-first-frame'));
-    expect(html, contains('assets/assets/textures/starfield_4.jpg'));
+    expect(html, contains('<svg id="boot_book"'));
+    expect(html, isNot(contains('assets/assets/textures/starfield_4.jpg')));
     expect(html, contains('app_boot_cover_hidden'));
   });
 

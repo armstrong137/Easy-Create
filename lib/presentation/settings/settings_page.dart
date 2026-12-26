@@ -54,7 +54,7 @@ class SettingsPage extends ConsumerWidget {
                       if (ReturnToNight.maybeOf(context) case final leave?)
                         TextButton.icon(
                           icon: const Icon(Icons.sailing_outlined),
-                          label: Text('返回夜航', style: _kai()),
+                          label: Text('返回新版书库', style: _kai()),
                           onPressed: leave,
                         ),
                       // 速记按钮位置：右（默认）/ 左

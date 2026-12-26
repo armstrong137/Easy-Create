@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,11 +8,7 @@ import '../../core/content_font.dart';
 import '../../data/database/app_database.dart';
 import '../../data/providers.dart';
 import '../home/home_page.dart' show inspirationPoolProvider;
-
-const _sea = Color(0xff081828);
-const _ivory = Color(0xfffff3d9);
-const _amber = Color(0xffffd18b);
-const _tide = Color(0xff87dcd9);
+import 'palette.dart';
 
 class NightBottles extends ConsumerStatefulWidget {
   const NightBottles({
@@ -37,8 +34,8 @@ class _NightBottlesState extends ConsumerState<NightBottles> {
   Future<void> _open({Inspiration? note, List<Inspiration>? pool}) async {
     FocusScope.of(context).unfocus();
     final delivered = await Navigator.of(context).push<int>(
-      MaterialPageRoute(
-        fullscreenDialog: true,
+      CupertinoPageRoute<int>(
+        fullscreenDialog: note == null,
         builder: (_) => _Letter(target: widget, original: note, pool: pool),
       ),
     );
@@ -48,78 +45,141 @@ class _NightBottlesState extends ConsumerState<NightBottles> {
   @override
   Widget build(BuildContext context) {
     if (widget.capture) return _Letter(target: widget);
+    final f = Folio.of(context);
     final notes = ref.watch(inspirationPoolProvider);
     final search = _query != null;
     return Scaffold(
-      backgroundColor: _sea,
+      backgroundColor: f.bg,
       body: SafeArea(
+        top: false,
         child: Column(
           children: [
-            Row(
-              children: [
-                const BackButton(color: _ivory),
-                Expanded(
-                  child: search
-                      ? TextField(
+            if (search)
+              SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 14, 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
                           autofocus: true,
-                          onChanged: (text) => setState(
-                            () => _query = text.trim().toLowerCase(),
+                          onChanged: (value) => setState(
+                            () => _query = value.trim().toLowerCase(),
                           ),
-                          style: const TextStyle(color: _ivory),
-                          decoration: const InputDecoration(
+                          textInputAction: TextInputAction.search,
+                          style: TextStyle(color: f.ink, fontSize: 17),
+                          decoration: InputDecoration(
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(13),
+                              borderSide: BorderSide.none,
+                            ),
+                            filled: true,
+                            fillColor: f.paper,
+                            prefixIcon: Icon(
+                              CupertinoIcons.search,
+                              color: f.secondary,
+                              size: 19,
+                            ),
+                            prefixIconConstraints:
+                                const BoxConstraints.tightFor(width: 37),
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 10,
+                              horizontal: 8,
+                            ),
                             hintText: '搜索灵感',
-                            border: InputBorder.none,
-                          ),
-                        )
-                      : const Text(
-                          '漂流瓶',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: _ivory,
-                            fontSize: 20,
-                            letterSpacing: 3,
+                            hintStyle: TextStyle(color: f.secondary),
                           ),
                         ),
-                ),
-                IconButton(
-                  tooltip: search ? '收起搜索' : '搜索灵感',
-                  icon: Icon(
-                    search ? Icons.close_rounded : Icons.search_rounded,
-                    color: _ivory,
+                      ),
+                      CupertinoButton(
+                        padding: const EdgeInsets.only(left: 12),
+                        onPressed: () => setState(() => _query = null),
+                        foregroundColor: f.tint,
+                        child: const Text('取消'),
+                      ),
+                    ],
                   ),
-                  onPressed: () => setState(() => _query = search ? null : ''),
                 ),
-              ],
-            ),
+              ),
             Expanded(
-              child: notes.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, _) => Center(
-                  child: TextButton(
-                    onPressed: () => ref.invalidate(inspirationPoolProvider),
-                    child: const Text('灵感暂时读不到，点击重试'),
-                  ),
+              child: CustomScrollView(
+                key: ValueKey(search),
+                physics: const BouncingScrollPhysics(
+                  parent: AlwaysScrollableScrollPhysics(),
                 ),
-                data: _shore,
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                slivers: [
+                  if (!search)
+                    CupertinoSliverNavigationBar(
+                      largeTitle: Text('灵感', style: TextStyle(color: f.ink)),
+                      backgroundColor: f.bg.withValues(alpha: .93),
+                      border: null,
+                      transitionBetweenRoutes: false,
+                      leading: CupertinoNavigationBarBackButton(
+                        color: f.tint,
+                        onPressed: () => Navigator.maybePop(context),
+                      ),
+                      trailing: Tooltip(
+                        message: '搜索灵感',
+                        child: CupertinoButton(
+                          padding: EdgeInsets.zero,
+                          onPressed: () => setState(() => _query = ''),
+                          child: Icon(
+                            CupertinoIcons.search,
+                            size: 23,
+                            color: f.tint,
+                          ),
+                        ),
+                      ),
+                    ),
+                  notes.when(
+                    loading: () => const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(child: CupertinoActivityIndicator()),
+                    ),
+                    error: (_, _) => SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: CupertinoButton(
+                          onPressed: () =>
+                              ref.invalidate(inspirationPoolProvider),
+                          child: const Text('暂时无法读取，轻点重试'),
+                        ),
+                      ),
+                    ),
+                    data: (pool) => _list(f, pool),
+                  ),
+                ],
               ),
             ),
             if (!search)
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 12,
-                ),
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: _amber,
-                    foregroundColor: _sea,
-                    minimumSize: const Size.fromHeight(52),
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 15),
+                child: CupertinoButton(
+                  color: f.tint,
+                  foregroundColor: f.dark ? f.bg : Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 23,
+                    vertical: 13,
                   ),
+                  borderRadius: BorderRadius.circular(30),
                   onPressed: () => _open(),
-                  icon: const Icon(Icons.draw_outlined, size: 21),
-                  label: const Text(
-                    '记下灵感',
-                    style: TextStyle(fontSize: 17, letterSpacing: 2),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(CupertinoIcons.square_pencil, size: 20),
+                      SizedBox(width: 7),
+                      Text(
+                        '记下灵感',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -129,253 +189,271 @@ class _NightBottlesState extends ConsumerState<NightBottles> {
     );
   }
 
-  Widget _shore(List<Inspiration> pool) {
+  Widget _list(Folio f, List<Inspiration> pool) {
     final query = _query;
     final notes = query == null || query.isEmpty
         ? pool
         : pool
               .where((note) => note.content.toLowerCase().contains(query))
               .toList();
-    if (query != null && notes.isEmpty) {
-      return const Center(
-        child: Text('没有找到灵感', style: TextStyle(color: _ivory)),
+    if (notes.isEmpty) {
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: Center(
+          child: query == null
+              ? CupertinoButton(
+                  onPressed: () => _open(),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const _Notepapers(width: 156),
+                      const SizedBox(height: 20),
+                      Text(
+                        '还没有灵感',
+                        style: TextStyle(
+                          color: f.ink,
+                          fontSize: 21,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 7),
+                      Text(
+                        '轻点这里，写下第一条。',
+                        style: TextStyle(fontSize: 15, color: f.secondary),
+                      ),
+                    ],
+                  ),
+                )
+              : Text(
+                  '没有找到灵感',
+                  style: TextStyle(color: f.secondary, fontSize: 17),
+                ),
+        ),
       );
     }
-    return ListView.builder(
-      key: ValueKey(query),
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      itemCount: notes.length + 1,
-      itemBuilder: (context, index) {
-        if (index == 0) {
-          if (notes.isEmpty) return _horizon(pool);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (query == null) _horizon(pool),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 14, 24, 6),
-                child: Text(
-                  '${query == null ? "全部灵感" : "找到灵感"}  ·  ${notes.length}',
-                  style: const TextStyle(color: _tide, letterSpacing: 1.5),
-                ),
-              ),
-            ],
-          );
-        }
-        final note = notes[index - 1];
-        final date = note.createdAt.toLocal();
-        return InkWell(
-          key: ValueKey('拾取灵感${note.id}'),
-          onTap: () => _open(note: note),
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 24),
-            padding: const EdgeInsets.symmetric(vertical: 17),
-            decoration: const BoxDecoration(
-              border: Border(bottom: BorderSide(color: Color(0x22b5dbdf))),
-            ),
-            child: Row(
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
+      sliver: SliverList.builder(
+        itemCount: notes.length + 1,
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  width: 48,
-                  child: Text(
-                    '${date.month} / ${date.day}',
-                    style: const TextStyle(
-                      color: Color(0xffa6bcc7),
-                      fontSize: 13,
+                if (query == null && pool.length >= 2)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 17),
+                    child: CupertinoButton(
+                      color: f.paper,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 13,
+                      ),
+                      borderRadius: BorderRadius.circular(21),
+                      onPressed: () => _open(pool: pool),
+                      child: Row(
+                        children: [
+                          const _Notepapers(width: 68),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '两瓶相遇',
+                                  style: TextStyle(
+                                    color: f.ink,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 17,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  '随机组合两条灵感',
+                                  style: TextStyle(
+                                    color: f.secondary,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(CupertinoIcons.shuffle, color: f.tint, size: 21),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                Expanded(
-                  child: Text(
-                    contentExcerpt(note.content, query ?? ''),
-                    style: contentTextStyle(
-                      text: note.content,
-                      fontSize: 17,
-                      color: _ivory,
-                      height: 1.55,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 4, 6, 10),
+                  child: Row(
+                    children: [
+                      Text(
+                        query == null ? '全部灵感' : '搜索结果',
+                        style: TextStyle(
+                          color: f.ink,
+                          fontSize: 19,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 7),
+                      Text(
+                        '${notes.length}',
+                        style: TextStyle(color: f.secondary, fontSize: 17),
+                      ),
+                    ],
                   ),
-                ),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: Color(0x88fff3d9),
-                  size: 19,
                 ),
               ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _horizon(List<Inspiration> pool) {
-    final ready = pool.length >= 2;
-    return Stack(
-      alignment: Alignment.bottomCenter,
-      children: [
-        Positioned.fill(
-          child: Image.asset('assets/textures/isle.png', fit: BoxFit.cover),
-        ),
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [_sea, Colors.transparent, Color(0x77081828), _sea],
-                stops: [0, .22, .55, 1],
+            );
+          }
+          final note = notes[index - 1];
+          final date = note.updatedAt.toLocal();
+          final now = DateTime.now();
+          final time =
+              '${date.hour.toString().padLeft(2, "0")}:${date.minute.toString().padLeft(2, "0")}';
+          final stamp = DateUtils.isSameDay(now, date)
+              ? '今天  $time'
+              : '${date.year == now.year ? "" : "${date.year}年"}${date.month}月${date.day}日  $time';
+          final excerpt = contentExcerpt(note.content, query ?? '').trim();
+          const corner = Radius.circular(18);
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              color: f.paper,
+              borderRadius: BorderRadius.vertical(
+                top: index == 1 ? corner : Radius.zero,
+                bottom: index == notes.length ? corner : Radius.zero,
               ),
             ),
-          ),
-        ),
-        Column(
-          children: [
-            SizedBox(
-              height:
-                  MediaQuery.sizeOf(context).height *
-                  (pool.isEmpty ? .30 : .11),
-            ),
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              excludeFromSemantics: true,
-              onTap: () => ready ? _open(pool: pool) : _open(),
-              child: RepaintBoundary(
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: 1),
-                  duration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : const Duration(milliseconds: 870),
-                  curve: Curves.easeOutCubic,
-                  builder: (context, t, _) => CustomPaint(
-                    size: const Size(224, 72),
-                    painter: _Drift(t, ready),
+            child: Column(
+              children: [
+                CupertinoButton(
+                  key: ValueKey('拾取灵感${note.id}'),
+                  onPressed: () => _open(note: note),
+                  padding: const EdgeInsets.fromLTRB(17, 14, 13, 13),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              excerpt,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: contentTextStyle(
+                                text: excerpt,
+                                color: f.ink,
+                                fontSize: 17,
+                                height: 1.46,
+                                letterSpacing: .2,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              stamp,
+                              style: TextStyle(
+                                color: f.secondary,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Icon(
+                        CupertinoIcons.chevron_right,
+                        color: f.secondary.withValues(alpha: .65),
+                        size: 15,
+                      ),
+                    ],
                   ),
                 ),
-              ),
+                if (index < notes.length)
+                  Divider(height: .5, thickness: .5, indent: 17, color: f.line),
+              ],
             ),
-            if (ready)
-              FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xdd0b2336),
-                  foregroundColor: _amber,
-                  side: const BorderSide(color: Color(0x88ffd18b)),
-                  minimumSize: const Size(154, 48),
-                ),
-                icon: const Icon(Icons.auto_awesome_outlined, size: 19),
-                onPressed: () => _open(pool: pool),
-                label: const Text(
-                  '两瓶相遇',
-                  style: TextStyle(fontSize: 17, letterSpacing: 1.5),
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
-              child: Text(
-                ready
-                    ? '随机拾起两条灵感，写出它们的联系'
-                    : pool.isEmpty
-                    ? '海面还很安静。\n把第一个念头装进瓶子吧。'
-                    : '再记一条灵感，让两瓶相遇',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: _ivory,
-                  height: 1.8,
-                  fontSize: 15,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
+          );
+        },
+      ),
     );
   }
 }
 
-// 只在入场时让玻璃瓶随潮靠拢，停稳后不再刷新。
-class _Drift extends CustomPainter {
-  const _Drift(this.t, this.pair);
-  final double t;
-  final bool pair;
+// 用两页有轻微倾角的便笺表示可重新组合的原稿。
+class _Notepapers extends StatelessWidget {
+  const _Notepapers({required this.width});
+  final double width;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final flask = Path()
-      ..moveTo(-4, -21)
-      ..lineTo(-4, -12)
-      ..cubicTo(-4, -8, -11, -10, -11, -3)
-      ..lineTo(-11, 15)
-      ..quadraticBezierTo(-11, 21, -5, 21)
-      ..lineTo(5, 21)
-      ..quadraticBezierTo(11, 21, 11, 15)
-      ..lineTo(11, -3)
-      ..cubicTo(11, -10, 4, -8, 4, -12)
-      ..lineTo(4, -21)
-      ..close();
-    for (final sign in pair ? [-1.0, 1.0] : [1.0]) {
-      final tint = sign > 0 ? _amber : _tide;
-      final brush = Paint();
-      canvas.save();
-      final x = pair ? sign * (25 + (1 - t) * 54) : 0.0;
-      canvas.translate(size.width / 2 + x, 30 + 6 * sin(t * pi * 2 + sign));
-      canvas.rotate(sign * (.44 + .26 * (1 - t)));
-      canvas.drawCircle(
-        Offset.zero,
-        35,
-        Paint()
-          ..shader = RadialGradient(
-            colors: [tint.withAlpha(116), tint.withAlpha(0)],
-          ).createShader(const Rect.fromLTWH(-35, -35, 70, 70)),
-      );
-      canvas.drawPath(flask, brush..color = const Color(0xdd052639));
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(-4, -26, 8, 6),
-          const Radius.circular(1),
+  Widget build(BuildContext context) {
+    final f = Folio.of(context);
+    Widget note(bool first) {
+      final base = first ? const Color(0xffb4d5ff) : const Color(0xffffecac);
+      final ink = first ? const Color(0xff2365ac) : const Color(0xff92541b);
+      return Transform.rotate(
+        angle: first ? -.21 : .14,
+        child: Container(
+          width: 47,
+          height: 59,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [base, Color.lerp(base, Colors.white, .45)!],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: f.dark ? 0.27 : 0.12),
+                offset: const Offset(0, 3),
+                blurRadius: 6,
+              ),
+            ],
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: .5),
+              width: .6,
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(7, 9, 7, 5),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                height: 3,
+                width: first ? 20 : 15,
+                color: ink.withValues(alpha: .55),
+              ),
+              const SizedBox(height: 4),
+              for (final length in [31.0, 28.0, 31.0, 19.0])
+                Container(
+                  height: 1.25,
+                  width: length,
+                  margin: const EdgeInsets.only(top: 5),
+                  color: ink.withValues(alpha: .3),
+                ),
+            ],
+          ),
         ),
-        brush..color = const Color(0xffdc925b),
       );
-      canvas.drawLine(
-        const Offset(-6, -21),
-        const Offset(6, -21),
-        brush
-          ..color = tint
-          ..strokeWidth = 3,
-      );
-      canvas.drawPath(
-        flask,
-        brush
-          ..strokeWidth = 1.4
-          ..style = PaintingStyle.stroke,
-      );
-      canvas.drawLine(
-        const Offset(-8, -1),
-        const Offset(-8, 12),
-        brush..color = tint.withAlpha(140),
-      );
-      canvas.rotate(-.3);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          const Rect.fromLTWH(-5, -5, 10, 19),
-          const Radius.circular(2),
-        ),
-        brush
-          ..color = _ivory
-          ..style = PaintingStyle.fill,
-      );
-      canvas.drawLine(
-        const Offset(-6, 4),
-        const Offset(6, 4),
-        brush..color = const Color(0xffb76132),
-      );
-      canvas.restore();
     }
-  }
 
-  @override
-  bool shouldRepaint(_Drift old) => t != old.t || pair != old.pair;
+    return SizedBox(
+      width: width,
+      height: width * .82,
+      child: FittedBox(
+        child: SizedBox(
+          width: 90,
+          height: 74,
+          child: Stack(
+            children: [
+              Positioned(left: 8, top: 5, child: note(true)),
+              Positioned(right: 9, top: 9, child: note(false)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Letter extends ConsumerStatefulWidget {
@@ -442,16 +520,18 @@ class _LetterState extends ConsumerState<_Letter> {
   Future<void> _leave() async {
     if (_saving) return;
     if (_dirty) {
-      final discard = await showDialog<bool>(
+      final discard = await showCupertinoDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (context) => CupertinoAlertDialog(
           title: const Text('放弃还没有保存的文字？'),
           actions: [
-            TextButton(
+            CupertinoDialogAction(
+              isDefaultAction: true,
               onPressed: () => Navigator.pop(context),
               child: const Text('继续写'),
             ),
-            TextButton(
+            CupertinoDialogAction(
+              isDestructiveAction: true,
               onPressed: () => Navigator.pop(context, true),
               child: const Text('放弃'),
             ),
@@ -506,16 +586,20 @@ class _LetterState extends ConsumerState<_Letter> {
   }
 
   void _message(String text) {
+    final f = Folio.of(context);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.fromLTRB(24, 0, 24, 84),
-          backgroundColor: const Color(0xff194052),
+          margin: const EdgeInsets.fromLTRB(26, 0, 26, 84),
+          backgroundColor: f.ink,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
           content: Text(
             text,
-            style: const TextStyle(color: _ivory),
+            style: TextStyle(color: f.paper),
             textAlign: TextAlign.center,
           ),
           duration: const Duration(milliseconds: 1350),
@@ -525,72 +609,114 @@ class _LetterState extends ConsumerState<_Letter> {
 
   @override
   Widget build(BuildContext context) {
+    final f = Folio.of(context);
     final target = widget.target;
     final canSend =
         target.destination != null &&
         (target.chapterId != null || target.sectionId != null);
+    final title = _mix
+        ? '两瓶相遇'
+        : widget.original == null
+        ? '记下灵感'
+        : '灵感';
     return PopScope<int>(
       canPop: !_dirty && !_saving,
       onPopInvokedWithResult: (popped, _) {
         if (!popped) _leave();
       },
       child: Scaffold(
-        backgroundColor: _sea,
+        backgroundColor: f.paper,
         body: SafeArea(
           child: Column(
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded, color: _ivory),
-                    tooltip: '关闭',
-                    onPressed: _leave,
-                  ),
-                  Expanded(
-                    child: Text(
-                      _mix
-                          ? '两瓶相遇'
-                          : widget.original != null
-                          ? '瓶中信'
-                          : '记下灵感',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: _ivory,
-                        fontSize: 19,
-                        letterSpacing: 2,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 65,
+                      child: CupertinoButton(
+                        alignment: Alignment.centerLeft,
+                        padding: const EdgeInsets.only(left: 6),
+                        onPressed: _saving ? null : _leave,
+                        child: Tooltip(
+                          message: '关闭',
+                          child: Icon(
+                            widget.original == null
+                                ? CupertinoIcons.xmark
+                                : CupertinoIcons.back,
+                            color: f.ink,
+                            size: 21,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                  TextButton(
-                    onPressed: _saving ? null : () => _save(),
-                    child: Text(
-                      _saving
-                          ? '保存中'
-                          : _mix
-                          ? '另存'
-                          : '保存',
-                      style: const TextStyle(color: _amber, fontSize: 16),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: TextStyle(
+                          color: f.ink,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
-                ],
+                    SizedBox(
+                      width: 65,
+                      child: CupertinoButton(
+                        padding: EdgeInsets.zero,
+                        alignment: Alignment.centerRight,
+                        foregroundColor: f.tint,
+                        onPressed: _saving ? null : () => _save(),
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: Text(
+                            _saving
+                                ? '保存中'
+                                : _mix
+                                ? '另存'
+                                : '保存',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 17,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               if (_mix)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 12, 4),
+                  padding: const EdgeInsets.fromLTRB(20, 4, 14, 4),
                   child: Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          '在两段之间写下转折，原稿会保留',
-                          style: TextStyle(color: _tide, fontSize: 14),
+                          '组合后会保留原稿',
+                          style: TextStyle(color: f.secondary, fontSize: 14),
                         ),
                       ),
-                      TextButton.icon(
+                      CupertinoButton(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        foregroundColor: f.tint,
                         onPressed: _dirty || _saving
                             ? null
                             : () => setState(_shuffle),
-                        icon: const Icon(Icons.shuffle_rounded, size: 18),
-                        label: const Text('换一组'),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(CupertinoIcons.shuffle, size: 17),
+                            SizedBox(width: 5),
+                            Text('换一组', style: TextStyle(fontSize: 15)),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -605,18 +731,20 @@ class _LetterState extends ConsumerState<_Letter> {
                   minLines: null,
                   maxLines: null,
                   textAlignVertical: TextAlignVertical.top,
-                  cursorColor: _amber,
-                  style: const TextStyle(
-                    color: _ivory,
-                    fontSize: 20,
-                    height: 1.85,
-                    letterSpacing: 1,
+                  cursorColor: f.tint,
+                  style: TextStyle(
+                    fontFamily: appFontFamily,
+                    fontFamilyFallback: brandFallback,
+                    fontSize: 19,
+                    height: 1.72,
+                    letterSpacing: .25,
+                    color: f.ink,
                   ),
-                  decoration: const InputDecoration(
-                    contentPadding: EdgeInsets.fromLTRB(25, 16, 25, 12),
-                    hintText: '刚刚，你想到了什么？',
-                    hintStyle: TextStyle(color: Color(0xff9bafbb)),
+                  decoration: InputDecoration(
                     border: InputBorder.none,
+                    contentPadding: const EdgeInsets.fromLTRB(22, 16, 22, 12),
+                    hintText: '写点什么…',
+                    hintStyle: TextStyle(color: f.secondary, fontSize: 19),
                   ),
                   onChanged: (value) {
                     final dirty = value != _initial;
@@ -625,24 +753,39 @@ class _LetterState extends ConsumerState<_Letter> {
                 ),
               ),
               if (canSend)
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 8,
-                  ),
-                  child: FilledButton.icon(
-                    onPressed: _saving ? null : () => _save(send: true),
-                    style: FilledButton.styleFrom(
-                      foregroundColor: _sea,
-                      backgroundColor: _amber,
-                      minimumSize: const Size.fromHeight(50),
+                TextFieldTapRegion(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border(top: BorderSide(color: f.line, width: .5)),
                     ),
-                    icon: const Icon(Icons.send_rounded, size: 18),
-                    label: Text(
-                      '送入  ${target.destination}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 16),
+                    child: CupertinoButton(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 22,
+                        vertical: 14,
+                      ),
+                      foregroundColor: f.tint,
+                      onPressed: _saving ? null : () => _save(send: true),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            CupertinoIcons.arrow_turn_up_right,
+                            size: 19,
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              '送入  ${target.destination}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

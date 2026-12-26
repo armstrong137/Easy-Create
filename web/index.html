@@ -18,7 +18,7 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="夜航 · 拾起一段灵感，写下故事，放映成片。">
+  <meta name="description" content="Easy Create，记录灵感，编排章节，写下故事。">
 
   <!-- 缺了 viewport 的话，手机浏览器会把双指当成"页面缩放"吃掉，
        星球的捏合缩放永远收不到手势 -->
@@ -27,10 +27,12 @@
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Easy Create">
   <link rel="apple-touch-icon" href="icons/easy-create-192.png">
-  <meta name="theme-color" content="#081828">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090b">
 
   <style>
     @font-face {
@@ -48,6 +50,17 @@
       font-display: swap;
     }
 
+    /* 与书库使用同一组背景和文字颜色，启动时无需请求背景图。 */
+    :root {
+      --boot-paper: #f2f2f7;
+      --boot-ink: #171719;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --boot-paper: #09090b;
+        --boot-ink: #f5f5f7;
+      }
+    }
     html, body {
       margin: 0;
       padding: 0;
@@ -56,12 +69,11 @@
       overflow: hidden;
       position: fixed;
       inset: 0;
-      background: #02040b url("assets/assets/textures/starfield_4.jpg") center / cover no-repeat fixed;
+      background: var(--boot-paper);
     }
     /* 手势全部交给 Flutter，浏览器不做滚动/缩放 */
     body { touch-action: none; overscroll-behavior: none; }
-    /* HTML 启动屏：与 Flutter 侧 Easy Create 封面同款视觉——
-       标题/副标题/深空底完全一致，引擎交接时用户看不出换了画面（一段式） */
+    /* Flutter 首帧出现后直接交接，淡出期间不挡触控。 */
     #app_boot_cover {
       position: fixed;
       inset: 0;
@@ -71,25 +83,14 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      background:
-        radial-gradient(120% 90% at 50% 30%,
-          rgba(11, 18, 48, 0.28) 0%,
-          rgba(6, 10, 29, 0.52) 45%,
-          rgba(2, 4, 11, 0.82) 100%),
-        url("assets/assets/textures/starfield_4.jpg") center / cover no-repeat;
+      background: var(--boot-paper);
+      color: var(--boot-ink);
       opacity: 1;
       transition: opacity 360ms ease;
     }
     #app_boot_cover h1 {
-      margin: 0;
-      color: rgba(255, 255, 255, 0.96);
-      font: italic 600 34px "EasyCreateBrand", Georgia, "Times New Roman", serif;
-      letter-spacing: 1.2px;
-    }
-    #app_boot_cover p {
-      margin: 14px 0 0;
-      color: rgba(255, 255, 255, 0.56);
-      font: 600 13px "EasyCreateChapter", "Songti SC", serif;
+      margin: 10px 0 0;
+      font: italic 600 34px/1.1 "EasyCreateBrand", Georgia, "Times New Roman", serif;
     }
     #app_boot_cover.app_boot_cover_hidden {
       opacity: 0;
@@ -104,8 +105,13 @@
 </head>
 <body>
   <div id="app_boot_cover" aria-hidden="true">
+    <svg id="boot_book" width="56" height="44" viewBox="0 0 56 44" fill="none"
+      stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M28 11C22 6 13 5 6 6.5Q5 6.8 5 8V31Q5 32 6 32C14 31 22 32 28 37C34 32 42 31 50 32Q51 32 51 31V8Q51 6.8 50 6.5C43 5 34 6 28 11V37"/>
+      <path d="M38 6.7V19L41 16.5L44 19V6" stroke-width="1.4"/>
+      <path d="M2 12V34Q2 35 3 35C12 34 19 35 25 39M54 12V34Q54 35 53 35C44 34 37 35 31 39" stroke-width="1.2"/>
+    </svg>
     <h1>Easy Create</h1>
-    <p>正在点亮你的宇宙…</p>
   </div>
   <!--
     You can customize the "flutter_bootstrap.js" script.
