@@ -1,7 +1,7 @@
 # 代码地图（CODE MAP）
 
 > ⚠️ 本文件由 `scripts/update_code_map.sh` 自动生成，请勿手工编辑。
-> 生成时间：2026-12-26 09:52:47　对应提交：8dc5a273 之后的工作区状态
+> 生成时间：2026-12-26 20:52:20　对应提交：efbee542 之后的工作区状态
 
 ## 一、索引状态
 
@@ -12,10 +12,10 @@ CodeGraph Status
 Project: D:\EC-migration\ios-release
 
 Index Statistics:
-  Files:     197
-  Nodes:     5,051
-  Edges:     20,384
-  DB Size:   20.98 MB
+  Files:     202
+  Nodes:     5,056
+  Edges:     20,263
+  DB Size:   22.49 MB
   Backend:   node:sqlite - built-in (full WAL)
   Journal:   wal
 
@@ -24,8 +24,8 @@ Nodes by Kind:
   function        1,355
   import          1,084
   class           447
-  constant        205
-  file            194
+  constant        206
+  file            198
   variable        91
   enum_member     31
   type_alias      28
@@ -35,9 +35,12 @@ Files by Language:
   dart            170
   python          15
   javascript      5
+  kotlin          3
   swift           3
   yaml            3
   c               1
+  properties      1
+  xml             1
 
 [OK] Index is up to date
 
@@ -47,11 +50,20 @@ Files by Language:
 
 ```
 
-Project Structure (197 files):
+Project Structure (202 files):
 
 |-- .github
 |   `-- workflows
 |       `-- ios.yml (yaml, 0 symbols)
+|-- android
+|   |-- app
+|   |   |-- src
+|   |   |   `-- main
+|   |   |       `-- AndroidManifest.xml (xml, 1 symbols)
+|   |   `-- build.gradle.kts (kotlin, 1 symbols)
+|   |-- build.gradle.kts (kotlin, 2 symbols)
+|   |-- gradle.properties (properties, 0 symbols)
+|   `-- settings.gradle.kts (kotlin, 1 symbols)
 |-- assets
 |   `-- planet_scene
 |       `-- three.min.js (javascript, 1680 symbols)
